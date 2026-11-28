@@ -29,6 +29,7 @@ import { PATH } from 'utils';
       [showFooter]="false"
       [showFilters]="false"
       [showMap]="detail.hasRoute()"
+      [showSorting]="false"
       [enableBackButton]="true"
       [showAddButton]="false"
       [userId]="service.userId()"

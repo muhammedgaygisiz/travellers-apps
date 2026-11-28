@@ -89,6 +89,7 @@ export class BiteTribeHomeComponent {
   showAddButton = input(true);
   showHeaderMenu = input(true);
   showMap = input(true);
+  showSorting = input(true);
   showSpinner = input<boolean>(false);
   isBitesLoading = input<boolean | undefined>();
   sorting = input<string>('distance');

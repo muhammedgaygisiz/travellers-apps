@@ -48,6 +48,19 @@ describe('HomeFeedControlsComponent', () => {
     expect(fixture.nativeElement.querySelector('#select-tags')).toBeNull();
   });
 
+  it('should show the sort chip by default', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#select-sorting')).toBeTruthy();
+  });
+
+  it('should hide the sort chip when showSorting is false', () => {
+    fixture.componentRef.setInput('showSorting', false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#select-sorting')).toBeNull();
+  });
+
   it('should not render the filter modal without its trigger chip', () => {
     fixture.componentRef.setInput('showFilters', false);
     fixture.detectChanges();

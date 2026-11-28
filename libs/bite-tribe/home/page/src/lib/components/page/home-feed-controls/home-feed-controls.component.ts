@@ -41,6 +41,8 @@ export class HomeFeedControlsComponent {
   maxPriceFilter = input(0);
   showSearchChip = input(false);
   showMap = input(true);
+  /** Off where the list has one fixed order, such as a trip's (issue #2354). */
+  showSorting = input(true);
   sorting = input<string>('distance');
   allTags = input<string[]>([]);
   preferedCurrency = input('EUR');

@@ -5,7 +5,7 @@
 **Level:** L1
 
 Built in the app: "My Trips" (issue [#2353]), the trip page (issue [#2354]) and its map
-(issue [#2355]). The end-to-end test is issue [#2350]. Specified in the product interview of 2026-11-28 as epic [#2351].
+(issue [#2355]), covered end to end by issue [#2350]. Specified in the product interview of 2026-11-28 as epic [#2351].
 A user creates a trip from the home menu, and the trip's page lists the Bites they created
 in its date range and shows them on a map as a route.
 
@@ -83,7 +83,11 @@ asks for no location permission.
 
 ## Supported Evidence
 
-- None yet. Nothing is built.
+- `my-trips`, `my-trips/:tripId` and `my-trips/:tripId/map-view` routes.
+- `apps/bite-tribe-e2e/src/tests/trip-journey.spec.ts`, which walks the whole flow against
+  the emulator: create, the trip's Bites and their order, the numbered route, a re-dated
+  trip, delete, and another account's trip id reading as not found.
+- The `/trips` cases in the Firestore rules emulator spec.
 
 ## Related GitHub Scope
 

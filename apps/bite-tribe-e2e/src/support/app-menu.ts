@@ -5,7 +5,12 @@ import { Page } from '@playwright/test';
  * `data-testid` suffixes on the menu items in `common/ui/page`.
  */
 export type AppMenuTarget =
-  'about' | 'leaderboard' | 'market-place' | 'my-bucketlists' | 'settings';
+  | 'about'
+  | 'leaderboard'
+  | 'market-place'
+  | 'my-bucketlists'
+  | 'my-trips'
+  | 'settings';
 
 /**
  * Walks into a page through the header menu.

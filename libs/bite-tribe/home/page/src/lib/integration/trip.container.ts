@@ -27,6 +27,7 @@ import { TripDetailService } from './trip-detail.service';
       [showFooter]="false"
       [showFilters]="false"
       [showMap]="false"
+      [showSorting]="false"
       [enableBackButton]="true"
       [showAddButton]="false"
       [userId]="service.userId()"

@@ -1387,9 +1387,30 @@ service cloud.firestore {
      * change any of them. The comparison is by value, as for the
      * backend-owned fields: a client that sends the stored text back is
      * unaffected. The pronoun cap of issue #1826 is `updateProfileText`'s.
+     *
+     * Whether an update leaves one checked text field as it was, reading a
+     * missing field as empty (GitHub issue #2369). App 1.2.0 writes
+     * `city: ''` and `about: ''` with every profile save; on a document that
+     * has neither field, a key-level diff counted that as a change and refused
+     * the whole save, visibility switch included. An empty value publishes
+     * nothing, so it needs no check.
      */
-    function checkedProfileTextFields() {
-      return ['displayName', 'fullName', 'city', 'about', 'pronouns'];
+    function keepsProfileText(field) {
+      return request.resource.data.get(field, '') == resource.data.get(field, '');
+    }
+
+    /**
+     * No checked profile text changes in a client update. Pronouns stay a
+     * key-level comparison: 1.2.0 removes the field rather than writing it
+     * empty, and an empty-string pronoun is a second "none" readers would
+     * have to know about (issue #1826).
+     */
+    function keepsCheckedProfileText() {
+      return keepsProfileText('displayName')
+        && keepsProfileText('fullName')
+        && keepsProfileText('city')
+        && keepsProfileText('about')
+        && unchangedAll(['pronouns']);
     }
 
     /**
@@ -1471,7 +1492,7 @@ service cloud.firestore {
 
       allow update: if isSelf(userId)
         && unchangedAll(backendOwnedUserFields())
-        && unchangedAll(checkedProfileTextFields())
+        && keepsCheckedProfileText()
         && keepsPublishedProfilePhoto();
 
       /** Account deletion runs in `deleteOwnAccount` with the Admin SDK. */

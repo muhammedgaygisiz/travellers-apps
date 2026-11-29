@@ -638,8 +638,11 @@ It changes no declaration: the data collected and its purpose are the same.
 - Profile text check: `updateProfileText` in
   `apps/bite-tribe-firebase/functions/src/functions/users/update-profile-text.ts`, the check
   in `claim-display-name.ts`, `ProfileApiService.saveProfile`, and the
-  `checkedProfileTextFields` rule in `firestore.rules`, with its cases under
-  `profile text (issue #1610)` in `firestore-rules.emulator-spec.ts`.
+  `keepsCheckedProfileText` rule in `firestore.rules`, with its cases under
+  `profile text (issue #1610)` in `firestore-rules.emulator-spec.ts`. The rule
+  reads a missing text field as empty, because app 1.2.0 sends `city: ''` and
+  `about: ''` with every save and a key-level comparison refused all of its
+  profile saves on new accounts ([#2369]).
 - Display name copies: the `syncDisplayNameCopiesOnUserUpdate` trigger in
   `apps/bite-tribe-firebase/functions/src/functions/users/sync-display-name-copies.ts`
   and its spec.
@@ -704,6 +707,7 @@ It changes no declaration: the data collected and its purpose are the same.
 [#1827]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1827
 [#1826]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1826
 [#1610]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1610
+[#2369]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2369
 [#1863]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1863
 [#1474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1474
 [#1350]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1350

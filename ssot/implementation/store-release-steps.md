@@ -2,24 +2,23 @@
 
 ## Purpose
 
-Store release steps records the manual workstation procedure that turns a synced
-native wrapper into a TestFlight build and a Google Play Open Testing release.
+Store release steps records how a release reaches TestFlight, the App Store and
+Google Play.
 
-Everything on this page is performed by hand in Xcode, Android Studio, App Store
-Connect, and the Google Play Console.
+The build-and-upload half runs in CI. `.github/workflows/native-release.yml`,
+under [issue #1181][#1181], builds and signs both artifacts from the release tag,
+uploads the `.ipa` to TestFlight and leaves the `.aab` as a draft on Play Open
+Testing. Every release since build 98 has gone this way. See
+[Implementation - Release And Build Workflow](release-and-build-workflow.md) for
+the jobs and their secrets.
 
-`.github/workflows/native-release.yml` now implements the build-and-sign half of
-it in CI, under
-[issue #1181][#1181].
-It has never run: the signing secrets are not provisioned. **This page is still
-the procedure in force**, and stays so until a real run has produced an
-installable artifact on each platform. See
-[Implementation - Release And Build Workflow](release-and-build-workflow.md) for what the jobs do and which
-secrets they need.
+The console halves below - App Store Connect and the Play Console - are manual.
+CI produces, signs and uploads the artifact; a person still decides what to
+submit.
 
-The console halves below — App Store Connect and the Play Console — remain
-manual either way. CI produces and signs the artifact; a person still decides
-what to submit.
+The workstation sections, iOS archive and Android signed bundle, are the
+fallback for a release CI cannot build. Their entry condition below applies only
+to that path.
 
 [Release Workflow](../overview/release-workflow.md) owns the surrounding order. This page owns the console
 details that page deliberately does not repeat.
@@ -261,9 +260,10 @@ Two consequences to keep in mind:
 1. Open the Play Console app dashboard in a new tab, keeping App Store Connect
    open.
 2. **Test and release → Testing → Open testing**.
-3. **Create new release**.
-4. Upload the `app-release.aab` located in the Android step and wait for the
-   upload to finish.
+3. CI has already uploaded the bundle and left a **Draft** release named after
+   the marketing version. Choose **Edit release** on it. Only when the upload
+   was skipped: **Create new release** and upload the `.aab` by hand.
+4. Confirm the bundle is `<build> (<version>)`, for example `102 (1.3.0)`.
 5. In **Release notes**, replace **every** placeholder block with the store
    build notes for that locale. Leave the tags themselves intact.
 6. **Next**, then **Save**.
@@ -281,6 +281,15 @@ completes, in the same way TestFlight external distribution waits on Apple.
 Executed for the first time on 31 August 2026, promoting build 96 for the soft
 launch. Promotion reuses the bundle already on Open Testing; nothing is
 rebuilt or re-uploaded.
+
+**Promote release** is offered only for a release already sent or live. To send
+a new build to Open Testing and Production in one submission, which is how
+every release since build 99 has gone: **Production → Create new release → Add
+from library**, tick the build, paste the same notes, **Next**, **Save**. Both
+releases then appear in Publishing overview, and one **Submit 2 changes for
+review** sends them together. Production rollout defaults to 100% in every
+country the track already targets. The numbered steps below are the promotion
+path, for a build that is already on Open Testing.
 
 1. **Test and release → Testing → Open testing**.
 2. On the release, **Promote release → Production**.

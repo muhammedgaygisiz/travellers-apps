@@ -306,8 +306,10 @@ properties value, because an alias of `First Key\n` fails signing with the same
 misleading `No key with alias` that quoting the value causes. See
 [Implementation - Store Release Steps](store-release-steps.md).
 
-`PLAY_SERVICE_ACCOUNT_JSON` is only read when publishing, which is off by
-default, so the `play` section can stay unset until a store upload is wanted.
+`PLAY_SERVICE_ACCOUNT_JSON` is only read when publishing. It is provisioned:
+every release since build 98 has uploaded its bundle to Play through it. Were it
+ever removed, the Android upload would skip with a warning and the bundle would
+go up by hand.
 
 ### The Android Track Is Open Testing, As A Draft
 
@@ -447,7 +449,7 @@ Android and iOS artifacts on runners, with no workstation involved, on
 30 August 2026: `bitetribe-1.0.1-96-dcd8d39-android` at 15.7 MB and
 `bitetribe-1.0.1-96-dcd8d39-ios` at 118.1 MB, the latter carrying the `.ipa`,
 the dSYMs and the provenance. Both went to the stores by hand, through
-Transporter and the Play Console, because the publish steps are still unrun.
+Transporter and the Play Console, because the publish steps had not run yet.
 
 **Run #4 is the off-by-one, observed rather than predicted.** Pushing the
 `build-1.0.1-96` tag fired the workflow against the bump commit, which already
@@ -463,11 +465,31 @@ The artifacts are named after the tree, which is what was actually built.
 30 August 2026: `prepare` made the tag and called the build, and all three build
 jobs passed on runners with no workstation involved. It was dispatched with
 `publish` false, so both native jobs logged "Not publishing: this run did not ask
-for it" and the artifacts went to the stores by hand. The path is proven; the
-upload steps still are not.
+for it" and the artifacts went to the stores by hand.
 
-That is the designed behaviour and it costs a runner. Expect one such run after
-every release until the ordering question in [Release Workflow](../overview/release-workflow.md) is settled.
+Run #4's off-by-one is gone. The tag now names the commit before the bump
+([Release Workflow](../overview/release-workflow.md), issue [#1441]), and a
+release cut through `release.yml` pushes its tag with `GITHUB_TOKEN`, which
+starts no second workflow. No tag-push run has happened since 30 August 2026.
+
+#### Publishing From CI
+
+Every release since build 98 has been cut with `gh workflow run release.yml -f
+publish=true`, and both upload steps ran in each: the iOS job logged
+`UPLOAD SUCCEEDED` from `altool`, and the Android job committed a Play edit that
+leaves a draft on Open testing. Nothing went to either store by hand.
+
+| Build     | Date              | `release.yml` run |
+| --------- | ----------------- | ----------------- |
+| 1.0.2-98  | 20 September 2026 | `35532043887`     |
+| 1.1.1-99  | 30 October 2026   | `41127772712`     |
+| 1.1.2-100 | 8 November 2026   | `42533043218`     |
+| 1.2.0-101 | 15 November 2026  | `43712752774`     |
+| 1.3.0-102 | 29 November 2026  | `46291009265`     |
+
+The uploads are not the submission. A person still assigns the TestFlight group,
+edits the Play draft's notes, and sends both for review; see
+[Implementation - Store Release Steps](store-release-steps.md).
 
 Run #1 found two defects, both recorded above: the artifact name emptied by
 secret redaction, and an App Store Connect key scoped too narrowly to export.
@@ -478,25 +500,22 @@ Budget the iOS job at roughly 23 minutes and the Android job at 5. The iOS
 figure is dominated by `pod install` and the archive, and it is why this
 workflow is not on the pull-request path.
 
+### Since Verified
+
+Three items this page used to list as unverified are settled:
+
+- **Both publish steps run.** See Publishing From CI above.
+- **CI artifacts install and run on devices.** Build 96 was installed from
+  TestFlight and from Play Open testing on an iPhone 12 mini and a Samsung
+  SM-A566B on 30 August 2026, closing [issue #1181][#1181].
+- **The first R8 release was checked on a device.** 1.2.0 (101), installed
+  through Play Internal testing because a sideloaded build fails App Check,
+  covered launch past App Check, Google and Apple sign-in, a GPS fix, push
+  registration and save-image. [Issue #1449][#1449] closed on
+  15 November 2026.
+
 ### Still Not Verified
 
-- **Neither publish step has ever run.** They are wired and automatic on a tag,
-  but no release has used them. The iOS upload has its secrets;
-  `PLAY_SERVICE_ACCOUNT_JSON` is still unset, so until it is provisioned the
-  Android upload skips with a warning and the bundle is uploaded by hand.
-- **No artifact has been installed on a device.** The jobs prove the artifacts
-  are produced, signed and named; they do not prove either one runs.
-  [issue #1181][#1181]
-  asks for an install of each, and that is what remains of it.
-- **Part of the R8 build is unverified.** A non-debuggable R8 build of the `qa`
-  type, on an emulator against `bite-tribe-qa`, covered App Check, email sign-in,
-  the feed, Firestore reads and writes, the camera, the gallery picker, a Bite
-  posted with its Storage upload, haptics and the share sheet. Not covered:
-  Google and Apple sign-in, which QA cannot do on Android; push registration;
-  save-image, which is only reachable through the Instagram and Facebook share
-  composer; and a real location fix, since the emulator had none. The first R8
-  release should be checked on a device for those before promotion.
-  [Issue #1449][#1449]
 - The Xcode version is whatever `macos-latest` carries, so an artifact is
   reproducible against a commit but not against a toolchain.
 

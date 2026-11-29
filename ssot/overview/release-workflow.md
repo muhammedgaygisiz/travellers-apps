@@ -319,15 +319,12 @@ Intended, but not part of the current release:
 - The artifacts themselves attached to the GitHub release. Only
   `build-provenance.json` is, which is the part that has to outlive the 90-day
   artifact retention; the `.aab` and `.ipa` stay workflow artifacts.
-- **Publishing to the stores from CI.** The release path itself is practised:
-  build 97 was cut through `release.yml` on 30 August 2026, and `prepare` plus
-  the web-bundle, Android and iOS jobs all passed on runners with no workstation
-  involved. That run was dispatched with `publish` false, so both native jobs
-  logged "Not publishing: this run did not ask for it" and the artifacts went to
-  the stores by hand. A tag push publishes on its own; a run started from
-  `release.yml` publishes only when the dispatch asks for it, and the one release
-  that has used that path did not. See the run history in
-  [Implementation - Release And Build Workflow](../implementation/release-and-build-workflow.md).
+
+Publishing to the stores from CI used to be listed here. It is practised: every
+release since build 98 (20 September 2026) was dispatched with `publish=true`,
+and both uploads ran from CI with nothing taken to a store by hand. Build 97 was
+the last release whose artifacts were uploaded manually. See Publishing From CI
+in [Implementation - Release And Build Workflow](../implementation/release-and-build-workflow.md).
 
 ## Related Pages
 

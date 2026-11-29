@@ -4205,6 +4205,60 @@ describe('users', () => {
       );
     });
 
+    /**
+     * App 1.2.0 sends every profile field with each save, an absent city or
+     * about as `''`. On a document `buildNewUserProfile` wrote, which has
+     * neither field, that is not a change (GitHub issue #2369).
+     */
+    describe('a 1.2.0 save on a new account (issue #2369)', () => {
+      beforeEach(async () => {
+        await testEnv.withSecurityRulesDisabled(async (context) => {
+          await setDoc(doc(context.firestore(), 'users', CONSUMER), {
+            userId: CONSUMER,
+            displayName: 'Consumer',
+            fullName: '',
+            email: 'consumer@test.com',
+            photoUrl: '',
+            countryCodes: [],
+            public: false,
+            subscriptionTier: 0,
+          });
+        });
+      });
+
+      const legacySave = (change: Record<string, unknown>): Promise<void> =>
+        updateDoc(doc(asConsumer(), 'users', CONSUMER), {
+          displayName: 'Consumer',
+          fullName: '',
+          email: 'consumer@test.com',
+          photoUrl: '',
+          city: '',
+          about: '',
+          pronouns: deleteField(),
+          public: false,
+          updatedAt: '2026-11-29T18:38:49.771Z',
+          updatedAtTimestamp: 1795977529771,
+          ...change,
+        });
+
+      it('lets it switch the profile to public', async () => {
+        await assertSucceeds(legacySave({ public: true }));
+      });
+
+      it.each([
+        ['city', { city: 'Bern' }],
+        ['about', { about: 'Unchecked' }],
+        ['fullName', { fullName: 'Real Name' }],
+        ['displayName', { displayName: 'Renamed' }],
+        ['pronouns', { pronouns: 'he/him' }],
+      ])(
+        'still refuses it changing %s',
+        async (_field, change: Record<string, unknown>) => {
+          await assertFails(legacySave(change));
+        },
+      );
+    });
+
     it('lets a first write carry the text fields only empty', async () => {
       await testEnv.withSecurityRulesDisabled(async (context) => {
         await deleteDoc(doc(context.firestore(), 'users', CONSUMER));

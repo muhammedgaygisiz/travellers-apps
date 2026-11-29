@@ -2,7 +2,7 @@ import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { MenuPage } from '../menu-page.component';
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { provideIonicAngular } from '@ionic/angular/standalone';
-import type { Menu, Restaurant } from 'model';
+import type { Menu, MenuItem, Restaurant } from 'model';
 import { restaurantB64Image } from './restaurant-b64-image';
 
 addNecessaryIcons();
@@ -332,5 +332,74 @@ export const WithUnavailableDishVariants: Story = {
         },
       ],
     } as unknown as Menu,
+  },
+};
+
+const dish = (
+  id: string,
+  name: string,
+  price: number,
+  extra: Partial<MenuItem> = {},
+): MenuItem => ({
+  id,
+  name,
+  description: '',
+  price,
+  ...extra,
+});
+
+/**
+ * A member with dietary choices (GitHub issue #2200): the dishes that fit as
+ * served in their categories, and apart from them those the kitchen can
+ * make fit.
+ */
+export const WithDietaryFilter: Story = {
+  args: {
+    ...Empty.args,
+    menu: WithMenu.args?.menu,
+    dietaryLabels: ['vegan'],
+    dietarySplit: {
+      served: {
+        id: 'menu-1',
+        currency: 'EUR',
+        categories: [
+          {
+            id: 'category-mains',
+            title: 'Mains',
+            items: [
+              dish('item-curry', 'Chickpea curry', 12, {
+                dietaryLabels: ['vegan'],
+              }),
+            ],
+          },
+        ],
+      },
+      onRequest: {
+        id: 'menu-1',
+        currency: 'EUR',
+        categories: [
+          {
+            id: 'category-pizza',
+            title: 'Pizza',
+            items: [
+              dish('item-margharita', 'Margharita', 7, {
+                dietaryOptions: ['vegan'],
+              }),
+            ],
+          },
+        ],
+      },
+    },
+  },
+};
+
+/** No dish fits as served: the page says so instead of an empty menu. */
+export const WithDietaryFilterNothingFits: Story = {
+  args: {
+    ...WithDietaryFilter.args,
+    dietarySplit: {
+      served: { id: 'menu-1', categories: [] } as unknown as Menu,
+      onRequest: { id: 'menu-1', categories: [] } as unknown as Menu,
+    },
   },
 };

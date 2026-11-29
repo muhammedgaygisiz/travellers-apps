@@ -19,6 +19,16 @@ export interface SearchBite {
    * viewer blocks them (GitHub issue #1609). Absent on an anonymised Bite.
    */
   userId?: string;
+  /**
+   * What the dietary filter reads (GitHub issue #2200): the restaurant, the
+   * dish the Bite is linked to and its variant, which the client looks up on
+   * the restaurant's menu, and the creator's labels. Passed as stored; the
+   * client drops a label the vocabulary does not know.
+   */
+  restaurantId?: string;
+  menuItemId?: string;
+  variantId?: string;
+  dietaryLabels?: string[];
 }
 
 export const getString = (data: DocumentData, field: string): string =>
@@ -66,6 +76,10 @@ export const toSearchBite = (doc: QueryDocumentSnapshot): SearchBite => {
   const position = getPosition(bite);
   const rating = getRating(bite);
   const userId = getString(bite, 'userId');
+  const restaurantId = getString(bite, 'restaurantId');
+  const menuItemId = getString(bite, 'menuItemId');
+  const variantId = getString(bite, 'variantId');
+  const dietaryLabels = getStringArray(bite, 'dietaryLabels');
 
   return {
     id: getString(bite, 'id') || doc.id,
@@ -78,5 +92,9 @@ export const toSearchBite = (doc: QueryDocumentSnapshot): SearchBite => {
     ...(position ? { position } : {}),
     ...(rating !== undefined ? { rating } : {}),
     ...(userId ? { userId } : {}),
+    ...(restaurantId ? { restaurantId } : {}),
+    ...(menuItemId ? { menuItemId } : {}),
+    ...(variantId ? { variantId } : {}),
+    ...(dietaryLabels.length > 0 ? { dietaryLabels } : {}),
   };
 };

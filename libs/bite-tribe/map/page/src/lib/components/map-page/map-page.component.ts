@@ -14,7 +14,16 @@ import {
   IonIcon,
 } from '@ionic/angular/standalone';
 import { MapComponent, MapSelectionComponent } from 'bite-tribe-common/map';
-import type { Bite, Geopoint, LikeClick } from 'model';
+import {
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  type Bite,
+  type DietaryFilterSettings,
+  type DietaryFilterSource,
+  type DietaryLabel,
+  type Geopoint,
+  type LikeClick,
+} from 'model';
+import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { BiteComponent } from 'bite-tribe-common/bite';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -24,6 +33,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   styleUrl: './map-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DietaryFilterComponent,
     PageComponent,
     IonContent,
     IonFab,
@@ -47,11 +57,21 @@ export class MapPageComponent {
   /** Joins the Bites with a line in the order they are given. */
   showRoute = input(false);
   clusterMarkers = input(true);
+  /**
+   * The member's dietary filter over the home map (issue #2200), shown over
+   * the map so a map with fewer Bites says why. Only the home map passes it.
+   */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
 
   readonly logoutClick = output();
   readonly likeButtonClick = output<LikeClick>();
   readonly biteClick = output<Bite>();
   readonly myPositionClick = output();
+  readonly dietaryEnabledChange = output<boolean>();
+  readonly dietarySourceChange = output<DietaryFilterSource>();
 
   private readonly map = viewChild(MapComponent);
 

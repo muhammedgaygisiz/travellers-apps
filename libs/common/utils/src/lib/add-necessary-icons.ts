@@ -101,6 +101,7 @@ import {
   trashOutline,
   peopleOutline,
   warningOutline,
+  leafOutline,
 } from 'ionicons/icons';
 
 export const addNecessaryIcons = (): void => {
@@ -217,5 +218,8 @@ export const addNecessaryIcons = (): void => {
     // to come back.
     radioButtonOnOutline,
     cloudUploadOutline,
+    // The dietary filter chip on the feed, search, restaurant and menu
+    // (issue #2200).
+    leafOutline,
   });
 };

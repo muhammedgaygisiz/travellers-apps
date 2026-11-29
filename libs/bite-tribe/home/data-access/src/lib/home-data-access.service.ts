@@ -5,10 +5,15 @@ import {
   resource,
   ResourceLoader,
 } from '@angular/core';
-import { BiteTribeStoreService, sortByCriteria } from 'bite-tribe/store';
+import {
+  BiteTribeStoreService,
+  DietaryFilterService,
+  sortByCriteria,
+} from 'bite-tribe/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type {
   Bite,
+  DietaryFilterSource,
   Like,
   LikeClick,
   Restaurant,
@@ -53,10 +58,19 @@ export class HomeDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
   private readonly networkStatusService = inject(NetworkStatusService);
   private readonly api = inject(BiteTribeApiService);
+  private readonly dietaryFilter = inject(DietaryFilterService);
 
-  sortedHomeBites = toSignal(this.storeService.sortedHomeBites$, {
-    initialValue: [] as Bite[],
-  });
+  /**
+   * The feed, and the member's dietary filter over it (GitHub issue #2200):
+   * applied after the store's own filters and order, which it keeps.
+   */
+  sortedHomeBites = this.dietaryFilter.filtered(
+    toSignal(this.storeService.sortedHomeBites$, {
+      initialValue: [] as Bite[],
+    }),
+  );
+  dietaryLabels = this.dietaryFilter.labels;
+  dietarySettings = this.dietaryFilter.settings;
   sorting = toSignal(this.storeService.homeSorting$, {
     initialValue: 'distance',
   });
@@ -449,6 +463,14 @@ export class HomeDataAccessService {
 
   clearFilters(): void {
     this.storeService.clearHomeFilters();
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dietaryFilter.setEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dietaryFilter.setSource(source);
   }
 
   reloadGPSPosition(): void {

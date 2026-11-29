@@ -1,12 +1,29 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
-import { BiteTribeStoreService } from 'bite-tribe/store';
-import type { Restaurant } from 'model';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
+import type {
+  ActiveDietaryFilter,
+  DietaryLabel,
+  Restaurant,
+  RestaurantDietaryEvidence,
+} from 'model';
 import { BehaviorSubject, of } from 'rxjs';
 import { RestaurantDataAccessService } from '../restaurant-data-access.service';
 
 const RESTAURANT = { id: 'r-1', name: 'Trattoria' } as Restaurant;
+
+const dietaryFilter = {
+  labels: signal<DietaryLabel[]>([]),
+  settings: signal({ enabled: true, source: 'reported' }),
+  active: signal<ActiveDietaryFilter | undefined>(undefined),
+  restaurants: signal<Record<string, RestaurantDietaryEvidence>>({}),
+  dishReports: jest.fn((): Record<string, DietaryLabel[]> => ({})),
+  ensureRestaurants: jest.fn(),
+  ensureDishReports: jest.fn(),
+  setEnabled: jest.fn(),
+  setSource: jest.fn(),
+};
 
 const flush = async (): Promise<void> => {
   for (let i = 0; i < 5; i++) {
@@ -46,6 +63,7 @@ describe('RestaurantDataAccessService follow', () => {
             restaurantNotFound$: of(false),
           },
         },
+        { provide: DietaryFilterService, useValue: dietaryFilter },
       ],
     });
 
@@ -61,6 +79,11 @@ describe('RestaurantDataAccessService follow', () => {
       unfollowRestaurant: jest.fn().mockResolvedValue(undefined),
     };
     store = { submitLikeClick: jest.fn() };
+    dietaryFilter.active.set(undefined);
+    dietaryFilter.restaurants.set({});
+    dietaryFilter.dishReports.mockReturnValue({});
+    dietaryFilter.ensureRestaurants.mockClear();
+    dietaryFilter.ensureDishReports.mockClear();
   });
 
   it("reads whether the guest follows the page's restaurant", async () => {
@@ -146,5 +169,98 @@ describe('RestaurantDataAccessService follow', () => {
     service.submitLikeClick({} as never);
 
     expect(store.submitLikeClick).toHaveBeenCalled();
+  });
+
+  // GitHub issue #2200.
+  describe('dietarySummary', () => {
+    const WITH_MENU = {
+      ...RESTAURANT,
+      menuId: 'menus/m-1',
+    } as Restaurant;
+    const evidence: RestaurantDietaryEvidence = {
+      statementLabels: [],
+      menu: {
+        id: 'm-1',
+        categories: [
+          {
+            id: 'c1',
+            title: 'Mains',
+            items: [
+              {
+                id: 'salad',
+                name: 'Salad',
+                description: '',
+                price: 8,
+                dietaryLabels: ['vegan'],
+              },
+              { id: 'burger', name: 'Burger', description: '', price: 12 },
+              {
+                id: 'pasta',
+                name: 'Pasta',
+                description: '',
+                price: 11,
+                dietaryOptions: ['vegan'],
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    it('reads nothing and counts nothing without a filter in force', async () => {
+      restaurant$.next(WITH_MENU);
+      const service = setUp();
+      await flush();
+
+      expect(service.dietarySummary()).toBeUndefined();
+      expect(dietaryFilter.ensureRestaurants).not.toHaveBeenCalled();
+    });
+
+    it('reads the menu, and the Bites once the filter reaches reports', async () => {
+      restaurant$.next(WITH_MENU);
+      dietaryFilter.active.set({ labels: ['vegan'], source: 'reported' });
+      setUp();
+      await flush();
+
+      expect(dietaryFilter.ensureRestaurants).toHaveBeenCalledWith(['r-1']);
+      expect(dietaryFilter.ensureDishReports).toHaveBeenCalledWith('r-1');
+    });
+
+    it('counts the dishes that fit, and by whose claim', async () => {
+      restaurant$.next(WITH_MENU);
+      dietaryFilter.active.set({ labels: ['vegan'], source: 'reported' });
+      dietaryFilter.restaurants.set({ 'r-1': evidence });
+      dietaryFilter.dishReports.mockReturnValue({ burger: ['vegan'] });
+      const service = setUp();
+      await flush();
+
+      expect(service.dietarySummary()).toEqual({
+        fits: 2,
+        declared: 1,
+        reported: 1,
+        onRequest: 1,
+      });
+    });
+
+    it('counts nothing for a restaurant without a menu', async () => {
+      dietaryFilter.active.set({ labels: ['vegan'], source: 'declared' });
+      dietaryFilter.restaurants.set({ 'r-1': evidence });
+      const service = setUp();
+      await flush();
+
+      expect(service.dietarySummary()).toBeUndefined();
+      expect(dietaryFilter.ensureRestaurants).not.toHaveBeenCalled();
+      expect(dietaryFilter.ensureDishReports).not.toHaveBeenCalled();
+    });
+
+    it('hands the switch and the reach to the filter', () => {
+      const service = setUp();
+
+      service.setDietaryFilterEnabled(false);
+      service.setDietaryFilterSource('declared');
+
+      expect(dietaryFilter.setEnabled).toHaveBeenCalledWith(false);
+      expect(dietaryFilter.setSource).toHaveBeenCalledWith('declared');
+    });
   });
 });

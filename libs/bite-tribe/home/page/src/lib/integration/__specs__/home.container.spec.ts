@@ -28,6 +28,8 @@ const MockHomeService = {
   homeDistance: signal<number | undefined>(undefined),
   preferedCurrency: signal('EUR'),
   maxPriceHome: signal(0),
+  dietaryLabels: signal([]),
+  dietarySettings: signal({ enabled: true, source: 'reported' }),
   isReloading: signal(false),
   hasErrorLoadingGpsPosition: signal(false),
   hasErrorLoadingBites: signal(false),

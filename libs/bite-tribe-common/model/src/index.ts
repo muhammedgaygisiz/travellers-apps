@@ -16,6 +16,8 @@ export * from './lib/dietary-vote';
 export * from './lib/dietary-removal';
 /** A value export: the restoration request and the operator's answer (issue #2199). */
 export * from './lib/dietary-restoration';
+/** A value export: the filters' matching rules are read by the store and the feature pages (issue #2200). */
+export * from './lib/dietary-filter';
 export * from './lib/restaurant-setup-checklist';
 export * from './lib/restaurant-ownership';
 export type * from './lib/restaurant-candidate';

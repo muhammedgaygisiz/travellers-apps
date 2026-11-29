@@ -142,3 +142,12 @@ export const CountryMapView: Story = {
     );
   },
 };
+
+/** Bite results under a member's dietary filter (GitHub issue #2200). */
+export const WithDietaryFilter: Story = {
+  args: {
+    ...WithResults.args,
+    selectedCategory: 'bite',
+    dietaryLabels: ['vegan', 'halal'],
+  },
+};

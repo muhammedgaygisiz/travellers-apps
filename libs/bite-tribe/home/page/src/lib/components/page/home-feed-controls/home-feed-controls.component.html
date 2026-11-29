@@ -87,3 +87,19 @@
     </div>
   }
 </div>
+
+<!--
+  The member's dietary filter (issue #2200) on a row of its own: beside the
+  other chips it pushed the row past a phone's width.
+-->
+@if (dietaryLabels().length) {
+  <div class="dietary-filter-row ion-display-flex ion-justify-content-center">
+    <bt-dietary-filter
+      data-testid="feed-dietary-filter"
+      [labels]="dietaryLabels()"
+      [settings]="dietarySettings()"
+      (enabledChange)="dietaryEnabledChange.emit($event)"
+      (sourceChange)="dietarySourceChange.emit($event)"
+    />
+  </div>
+}

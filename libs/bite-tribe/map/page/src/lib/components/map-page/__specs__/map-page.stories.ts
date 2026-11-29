@@ -117,3 +117,11 @@ export const TripRoute: Story = {
     clusterMarkers: false,
   },
 };
+
+/** The home map under a member's dietary filter (GitHub issue #2200). */
+export const WithDietaryFilter: Story = {
+  args: {
+    ...WithBites.args,
+    dietaryLabels: ['vegan'],
+  },
+};

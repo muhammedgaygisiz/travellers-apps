@@ -10,3 +10,4 @@ export {
   restaurantMenuGuard,
 } from './lib/utils/restaurant-menu.guard';
 export { sortByCriteria } from './lib/bites/utils/sort-by-criteria';
+export { DietaryFilterService } from './lib/dietary/dietary-filter.service';

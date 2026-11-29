@@ -76,6 +76,10 @@ export const reducer = createReducer(
       },
     }),
   ),
+  on(FilteringAndSortingActions.setDietaryFilter, (state, { settings }) => ({
+    ...state,
+    dietary: settings,
+  })),
   on(FilteringAndSortingActions.loadedFromPreferences, (state, { slice }) => ({
     ...slice,
   })),

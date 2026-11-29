@@ -17,7 +17,12 @@ import {
 } from '@ionic/angular/standalone';
 import {
   Bite,
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  DietaryFilterSettings,
+  DietaryFilterSource,
+  DietaryLabel,
   LikeClick,
+  MenuDietarySummary,
   linkNetworkIcon,
   linkNetworkName,
   openTimeRangesOf,
@@ -28,6 +33,7 @@ import {
   restaurantDietaryStatementsOf,
 } from 'model';
 import { MapComponent } from 'bite-tribe-common/map';
+import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { EnsureProtocolPipe } from '../../../pipes/ensure-protocol.pipe';
 import { RestaurantImageComponent } from '../../restaurant-image/restaurant-image.component';
 import { getPosition } from '../../../utils/get-position';
@@ -44,6 +50,7 @@ import { TagsInputComponent } from 'common/ui/tags';
   templateUrl: 'restaurant.component.html',
   styleUrl: './restaurant.component.scss',
   imports: [
+    DietaryFilterComponent,
     PageComponent,
     IonContent,
     IonButton,
@@ -83,6 +90,21 @@ export class RestaurantComponent {
   following = input<boolean>();
   /** A follow or unfollow is being written. */
   followPending = input(false);
+
+  /** The labels among the member's dietary choices (GitHub issue #2200). */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
+
+  /**
+   * How many dishes fit the member's dietary filter, and by whose claim, or
+   * nothing while no filter is in force or the menu is not read yet.
+   */
+  dietarySummary = input<MenuDietarySummary | undefined>(undefined);
+
+  readonly dietaryEnabledChange = output<boolean>();
+  readonly dietarySourceChange = output<DietaryFilterSource>();
 
   readonly createBiteClick = output<MenuItem>();
   readonly showMenuClick = output<Restaurant | undefined>();

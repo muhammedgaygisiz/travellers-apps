@@ -19,7 +19,19 @@ import {
   IonSkeletonText,
 } from '@ionic/angular/standalone';
 import { DishBitesComponent } from '../dish-bites/dish-bites.component';
-import type { Bite, Menu, MenuItem, MenuItemStats, Restaurant } from 'model';
+import {
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  type Bite,
+  type DietaryFilterSettings,
+  type DietaryFilterSource,
+  type DietaryLabel,
+  type Menu,
+  type MenuDietarySplit,
+  type MenuItem,
+  type MenuItemStats,
+  type Restaurant,
+} from 'model';
+import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { MenuComponent } from '../menu/menu.component';
@@ -34,6 +46,7 @@ import {
   templateUrl: 'menu-page.component.html',
   styleUrl: 'menu-page.component.scss',
   imports: [
+    DietaryFilterComponent,
     PageComponent,
     IonContent,
     IonIcon,
@@ -85,6 +98,29 @@ export class MenuPage {
   dietaryVotes = input<MenuDietaryVotes>(NO_MENU_DIETARY_VOTES);
 
   dietaryVoteClick = output<MenuDietaryVoteClick>();
+
+  /** The labels among the member's dietary choices (GitHub issue #2200). */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
+
+  /**
+   * The menu split by the member's dietary filter, or nothing while no
+   * filter is in force: then the menu is shown whole, as before.
+   */
+  dietarySplit = input<MenuDietarySplit | undefined>(undefined);
+
+  readonly dietaryEnabledChange = output<boolean>();
+  readonly dietarySourceChange = output<DietaryFilterSource>();
+
+  /** Whether a category of the menu has a dish in it. */
+  protected hasDishes(menu: Menu | undefined): boolean {
+    return (menu?.categories ?? []).some(
+      (category) => (category.items ?? []).length > 0,
+    );
+  }
+
   readonly goBack = output();
   readonly retryLoad = output();
 

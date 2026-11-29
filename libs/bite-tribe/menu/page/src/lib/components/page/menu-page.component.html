@@ -44,14 +44,60 @@
           (closed)="closeBites.emit()"
         />
 
-        <bt-menu
-          [menu]="menuData"
-          [stats]="stats()"
-          [dietaryVotes]="dietaryVotes()"
-          (dietaryVoteClick)="dietaryVoteClick.emit($event)"
-          (biteSignalClick)="biteSignalClick.emit($event)"
-          (createBiteClick)="createBiteClick.emit($event)"
-        />
+        <!--
+          The member's dietary filter (issue #2200). With one in force the
+          dishes that fit as served stay in their categories, and those that
+          can be made to fit follow apart, under their own heading.
+        -->
+        @if (dietaryLabels().length) {
+          <div class="dietary-filter" data-testid="menu-dietary-filter">
+            <bt-dietary-filter
+              [labels]="dietaryLabels()"
+              [settings]="dietarySettings()"
+              (enabledChange)="dietaryEnabledChange.emit($event)"
+              (sourceChange)="dietarySourceChange.emit($event)"
+            />
+          </div>
+        }
+
+        @let split = dietarySplit();
+        @if (split && !hasDishes(split.served) && hasDishes(menuData)) {
+          <p
+            class="dietary-empty text-secondary"
+            data-testid="menu-dietary-empty"
+          >
+            {{ 'dietary-filter-no-dish-fits' | transloco }}
+          </p>
+        } @else {
+          <bt-menu
+            [menu]="split ? split.served : menuData"
+            [stats]="stats()"
+            [dietaryVotes]="dietaryVotes()"
+            (dietaryVoteClick)="dietaryVoteClick.emit($event)"
+            (biteSignalClick)="biteSignalClick.emit($event)"
+            (createBiteClick)="createBiteClick.emit($event)"
+          />
+        }
+
+        @if (split && hasDishes(split.onRequest)) {
+          <section
+            class="dietary-on-request"
+            data-testid="menu-dietary-on-request"
+          >
+            <h2>{{ 'dietary-filter-on-request' | transloco }}</h2>
+            <p class="text-small text-secondary">
+              {{ 'dietary-filter-on-request-hint' | transloco }}
+            </p>
+            <bt-menu
+              [menu]="split.onRequest"
+              [stats]="stats()"
+              [dietaryVotes]="dietaryVotes()"
+              (dietaryVoteClick)="dietaryVoteClick.emit($event)"
+              (biteSignalClick)="biteSignalClick.emit($event)"
+              (createBiteClick)="createBiteClick.emit($event)"
+            />
+          </section>
+        }
       </div>
     } @else {
       <!-- No menu to show yet, so the page traces its own shape: the header

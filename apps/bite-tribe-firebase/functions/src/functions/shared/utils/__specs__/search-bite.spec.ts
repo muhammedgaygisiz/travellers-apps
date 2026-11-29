@@ -79,4 +79,35 @@ describe('toSearchBite', () => {
     expect(authored.userId).toBe('poster');
     expect(anonymised).not.toHaveProperty('userId');
   });
+
+  // GitHub issue #2200: the dietary filter judges a result by its restaurant,
+  // its dish and its creator's labels.
+  it('carries what the dietary filter reads, and nothing it does not have', () => {
+    const linked = toSearchBite({
+      id: 'bite-1',
+      data: () => ({
+        name: 'Pad Thai',
+        place: 'Thai Garden',
+        restaurantId: 'restaurant-1',
+        menuItemId: 'pad-thai',
+        variantId: 'pad-thai-tofu',
+        dietaryLabels: ['vegan', 7],
+      }),
+    } as never);
+    const plain = toSearchBite({
+      id: 'bite-2',
+      data: () => ({ name: 'Ramen', place: 'Ichiran', dietaryLabels: [] }),
+    } as never);
+
+    expect(linked).toMatchObject({
+      restaurantId: 'restaurant-1',
+      menuItemId: 'pad-thai',
+      variantId: 'pad-thai-tofu',
+      dietaryLabels: ['vegan'],
+    });
+    expect(plain).not.toHaveProperty('restaurantId');
+    expect(plain).not.toHaveProperty('menuItemId');
+    expect(plain).not.toHaveProperty('variantId');
+    expect(plain).not.toHaveProperty('dietaryLabels');
+  });
 });

@@ -69,6 +69,17 @@
         [selectedValue]="selectedCategory()"
         (valueChange)="categoryValueChange($event)"
       />
+
+      <!-- The member's dietary filter over Bites, never over people (#2200). -->
+      @if (selectedCategory() !== 'user') {
+      <bt-dietary-filter
+        data-testid="search-dietary-filter"
+        [labels]="dietaryLabels()"
+        [settings]="dietarySettings()"
+        (enabledChange)="dietaryEnabledChange.emit($event)"
+        (sourceChange)="dietarySourceChange.emit($event)"
+      />
+      }
     </div>
 
     @if (isMapView()) { @if (isLoading()) {

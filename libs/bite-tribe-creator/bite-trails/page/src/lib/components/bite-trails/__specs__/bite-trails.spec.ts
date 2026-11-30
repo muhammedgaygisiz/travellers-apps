@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { provideIonicAngular } from '@ionic/angular/standalone';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import type { BiteTrail } from 'model';
 import { BiteTrailsComponent } from '../bite-trails';
@@ -36,7 +36,15 @@ describe(BiteTrailsComponent.name, () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideIonicAngular()] })
+    TestBed.configureTestingModule({
+      providers: [
+        provideIonicAngular(),
+        {
+          provide: TranslocoService,
+          useValue: { translate: (key: string): string => key },
+        },
+      ],
+    })
       .overrideComponent(BiteTrailsComponent, {
         remove: { imports: [PageComponent, TranslocoPipe] },
         add: {
@@ -88,5 +96,62 @@ describe(BiteTrailsComponent.name, () => {
     render([]);
 
     expect(fixture.nativeElement.textContent).toContain('no-bite-trails-found');
+  });
+
+  describe('deleting a trail (issue #2373)', () => {
+    const alert = (): HTMLElement & { isOpen: boolean } =>
+      byTestId('bite-trail-delete-alert') as HTMLElement & { isOpen: boolean };
+
+    const dismissAlert = (role: string): void => {
+      alert().dispatchEvent(
+        new CustomEvent('didDismiss', { detail: { role } }),
+      );
+      fixture.detectChanges();
+    };
+
+    let deleted: string[];
+
+    beforeEach(() => {
+      deleted = [];
+      fixture.componentInstance.deleteBiteTrail.subscribe((id) =>
+        deleted.push(id),
+      );
+      render([trail({ id: 'trail-1' }), trail({ id: 'trail-2' })]);
+    });
+
+    it('offers Delete on every trail', () => {
+      expect(
+        fixture.nativeElement.querySelectorAll(
+          '[data-testid="bite-trail-delete"]',
+        ),
+      ).toHaveLength(2);
+    });
+
+    it('asks before deleting, and deletes the trail confirmed', () => {
+      expect(alert().isOpen).toBe(false);
+
+      fixture.nativeElement
+        .querySelectorAll('[data-testid="bite-trail-delete"]')[1]
+        .click();
+      fixture.detectChanges();
+
+      expect(alert().isOpen).toBe(true);
+      expect(deleted).toEqual([]);
+
+      dismissAlert('delete');
+
+      expect(deleted).toEqual(['trail-2']);
+      expect(alert().isOpen).toBe(false);
+    });
+
+    it('deletes nothing when the creator cancels', () => {
+      byTestId('bite-trail-delete')?.click();
+      fixture.detectChanges();
+
+      dismissAlert('cancel');
+
+      expect(deleted).toEqual([]);
+      expect(alert().isOpen).toBe(false);
+    });
   });
 });

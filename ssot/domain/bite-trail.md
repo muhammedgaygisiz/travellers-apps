@@ -95,6 +95,8 @@ Opened as detail and map
 Saved as Bucket List
 |
 Rated or counted as sold
+|
+Deleted by its owner or an Operator
 ```
 
 Current implementation notes:
@@ -105,6 +107,7 @@ Current implementation notes:
 - `soldCount` is derived by counting `/biteTrails/{biteTrailId}/sells`.
 - Saving a BiteTrail as Bucket List writes a sell record.
 - Ratings are stored under `/biteTrails/{biteTrailId}/ratings/{userId}`.
+- A trail is live from creation; there is no draft or unpublished state. Deleting one is final. The client deletes the document, and `deleteBiteTrailRemainsOnBiteTrailDelete` removes its `sells` and `ratings`, every object under `images/biteTrails/{biteTrailId}/`, and the `biteTrailId` of each bucket list saved from it, which keeps its own `biteIds` (issue [#2373]).
 
 ## Permissions
 
@@ -115,16 +118,17 @@ Current implementation notes:
   - Open BiteTrail detail and map.
   - Save BiteTrail as Bucket List.
   - Rate a BiteTrail once.
-  - Create a BiteTrail from its own Bites, in the Bite Creator app (`RD-UR-11`). No role is
-    required for now; a creator role is issue [#2328].
+  - Create a BiteTrail from its own Bites, in the Bite Creator app (`RD-UR-11`), and delete
+    one it owns. No role is required for now; a creator role is issue [#2328].
 - Admin
-  - Moderation and publishing control are future or operational capabilities, not clearly modeled today.
+  - Delete any BiteTrail; the rules admit an Operator, and the same trigger cleans up after it.
+  - Moderation and publishing control are otherwise future or operational capabilities, not clearly modeled today.
 
 ## Use Cases
 
 Supported today:
 
-- Create BiteTrail in the Bite Creator app ([UC - Create A BiteTrail](../use-cases/uc-create-a-bitetrail.md)).
+- Create and delete a BiteTrail in the Bite Creator app ([UC - Create A BiteTrail](../use-cases/uc-create-a-bitetrail.md)).
 - View BiteTrails in Marketplace.
 - Open BiteTrail detail.
 - Open BiteTrail map.
@@ -134,7 +138,7 @@ Supported today:
 
 Related future or expanding use cases:
 
-- Manage existing BiteTrails of a creator.
+- Edit an existing BiteTrail of a creator.
 - Select Bites from assigned users.
 - Show free BiteTrail content.
 - Monthly BiteTrail contest.
@@ -169,13 +173,15 @@ libs/bite-tribe/api/src/lib/bite-trail-api/bite-trail-api.service.ts
 libs/bite-tribe/bite-trail/data-access
 libs/bite-tribe/bite-trail/page
 libs/bite-tribe-common/bite-trail
+libs/bite-tribe-creator/bite-trails
 libs/bite-tribe-creator/create-bite-trail
 ```
 
 Cloud Functions:
 
 ```text
-No dedicated BiteTrail Cloud Function is currently modeled.
+apps/bite-tribe-firebase/functions/src/functions/bite-trails/set-bite-trail-image-path-on-upload.ts
+apps/bite-tribe-firebase/functions/src/functions/bite-trails/delete-bite-trail-remains-on-bite-trail-delete.ts
 ```
 
 Storage:
@@ -189,7 +195,7 @@ images/biteTrails/{biteTrailId}/{filename}
 - BiteTrail ownership works through owner fields, and a trail is owned by the account that created it. Team or assigned-user workflows do not exist: creating a trail curates the creator's own Bites only.
 - Paid purchase semantics are not complete; current sell records are lightweight.
 - Completion progress and badges are not complete.
-- BiteTrail management after creation is limited.
+- A published trail cannot be edited yet; it can only be deleted.
 - Ranking, curation quality, and duplicate handling are not formalized.
 
 ## Future Ideas
@@ -218,3 +224,4 @@ images/biteTrails/{biteTrailId}/{filename}
 [#2142]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2142
 [#2143]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2143
 [#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328
+[#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373

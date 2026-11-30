@@ -3925,6 +3925,42 @@ describe('bite trails', () => {
     );
   });
 
+  describe('deleting a trail (issue #2373)', () => {
+    it("refuses deleting another account's trail", async () => {
+      await assertFails(
+        deleteDoc(doc(asStranger(), 'biteTrails', 'consumer-trail')),
+      );
+    });
+
+    it('lets the owner delete its own trail', async () => {
+      await assertSucceeds(
+        deleteDoc(doc(asConsumer(), 'biteTrails', 'consumer-trail')),
+      );
+    });
+
+    it('lets an operator delete any trail', async () => {
+      await assertSucceeds(
+        deleteDoc(doc(asOperator(), 'biteTrails', 'consumer-trail')),
+      );
+    });
+
+    // What the trail leaves behind is the trigger's to remove: a client may
+    // not delete a purchase record, which is why
+    // `deleteBiteTrailRemainsOnBiteTrailDelete` exists.
+    it("refuses the owner deleting a trail's purchase records", async () => {
+      const sale = await addDoc(
+        collection(asStranger(), 'biteTrails', 'consumer-trail', 'sells'),
+        { userId: STRANGER, soldAt: new Date().toISOString() },
+      );
+
+      await assertFails(
+        deleteDoc(
+          doc(asConsumer(), 'biteTrails', 'consumer-trail', 'sells', sale.id),
+        ),
+      );
+    });
+  });
+
   it('lets a buyer record its own purchase and no one else’s', async () => {
     await assertSucceeds(
       addDoc(

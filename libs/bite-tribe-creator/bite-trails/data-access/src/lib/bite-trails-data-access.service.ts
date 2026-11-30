@@ -64,6 +64,17 @@ export class BiteTrailsDataAccessService {
     initialValue: false,
   });
 
+  /**
+   * Deletes the trail for good (issue #2373). Only the document: its sells,
+   * ratings, photo and the links of bucket lists saved from it are out of a
+   * client's reach, and `deleteBiteTrailRemainsOnBiteTrailDelete` removes them.
+   */
+  async deleteBiteTrail(biteTrailId: string): Promise<void> {
+    await FirebaseFirestore.deleteDocument({
+      reference: `${BITE_TRAIL_COLLECTION}/${biteTrailId}`,
+    });
+  }
+
   logout(): void {
     this.storeService.logout();
   }

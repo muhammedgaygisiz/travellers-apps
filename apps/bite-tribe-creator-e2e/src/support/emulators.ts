@@ -103,3 +103,37 @@ export const deleteDocument = async (
     headers: OWNER,
   });
 };
+
+/** Writes a document as given, bypassing the rules. */
+export const seedDocument = async (
+  page: Page,
+  path: string,
+  fields: Record<string, unknown>,
+): Promise<void> => {
+  const response = await page.request.patch(
+    `${FIRESTORE_EMULATOR_URL}/${path}`,
+    { headers: OWNER, data: { fields } },
+  );
+  expect(response.ok(), await response.text()).toBeTruthy();
+};
+
+/** The stored document's field names, or `undefined` when it does not exist. */
+export const readFieldNames = async (
+  page: Page,
+  path: string,
+): Promise<string[] | undefined> => {
+  const response = await page.request.get(`${FIRESTORE_EMULATOR_URL}/${path}`, {
+    headers: OWNER,
+  });
+
+  if (response.status() === 404) {
+    return undefined;
+  }
+  expect(response.ok(), await response.text()).toBeTruthy();
+
+  const { fields } = (await response.json()) as {
+    fields?: Record<string, unknown>;
+  };
+
+  return Object.keys(fields ?? {});
+};

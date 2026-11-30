@@ -4,6 +4,7 @@ import { NavController } from '@ionic/angular/standalone';
 import { BiteTrailsDataAccessService } from 'bite-tribe-creator/bite-trails-data-access';
 import { BiteTrailsService } from '../bite-trails.service';
 import { BiteTrailsContainer } from '../bite-trails-container';
+import { ToastService } from 'toast';
 
 jest.mock('bite-tribe-creator/bite-trails-data-access', () => ({
   BiteTrailsDataAccessService: class BiteTrailsDataAccessService {},
@@ -15,8 +16,10 @@ describe(BiteTrailsService.name, () => {
     biteTrailsValue: signal([]),
     isAuthenticated: signal(true),
     logout: jest.fn(),
+    deleteBiteTrail: jest.fn(),
   };
   const navController = { navigateForward: jest.fn() };
+  const toast = { present: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -24,6 +27,7 @@ describe(BiteTrailsService.name, () => {
       providers: [
         { provide: BiteTrailsDataAccessService, useValue: dataAccess },
         { provide: NavController, useValue: navController },
+        { provide: ToastService, useValue: toast },
       ],
     });
   });
@@ -52,5 +56,32 @@ describe(BiteTrailsService.name, () => {
     container.ionViewWillEnter();
 
     expect(dataAccess.biteTrails.reload).toHaveBeenCalled();
+  });
+
+  describe('deleting a trail (issue #2373)', () => {
+    it('deletes the trail, re-reads the list and says so', async () => {
+      dataAccess.deleteBiteTrail.mockResolvedValue(undefined);
+
+      await TestBed.inject(BiteTrailsService).deleteBiteTrail('trail-1');
+
+      expect(dataAccess.deleteBiteTrail).toHaveBeenCalledWith('trail-1');
+      expect(dataAccess.biteTrails.reload).toHaveBeenCalled();
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'bite-trail-deleted',
+        outcome: 'success',
+      });
+    });
+
+    it('says the delete failed and keeps the list as it is', async () => {
+      dataAccess.deleteBiteTrail.mockRejectedValue(new Error('denied'));
+
+      await TestBed.inject(BiteTrailsService).deleteBiteTrail('trail-1');
+
+      expect(dataAccess.biteTrails.reload).not.toHaveBeenCalled();
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'something-went-wrong-please-try-again',
+        outcome: 'failure',
+      });
+    });
   });
 });

@@ -79,7 +79,7 @@ Current implementation notes:
 - Bucket Lists are stored in `/bucketlists/{bucketlistId}`.
 - `biteIds` stores the saved Bites.
 - `triedOutBites` stores Bite completion with date and timestamp.
-- A Bucket List created from a BiteTrail stores `biteTrailId`.
+- A Bucket List created from a BiteTrail stores `biteTrailId`. When that trail is deleted, `deleteBiteTrailRemainsOnBiteTrailDelete` removes the field and leaves the list, its `biteIds` and its progress as they are; without the link the list no longer offers a rating. See GitHub issue [#2373].
 - `My Bucket Lists` orders lists alphabetically by name and offers no sort choice. Lists are looked up by name rather than browsed chronologically, so the page carries a client-side name filter instead. See GitHub issue [#1329].
 - Creating a Bucket List from a BiteTrail writes to `/biteTrails/{biteTrailId}/sells`.
 
@@ -182,3 +182,4 @@ No dedicated Bucket List Cloud Function is currently modeled.
 [#1231]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1231
 [#1329]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1329
 [#2018]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2018
+[#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373

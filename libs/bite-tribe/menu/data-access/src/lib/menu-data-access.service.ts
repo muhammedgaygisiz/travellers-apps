@@ -1,10 +1,25 @@
-import { computed, inject, Injectable, Signal } from '@angular/core';
-import { BiteTribeStoreService } from 'bite-tribe/store';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  Signal,
+  untracked,
+} from '@angular/core';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { dietaryVoteScopeKey, menuDietaryLabelsOf, withMenuIds } from 'model';
+import {
+  dietaryVoteScopeKey,
+  menuDietaryLabelsOf,
+  splitMenuByDiet,
+  statementDietaryLabelsOf,
+  withMenuIds,
+} from 'model';
 import type {
   Bite,
+  DietaryFilterSource,
   DietaryLabelTallies,
+  MenuDietarySplit,
   DietaryOwnVotes,
   LinkBiteToMenuItemRequest,
   LinkBiteToMenuItemResult,
@@ -26,6 +41,7 @@ import { createEntityId } from 'utils';
 export class MenuDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
   private readonly api = inject(BiteTribeApiService);
+  private readonly dietaryFilter = inject(DietaryFilterService);
 
   bite = toSignal(this.storeService.bite$);
   restaurant = toSignal(this.storeService.restaurant$);
@@ -54,6 +70,53 @@ export class MenuDataAccessService {
 
     return stored ? withMenuIds(stored, createEntityId) : stored;
   });
+
+  /** The labels among the member's dietary choices (GitHub issue #2200). */
+  dietaryLabels = this.dietaryFilter.labels;
+  dietarySettings = this.dietaryFilter.settings;
+
+  /**
+   * The menu as the member's dietary filter shows it (GitHub issue #2200):
+   * the dishes that fit as served, and apart from them those that can be
+   * made to fit. Nothing without a filter in force, and the menu is shown
+   * whole. A filter that reaches reports reads the restaurant's Bites once,
+   * for the labels they carry on each dish.
+   */
+  dietarySplit: Signal<MenuDietarySplit | undefined> = computed(() => {
+    const filter = this.dietaryFilter.active();
+    const menu = this.menu();
+
+    if (!filter || !menu) {
+      return undefined;
+    }
+
+    const restaurant = this.restaurant();
+
+    return splitMenuByDiet(
+      menu,
+      filter,
+      statementDietaryLabelsOf(restaurant?.dietaryStatements),
+      this.dietaryFilter.dishReports(restaurant?.id),
+    );
+  });
+
+  constructor() {
+    effect(() => {
+      const restaurantId = this.restaurant()?.id;
+
+      if (restaurantId && this.dietaryFilter.active()?.source === 'reported') {
+        untracked(() => this.dietaryFilter.ensureDishReports(restaurantId));
+      }
+    });
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dietaryFilter.setEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dietaryFilter.setSource(source);
+  }
 
   /** True while the route's menu has neither arrived nor been given up on. */
   isMenuLoading = toSignal(this.storeService.isMenuLoading$, {

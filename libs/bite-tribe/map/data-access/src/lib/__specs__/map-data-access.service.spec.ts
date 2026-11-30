@@ -1,6 +1,7 @@
 import { of } from 'rxjs';
 import { MapDataAccessService } from '../map-data-access.service';
-import { BiteTribeStoreService } from 'bite-tribe/store';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
+import { signal, type Signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import type { LikeClick } from 'model';
@@ -33,6 +34,14 @@ class Mock {
   reloadGPSPosition = (): null => null;
 }
 
+const dietaryFilter = {
+  labels: signal([]),
+  settings: signal({ enabled: true, source: 'reported' }),
+  filtered: <T>(source: Signal<T>): Signal<T> => source,
+  setEnabled: jest.fn(),
+  setSource: jest.fn(),
+};
+
 describe(MapDataAccessService.name, () => {
   let biteTribeStoreService: BiteTribeStoreService;
 
@@ -46,6 +55,7 @@ describe(MapDataAccessService.name, () => {
         MapDataAccessService,
         provideMockStore(),
         { provide: BiteTribeStoreService, useClass: Mock },
+        { provide: DietaryFilterService, useValue: dietaryFilter },
       ],
     }).compileComponents();
     biteTribeStoreService = TestBed.inject(BiteTribeStoreService);
@@ -145,4 +155,16 @@ describe(MapDataAccessService.name, () => {
       },
     ));
   });
+
+  // GitHub issue #2200: the home map's Bites are under the dietary filter.
+  it('hands the dietary switch and reach to the filter', inject(
+    [MapDataAccessService],
+    (service: MapDataAccessService) => {
+      service.setDietaryFilterEnabled(false);
+      service.setDietaryFilterSource('declared');
+
+      expect(dietaryFilter.setEnabled).toHaveBeenCalledWith(false);
+      expect(dietaryFilter.setSource).toHaveBeenCalledWith('declared');
+    },
+  ));
 });

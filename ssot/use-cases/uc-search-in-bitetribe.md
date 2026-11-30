@@ -35,6 +35,7 @@ categorised and paged, and the two views they can be read in.
 - User can search Bites by country. Country is picked from a searchable list of every ISO 3166-1 alpha-2 country instead of typed, so the category swaps the free-text searchbar for a picker. Names are localized through `Intl.DisplayNames`, never through Transloco. The query is an exact match on the Bite's persisted `countryCode`.
 - The result list pages in through infinite scroll, the same window the home feed and profile use. A country returns every one of its Bites in a single response, so rendering the whole set at once would request every result image at once. The map view still plots the complete result set.
 - Bites and Country results can switch between list and map views.
+- A member with a label among their dietary choices sees Bites and Country results filtered by them, with the same chip as the feed; Users results are never filtered. Each Bite result carries its restaurant, its dish and variant and its creator's labels for that ([#2200]). The rule of what fits is [UC - Find Dishes That Fit A Dietary Choice](uc-find-dishes-that-fit-a-dietary-choice.md)'s.
 - The map view runs the page full width, so on desktop the map is not held to the 720px reading column the result list uses. The controls above it keep that column.
 - Bite markers carry their rating, the same marker the Bite gets on every other map. An unrated Bite keeps the plain pin.
 - `searchUsers` and `searchBites` have a second caller. The admin app's Bite lookup calls `searchBites` directly, and its account search deliberately does **not** call `searchUsers` — it filters the admin-only `listUsersWithRoles` instead, so an operator sees private profiles without the consumer-facing public-flag filter being relaxed for anyone. Neither the ranking nor the matching of these callables may be changed for an operator's benefit; see [UC - Operate BiteTribe In The Admin App](uc-operate-bitetribe-in-the-admin-app.md) (issue [#1476]).
@@ -75,6 +76,7 @@ location permission that decides which Bites are loaded in the first place belon
 - Issue [#1476] reuses `searchBites` for the admin app's operator lookup without changing it.
 - Issue [#1882] lowers the minimum to two characters and folds kana and width.
 - Issue [#2026] folds the Restaurant and City categories into Bites search.
+- Issue [#2200] filters Bites and Country results by the member's dietary choices. Part of epic [#2193].
 
 ## Related Domains
 
@@ -104,3 +106,5 @@ location permission that decides which Bites are loaded in the first place belon
 [#1476]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1476
 [#1882]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1882
 [#2026]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2026
+[#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
+[#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193

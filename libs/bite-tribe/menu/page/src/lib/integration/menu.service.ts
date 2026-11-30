@@ -4,6 +4,7 @@ import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
 import { DietaryVotePromptService } from 'bite-tribe/dietary-vote';
 import type {
   Bite,
+  DietaryFilterSource,
   DietaryLabelTallies,
   DietaryOwnVotes,
   Menu,
@@ -30,6 +31,9 @@ export class MenuService {
   menu = this.dataAccess.menu;
   isMenuLoading = this.dataAccess.isMenuLoading;
   isMenuUnavailable = this.dataAccess.isMenuUnavailable;
+  dietaryLabels = this.dataAccess.dietaryLabels;
+  dietarySettings = this.dataAccess.dietarySettings;
+  dietarySplit = this.dataAccess.dietarySplit;
 
   private readonly itemStats = signal<Record<string, MenuItemStats>>({});
   private readonly dishBites = signal<Bite[]>([]);
@@ -130,6 +134,14 @@ export class MenuService {
     if (result?.status === 'saved') {
       await this.loadOwnDietaryVotes();
     }
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dataAccess.setDietaryFilterEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dataAccess.setDietaryFilterSource(source);
   }
 
   /** Opens what people said about one dish. */

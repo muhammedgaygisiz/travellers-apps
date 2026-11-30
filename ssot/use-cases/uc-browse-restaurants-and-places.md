@@ -90,6 +90,10 @@ screen before the state backing them existed.
   line (issue [#2194]): its dietary statements, such as "Fully halal", its
   cross-contamination note, and "Declared by the restaurant". A restaurant
   that has said neither shows nothing.
+- A member with a label among their dietary choices sees, under it, how many
+  of the menu's dishes fit them, how many the restaurant declares and how
+  many only Bites report, and how many can be made to fit, with the filter's
+  chip (issue [#2200]). A restaurant without a menu shows none of it.
 - A facility the restaurant has stated shows as one line with an icon, under
   the opening hours (issue [#1830]): "Gender-neutral restroom" for yes, "No
   gender-neutral restroom" for no. A restaurant that has not said shows
@@ -159,6 +163,7 @@ a source [Implementation - Store Declarations](../implementation/store-declarati
 - Issue [#1830] added the facility line to the restaurant page. Part of epic [#1823].
 - Issue [#2131] added the category line under the restaurant's name. Part of epic [#2123].
 - Issue [#2194] added the restaurant's dietary statements under it. Part of epic [#2193].
+- Issue [#2200] added the count of dishes that fit the member's dietary choices. Part of epic [#2193].
 - Issue [#2320] opened the restaurant page without a Bite. Part of [#2123].
 - Issue [#2132] added following a restaurant, without notifications, which are
   [#2318]. Part of [#2123].
@@ -198,3 +203,4 @@ a source [Implementation - Store Declarations](../implementation/store-declarati
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
 [#2318]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2318
 [#2320]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2320
+[#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200

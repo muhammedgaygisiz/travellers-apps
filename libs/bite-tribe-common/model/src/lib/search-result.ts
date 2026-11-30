@@ -1,5 +1,6 @@
 import type { PublicUser } from './public-user';
 import type { Geopoint } from './geopoint';
+import type { DietaryLabel } from './dietary-label';
 
 /**
  * Three categories since GitHub issue #2026: Bites search reads a Bite's name,
@@ -21,6 +22,15 @@ export interface SearchBite {
   rating?: number;
   /** The author, absent on an anonymised Bite (GitHub issue #1609). */
   userId?: string;
+  /**
+   * What the dietary filter reads (GitHub issue #2200): the restaurant, the
+   * dish the Bite is linked to and its variant, and the creator's labels.
+   * Read the labels through `dietaryLabelsOf`.
+   */
+  restaurantId?: string;
+  menuItemId?: string;
+  variantId?: string;
+  dietaryLabels?: DietaryLabel[];
 }
 
 export type SearchResult =

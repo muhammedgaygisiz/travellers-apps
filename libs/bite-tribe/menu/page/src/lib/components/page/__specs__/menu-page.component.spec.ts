@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Pipe, PipeTransform } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import {
   AlertController,
   provideIonicAngular,
@@ -7,7 +8,7 @@ import {
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addNecessaryIcons } from 'utils';
 import { of, throwError } from 'rxjs';
-import type { Bite, Menu, Restaurant } from 'model';
+import type { Bite, Menu, MenuItem, Restaurant } from 'model';
 import { MenuPage } from '../menu-page.component';
 import { MenuComponent } from '../../menu/menu.component';
 
@@ -437,6 +438,78 @@ describe(MenuPage.name, () => {
       fixture.detectChanges();
 
       expect(notice()).toBeNull();
+    });
+  });
+
+  // GitHub issue #2200.
+  describe('given a dietary filter', () => {
+    const dish = (id: string): MenuItem => ({
+      id,
+      name: id,
+      description: '',
+      price: 9,
+    });
+    const menuOf = (...ids: string[]): Menu =>
+      ({
+        id: 'menu-1',
+        categories: [{ id: 'c1', title: 'Mains', items: ids.map(dish) }],
+      }) as Menu;
+    const menuIds = (): string[][] =>
+      fixture.debugElement
+        .queryAll(By.directive(MenuComponent))
+        .map((node) =>
+          (node.componentInstance as MenuComponent)
+            .visibleCategories()
+            .flatMap((category) => category.items.map((item) => item.id)),
+        );
+
+    beforeEach(() => {
+      componentRef.setInput('menu', menuOf('salad', 'pasta', 'steak'));
+    });
+
+    it('shows the whole menu and no chip without dietary choices', () => {
+      fixture.detectChanges();
+
+      expect(query('[data-testid="menu-dietary-filter"]')).toBeNull();
+      expect(menuIds()).toEqual([['salad', 'pasta', 'steak']]);
+    });
+
+    it('shows what fits as served, and apart from it what can be made to fit', () => {
+      componentRef.setInput('dietaryLabels', ['vegan']);
+      componentRef.setInput('dietarySplit', {
+        served: menuOf('salad'),
+        onRequest: menuOf('pasta'),
+      });
+      fixture.detectChanges();
+
+      expect(query('[data-testid="menu-dietary-filter"]')).not.toBeNull();
+      expect(query('[data-testid="menu-dietary-on-request"]')).not.toBeNull();
+      expect(menuIds()).toEqual([['salad'], ['pasta']]);
+    });
+
+    it('says so when no dish fits as served', () => {
+      componentRef.setInput('dietaryLabels', ['vegan']);
+      componentRef.setInput('dietarySplit', {
+        served: menuOf(),
+        onRequest: menuOf(),
+      });
+      fixture.detectChanges();
+
+      expect(query('[data-testid="menu-dietary-empty"]')).not.toBeNull();
+      expect(query('[data-testid="menu-dietary-on-request"]')).toBeNull();
+      expect(menuIds()).toEqual([]);
+    });
+
+    it('keeps the chip but the whole menu once the filter is off', () => {
+      componentRef.setInput('dietaryLabels', ['vegan']);
+      componentRef.setInput('dietarySettings', {
+        enabled: false,
+        source: 'reported',
+      });
+      fixture.detectChanges();
+
+      expect(query('[data-testid="menu-dietary-filter"]')).not.toBeNull();
+      expect(menuIds()).toEqual([['salad', 'pasta', 'steak']]);
     });
   });
 });

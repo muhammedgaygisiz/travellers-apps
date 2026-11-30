@@ -24,7 +24,15 @@ import {
   IonSpinner,
   IonText,
 } from '@ionic/angular/standalone';
-import type { Bite, FollowSuggestion, LikeClick } from 'model';
+import {
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  type Bite,
+  type DietaryFilterSettings,
+  type DietaryFilterSource,
+  type DietaryLabel,
+  type FollowSuggestion,
+  type LikeClick,
+} from 'model';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import { RefresherCustomEvent } from '@ionic/angular';
 import { getSimilarityScore, normalize } from 'utils';
@@ -96,6 +104,11 @@ export class BiteTribeHomeComponent {
   distance = input<number>();
   maxPriceFilter = input<number>(0);
   preferedCurrency = input('EUR');
+  /** The dietary filter's choices and settings, on the home feed (#2200). */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
   isReloading = input(false, { transform: booleanAttribute });
   hasErrorLoadingGpsPosition = input(false);
   hasErrorLoadingBites = input(false, { transform: booleanAttribute });
@@ -143,6 +156,8 @@ export class BiteTribeHomeComponent {
   }>();
   readonly sortingChange = output<string>();
   readonly filterCleared = output<void>();
+  readonly dietaryEnabledChange = output<boolean>();
+  readonly dietarySourceChange = output<DietaryFilterSource>();
   readonly refresh = output<void>();
   readonly closeGpsError = output<void>();
   readonly enableLocation = output<void>();

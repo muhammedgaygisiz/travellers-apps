@@ -234,6 +234,58 @@
           </div>
         }
 
+        <!--
+          How many dishes fit the member's dietary choices, and whose claim
+          says so (issue #2200). Only for a restaurant with a menu: without
+          one there is no dish to count.
+        -->
+        @if (dietaryLabels().length && hasMenu()) {
+          <div class="dietary-summary" data-testid="restaurant-dietary-summary">
+            <bt-dietary-filter
+              [labels]="dietaryLabels()"
+              [settings]="dietarySettings()"
+              (enabledChange)="dietaryEnabledChange.emit($event)"
+              (sourceChange)="dietarySourceChange.emit($event)"
+            />
+            @if (dietarySummary(); as summary) {
+              <p
+                class="dietary-summary-fits"
+                data-testid="restaurant-dietary-summary-fits"
+              >
+                {{
+                  'dietary-summary-fits' | transloco: { count: summary.fits }
+                }}
+              </p>
+              @if (summary.fits) {
+                <p
+                  class="dietary-summary-sources text-small text-secondary"
+                  data-testid="restaurant-dietary-summary-sources"
+                >
+                  {{
+                    'dietary-summary-sources'
+                      | transloco
+                        : {
+                            declared: summary.declared,
+                            reported: summary.reported,
+                          }
+                  }}
+                </p>
+              }
+              @if (summary.onRequest) {
+                <p
+                  class="dietary-summary-on-request text-small text-secondary"
+                  data-testid="restaurant-dietary-summary-on-request"
+                >
+                  {{
+                    'dietary-summary-on-request'
+                      | transloco: { count: summary.onRequest }
+                  }}
+                </p>
+              }
+            }
+          </div>
+        }
+
         <div
           class="rating-container ion-display-flex ion-align-items-center ion-margin-bottom"
         >

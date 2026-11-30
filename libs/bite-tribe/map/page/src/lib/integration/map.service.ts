@@ -2,7 +2,7 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { MapDataAccessService } from 'bite-tribe/map-data-access';
 import { AlertController, NavController } from '@ionic/angular/standalone';
 import { TranslocoService } from '@jsverse/transloco';
-import type { Bite, Geopoint, LikeClick } from 'model';
+import type { Bite, DietaryFilterSource, Geopoint, LikeClick } from 'model';
 import { BiteTrailDataAccessService } from 'bite-tribe/bite-trail-data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -18,6 +18,8 @@ export class MapService {
   bitesByBiteTrail = this.biteTrailDataAccess.bitesWithDistance;
   myBites = this.dataAccess.myBites;
   isAuthenticated = this.dataAccess.isAuthenticated;
+  dietaryLabels = this.dataAccess.dietaryLabels;
+  dietarySettings = this.dataAccess.dietarySettings;
 
   selectedBucketlist = this.dataAccess.selectedBucketlist;
 
@@ -27,6 +29,14 @@ export class MapService {
 
   logout(): void {
     this.dataAccess.logout();
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dataAccess.setDietaryFilterEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dataAccess.setDietaryFilterSource(source);
   }
 
   /**

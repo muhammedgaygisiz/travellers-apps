@@ -25,7 +25,16 @@ import { SearchbarInputEventDetail } from '@ionic/core';
 import { ChipRadioGroupComponent, type ChipRadioOption } from 'common/ui/chip';
 import { CountrySelectorComponent } from 'country-selector';
 import { getLocalizedCountryName } from 'utils';
-import type { Geopoint, SearchCategory, SearchResult } from 'model';
+import {
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  type DietaryFilterSettings,
+  type DietaryFilterSource,
+  type DietaryLabel,
+  type Geopoint,
+  type SearchCategory,
+  type SearchResult,
+} from 'model';
+import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { MapComponent, MapSelectionComponent } from 'bite-tribe-common/map';
 import { SearchListComponent } from '../search-list/search-list.component';
 
@@ -43,6 +52,7 @@ interface SearchCategoryOption {
   styleUrl: 'search.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DietaryFilterComponent,
     PageComponent,
     IonContent,
     IonIcon,
@@ -73,11 +83,18 @@ export class SearchPage {
   selectedCountryCode = input<string>('');
   isLoading = input(false);
   hasSearched = input(false);
+  /** The member's dietary filter over Bite results (issue #2200). */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
 
   searchTextChange = output<string>();
   categoryChange = output<SearchCategory>();
   countryChange = output<string>();
   resultClick = output<SearchResult>();
+  dietaryEnabledChange = output<boolean>();
+  dietarySourceChange = output<DietaryFilterSource>();
 
   readonly viewMode = signal<'list' | 'map'>('list');
   readonly canShowMap = computed(() => this.selectedCategory() !== 'user');

@@ -21,6 +21,16 @@
         (clickOnMarker)="onGeopointSelection($event)"
         (touchstart)="keepTouchOnMap($event)"
       />
+      @if (dietaryLabels().length) {
+        <div class="dietary-filter" data-testid="map-dietary-filter">
+          <bt-dietary-filter
+            [labels]="dietaryLabels()"
+            [settings]="dietarySettings()"
+            (enabledChange)="dietaryEnabledChange.emit($event)"
+            (sourceChange)="dietarySourceChange.emit($event)"
+          />
+        </div>
+      }
       @if (showMyPositionButton()) {
         <ion-fab
           class="my-position-fab"

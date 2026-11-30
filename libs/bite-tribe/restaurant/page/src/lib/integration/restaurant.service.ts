@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
 import { RestaurantDataAccessService } from 'bite-tribe/restaurant-data-access';
-import { Bite, LikeClick, Restaurant } from 'model';
+import { Bite, DietaryFilterSource, LikeClick, Restaurant } from 'model';
 import { NavController } from '@ionic/angular/standalone';
 import { PATH } from 'utils';
 import { ToastService } from 'toast';
@@ -24,6 +24,17 @@ export class RestaurantService {
   restaurantNotFound = this.dataAccess.restaurantNotFound;
   following = this.dataAccess.following;
   followPending = this.dataAccess.followPending;
+  dietaryLabels = this.dataAccess.dietaryLabels;
+  dietarySettings = this.dataAccess.dietarySettings;
+  dietarySummary = this.dataAccess.dietarySummary;
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dataAccess.setDietaryFilterEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dataAccess.setDietaryFilterSource(source);
+  }
 
   /**
    * Follows or unfollows the restaurant (GitHub issue #2132). The button

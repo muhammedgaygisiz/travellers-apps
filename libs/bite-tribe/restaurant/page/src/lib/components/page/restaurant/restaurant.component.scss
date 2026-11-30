@@ -126,3 +126,16 @@
     }
   }
 }
+
+// The dishes that fit the member's dietary choices (issue #2200).
+.dietary-summary {
+  margin-bottom: 0.75rem;
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+
+  .dietary-summary-fits {
+    font-weight: 600;
+  }
+}

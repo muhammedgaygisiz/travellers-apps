@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { NavController } from '@ionic/angular/standalone';
 import { SearchDataAccessService } from 'bite-tribe/search-data-access';
-import type { SearchCategory, SearchResult } from 'model';
+import type { DietaryFilterSource, SearchCategory, SearchResult } from 'model';
 import { PATH } from 'utils';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 
@@ -17,6 +17,8 @@ export class SearchService {
   readonly visibleResults = this.dataAccessService.visibleResults;
   readonly selectedCategory = this.dataAccessService.searchCategory;
   readonly selectedCountryCode = this.dataAccessService.searchCountryCode;
+  readonly dietaryLabels = this.dataAccessService.dietaryLabels;
+  readonly dietarySettings = this.dataAccessService.dietarySettings;
   /**
    * Country search has no minimum term to clear: picking a country is the
    * whole query, so the moment a code is set the empty state is meaningful.
@@ -56,6 +58,14 @@ export class SearchService {
     if (!wasSearching && this.hasSearched()) {
       this.analytics.logEvent(AnalyticsEvent.SearchPerformed);
     }
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dataAccessService.setDietaryFilterEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dataAccessService.setDietaryFilterSource(source);
   }
 
   resultClicked(result: SearchResult): void {

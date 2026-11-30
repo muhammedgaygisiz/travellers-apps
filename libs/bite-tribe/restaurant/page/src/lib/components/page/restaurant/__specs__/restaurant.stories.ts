@@ -246,6 +246,27 @@ export const WithDietaryStatements: Story = {
   },
 };
 
+/**
+ * A member with dietary choices (GitHub issue #2200): how many dishes fit,
+ * whose claim says so, and how many can be made to fit.
+ */
+export const WithDietarySummary: Story = {
+  args: {
+    ...Registered.args,
+    dietaryLabels: ['vegan', 'gluten-free'],
+    dietarySummary: { fits: 4, declared: 3, reported: 1, onRequest: 2 },
+  },
+};
+
+/** The same member with the filter switched off: the chip says so. */
+export const WithDietaryFilterOff: Story = {
+  args: {
+    ...Registered.args,
+    dietaryLabels: ['vegan'],
+    dietarySettings: { enabled: false, source: 'reported' },
+  },
+};
+
 /** A guest who does not follow the restaurant yet (GitHub issue #2132). */
 export const NotFollowed: Story = {
   args: {

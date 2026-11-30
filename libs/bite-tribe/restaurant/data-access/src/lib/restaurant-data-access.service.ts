@@ -1,15 +1,22 @@
 import {
   computed,
+  effect,
   inject,
   Injectable,
   linkedSignal,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService } from 'bite-tribe/api';
-import { BiteTribeStoreService } from 'bite-tribe/store';
-import { LikeClick } from 'model';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
+import {
+  menuDietarySummaryOf,
+  type DietaryFilterSource,
+  type LikeClick,
+  type MenuDietarySummary,
+} from 'model';
 
 /** Who follows what: the one pair a follow read or write is about. */
 interface FollowKey {
@@ -32,6 +39,7 @@ interface FollowKey {
 export class RestaurantDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
   private readonly api = inject(BiteTribeApiService);
+  private readonly dietaryFilter = inject(DietaryFilterService);
 
   bite = toSignal(this.storeService.bite$);
   biteIdFromUrl = this.storeService.biteIdFromUrl;
@@ -41,6 +49,71 @@ export class RestaurantDataAccessService {
   restaurantNotFound = toSignal(this.storeService.restaurantNotFound$, {
     initialValue: false,
   });
+
+  /** The labels among the member's dietary choices (GitHub issue #2200). */
+  dietaryLabels = this.dietaryFilter.labels;
+  dietarySettings = this.dietaryFilter.settings;
+
+  /**
+   * How many of the restaurant's dishes fit the member's dietary filter, and
+   * by whose claim (GitHub issue #2200). Nothing without a filter in force,
+   * for a place that is not a stored restaurant, or until its menu is read -
+   * and nothing for a restaurant without a menu, which has no dish to count.
+   */
+  dietarySummary = computed((): MenuDietarySummary | undefined => {
+    const filter = this.dietaryFilter.active();
+    const restaurantId = this.storedRestaurantId();
+
+    if (!filter || !restaurantId) {
+      return undefined;
+    }
+
+    const evidence = this.dietaryFilter.restaurants()[restaurantId];
+
+    return evidence?.menu
+      ? menuDietarySummaryOf(
+          evidence.menu,
+          filter,
+          evidence.statementLabels,
+          this.dietaryFilter.dishReports(restaurantId),
+        )
+      : undefined;
+  });
+
+  private readonly storedRestaurantId = computed(() => {
+    const restaurant = this.restaurant();
+
+    return restaurant?.id && !restaurant.unsaved && restaurant.menuId
+      ? restaurant.id
+      : undefined;
+  });
+
+  constructor() {
+    effect(() => {
+      const filter = this.dietaryFilter.active();
+      const restaurantId = this.storedRestaurantId();
+
+      if (!filter || !restaurantId) {
+        return;
+      }
+
+      untracked(() => {
+        this.dietaryFilter.ensureRestaurants([restaurantId]);
+
+        if (filter.source === 'reported') {
+          this.dietaryFilter.ensureDishReports(restaurantId);
+        }
+      });
+    });
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dietaryFilter.setEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dietaryFilter.setSource(source);
+  }
 
   /**
    * The follow this page is about, or nothing: signed out, or a place that is

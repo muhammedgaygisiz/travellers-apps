@@ -1,4 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { activeDietaryFilterOf, dietaryFilterSettingsOf } from 'model';
+import { dietaryChoices } from '../app/selectors';
 import { FilteringAndSortingSlice } from './filtering-and-sorting-slice.model';
 import { key } from './key';
 
@@ -53,3 +55,18 @@ export const restaurantBitesSorting = createSelector(slice, (slice) => {
 export const weeklyBitesSorting = createSelector(slice, (slice) => {
   return slice?.sorting?.weeklyBites || 'createdAt';
 });
+
+/** The dietary filter's switch and reach, the default until the member sets them. */
+export const dietaryFilterSettings = createSelector(slice, (slice) =>
+  dietaryFilterSettingsOf(slice?.dietary),
+);
+
+/**
+ * The dietary filter in force, or nothing: no label among the member's
+ * choices, or the filter switched off (issue #2200).
+ */
+export const activeDietaryFilter = createSelector(
+  dietaryChoices,
+  dietaryFilterSettings,
+  (choices, settings) => activeDietaryFilterOf(choices, settings),
+);

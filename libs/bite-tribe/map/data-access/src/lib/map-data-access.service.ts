@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { BiteTribeStoreService } from 'bite-tribe/store';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { toSignal } from '@angular/core/rxjs-interop';
-import type { Bite, LikeClick } from 'model';
+import type { Bite, DietaryFilterSource, LikeClick } from 'model';
 import {
   getLocationPermissionState,
   openLocationSettings,
@@ -16,7 +16,14 @@ import {
 export class MapDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
 
-  bites = toSignal(this.storeService.bites$, { initialValue: [] as Bite[] });
+  private readonly dietaryFilter = inject(DietaryFilterService);
+
+  /** The home map's Bites, under the member's dietary filter (issue #2200). */
+  bites = this.dietaryFilter.filtered(
+    toSignal(this.storeService.bites$, { initialValue: [] as Bite[] }),
+  );
+  dietaryLabels = this.dietaryFilter.labels;
+  dietarySettings = this.dietaryFilter.settings;
   bitesBySelectedBucketlist = toSignal(
     this.storeService.bitesBySelectedBucketlist$,
     {
@@ -37,6 +44,14 @@ export class MapDataAccessService {
 
   logout(): void {
     this.storeService.logout();
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dietaryFilter.setEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dietaryFilter.setSource(source);
   }
 
   reloadGPSPosition(): void {

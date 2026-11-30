@@ -1,12 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { MenuDataAccessService } from '../menu-data-access.service';
-import { BiteTribeStoreService } from 'bite-tribe/store';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
+import { signal } from '@angular/core';
+import type { ActiveDietaryFilter, DietaryLabel } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { Menu } from 'model';
 import { Observable, of } from 'rxjs';
 
 jest.mock('@capacitor-firebase/firestore');
 jest.mock('@capacitor-firebase/analytics');
+
+const dietaryFilter = {
+  labels: signal<DietaryLabel[]>([]),
+  settings: signal({ enabled: true, source: 'reported' }),
+  active: signal<ActiveDietaryFilter | undefined>(undefined),
+  dishReports: jest.fn((): Record<string, DietaryLabel[]> => ({})),
+  ensureDishReports: jest.fn(),
+  setEnabled: jest.fn(),
+  setSource: jest.fn(),
+};
 
 describe(MenuDataAccessService.name, () => {
   let service: MenuDataAccessService;
@@ -39,6 +51,9 @@ describe(MenuDataAccessService.name, () => {
   };
 
   beforeEach(() => {
+    dietaryFilter.active.set(undefined);
+    dietaryFilter.dishReports.mockReturnValue({});
+    dietaryFilter.ensureDishReports.mockClear();
     apiMock = {
       saveMenu: jest.fn().mockResolvedValue(undefined),
       saveMenuDietaryLabels: jest
@@ -80,6 +95,7 @@ describe(MenuDataAccessService.name, () => {
         MenuDataAccessService,
         { provide: BiteTribeApiService, useValue: apiMock },
         { provide: BiteTribeStoreService, useValue: storeMock },
+        { provide: DietaryFilterService, useValue: dietaryFilter },
       ],
     });
 
@@ -109,6 +125,7 @@ describe(MenuDataAccessService.name, () => {
             provide: BiteTribeStoreService,
             useValue: { ...storeMock, menu$: of(menu) },
           },
+          { provide: DietaryFilterService, useValue: dietaryFilter },
         ],
       });
 
@@ -380,6 +397,103 @@ describe(MenuDataAccessService.name, () => {
       await service.voteDietaryLabel(request);
 
       expect(apiMock.voteDietaryLabel).toHaveBeenCalledWith(request);
+    });
+  });
+
+  // GitHub issue #2200.
+  describe('dietarySplit', () => {
+    const menu: Menu = {
+      id: 'menu-1',
+      categories: [
+        {
+          id: 'c1',
+          title: 'Mains',
+          items: [
+            {
+              id: 'salad',
+              name: 'Salad',
+              description: '',
+              price: 8,
+              dietaryLabels: ['vegan'],
+            },
+            {
+              id: 'pasta',
+              name: 'Pasta',
+              description: '',
+              price: 11,
+              dietaryOptions: ['vegan'],
+            },
+            { id: 'burger', name: 'Burger', description: '', price: 12 },
+          ],
+        },
+      ],
+    };
+
+    const serviceOver = (): MenuDataAccessService => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          MenuDataAccessService,
+          { provide: BiteTribeApiService, useValue: apiMock },
+          {
+            provide: BiteTribeStoreService,
+            useValue: {
+              ...storeMock,
+              menu$: of(menu),
+              restaurant$: of({ id: 'restaurant-1', dietaryStatements: [] }),
+            },
+          },
+          { provide: DietaryFilterService, useValue: dietaryFilter },
+        ],
+      });
+
+      return TestBed.inject(MenuDataAccessService);
+    };
+
+    const idsOf = (part: Menu | undefined): string[] =>
+      (part?.categories ?? []).flatMap((category) =>
+        category.items.map((item) => item.id),
+      );
+
+    it('is nothing without a filter in force, and reads no Bites', () => {
+      const split = serviceOver();
+
+      TestBed.tick();
+
+      expect(split.dietarySplit()).toBeUndefined();
+      expect(dietaryFilter.ensureDishReports).not.toHaveBeenCalled();
+    });
+
+    it('splits what fits as served from what can be made to fit', () => {
+      dietaryFilter.active.set({ labels: ['vegan'], source: 'declared' });
+      const split = serviceOver();
+
+      TestBed.tick();
+
+      expect(idsOf(split.dietarySplit()?.served)).toEqual(['salad']);
+      expect(idsOf(split.dietarySplit()?.onRequest)).toEqual(['pasta']);
+      expect(dietaryFilter.ensureDishReports).not.toHaveBeenCalled();
+    });
+
+    it("adds the dishes the restaurant's Bites report, once it reaches them", () => {
+      dietaryFilter.active.set({ labels: ['vegan'], source: 'reported' });
+      dietaryFilter.dishReports.mockReturnValue({ burger: ['vegan'] });
+      const split = serviceOver();
+
+      TestBed.tick();
+
+      expect(dietaryFilter.ensureDishReports).toHaveBeenCalledWith(
+        'restaurant-1',
+      );
+      expect(idsOf(split.dietarySplit()?.served)).toEqual(['salad', 'burger']);
+    });
+
+    it('hands the switch and the reach to the filter', () => {
+      service.setDietaryFilterEnabled(false);
+      service.setDietaryFilterSource('declared');
+
+      expect(dietaryFilter.setEnabled).toHaveBeenCalledWith(false);
+      expect(dietaryFilter.setSource).toHaveBeenCalledWith('declared');
     });
   });
 });

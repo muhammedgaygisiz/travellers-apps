@@ -2,7 +2,12 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
-import type { Bite, FollowSuggestion, LikeClick } from 'model';
+import type {
+  Bite,
+  DietaryFilterSource,
+  FollowSuggestion,
+  LikeClick,
+} from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
 import { NavController } from '@ionic/angular/standalone';
 import type { PageMenuTarget } from 'common/ui/page';
@@ -55,6 +60,9 @@ export class HomeService {
   preferedCurrency = this.dataAccess.preferedCurrency;
 
   maxPriceHome = this.dataAccess.maxPriceHome;
+
+  dietaryLabels = this.dataAccess.dietaryLabels;
+  dietarySettings = this.dataAccess.dietarySettings;
 
   selectedBucketlistTitle = this.dataAccess.selectedBucketlistTitle;
 
@@ -230,6 +238,14 @@ export class HomeService {
 
   filtersCleared(): void {
     this.dataAccess.clearFilters();
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dataAccess.setDietaryFilterEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dataAccess.setDietaryFilterSource(source);
   }
 
   refresh(): void {

@@ -15,6 +15,13 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
+import {
+  DEFAULT_DIETARY_FILTER_SETTINGS,
+  type DietaryFilterSettings,
+  type DietaryFilterSource,
+  type DietaryLabel,
+} from 'model';
 import { TypeaheadComponent } from '../../type-ahead/type-ahead.component';
 
 @Component({
@@ -22,6 +29,7 @@ import { TypeaheadComponent } from '../../type-ahead/type-ahead.component';
   templateUrl: 'home-feed-controls.component.html',
   styleUrl: 'home-feed-controls.component.scss',
   imports: [
+    DietaryFilterComponent,
     IonBadge,
     IonChip,
     IonIcon,
@@ -46,6 +54,14 @@ export class HomeFeedControlsComponent {
   sorting = input<string>('distance');
   allTags = input<string[]>([]);
   preferedCurrency = input('EUR');
+  /**
+   * The labels among the member's dietary choices (issue #2200). Only the
+   * home feed passes them; every other list keeps its controls as they were.
+   */
+  dietaryLabels = input<readonly DietaryLabel[]>([]);
+  dietarySettings = input<DietaryFilterSettings>(
+    DEFAULT_DIETARY_FILTER_SETTINGS,
+  );
 
   readonly gotoSearch = output<void>();
   readonly openMapView = output<void>();
@@ -56,6 +72,8 @@ export class HomeFeedControlsComponent {
     priceFilter: number;
   }>();
   readonly filterCleared = output<void>();
+  readonly dietaryEnabledChange = output<boolean>();
+  readonly dietarySourceChange = output<DietaryFilterSource>();
 
   sortingLabelKey = computed(() => {
     switch (this.sorting()) {

@@ -193,4 +193,38 @@ describe('HomeFeedControlsComponent', () => {
       expect(filterClearedSpy).toHaveBeenCalled();
     });
   });
+
+  // GitHub issue #2200: only the home feed passes the member's choices.
+  describe('dietary filter', () => {
+    const chip = (): Element | null =>
+      fixture.nativeElement.querySelector(
+        '[data-testid="feed-dietary-filter"]',
+      );
+
+    it('is not offered without dietary choices', () => {
+      fixture.detectChanges();
+
+      expect(chip()).toBeNull();
+    });
+
+    it('is offered with them, and passes the member changes on', () => {
+      const enabled: boolean[] = [];
+      const sources: string[] = [];
+      component.dietaryEnabledChange.subscribe((value) => enabled.push(value));
+      component.dietarySourceChange.subscribe((value) => sources.push(value));
+      fixture.componentRef.setInput('dietaryLabels', ['vegan']);
+      fixture.detectChanges();
+
+      expect(chip()).not.toBeNull();
+
+      const filter = fixture.debugElement.query(
+        (node) => node.name === 'bt-dietary-filter',
+      );
+      filter.triggerEventHandler('enabledChange', false);
+      filter.triggerEventHandler('sourceChange', 'declared');
+
+      expect(enabled).toEqual([false]);
+      expect(sources).toEqual(['declared']);
+    });
+  });
 });

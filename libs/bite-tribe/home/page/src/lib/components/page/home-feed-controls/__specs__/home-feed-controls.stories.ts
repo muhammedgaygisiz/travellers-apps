@@ -52,3 +52,19 @@ export const RestaurantBites: Story = {
     sorting: 'rating',
   },
 };
+
+/** The home feed for a member with dietary choices (GitHub issue #2200). */
+export const HomeFeedWithDietaryFilter: Story = {
+  args: {
+    ...HomeFeed.args,
+    dietaryLabels: ['vegan', 'gluten-free'],
+  },
+};
+
+/** The same, with the member's dietary filter switched off. */
+export const HomeFeedWithDietaryFilterOff: Story = {
+  args: {
+    ...HomeFeedWithDietaryFilter.args,
+    dietarySettings: { enabled: false, source: 'reported' },
+  },
+};

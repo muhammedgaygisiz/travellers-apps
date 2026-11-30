@@ -830,4 +830,67 @@ describe('RestaurantComponent', () => {
       ).toBeNull();
     });
   });
+
+  // GitHub issue #2200.
+  describe('dietary summary', () => {
+    const render = (inputs: Record<string, unknown>): HTMLElement => {
+      componentRef.setInput('restaurant', {
+        id: '1',
+        name: 'Green Bowl',
+        menuId: 'menus/m-1',
+      } as Restaurant);
+      Object.entries(inputs).forEach(([name, value]) =>
+        componentRef.setInput(name, value),
+      );
+      componentRef.changeDetectorRef.detectChanges();
+
+      return fixture.nativeElement as HTMLElement;
+    };
+    const testId = (element: HTMLElement, id: string): Element | null =>
+      element.querySelector(`[data-testid="restaurant-dietary-summary${id}"]`);
+
+    it('shows nothing for a member without dietary choices', () => {
+      expect(testId(render({}), '')).toBeNull();
+    });
+
+    it('shows nothing for a restaurant without a menu', () => {
+      componentRef.setInput('restaurant', { id: '1', name: 'Green Bowl' });
+      componentRef.setInput('dietaryLabels', ['vegan']);
+      componentRef.changeDetectorRef.detectChanges();
+
+      expect(testId(fixture.nativeElement, '')).toBeNull();
+    });
+
+    it('offers the filter while the menu is read', () => {
+      const element = render({ dietaryLabels: ['vegan'] });
+
+      expect(testId(element, '')).not.toBeNull();
+      expect(
+        element.querySelector('[data-testid="dietary-filter-chip"]'),
+      ).not.toBeNull();
+      expect(testId(element, '-fits')).toBeNull();
+    });
+
+    it('counts the dishes that fit, by source and on request', () => {
+      const element = render({
+        dietaryLabels: ['vegan'],
+        dietarySummary: { fits: 3, declared: 2, reported: 1, onRequest: 1 },
+      });
+
+      expect(testId(element, '-fits')).not.toBeNull();
+      expect(testId(element, '-sources')).not.toBeNull();
+      expect(testId(element, '-on-request')).not.toBeNull();
+    });
+
+    it('says no dish fits without counting sources', () => {
+      const element = render({
+        dietaryLabels: ['vegan'],
+        dietarySummary: { fits: 0, declared: 0, reported: 0, onRequest: 0 },
+      });
+
+      expect(testId(element, '-fits')).not.toBeNull();
+      expect(testId(element, '-sources')).toBeNull();
+      expect(testId(element, '-on-request')).toBeNull();
+    });
+  });
 });

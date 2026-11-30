@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { key } from './key';
 import { AppSlice } from './app-slice.model';
+import { dietaryChoicesOf } from 'model';
 
 const slice = createFeatureSelector<AppSlice>(key);
 
@@ -13,6 +14,14 @@ export const isPublicProfile = createSelector(
 export const currency = createSelector(slice, (slice) => {
   return slice?.settings?.currency;
 });
+
+/**
+ * The member's dietary choices (GitHub issue #2196), a religion or health
+ * one only with consent. Read by the dietary filters of issue #2200.
+ */
+export const dietaryChoices = createSelector(settings, (settings) =>
+  dietaryChoicesOf(settings),
+);
 
 export const favCurrencies = createSelector(
   settings,

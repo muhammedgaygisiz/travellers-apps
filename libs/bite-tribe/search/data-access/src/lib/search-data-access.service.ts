@@ -7,13 +7,15 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { BiteTribeStoreService } from 'bite-tribe/store';
+import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
-import type {
-  PublicUser,
-  SearchBite,
-  SearchCategory,
-  SearchResult,
+import {
+  filterByDiet,
+  type DietaryFilterSource,
+  type PublicUser,
+  type SearchBite,
+  type SearchCategory,
+  type SearchResult,
 } from 'model';
 
 const MIN_SEARCH_TEXT_LENGTH = 2;
@@ -41,6 +43,10 @@ const authorOf = (result: SearchResult): string | undefined =>
 @Injectable({ providedIn: 'root' })
 export class SearchDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
+  private readonly dietaryFilter = inject(DietaryFilterService);
+
+  readonly dietaryLabels = this.dietaryFilter.labels;
+  readonly dietarySettings = this.dietaryFilter.settings;
 
   private readonly blockedUserIds = toSignal(
     this.storeService.blockedUserIds$,
@@ -125,7 +131,7 @@ export class SearchDataAccessService {
    * covers a block placed while the results were on screen, which the search
    * box's debounce would otherwise keep showing until the term changes.
    */
-  readonly visibleResults = computed((): SearchResult[] => {
+  private readonly unblockedResults = computed((): SearchResult[] => {
     const blocked = new Set(this.blockedUserIds());
     const results = this.results.value();
 
@@ -139,4 +145,48 @@ export class SearchDataAccessService {
       return !author || !blocked.has(author);
     });
   });
+
+  /** The Bites among the results, which the dietary filter judges. */
+  private readonly resultBites = computed((): SearchBite[] =>
+    this.unblockedResults().flatMap((result) =>
+      result.category === 'user' ? [] : [result.value],
+    ),
+  );
+
+  /**
+   * The results as the member's dietary filter shows them (GitHub issue
+   * #2200): Bites that do not fit go, people stay - a person is not a dish.
+   */
+  readonly visibleResults = computed((): SearchResult[] => {
+    const results = this.unblockedResults();
+    const filter = this.dietaryFilter.active();
+
+    if (!filter) {
+      return results;
+    }
+
+    const fitting = new Set(
+      filterByDiet(
+        this.resultBites(),
+        filter,
+        this.dietaryFilter.restaurants(),
+      ),
+    );
+
+    return results.filter(
+      (result) => result.category === 'user' || fitting.has(result.value),
+    );
+  });
+
+  constructor() {
+    this.dietaryFilter.watch(this.resultBites);
+  }
+
+  setDietaryFilterEnabled(enabled: boolean): void {
+    this.dietaryFilter.setEnabled(enabled);
+  }
+
+  setDietaryFilterSource(source: DietaryFilterSource): void {
+    this.dietaryFilter.setSource(source);
+  }
 }

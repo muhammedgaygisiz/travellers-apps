@@ -9,11 +9,12 @@ Partly built, under epic [#2193]. The vocabulary and the restaurant's declaratio
 Restaurant, and the consumer menu and restaurant page show them as declared by the
 restaurant. The creator's labels on a Bite of [#2195] exist too, shown beside the
 restaurant's labels for a linked dish. A member's own dietary choices of [#2196] exist, set in
-settings with consent for the religious and health ones, and nothing reads them yet. Diners
+settings with consent for the religious and health ones. Diners
 confirm and dispute labels since [#2197], and a restaurant's label they dispute is removed,
 locked and counted as a strike since [#2198], and an Operator restores it or confirms the
-removal since [#2199]. The filters do not exist yet,
-and a free-text tag such as `#vegan` on a Bite stays a tag that
+removal since [#2199]. The feed, search, the home map, the restaurant page and the menu are
+filtered by the member's choices since [#2200]; the ad exclusion of [#2201] is the one story
+left. A free-text tag such as `#vegan` on a Bite stays a tag that
 nothing filters on. `explainBite` states no dietary property by design (`UC-IBD` `R-2`), and this page keeps
 it that way. The flow below is the behaviour as the team agreed it on 20 November 2026; the
 questions still open are `Dietary Choice Questions` in
@@ -109,28 +110,39 @@ Once the behaviour has succeeded:
   confirms its removal, with a reason the operator log keeps, request or not ([#2199],
   `RD-DC-8`). A restored label shows again and matches filters, its disputes are discarded and
   its count starts from zero, and its strike is taken back. A confirmed removal keeps its
-  strike and leaves the queue until the owner asks again. The rest of this flow is intended.
-- A Bite Creator with dietary choices sees the feed, search, map and menus filtered by them,
-  can limit the filter to what restaurants declared, and can switch it off ([#2200]).
+  strike and leaves the queue until the owner asks again.
+- Built: a Bite Creator with a label among their dietary choices sees the home feed, the home
+  map, the Bite results of search and the menu filtered by them, with a chip that names the
+  choices and opens a sheet to switch the filter off and on, and to limit it to what
+  restaurants declare or let it include diner reports, which is the default. The choice is
+  kept on the device. A dish fits from the restaurant when its labels, its variant's or the
+  restaurant's statements declare every chosen label; including diner reports adds the labels
+  on Bites, the creator's own among them. The menu shows the dishes that fit as served in
+  their categories and, apart from them, those that can be made to fit, and says so when none
+  fits as served. The restaurant page counts the dishes that fit, how many the restaurant
+  declares and how many only Bites report, and how many can be made to fit ([#2200]). A
+  member whose choices are only avoidances has no filter. The rest of this flow is intended.
 - Every ad request and every piece of promoted content for that member excludes the
   categories their choices rule out ([#2201]).
 
 ## Rules And Invariants
 
-| ID       | Normative statement                                                                                                                                                                                                                                                                                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **R-1**  | Dietary labels come from one fixed vocabulary, used by the restaurant, the creator, the votes, the choices and the filters alike. Each label is `lifestyle` (vegan, vegetarian, pescatarian, alcohol-free) or `high-risk` (gluten-free, lactose-free, nut-free, halal, kosher). An unknown stored value is not shown. Free-text tags are not labels and are left as typed                                     |
-| **R-2**  | No label is shown as plain fact. Each names its source, `RD-DC-1`                                                                                                                                                                                                                                                                                                                                             |
-| **R-3**  | Only an account holding the Restaurant, or an Operator, writes the Restaurant's labels and statements. Only the Bite's creator writes the Bite's labels                                                                                                                                                                                                                                                       |
-| **R-4**  | A high-risk label whose only sources are diners or the creator is always shown with the fixed, translated notice to confirm with the restaurant, whatever its count, `RD-DC-5`                                                                                                                                                                                                                                |
-| **R-5**  | An account votes once per label on a target and may change its vote. The creator does not vote on their own Bite, and an account holding the Restaurant does not vote on its labels or on a Bite at it. Only an account at least 14 days old with a Bite of its own votes, `RD-DC-6`. Counts and removal state are written by the backend only. Deleting an account removes its votes and corrects the counts |
-| **R-6**  | A restaurant's label is removed automatically once eligible disputes reach the threshold within the window and outnumber confirmations. A high-risk label has a lower threshold, `RD-DC-4`                                                                                                                                                                                                                    |
-| **R-7**  | A removed label is locked: the owner cannot set it again, and only an Operator restores it. Restoring discards the disputes that removed it                                                                                                                                                                                                                                                                   |
-| **R-8**  | A Restaurant that reaches the strike limit of confirmed removals publishes no new label without Operator approval                                                                                                                                                                                                                                                                                             |
-| **R-9**  | A member's dietary choices are only what the member sets. They are never inferred, never readable by another account, never an analytics attribute, and never sent to an ad network as an attribute of the member, `RD-DC-3`                                                                                                                                                                                  |
-| **R-10** | A religious or health-related choice is not stored without the member's consent, and withdrawing consent removes it                                                                                                                                                                                                                                                                                           |
-| **R-11** | No ad and no promoted content conflicts with the member's dietary choices, by a fixed mapping from each choice to the ad categories it excludes, `RD-DC-2`                                                                                                                                                                                                                                                    |
-| **R-12** | A removed label matches no dietary filter                                                                                                                                                                                                                                                                                                                                                                     |
+| ID       | Normative statement                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R-1**  | Dietary labels come from one fixed vocabulary, used by the restaurant, the creator, the votes, the choices and the filters alike. Each label is `lifestyle` (vegan, vegetarian, pescatarian, alcohol-free) or `high-risk` (gluten-free, lactose-free, nut-free, halal, kosher). An unknown stored value is not shown. Free-text tags are not labels and are left as typed                                                                                                                  |
+| **R-2**  | No label is shown as plain fact. Each names its source, `RD-DC-1`                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **R-3**  | Only an account holding the Restaurant, or an Operator, writes the Restaurant's labels and statements. Only the Bite's creator writes the Bite's labels                                                                                                                                                                                                                                                                                                                                    |
+| **R-4**  | A high-risk label whose only sources are diners or the creator is always shown with the fixed, translated notice to confirm with the restaurant, whatever its count, `RD-DC-5`                                                                                                                                                                                                                                                                                                             |
+| **R-5**  | An account votes once per label on a target and may change its vote. The creator does not vote on their own Bite, and an account holding the Restaurant does not vote on its labels or on a Bite at it. Only an account at least 14 days old with a Bite of its own votes, `RD-DC-6`. Counts and removal state are written by the backend only. Deleting an account removes its votes and corrects the counts                                                                              |
+| **R-6**  | A restaurant's label is removed automatically once eligible disputes reach the threshold within the window and outnumber confirmations. A high-risk label has a lower threshold, `RD-DC-4`                                                                                                                                                                                                                                                                                                 |
+| **R-7**  | A removed label is locked: the owner cannot set it again, and only an Operator restores it. Restoring discards the disputes that removed it                                                                                                                                                                                                                                                                                                                                                |
+| **R-8**  | A Restaurant that reaches the strike limit of confirmed removals publishes no new label without Operator approval                                                                                                                                                                                                                                                                                                                                                                          |
+| **R-9**  | A member's dietary choices are only what the member sets. They are never inferred, never readable by another account, never an analytics attribute, and never sent to an ad network as an attribute of the member, `RD-DC-3`                                                                                                                                                                                                                                                               |
+| **R-10** | A religious or health-related choice is not stored without the member's consent, and withdrawing consent removes it                                                                                                                                                                                                                                                                                                                                                                        |
+| **R-11** | No ad and no promoted content conflicts with the member's dietary choices, by a fixed mapping from each choice to the ad categories it excludes, `RD-DC-2`                                                                                                                                                                                                                                                                                                                                 |
+| **R-12** | A removed label matches no dietary filter, whoever else claims it for the dish                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **R-13** | A dietary filter wants every label among the member's choices. The two avoidances are not labels and filter nothing, and a member without a label among their choices sees no filter                                                                                                                                                                                                                                                                                                       |
+| **R-14** | "Declared by restaurants only" matches a dish's labels, its variant's, and what the restaurant's statements say of every dish: a plant-based kitchen is vegan and vegetarian, a vegetarian one vegetarian, a halal or kosher one halal or kosher, a dedicated gluten-free kitchen gluten-free. "Including diner reports" adds the labels on Bites, so a label only the creator claims matches only there. A dish that can only be made to fit is shown apart and is not counted as fitting |
 
 ## Authorization
 
@@ -163,8 +175,11 @@ the counts, and let an account `get` only the vote document whose id ends in its
 their private settings and no other account reads them: `settings/{uid}` is readable and
 writable by that account alone, and `hasValidDietaryChoices()` refuses a value outside the
 choices and a religion or health choice without `dietaryConsentAt` beside it, so a withdrawn
-consent cannot leave one behind. The per-step enforcement is written
-when the page reaches L2.
+consent cannot leave one behind. The filters of [#2200] write nothing to the backend: the
+choices are matched on the device against what the member may already read - the restaurant,
+its menu as `withMenuDietary` reads it, and the Bites - and the filter's switch and reach are
+kept in the device's preferences, never the choices themselves. The per-step enforcement is
+written when the page reaches L2.
 
 ## MVP Classification
 
@@ -286,10 +301,25 @@ Built by [#2199]:
   label; `libs/bite-tribe/menu/data-access` sends it and the photo
 - `libs/bite-tribe-admin/restaurants/page` (`dietary-label-removals`) - the Operator's review
 
-Not implemented yet, the surfaces the later stories will touch:
+Built by [#2200]:
 
-- `libs/bite-tribe/home/page`, and the readers of the choices
-- `firestore.indexes.json`
+- `libs/bite-tribe-common/model/src/lib/dietary-filter.ts` - the filter's settings, which
+  choices it asks for, what the statements declare, and the matching: `dietaryFitOf`,
+  `filterByDiet`, `splitMenuByDiet` and `menuDietarySummaryOf`
+- `libs/bite-tribe/store` - `dietary` in the filtering slice, kept in the device's
+  preferences, and `DietaryFilterService`, which reads each restaurant and its menu once,
+  and a restaurant's Bites for its dishes' reports, only while a filter is in force
+- `libs/bite-tribe/dietary-filter` - the chip and its sheet, shared by the surfaces below
+- `libs/bite-tribe/home` (`home-feed-controls`), `libs/bite-tribe/map`,
+  `libs/bite-tribe/search`, `libs/bite-tribe/menu` and `libs/bite-tribe/restaurant` and their
+  data access - the filtered feed, home map, Bite results and menu, and the restaurant's count
+- `apps/bite-tribe-firebase/functions/src/functions/shared/utils/search-bite.ts` - a search
+  result carries its restaurant, its dish and variant, and its creator's labels
+- No Firestore index: every read is by document id or the restaurant's single-field
+  `restaurantId` query, and the matching runs on the device
+
+Not implemented yet: the ad and promoted-content exclusion of [#2201], the last reader of the
+choices.
 
 ## Related GitHub Scope
 
@@ -300,7 +330,7 @@ Not implemented yet, the surfaces the later stories will touch:
 - [#2197] adds confirmations and disputes.
 - [#2198] removes and locks a disputed restaurant label.
 - [#2199] adds restoration by an Operator.
-- [#2200] adds the filters.
+- [#2200] adds the filters to the feed, search, the home map, the restaurant page and the menu.
 - [#2201] applies the ad and promoted-content exclusion.
 - [#401] asked for persisted default search tags such as halal, which [#2196] replaces.
 

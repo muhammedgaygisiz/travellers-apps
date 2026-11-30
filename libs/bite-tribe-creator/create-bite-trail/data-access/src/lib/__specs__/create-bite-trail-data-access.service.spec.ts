@@ -34,6 +34,9 @@ describe('CreateBiteTrailDataAccessService', () => {
   beforeEach(() => {
     apiMock = {
       createBiteTrail: jest.fn().mockResolvedValue(undefined),
+      updateBiteTrail: jest.fn().mockResolvedValue(undefined),
+      uploadBiteTrailPhoto: jest.fn().mockResolvedValue(undefined),
+      biteTrailPhotoVerdict$: jest.fn(),
     } as unknown as jest.Mocked<BiteTribeApiService>;
 
     TestBed.configureTestingModule({
@@ -205,6 +208,131 @@ describe('CreateBiteTrailDataAccessService', () => {
 
       expect(awaitFolderPhotoVerdict).toHaveBeenCalledWith(verdict$);
       expect(result).toEqual({ imageStatus: 'refused' });
+    });
+  });
+
+  describe('editedTrailLoader (issue #2372)', () => {
+    const params = (
+      userId?: string,
+      biteTrailId?: string,
+    ): ResourceLoaderParams<{
+      userId: string | undefined;
+      biteTrailId: string | undefined;
+    }> => ({
+      params: { userId, biteTrailId },
+      abortSignal: new AbortController().signal,
+      previous: { status: 'idle' },
+    });
+
+    const stored = (data: Record<string, unknown> | null): void => {
+      jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+        snapshot: {
+          id: 'trail-1',
+          path: 'biteTrails/trail-1',
+          data,
+          metadata: snapshotMetadata,
+        },
+      } as never);
+    };
+
+    it('reads nothing without a trail or a signed-in account', async () => {
+      jest.mocked(FirebaseFirestore.getDocument).mockClear();
+
+      await expect(
+        service.editedTrailLoader(params('user-1')),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.editedTrailLoader(params(undefined, 'trail-1')),
+      ).resolves.toBeUndefined();
+      expect(FirebaseFirestore.getDocument).not.toHaveBeenCalled();
+    });
+
+    it('loads the signed-in account’s own trail', async () => {
+      stored({ ownerId: 'user-1', name: 'Munich Trail' });
+
+      await expect(
+        service.editedTrailLoader(params('user-1', 'trail-1')),
+      ).resolves.toEqual({
+        id: 'trail-1',
+        ownerId: 'user-1',
+        name: 'Munich Trail',
+      });
+      expect(FirebaseFirestore.getDocument).toHaveBeenCalledWith({
+        reference: 'biteTrails/trail-1',
+      });
+    });
+
+    it('loads no trail of another account, and none that is gone', async () => {
+      stored({ ownerId: 'someone-else', name: 'Their Trail' });
+      await expect(
+        service.editedTrailLoader(params('user-1', 'trail-1')),
+      ).resolves.toBeUndefined();
+
+      stored(null);
+      await expect(
+        service.editedTrailLoader(params('user-1', 'trail-1')),
+      ).resolves.toBeUndefined();
+    });
+  });
+
+  describe('updateBiteTrail (issue #2372)', () => {
+    const edit = {
+      name: 'Renamed',
+      description: '',
+      location: '',
+      price: 0,
+      currency: 'EUR',
+      biteIds: ['bite-1'],
+    };
+    const api = (): {
+      updateBiteTrail: jest.Mock;
+      uploadBiteTrailPhoto: jest.Mock;
+      biteTrailPhotoVerdict$: jest.Mock;
+    } => apiMock as never;
+
+    it('saves an edit without a photo and waits for nothing', async () => {
+      await expect(
+        service.updateBiteTrail('trail-1', edit, undefined),
+      ).resolves.toBeUndefined();
+
+      expect(api().updateBiteTrail).toHaveBeenCalledWith('trail-1', edit, {
+        withPhoto: false,
+      });
+      expect(api().uploadBiteTrailPhoto).not.toHaveBeenCalled();
+    });
+
+    it('marks the trail pending, listens, then uploads the new photo', async () => {
+      const order: string[] = [];
+      const verdict$ = of({ imageStatus: 'uploaded' as const, imagePath: 'x' });
+      api().updateBiteTrail.mockImplementation(async () => {
+        order.push('update');
+      });
+      api().biteTrailPhotoVerdict$.mockImplementation(() => {
+        order.push('listen');
+        return verdict$;
+      });
+      api().uploadBiteTrailPhoto.mockImplementation(async () => {
+        order.push('upload');
+      });
+      jest
+        .mocked(awaitFolderPhotoVerdict)
+        .mockResolvedValue({ imageStatus: 'uploaded', imagePath: 'x' });
+
+      const result = await service.updateBiteTrail('trail-1', edit, 'photo');
+
+      expect(order).toEqual(['update', 'listen', 'upload']);
+      expect(api().updateBiteTrail).toHaveBeenCalledWith('trail-1', edit, {
+        withPhoto: true,
+      });
+      expect(api().biteTrailPhotoVerdict$).toHaveBeenCalledWith('trail-1', {
+        afterPending: true,
+      });
+      expect(api().uploadBiteTrailPhoto).toHaveBeenCalledWith(
+        'trail-1',
+        'photo',
+      );
+      expect(awaitFolderPhotoVerdict).toHaveBeenCalledWith(verdict$);
+      expect(result).toEqual({ imageStatus: 'uploaded', imagePath: 'x' });
     });
   });
 });

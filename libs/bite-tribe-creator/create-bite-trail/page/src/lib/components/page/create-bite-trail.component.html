@@ -6,7 +6,13 @@
   }"
 >
   <ion-content class="ion-padding">
-    <h1 class="ion-margin-bottom">Create Bite Trail</h1>
+    <h1 class="ion-margin-bottom">
+      @if (isEdit()) {
+        {{ 'edit-bite-trail' | transloco }}
+      } @else {
+        Create Bite Trail
+      }
+    </h1>
 
     <form [formGroup]="biteTrailFormGroup">
       <image-upload
@@ -73,7 +79,11 @@
           <ion-card-content>
             <ion-list lines="full">
               @for (bite of displayedBites(); track bite.id) {
-                <ion-item [button]="true" (click)="toggleBite(bite)">
+                <ion-item
+                  data-testid="bite-trail-bite"
+                  [button]="true"
+                  (click)="toggleBite(bite)"
+                >
                   <ion-checkbox
                     slot="start"
                     [checked]="isBiteSelected(bite)"
@@ -89,6 +99,39 @@
         </ion-card>
       </div>
 
+      @if (selectedBites().length > 1) {
+        <!-- The trail is a sequence: the picked Bites in the order they are
+        followed, reordered by drag (GitHub issue #2372). -->
+        <div class="ion-margin-top">
+          <ion-card data-testid="bite-trail-order">
+            <ion-card-header>
+              <ion-card-title>{{
+                'bite-trail-order' | transloco
+              }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <ion-list lines="full">
+                <ion-reorder-group
+                  [disabled]="false"
+                  (ionItemReorder)="reorderBites($event)"
+                >
+                  @for (
+                    bite of selectedBites();
+                    track bite.id;
+                    let i = $index
+                  ) {
+                    <ion-item data-testid="bite-trail-order-item">
+                      <ion-label>{{ i + 1 }}. {{ bite.name }}</ion-label>
+                      <ion-reorder slot="end" />
+                    </ion-item>
+                  }
+                </ion-reorder-group>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      }
+
       @if (owner()) {
         <div class="ion-margin-top owner-info">
           <ion-text color="medium">
@@ -103,9 +146,14 @@
         routerDirection="back"
         class="ion-margin-top safe-padding-bottom"
         [disabled]="isInvalid()"
+        data-testid="save-bite-trail"
         (click)="saveTrail()"
       >
-        Create Bite Trail
+        @if (isEdit()) {
+          {{ 'save' | transloco }}
+        } @else {
+          Create Bite Trail
+        }
       </ion-button>
     </form>
   </ion-content>

@@ -1,6 +1,6 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-import type { BiteTrail, FolderPhotoVerdict } from 'model';
+import type { BiteTrail, BiteTrailEdit, FolderPhotoVerdict } from 'model';
 import type { Observable } from 'rxjs';
 import { BITE_TRAIL_COLLECTION } from '../utils/constants';
 import { uploadBase64ToFirebaseStorage } from '../utils/upload-base64-to-firebase-storage';
@@ -62,11 +62,53 @@ export class BiteTrailApiService {
     return trailId;
   }
 
-  /** The image check's verdict on the trail's photo (GitHub issue #2141). */
-  photoVerdict$(biteTrailId: string): Observable<FolderPhotoVerdict> {
+  /**
+   * Writes a creator's edit of a published trail (GitHub issue #2372). The
+   * edit goes live as it is saved: there is no draft.
+   *
+   * It never writes `imagePath` or the owner fields, which the rules keep from
+   * an owner. With `withPhoto` the trail is marked `pending` so the page can
+   * wait for the verdict on the photo {@link uploadPhoto} then sends; its
+   * current `imagePath` stays published until the image check passes the new
+   * one, and stays if the check refuses it.
+   */
+  async updateBiteTrail(
+    biteTrailId: string,
+    edit: BiteTrailEdit,
+    { withPhoto }: { withPhoto: boolean },
+  ): Promise<void> {
+    const nowTimestamp = Date.now();
+
+    await FirebaseFirestore.updateDocument({
+      reference: `${BITE_TRAIL_COLLECTION}/${biteTrailId}`,
+      data: {
+        ...edit,
+        ...(withPhoto ? { imageStatus: 'pending' } : {}),
+        updatedAt: new Date(nowTimestamp).toISOString(),
+        updatedAtTimestamp: nowTimestamp,
+      },
+    });
+  }
+
+  /** Uploads a replacement photo into the trail's folder (GitHub issue #2372). */
+  uploadPhoto(biteTrailId: string, image: string): Promise<void> {
+    return this.uploadTrailImage(biteTrailId, image);
+  }
+
+  /**
+   * The image check's verdict on the trail's photo (GitHub issue #2141).
+   *
+   * `afterPending` for a replaced photo (GitHub issue #2372): a trail that
+   * already carries the verdict on its previous photo must not have it read
+   * as the verdict on the new one.
+   */
+  photoVerdict$(
+    biteTrailId: string,
+    { afterPending }: { afterPending: boolean } = { afterPending: false },
+  ): Observable<FolderPhotoVerdict> {
     return folderPhotoVerdict$(
       `${BITE_TRAIL_COLLECTION}/${biteTrailId}`,
-      { afterPending: false },
+      { afterPending },
       (error) => this.errorHandler.handleError(error),
     );
   }

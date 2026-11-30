@@ -98,6 +98,18 @@ describe(BiteTrailsComponent.name, () => {
     expect(fixture.nativeElement.textContent).toContain('no-bite-trails-found');
   });
 
+  it('opens the trail whose Edit was pressed (issue #2372)', () => {
+    const edited: string[] = [];
+    fixture.componentInstance.editBiteTrail.subscribe((id) => edited.push(id));
+    render([trail({ id: 'trail-1' }), trail({ id: 'trail-2' })]);
+
+    fixture.nativeElement
+      .querySelectorAll('[data-testid="bite-trail-edit"]')[1]
+      .click();
+
+    expect(edited).toEqual(['trail-2']);
+  });
+
   describe('deleting a trail (issue #2373)', () => {
     const alert = (): HTMLElement & { isOpen: boolean } =>
       byTestId('bite-trail-delete-alert') as HTMLElement & { isOpen: boolean };

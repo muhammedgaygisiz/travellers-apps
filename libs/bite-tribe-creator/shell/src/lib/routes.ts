@@ -45,6 +45,15 @@ export const ROUTES: Routes = withAuthRoutes([
     canActivate: [authGuard],
   },
   {
+    path: 'edit-bite-trail/:biteTrailId',
+    title: 'Edit BiteTrail',
+    loadComponent: () =>
+      import('bite-tribe-creator/create-bite-trail').then(
+        (m) => m.EditBiteTrailContainer,
+      ),
+    canActivate: [authGuard],
+  },
+  {
     path: '',
     redirectTo: 'bite-trails',
     pathMatch: 'full',

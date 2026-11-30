@@ -24,6 +24,11 @@ export class BiteTrailsService {
     void this.navController.navigateForward(['create-bite-trail']);
   }
 
+  /** Opens a trail's form in edit mode (issue #2372). */
+  editBiteTrailClicked(biteTrailId: string): void {
+    void this.navController.navigateForward(['edit-bite-trail', biteTrailId]);
+  }
+
   /**
    * Deletes a trail the creator confirmed deleting (issue #2373), and re-reads
    * the list so it is gone from it.

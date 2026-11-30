@@ -7,6 +7,7 @@ import {
   BiteReportReason,
   MenuItemStats,
   BiteTrail,
+  BiteTrailEdit,
   Bucketlist,
   CreateAndSaveToBucketListParams,
   CreateAndUploadImageCallbackParams,
@@ -345,8 +346,25 @@ export class BiteTribeApiService {
   }
 
   /** See {@link BiteTrailApiService.photoVerdict$} (GitHub issue #2141). */
-  biteTrailPhotoVerdict$(biteTrailId: string): Observable<FolderPhotoVerdict> {
-    return this.biteTrailApiService.photoVerdict$(biteTrailId);
+  biteTrailPhotoVerdict$(
+    biteTrailId: string,
+    options?: { afterPending: boolean },
+  ): Observable<FolderPhotoVerdict> {
+    return this.biteTrailApiService.photoVerdict$(biteTrailId, options);
+  }
+
+  /** See {@link BiteTrailApiService.updateBiteTrail} (GitHub issue #2372). */
+  updateBiteTrail(
+    biteTrailId: string,
+    edit: BiteTrailEdit,
+    options: { withPhoto: boolean },
+  ): Promise<void> {
+    return this.biteTrailApiService.updateBiteTrail(biteTrailId, edit, options);
+  }
+
+  /** See {@link BiteTrailApiService.uploadPhoto} (GitHub issue #2372). */
+  uploadBiteTrailPhoto(biteTrailId: string, image: string): Promise<void> {
+    return this.biteTrailApiService.uploadPhoto(biteTrailId, image);
   }
 
   setRestaurantImageStatus(

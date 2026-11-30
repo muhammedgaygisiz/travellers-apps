@@ -40,6 +40,15 @@ describe(BiteTrailsService.name, () => {
     ]);
   });
 
+  it('opens a trail in edit mode (issue #2372)', () => {
+    TestBed.inject(BiteTrailsService).editBiteTrailClicked('trail-1');
+
+    expect(navController.navigateForward).toHaveBeenCalledWith([
+      'edit-bite-trail',
+      'trail-1',
+    ]);
+  });
+
   it('signs out through the data access', () => {
     TestBed.inject(BiteTrailsService).logout();
 

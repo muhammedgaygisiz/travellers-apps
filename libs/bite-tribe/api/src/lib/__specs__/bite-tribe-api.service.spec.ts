@@ -125,6 +125,8 @@ class DietaryVoteApiMock {
 
 class BiteTrailApiMock {
   createBiteTrail = jest.fn().mockResolvedValue(undefined);
+  updateBiteTrail = jest.fn().mockResolvedValue(undefined);
+  uploadPhoto = jest.fn().mockResolvedValue(undefined);
   photoVerdict$ = jest.fn();
 }
 
@@ -441,6 +443,45 @@ describe(BiteTribeApiService.name, () => {
       expect(service.biteTrailPhotoVerdict$('trail-id')).toBe(verdict$);
       expect(biteTrailApiService.photoVerdict$).toHaveBeenCalledWith(
         'trail-id',
+        undefined,
+      );
+    });
+
+    it('passes a replaced trail photo on, waiting past pending (#2372)', () => {
+      const service = TestBed.inject(BiteTribeApiService);
+      const biteTrailApiService = TestBed.inject(BiteTrailApiService);
+
+      service.biteTrailPhotoVerdict$('trail-id', { afterPending: true });
+
+      expect(biteTrailApiService.photoVerdict$).toHaveBeenCalledWith(
+        'trail-id',
+        { afterPending: true },
+      );
+    });
+
+    it('passes a trail edit and its photo on to BiteTrailApiService (#2372)', async () => {
+      const service = TestBed.inject(BiteTribeApiService);
+      const biteTrailApiService = TestBed.inject(BiteTrailApiService);
+      const edit = {
+        name: 'n',
+        description: '',
+        location: '',
+        price: 0,
+        currency: 'EUR',
+        biteIds: ['b'],
+      };
+
+      await service.updateBiteTrail('trail-id', edit, { withPhoto: true });
+      await service.uploadBiteTrailPhoto('trail-id', 'photo');
+
+      expect(biteTrailApiService.updateBiteTrail).toHaveBeenCalledWith(
+        'trail-id',
+        edit,
+        { withPhoto: true },
+      );
+      expect(biteTrailApiService.uploadPhoto).toHaveBeenCalledWith(
+        'trail-id',
+        'photo',
       );
     });
   });

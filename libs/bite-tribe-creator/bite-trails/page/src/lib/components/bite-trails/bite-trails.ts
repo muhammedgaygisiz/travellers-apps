@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  inject,
   input,
   output,
+  signal,
 } from '@angular/core';
 import {
+  IonAlert,
   IonButton,
   IonCard,
   IonCardContent,
@@ -16,14 +19,22 @@ import {
   IonList,
   IonText,
 } from '@ionic/angular/standalone';
-import { TranslocoPipe } from '@jsverse/transloco';
+import type { OverlayEventDetail } from '@ionic/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { BiteTrail } from 'model';
 import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
 
+const DELETE = 'delete';
+const CANCEL = 'cancel';
+
 /**
  * The Bite Creator app's home page (issue #2130): the BiteTrails the signed-in
  * account owns, and the way to create another.
+ *
+ * Each row carries its actions the way the consumer app's trips and bucket
+ * lists do. Delete is final and asks first (issue #2373): there is no draft
+ * or unpublished state to fall back to.
  */
 @Component({
   selector: 'bt-creator-bite-trails',
@@ -40,6 +51,7 @@ import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
     IonLabel,
     IonText,
     IonButton,
+    IonAlert,
     TranslocoPipe,
   ],
   template: `
@@ -57,9 +69,9 @@ import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
             <ion-card-content class="section-page__list">
               <ion-list lines="full" data-testid="bite-trails-list">
                 @for (biteTrail of biteTrails(); track biteTrail.id) {
-                  <ion-item>
+                  <ion-item data-testid="bite-trail-item">
                     <ion-label>
-                      {{ biteTrail.name }}
+                      <h2>{{ biteTrail.name }}</h2>
                       <!-- Only the image check publishes the photo (GitHub
                       issue #2141); until it has, the owner is told where it
                       stands, and a refused one why. -->
@@ -86,6 +98,16 @@ import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
                           </p>
                         }
                       }
+                      <div class="bite-trail-actions">
+                        <ion-button
+                          size="small"
+                          color="danger"
+                          data-testid="bite-trail-delete"
+                          (click)="openDeleteConfirmation(biteTrail.id)"
+                        >
+                          {{ 'delete' | transloco }}
+                        </ion-button>
+                      </div>
                     </ion-label>
                   </ion-item>
                 } @empty {
@@ -103,6 +125,17 @@ import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
             </ion-card-content>
           </ion-card>
         </div>
+
+        <ion-alert
+          data-testid="bite-trail-delete-alert"
+          [isOpen]="biteTrailToDelete() !== null"
+          [header]="'delete-bite-trail' | transloco"
+          [message]="
+            'are-you-sure-you-want-to-delete-this-bite-trail' | transloco
+          "
+          [buttons]="deleteButtons"
+          (didDismiss)="onDeleteDismiss($event)"
+        />
       </ion-content>
     </ta-page>
   `,
@@ -114,6 +147,31 @@ export class BiteTrailsComponent {
 
   readonly logoutClick = output();
   readonly createBiteTrailClick = output<void>();
+  readonly deleteBiteTrail = output<string>();
 
   readonly refusalReasonKey = photoRefusalReasonKey;
+
+  private readonly transloco = inject(TranslocoService);
+
+  /** The trail the confirmation is open for, or `null` while it is closed. */
+  protected readonly biteTrailToDelete = signal<string | null>(null);
+
+  protected readonly deleteButtons = [
+    { text: this.transloco.translate('cancel'), role: CANCEL },
+    { text: this.transloco.translate('delete'), role: DELETE },
+  ];
+
+  protected openDeleteConfirmation(biteTrailId: string): void {
+    this.biteTrailToDelete.set(biteTrailId);
+  }
+
+  protected onDeleteDismiss(event: CustomEvent<OverlayEventDetail>): void {
+    const biteTrailId = this.biteTrailToDelete();
+
+    if (event.detail.role === DELETE && biteTrailId) {
+      this.deleteBiteTrail.emit(biteTrailId);
+    }
+
+    this.biteTrailToDelete.set(null);
+  }
 }

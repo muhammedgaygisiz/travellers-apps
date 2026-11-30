@@ -8,7 +8,8 @@
   "implicitDependencies": [
     "bite-tribe",
     "bite-tribe-business",
-    "bite-tribe-admin"
+    "bite-tribe-admin",
+    "bite-tribe-creator"
   ],
   "namedInputs": {
     "storybook": [

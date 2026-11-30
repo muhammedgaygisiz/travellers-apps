@@ -30,3 +30,10 @@
     font-size: 0.875rem;
   }
 }
+
+/* A trail's actions sit under its name, as on the consumer app's trips. */
+.bite-trail-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}

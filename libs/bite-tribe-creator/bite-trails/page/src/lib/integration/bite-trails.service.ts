@@ -1,11 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { NavController } from '@ionic/angular/standalone';
 import { BiteTrailsDataAccessService } from 'bite-tribe-creator/bite-trails-data-access';
+import { ToastService } from 'toast';
 
 @Injectable({ providedIn: 'root' })
 export class BiteTrailsService {
   private readonly dataAccess = inject(BiteTrailsDataAccessService);
   private readonly navController = inject(NavController);
+  private readonly toast = inject(ToastService);
 
   biteTrailsValue = this.dataAccess.biteTrailsValue;
   isAuthenticated = this.dataAccess.isAuthenticated;
@@ -20,6 +22,29 @@ export class BiteTrailsService {
 
   createBiteTrailClicked(): void {
     void this.navController.navigateForward(['create-bite-trail']);
+  }
+
+  /**
+   * Deletes a trail the creator confirmed deleting (issue #2373), and re-reads
+   * the list so it is gone from it.
+   */
+  async deleteBiteTrail(biteTrailId: string): Promise<void> {
+    try {
+      await this.dataAccess.deleteBiteTrail(biteTrailId);
+    } catch {
+      await this.toast.present({
+        messageKey: 'something-went-wrong-please-try-again',
+        outcome: 'failure',
+      });
+
+      return;
+    }
+
+    this.refresh();
+    await this.toast.present({
+      messageKey: 'bite-trail-deleted',
+      outcome: 'success',
+    });
   }
 
   logout(): void {

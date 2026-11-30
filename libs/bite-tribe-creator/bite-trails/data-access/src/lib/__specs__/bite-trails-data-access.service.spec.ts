@@ -94,6 +94,23 @@ describe(BiteTrailsDataAccessService.name, () => {
     });
   });
 
+  describe('deleteBiteTrail (issue #2373)', () => {
+    it('deletes the trail document and nothing else', async () => {
+      jest
+        .spyOn(FirebaseFirestore, 'deleteDocument')
+        .mockResolvedValue(undefined);
+
+      await TestBed.inject(BiteTrailsDataAccessService).deleteBiteTrail(
+        'trail-1',
+      );
+
+      expect(FirebaseFirestore.deleteDocument).toHaveBeenCalledTimes(1);
+      expect(FirebaseFirestore.deleteDocument).toHaveBeenCalledWith({
+        reference: `${BITE_TRAIL_COLLECTION}/trail-1`,
+      });
+    });
+  });
+
   describe('logout', () => {
     it('should delegate logout to the store service', () => {
       const service = TestBed.inject(BiteTrailsDataAccessService);

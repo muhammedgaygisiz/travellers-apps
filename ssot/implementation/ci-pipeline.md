@@ -411,8 +411,12 @@ change, and each was a real gap rather than a precaution:
   none of their libraries. That left 21 story files in 14 projects, and the two
   apps' Transloco catalogues the Storybook serves, outside both the gate and the
   build's cache key. `implicitDependencies` now names `bite-tribe`,
-  `bite-tribe-business` and `bite-tribe-admin`, which covers every project but
-  the Firebase functions, the e2e suites, the native wrappers, `chart` and `cv`.
+  `bite-tribe-business`, `bite-tribe-admin` and `bite-tribe-creator`, which
+  covers every project but the Firebase functions, the e2e suites, the native
+  wrappers, `chart` and `cv`. A new app with stories joins this list in the
+  change that adds it: the Bite Creator app arrived with [#2130] and was left
+  out until [#2373], so CI built its stories from develop's cached Storybook and
+  compared a creator UI change against the UI before it.
 - **Files outside any project are declared as inputs.** Nx counts a
   `{workspaceRoot}/…` target input as touching that project. `build-storybook`
   declares the brand characters under `ssot/marketing/assets/characters`, which a story
@@ -741,3 +745,5 @@ nx.json
 [#1826]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1826
 [#2030]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2030
 [#2051]: https://github.com/muhammedgaygisiz/travellers-apps/pull/2051
+[#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
+[#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373

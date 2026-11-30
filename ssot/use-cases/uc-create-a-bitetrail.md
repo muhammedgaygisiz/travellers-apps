@@ -48,13 +48,17 @@ Once a BiteTrail has been created:
 ## Flow
 
 - A signed-out visitor opens the creator app and lands on its start page, which offers Log In
-  and Sign Up. Signing in, or registering, lands on the account's BiteTrails.
+  only: the account is made in the BiteTribe app (`RD-UR-13`). Signing in lands on the
+  account's BiteTrails.
 - The account sees the BiteTrails it owns, each with where its photo stands, and opens Create
   BiteTrail.
 - It names the trail, optionally adds a description, a location and a photo, picks from its
-  own Bites, and publishes the trail. A trail with no Bite cannot be published. Each Bite on
-  offer shows its photo and its place, so two Bites of one dish can be told apart (issue
-  [#2330]). An account with no Bites is told that a BiteTrail is made of its own Bites, and
+  own Bites, and publishes the trail. A trail with no Bite cannot be published. The Bites are
+  chosen the way a city landing page's are in the admin app, through the shared `bite-sequence`
+  list (issue [#2330]): the chosen Bites in order, numbered, each moved with up and down and
+  removed on its row, and below them the account's own Bites, searched by name or place as it is
+  typed and added one at a time. Each Bite shows its photo and its place, so two Bites of one
+  dish can be told apart. An account with no Bites is told that a BiteTrail is made of its own Bites, and
   offered a link to the BiteTribe app to post some.
 - The trail is owned by the signed-in account. The card's name and photo come from the
   account's `/users` document, or from the sign-in when it has none, so a missing document no
@@ -76,9 +80,9 @@ Once a BiteTrail has been created:
   app. The pages are baselined at phone width as well as laptop width, because a creator may
   open the app on a phone.
 - Edit opens the create form for that trail, filled from it (issue [#2372]). Every field can
-  change: name, description, location, the Bites, price and currency, and the photo. Once more
-  than one Bite is picked, here as on creation, the form lists them in the order the trail follows, and the order is
-  changed by dragging. Saving goes live at once and sets `updatedAt`; a trail with no Bite
+  change: name, description, location, the Bites, price and currency, and the photo. The chosen
+  Bites are listed in the order the trail follows and reordered with up and down, here as on
+  creation. Saving goes live at once and sets `updatedAt`; a trail with no Bite
   cannot be saved. A replacement photo is checked like a first one, and the trail keeps its
   current photo while the new one is checked and when it is refused. Bucket lists already saved
   from the trail keep the Bites they were saved with. A trail that is not the account's own, or

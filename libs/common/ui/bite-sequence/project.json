@@ -1,0 +1,8 @@
+{
+  "name": "bite-sequence",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/common/ui/bite-sequence/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:common", "type:ui", "framework:ionic"]
+}

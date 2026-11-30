@@ -45,9 +45,15 @@ for (const [label, user] of [['a creator', TEST_USERS.creator]] as const) {
         .fill(trailName);
       await page
         .locator('create-bite-trail-page')
-        .getByTestId('bite-trail-bite')
+        .getByTestId('bite-sequence-result')
         .filter({ hasText: biteName })
+        .getByTestId('bite-sequence-add')
         .click();
+      await expect(
+        page
+          .locator('create-bite-trail-page')
+          .getByTestId('bite-sequence-entry'),
+      ).toContainText(`1. ${biteName}`);
 
       // The button enables on the next render after the Bite is ticked, and a
       // click on a disabled `ion-button` is swallowed without an error. Scoped

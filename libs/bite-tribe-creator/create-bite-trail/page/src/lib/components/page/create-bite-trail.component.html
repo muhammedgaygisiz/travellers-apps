@@ -77,87 +77,40 @@
             }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <ion-list lines="full">
-              @for (bite of displayedBites(); track bite.id) {
-                <ion-item
-                  data-testid="bite-trail-bite"
-                  [button]="true"
-                  (click)="toggleBite(bite)"
+            @if (bites().length) {
+              <!-- The same ordered Bite choice as a city landing page in the
+              admin app: the trail in order, then the account's own Bites to
+              add (issues #2372, #2330). -->
+              <bite-sequence
+                [entries]="selectedEntries()"
+                [results]="searchResults()"
+                [live]="true"
+                [searchPlaceholder]="'bite-trail-search-bites' | transloco"
+                [emptyText]="'bite-trail-no-bites-chosen' | transloco"
+                (termChange)="searchTerm.set($event)"
+                (addBite)="addBite($event)"
+                (removeBite)="removeBite($event)"
+                (moveBite)="moveBite($event)"
+              />
+            } @else {
+              <!-- A trail is made of the account's own Bites, which are
+              posted in the BiteTribe app, not here (issue #2330). -->
+              <div class="no-bites" data-testid="bite-trail-no-bites">
+                <p>{{ 'bite-trail-no-bites' | transloco }}</p>
+                <ion-button
+                  fill="outline"
+                  target="_blank"
+                  rel="noopener"
+                  data-testid="bite-trail-open-bitetribe"
+                  [href]="biteTribeUrl"
                 >
-                  <ion-checkbox
-                    slot="start"
-                    [checked]="isBiteSelected(bite)"
-                    [attr.aria-label]="'bite-trail-toggle-bite' | transloco"
-                  />
-                  <!-- The photo and the place tell two Bites of one dish
-                  apart, which a name alone does not (issue #2330). -->
-                  <ion-thumbnail slot="start" class="bite-thumbnail">
-                    @if (bite.imagePath) {
-                      <img [src]="bite.imagePath" alt="" />
-                    }
-                  </ion-thumbnail>
-                  <ion-label>
-                    <h3>{{ bite.name }}</h3>
-                    @if (bite.place) {
-                      <p data-testid="bite-trail-bite-place">
-                        {{ bite.place }}
-                      </p>
-                    }
-                  </ion-label>
-                </ion-item>
-              } @empty {
-                <!-- A trail is made of the account's own Bites, which are
-                posted in the BiteTribe app, not here (issue #2330). -->
-                <div class="no-bites" data-testid="bite-trail-no-bites">
-                  <p>{{ 'bite-trail-no-bites' | transloco }}</p>
-                  <ion-button
-                    fill="outline"
-                    target="_blank"
-                    rel="noopener"
-                    data-testid="bite-trail-open-bitetribe"
-                    [href]="biteTribeUrl"
-                  >
-                    {{ 'bite-trail-open-bitetribe' | transloco }}
-                  </ion-button>
-                </div>
-              }
-            </ion-list>
+                  {{ 'bite-trail-open-bitetribe' | transloco }}
+                </ion-button>
+              </div>
+            }
           </ion-card-content>
         </ion-card>
       </div>
-
-      @if (selectedBites().length > 1) {
-        <!-- The trail is a sequence: the picked Bites in the order they are
-        followed, reordered by drag (GitHub issue #2372). -->
-        <div class="ion-margin-top">
-          <ion-card data-testid="bite-trail-order">
-            <ion-card-header>
-              <ion-card-title>{{
-                'bite-trail-order' | transloco
-              }}</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <ion-list lines="full">
-                <ion-reorder-group
-                  [disabled]="false"
-                  (ionItemReorder)="reorderBites($event)"
-                >
-                  @for (
-                    bite of selectedBites();
-                    track bite.id;
-                    let i = $index
-                  ) {
-                    <ion-item data-testid="bite-trail-order-item">
-                      <ion-label>{{ i + 1 }}. {{ bite.name }}</ion-label>
-                      <ion-reorder slot="end" />
-                    </ion-item>
-                  }
-                </ion-reorder-group>
-              </ion-list>
-            </ion-card-content>
-          </ion-card>
-        </div>
-      }
 
       @if (owner()) {
         <div class="ion-margin-top owner-info">

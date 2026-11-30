@@ -1,5 +1,9 @@
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
-import { DocumentData, getFirestore } from 'firebase-admin/firestore';
+import {
+  DocumentData,
+  DocumentReference,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import {
   BITE_TRAILS_COLLECTION,
@@ -38,7 +42,7 @@ const storeObject = async (path: string): Promise<string> => {
 const objectExists = async (path: string): Promise<boolean> =>
   (await getStorage().bucket().file(path).exists())[0];
 
-const trailRef = (id: string) =>
+const trailRef = (id: string): DocumentReference =>
   getFirestore().collection(BITE_TRAILS_COLLECTION).doc(id);
 
 const bucketlist = async (id: string): Promise<DocumentData | undefined> =>

@@ -98,6 +98,21 @@ describe(BiteTrailsComponent.name, () => {
     expect(fixture.nativeElement.textContent).toContain('no-bite-trails-found');
   });
 
+  it('links each trail to its page in the BiteTribe app (issue #2330)', () => {
+    render([trail({ id: 'trail-1' }), trail({ id: 'trail 2' })]);
+
+    const links = [
+      ...fixture.nativeElement.querySelectorAll(
+        '[data-testid="bite-trail-view"]',
+      ),
+    ].map((link) => (link as { href?: string }).href);
+
+    expect(links).toEqual([
+      'https://bitetribe.app/bite-trail/trail-1',
+      'https://bitetribe.app/bite-trail/trail%202',
+    ]);
+  });
+
   it('opens the trail whose Edit was pressed (issue #2372)', () => {
     const edited: string[] = [];
     fixture.componentInstance.editBiteTrail.subscribe((id) => edited.push(id));

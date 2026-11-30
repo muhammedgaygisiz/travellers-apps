@@ -27,6 +27,7 @@ import {
   IonReorderGroup,
   IonText,
   IonTextarea,
+  IonThumbnail,
 } from '@ionic/angular/standalone';
 import type { ItemReorderEventDetail } from '@ionic/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -34,7 +35,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { Bite, BiteTrail, BiteTrailEdit, PublicUser } from 'model';
 import { CurrencySelectorComponent } from 'currency-selector';
-import { currencyCodes, getLocalizedCurrencyName } from 'utils';
+import { currencyCodes, getLocalizedCurrencyName, linkOrigin } from 'utils';
 import { ImageUploadComponent } from 'image-upload';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -71,6 +72,7 @@ export interface BiteTrailEditSubmission {
     IonIcon,
     IonReorderGroup,
     IonReorder,
+    IonThumbnail,
     TranslocoPipe,
   ],
 })
@@ -104,6 +106,12 @@ export class CreateBiteTrailComponent {
     >();
 
   currencies = currencyCodes;
+
+  /**
+   * Where a creator posts Bites: the BiteTribe app, on QA the QA site
+   * (issue #2330).
+   */
+  readonly biteTribeUrl = linkOrigin();
 
   localSelectedBiteIds = signal<string[]>([]);
 

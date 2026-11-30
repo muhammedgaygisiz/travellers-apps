@@ -7,11 +7,9 @@
 >
   <ion-content class="ion-padding">
     <h1 class="ion-margin-bottom">
-      @if (isEdit()) {
-        {{ 'edit-bite-trail' | transloco }}
-      } @else {
-        Create Bite Trail
-      }
+      {{
+        (isEdit() ? 'edit-bite-trail' : 'create-bite-trail-title') | transloco
+      }}
     </h1>
 
     <form [formGroup]="biteTrailFormGroup">
@@ -22,7 +20,7 @@
       />
 
       <ion-input
-        label="Trail Name?"
+        [label]="'bite-trail-name-label' | transloco"
         formControlName="name"
         fill="outline"
         class="ion-margin-top"
@@ -31,19 +29,19 @@
 
       <div class="ion-margin-vertical">
         <ion-textarea
-          label="Description?"
+          [label]="'bite-trail-description-label' | transloco"
           formControlName="description"
           fill="outline"
           auto-grow="true"
           [maxlength]="500"
-          placeholder="Describe this bite trail..."
+          [placeholder]="'bite-trail-description-placeholder' | transloco"
           [rows]="4"
           mode="md"
         />
       </div>
 
       <ion-input
-        label="Location?"
+        [label]="'bite-trail-location-label' | transloco"
         formControlName="location"
         fill="outline"
         class="ion-margin-top"
@@ -53,7 +51,7 @@
       <div class="ion-flex-1 price-container ion-margin-bottom">
         <div class="price">
           <ion-input
-            label="Price?"
+            [label]="'bite-trail-price-label' | transloco"
             formControlName="price"
             fill="outline"
             inputmode="decimal"
@@ -74,7 +72,9 @@
       <div class="ion-margin-top">
         <ion-card>
           <ion-card-header>
-            <ion-card-title>Your Bites</ion-card-title>
+            <ion-card-title>{{
+              'bite-trail-pick-bites' | transloco
+            }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
             <ion-list lines="full">
@@ -87,12 +87,39 @@
                   <ion-checkbox
                     slot="start"
                     [checked]="isBiteSelected(bite)"
-                    aria-label="Toggle Bite selection"
+                    [attr.aria-label]="'bite-trail-toggle-bite' | transloco"
                   />
-                  <ion-label>{{ bite.name }}</ion-label>
+                  <!-- The photo and the place tell two Bites of one dish
+                  apart, which a name alone does not (issue #2330). -->
+                  <ion-thumbnail slot="start" class="bite-thumbnail">
+                    @if (bite.imagePath) {
+                      <img [src]="bite.imagePath" alt="" />
+                    }
+                  </ion-thumbnail>
+                  <ion-label>
+                    <h3>{{ bite.name }}</h3>
+                    @if (bite.place) {
+                      <p data-testid="bite-trail-bite-place">
+                        {{ bite.place }}
+                      </p>
+                    }
+                  </ion-label>
                 </ion-item>
               } @empty {
-                <p>No bites found.</p>
+                <!-- A trail is made of the account's own Bites, which are
+                posted in the BiteTribe app, not here (issue #2330). -->
+                <div class="no-bites" data-testid="bite-trail-no-bites">
+                  <p>{{ 'bite-trail-no-bites' | transloco }}</p>
+                  <ion-button
+                    fill="outline"
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="bite-trail-open-bitetribe"
+                    [href]="biteTribeUrl"
+                  >
+                    {{ 'bite-trail-open-bitetribe' | transloco }}
+                  </ion-button>
+                </div>
               }
             </ion-list>
           </ion-card-content>
@@ -135,7 +162,11 @@
       @if (owner()) {
         <div class="ion-margin-top owner-info">
           <ion-text color="medium">
-            <p>Owner: {{ owner()?.displayName }}</p>
+            <p>
+              {{
+                'bite-trail-owner' | transloco: { name: owner()?.displayName }
+              }}
+            </p>
           </ion-text>
         </div>
       }
@@ -149,11 +180,7 @@
         data-testid="save-bite-trail"
         (click)="saveTrail()"
       >
-        @if (isEdit()) {
-          {{ 'save' | transloco }}
-        } @else {
-          Create Bite Trail
-        }
+        {{ (isEdit() ? 'save' : 'create-bite-trail-submit') | transloco }}
       </ion-button>
     </form>
   </ion-content>

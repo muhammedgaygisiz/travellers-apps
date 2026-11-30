@@ -177,10 +177,63 @@ describe('CreateBiteTrailDataAccessService', () => {
       currency: 'EUR',
     };
 
+    const signIn = (
+      user:
+        { uid: string; displayName?: string; photoUrl?: string } | undefined,
+    ): void =>
+      (
+        TestBed.inject(BiteTribeStoreService) as unknown as {
+          user: { set: (value: unknown) => void };
+        }
+      ).user.set(user);
+
+    beforeEach(() => signIn({ uid: 'user-1' }));
+
     it('should delegate to BiteTribeApiService.createBiteTrail', async () => {
       await service.createBiteTrail(trailData);
 
       expect(apiMock.createBiteTrail).toHaveBeenCalledWith(trailData);
+    });
+
+    // Issue #2330: an account without a `/users` document used to write an
+    // empty owner, which the rules refuse.
+    it('owns the trail by the signed-in account, whatever the form says', async () => {
+      signIn({ uid: 'signed-in', displayName: 'Ana', photoUrl: 'ana.jpg' });
+
+      await service.createBiteTrail({
+        ...trailData,
+        ownerId: '',
+        ownerName: '',
+        ownerImagePath: '',
+      });
+
+      expect(apiMock.createBiteTrail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ownerId: 'signed-in',
+          ownerName: 'Ana',
+          ownerImagePath: 'ana.jpg',
+        }),
+      );
+    });
+
+    it('keeps the profile’s name and photo over the sign-in’s', async () => {
+      signIn({ uid: 'user-1', displayName: 'Other', photoUrl: 'other.jpg' });
+
+      await service.createBiteTrail(trailData);
+
+      expect(apiMock.createBiteTrail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ownerName: 'Mo',
+          ownerImagePath: 'photo.jpg',
+        }),
+      );
+    });
+
+    it('creates nothing without a signed-in account', async () => {
+      signIn(undefined);
+
+      await expect(service.createBiteTrail(trailData)).rejects.toThrow();
+      expect(apiMock.createBiteTrail).not.toHaveBeenCalled();
     });
 
     it('should return a promise', async () => {

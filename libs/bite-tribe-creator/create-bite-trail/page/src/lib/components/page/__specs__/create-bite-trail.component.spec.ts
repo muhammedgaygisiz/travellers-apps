@@ -255,6 +255,46 @@ describe('CreateBiteTrailComponent', () => {
     });
   });
 
+  describe('the Bites to pick from (issue #2330)', () => {
+    const byTestId = (id: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+
+    it('shows each Bite with its place', () => {
+      compRef.setInput('bites', [
+        {
+          id: 'bite-1',
+          name: 'Pasta',
+          image: '',
+          imagePath: 'https://example.test/pasta.jpg',
+          place: 'Trattoria Roma',
+          price: 12,
+          position: { latitude: 0, longitude: 0 },
+        } as Bite,
+      ]);
+      fixture.detectChanges();
+
+      expect(byTestId('bite-trail-bite')?.textContent).toContain('Pasta');
+      expect(byTestId('bite-trail-bite-place')?.textContent).toContain(
+        'Trattoria Roma',
+      );
+      expect(
+        byTestId('bite-trail-bite')?.querySelector('img')?.getAttribute('src'),
+      ).toBe('https://example.test/pasta.jpg');
+    });
+
+    it('sends an account with no Bites to the BiteTribe app for some', () => {
+      compRef.setInput('bites', []);
+      fixture.detectChanges();
+
+      expect(byTestId('bite-trail-no-bites')).not.toBeNull();
+      expect(
+        (byTestId('bite-trail-open-bitetribe') as { href?: string } | null)
+          ?.href,
+      ).toBe('https://bitetribe.app');
+      expect(component.isInvalid()).toBe(true);
+    });
+  });
+
   describe('editing a published trail (issue #2372)', () => {
     const bite = (id: string): Bite =>
       ({

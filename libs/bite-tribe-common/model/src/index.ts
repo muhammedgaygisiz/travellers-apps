@@ -18,6 +18,8 @@ export * from './lib/dietary-removal';
 export * from './lib/dietary-restoration';
 /** A value export: the filters' matching rules are read by the store and the feature pages (issue #2200). */
 export * from './lib/dietary-filter';
+/** A value export: the choice-to-ad-category mapping the ad request path applies (issue #2201). */
+export * from './lib/dietary-ad-exclusion';
 export * from './lib/restaurant-setup-checklist';
 export * from './lib/restaurant-ownership';
 export type * from './lib/restaurant-candidate';

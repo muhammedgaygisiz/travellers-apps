@@ -48,21 +48,22 @@ const codeOf = (act: () => unknown): string => {
 };
 
 describe('the role set', () => {
-  it('holds the four roles BiteTribe knows', () => {
+  it('holds the five roles BiteTribe knows', () => {
     expect(BITE_TRIBE_ROLES).toEqual([
       'admin',
       'business',
       'staff',
       'tableGuest',
+      'creator',
     ]);
   });
 
   /**
-   * The fourth is not like the others (issue #1629): a table scan writes it,
+   * The table guest's is not like the others (issue #1629): a table scan writes it,
    * `setUserRoles` refuses it, and the admin app's picker never offers it.
    */
   it('leaves the table guest out of what an operator may grant', () => {
-    expect(GRANTABLE_ROLES).toEqual(['admin', 'business', 'staff']);
+    expect(GRANTABLE_ROLES).toEqual(['admin', 'business', 'staff', 'creator']);
   });
 
   it.each([...BITE_TRIBE_ROLES])('recognises %p as a role', (role) => {

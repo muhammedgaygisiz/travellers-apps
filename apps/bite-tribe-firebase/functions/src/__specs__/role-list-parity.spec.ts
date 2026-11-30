@@ -93,21 +93,28 @@ describe('role list parity', () => {
   /**
    * Four since issue #1629, and the fourth is not like the others: `tableGuest`
    * is written by `startTableSession` on the anonymous account a scan mints,
-   * never by `setUserRoles`, and the admin app's picker offers the three an
-   * operator can actually grant.
+   * never by `setUserRoles`, and the admin app's picker offers the ones an
+   * operator can actually grant. `creator` gates BiteTrail creation (issue
+   * #2328).
    */
-  it('carries the four roles that exist', () => {
+  it('carries the five roles that exist', () => {
     expect(rolesIn(FUNCTIONS_ROLES)).toEqual([
       'admin',
       'business',
       'staff',
       'tableGuest',
+      'creator',
     ]);
   });
 
   it('offers only the grantable roles to an operator', () => {
     expect(grantableIn(FUNCTIONS_ROLES)).toEqual(grantableIn(LIBRARY_ROLES));
     expect(grantableIn(LIBRARY_ROLES)).not.toContain('tableGuest');
+  });
+
+  it('lets an operator grant the creator role (issue #2328)', () => {
+    expect(grantableIn(FUNCTIONS_ROLES)).toContain('creator');
+    expect(grantableIn(LIBRARY_ROLES)).toContain('creator');
   });
 
   // A claim key that disagreed would be worse than a missing role: the backend

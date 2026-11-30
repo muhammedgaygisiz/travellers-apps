@@ -116,6 +116,15 @@ service cloud.firestore {
       return 'admin' in roleList();
     }
 
+    /**
+     * An account an Operator made a creator (GitHub issue #2328): the role
+     * that may publish a BiteTrail. It gates creation only - an owner keeps
+     * its trails, and the right to edit and delete them, whatever it holds.
+     */
+    function isCreator() {
+      return 'creator' in roleList();
+    }
+
     function isSelf(userId) {
       return signedIn() && uid() == userId;
     }
@@ -1312,8 +1321,13 @@ service cloud.firestore {
 
     match /biteTrails/{biteTrailId} {
       allow read: if isMember();
-      /** The photo is published by the image check alone (GitHub issue #2141). */
-      allow create: if owns(request.resource.data, 'ownerId')
+      /**
+       * Only a creator publishes a trail (GitHub issue #2328), and as its own
+       * owner. The photo is published by the image check alone (GitHub issue
+       * #2141).
+       */
+      allow create: if isCreator()
+        && owns(request.resource.data, 'ownerId')
         && createsUnpublishedFolderPhoto();
       allow update: if isOperator()
         || (owns(resource.data, 'ownerId') && keepsPublishedFolderPhoto());

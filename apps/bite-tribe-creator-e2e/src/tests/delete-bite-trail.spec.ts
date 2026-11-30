@@ -17,7 +17,7 @@ import { TEST_USERS } from '../support/test-users';
  * with its Bites and without its link.
  */
 test.describe('Delete BiteTrail', () => {
-  const user = TEST_USERS.withoutRoles;
+  const user = TEST_USERS.creator;
   const stamp = `${Date.now()}-${user.uid.slice(0, 6)}`;
   const trailId = `e2e-delete-trail-${stamp}`;
   const trailName = `E2E Delete Trail ${stamp}`;

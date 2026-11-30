@@ -16,7 +16,7 @@ import { TEST_USERS } from '../support/test-users';
  * stored trail carries all three - live, since there is no draft.
  */
 test.describe('Edit BiteTrail', () => {
-  const user = TEST_USERS.withoutRoles;
+  const user = TEST_USERS.creator;
   const stamp = `${Date.now()}-${user.uid.slice(0, 6)}`;
   const trailId = `e2e-edit-trail-${stamp}`;
   const trailName = `E2E Edit Trail ${stamp}`;

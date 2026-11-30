@@ -331,6 +331,33 @@ describe('setUserRoles mutually exclusive roles', () => {
 
   // The role has to be grantable before anything gates on it, so a restaurant's
   // staff can be recorded ahead of #1078 and #1079.
+  // Issue #2328: an operator grants and revokes `creator`, and it combines
+  // with the other grantable roles rather than excluding any.
+  it('grants creator alongside business and admin', async () => {
+    await expect(
+      handle(
+        request({ uid: TARGET_UID, roles: ['business', 'creator', 'admin'] }),
+      ),
+    ).resolves.toEqual({
+      uid: TARGET_UID,
+      roles: ['business', 'creator', 'admin'],
+    });
+  });
+
+  it('revokes creator by leaving it out', async () => {
+    getUserMock.mockResolvedValue({
+      uid: TARGET_UID,
+      customClaims: { roles: ['creator'] },
+    });
+
+    await expect(
+      handle(request({ uid: TARGET_UID, roles: [] })),
+    ).resolves.toEqual({ uid: TARGET_UID, roles: [] });
+    expect(setCustomUserClaimsMock).toHaveBeenCalledWith(TARGET_UID, {
+      roles: [],
+    });
+  });
+
   it('accepts staff as a known role', async () => {
     await expect(
       handle(request({ uid: TARGET_UID, roles: ['staff'] })),

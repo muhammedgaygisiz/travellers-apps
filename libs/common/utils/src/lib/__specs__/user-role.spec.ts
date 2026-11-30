@@ -10,21 +10,23 @@ describe('BITE_TRIBE_ROLES', () => {
   // one: its `tsconfig.json` carries no workspace path mappings. The two are
   // kept in step by `apps/bite-tribe-firebase/functions/src/__specs__/role-list-parity.spec.ts`,
   // and this assertion is the half of that pair which lives with the type.
-  it('holds the three roles BiteTribe grants', () => {
+  it('holds the five roles BiteTribe knows', () => {
     expect(BITE_TRIBE_ROLES).toEqual([
       'admin',
       'business',
       'staff',
       'tableGuest',
+      'creator',
     ]);
   });
 
   /**
    * The table guest's role is written by a scan and refused by `setUserRoles`
-   * (issue #1629), so the operator's picker offers the other three.
+   * (issue #1629), so the operator's picker offers the other four, `creator`
+   * (issue #2328) among them.
    */
   it('offers only the grantable roles to an operator', () => {
-    expect(GRANTABLE_ROLES).toEqual(['admin', 'business', 'staff']);
+    expect(GRANTABLE_ROLES).toEqual(['admin', 'business', 'staff', 'creator']);
   });
 });
 

@@ -3,12 +3,17 @@
  * apps/bite-tribe-firebase/.firebase-export/auth_export/accounts.json.
  * Keep in sync with that export.
  *
- * `withoutRoles` holds no role at all. Creating a BiteTrail needs none
- * (`RD-UR-4`), so the creator suite signs in with exactly that account: a pass
- * with a role-holding account would prove nothing about the open gate.
- * `business` holds `business`, and creates through the same surface.
+ * `creator` holds `creator` and nothing else: the role the app and the rules
+ * require to make a BiteTrail (issue #2328). `withoutRoles` holds no role and
+ * `business` holds `business` alone; both are what the deny cases sign in as,
+ * because neither may make a BiteTrail any more.
  */
 export const TEST_USERS = {
+  creator: {
+    uid: 'sKjq4POYpxuV27V3JIJfshUre4Cw',
+    email: 'test2@test.com',
+    password: 'Test4711',
+  },
   withoutRoles: {
     uid: 'helULN26hP9Qeig6NQLIEcEe3AP6',
     email: 'test@test.com',

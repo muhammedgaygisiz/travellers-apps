@@ -60,7 +60,8 @@
       "validSince": "1777910052",
       "email": "test2@test.com",
       "emailVerified": false,
-      "disabled": false
+      "disabled": false,
+      "customAttributes": "{\"roles\":[\"creator\"]}"
     },
     {
       "localId": "aDm1nOperatorSeedAccount01Xy",

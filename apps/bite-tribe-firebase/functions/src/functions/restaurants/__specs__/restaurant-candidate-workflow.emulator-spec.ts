@@ -81,6 +81,33 @@ const verifyCandidate = (
     },
   } as never);
 
+/**
+ * Runs one side of a race, retrying it when the emulator closed its
+ * transaction. Production Firestore answers the loser of a contended
+ * transaction with `ABORTED`, which the Admin SDK retries by itself; the
+ * emulator sometimes closes it instead and answers the next read with
+ * `INVALID_ARGUMENT: Transaction is invalid or closed`, which the SDK does not
+ * retry. Retrying that one error here is what production does, so each race
+ * still runs both sides at once and checks what the winner left behind.
+ */
+const raceSide = async <T>(run: () => Promise<T>, attempts = 3): Promise<T> => {
+  try {
+    return await run();
+  } catch (error) {
+    const closedByEmulator =
+      (error as { code?: unknown }).code === 3 &&
+      String((error as { message?: unknown }).message).includes(
+        'Transaction is invalid or closed',
+      );
+
+    if (!closedByEmulator || attempts <= 1) {
+      throw error;
+    }
+
+    return raceSide(run, attempts - 1);
+  }
+};
+
 describe('restaurant candidate workflow emulator integration', () => {
   beforeAll(() => {
     if (!process.env['FIRESTORE_EMULATOR_HOST']) {
@@ -144,8 +171,12 @@ describe('restaurant candidate workflow emulator integration', () => {
         .get();
 
       await Promise.all([
-        handleCreateRestaurantCandidateOnBiteCreate(selectedBiteSnapshot),
-        handleCreateRestaurantCandidateOnBiteCreate(selectedBiteSnapshot),
+        raceSide(() =>
+          handleCreateRestaurantCandidateOnBiteCreate(selectedBiteSnapshot),
+        ),
+        raceSide(() =>
+          handleCreateRestaurantCandidateOnBiteCreate(selectedBiteSnapshot),
+        ),
       ]);
 
       const candidateSnapshot = await getFirestore()
@@ -172,8 +203,8 @@ describe('restaurant candidate workflow emulator integration', () => {
       );
 
       const verificationResults = await Promise.all([
-        verifyCandidate(candidateDocs[0].id),
-        verifyCandidate(candidateDocs[0].id),
+        raceSide(() => verifyCandidate(candidateDocs[0].id)),
+        raceSide(() => verifyCandidate(candidateDocs[0].id)),
       ]);
 
       expect(
@@ -356,8 +387,8 @@ describe('restaurant candidate workflow emulator integration', () => {
       const resetCandidate = (await candidateDoc.ref.get()).data();
 
       const results = await Promise.all([
-        verifyCandidate(candidateDoc.id, 'Ristorante Luigi'),
-        verifyCandidate(candidateDoc.id, 'Ristorante Luigi'),
+        raceSide(() => verifyCandidate(candidateDoc.id, 'Ristorante Luigi')),
+        raceSide(() => verifyCandidate(candidateDoc.id, 'Ristorante Luigi')),
       ]);
 
       expect(results).toEqual([

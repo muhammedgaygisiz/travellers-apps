@@ -13,8 +13,9 @@ settings with consent for the religious and health ones. Diners
 confirm and dispute labels since [#2197], and a restaurant's label they dispute is removed,
 locked and counted as a strike since [#2198], and an Operator restores it or confirms the
 removal since [#2199]. The feed, search, the home map, the restaurant page and the menu are
-filtered by the member's choices since [#2200]; the ad exclusion of [#2201] is the one story
-left. A free-text tag such as `#vegan` on a Bite stays a tag that
+filtered by the member's choices since [#2200]. The ad exclusion of [#2201] is the one story
+left: its mapping from each choice to the ad categories it excludes exists, and applying it waits
+for the ads of [#542] and for `Dietary Choice Questions`. A free-text tag such as `#vegan` on a Bite stays a tag that
 nothing filters on. `explainBite` states no dietary property by design (`UC-IBD` `R-2`), and this page keeps
 it that way. The flow below is the behaviour as the team agreed it on 20 November 2026; the
 questions still open are `Dietary Choice Questions` in
@@ -123,7 +124,13 @@ Once the behaviour has succeeded:
   declares and how many only Bites report, and how many can be made to fit ([#2200]). A
   member whose choices are only avoidances has no filter. The rest of this flow is intended.
 - Every ad request and every piece of promoted content for that member excludes the
-  categories their choices rule out ([#2201]).
+  categories their choices rule out ([#2201]). Built: the mapping. Vegan excludes meat, pork,
+  fish and seafood, shellfish, dairy, eggs, leather and fur; vegetarian meat, pork, fish and
+  seafood, shellfish; pescatarian meat and pork; halal and avoiding pork exclude pork, alcohol
+  and gambling; kosher pork and shellfish; alcohol-free and avoiding alcohol exclude alcohol;
+  gluten-free, lactose-free and nut-free exclude gluten, dairy and nuts. The categories are
+  flat, so a narrower one such as pork is listed wherever the wider one is excluded. Intended:
+  no ad request or promoted Bite or BiteTrail exists yet to apply it to.
 
 ## Rules And Invariants
 
@@ -318,8 +325,14 @@ Built by [#2200]:
 - No Firestore index: every read is by document id or the restaurant's single-field
   `restaurantId` query, and the matching runs on the device
 
-Not implemented yet: the ad and promoted-content exclusion of [#2201], the last reader of the
-choices.
+Built by [#2201], in part:
+
+- `libs/bite-tribe-common/model/src/lib/dietary-ad-exclusion.ts` - the ad categories, the
+  fixed mapping `DIETARY_AD_EXCLUSIONS`, `excludedAdCategories` and
+  `conflictsWithDietaryChoices`, read per call so a changed choice applies at once
+
+Not implemented yet: applying the mapping to an ad request and to promoted Bites and
+BiteTrails.
 
 ## Related GitHub Scope
 
@@ -351,6 +364,7 @@ choices.
 - [UC - Configure Personal Settings](uc-configure-personal-settings.md) - where the dietary choices are set
 
 [#401]: https://github.com/muhammedgaygisiz/travellers-apps/issues/401
+[#542]: https://github.com/muhammedgaygisiz/travellers-apps/issues/542
 [#1123]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1123
 [#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193
 [#2194]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2194

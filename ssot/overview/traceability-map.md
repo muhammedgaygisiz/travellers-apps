@@ -86,7 +86,7 @@ Release state and changelog
 - [UC - Earn From A Paid BiteTrail](../use-cases/uc-earn-from-a-paid-bitetrail.md): [epic-1121](https://github.com/muhammedgaygisiz/travellers-apps/issues/1121), [epic-1125](https://github.com/muhammedgaygisiz/travellers-apps/issues/1125)
 - [UC - Find And Run A Mobile Vendor](../use-cases/uc-find-and-run-a-mobile-vendor.md): [epic-2123](https://github.com/muhammedgaygisiz/travellers-apps/issues/2123), [epic-2340](https://github.com/muhammedgaygisiz/travellers-apps/issues/2340)
 - [UC - Find BiteTribe Through A City Landing Page](../use-cases/uc-find-bitetribe-through-a-city-landing-page.md): [epic-1487](https://github.com/muhammedgaygisiz/travellers-apps/issues/1487)
-- [UC - Find Dishes That Fit A Dietary Choice](../use-cases/uc-find-dishes-that-fit-a-dietary-choice.md): [epic-2193](https://github.com/muhammedgaygisiz/travellers-apps/issues/2193)
+- [UC - Find Dishes That Fit A Dietary Choice](../use-cases/uc-find-dishes-that-fit-a-dietary-choice.md): [epic-1123](https://github.com/muhammedgaygisiz/travellers-apps/issues/1123), [epic-2193](https://github.com/muhammedgaygisiz/travellers-apps/issues/2193)
 - [UC - Generate Initial Menu From Bite Evidence](../use-cases/uc-generate-initial-menu-from-bite-evidence.md): none
 - [UC - Guide New Users After Registration](../use-cases/uc-guide-new-users-after-registration.md): [epic-850](https://github.com/muhammedgaygisiz/travellers-apps/issues/850), [epic-907](https://github.com/muhammedgaygisiz/travellers-apps/issues/907), [epic-1741](https://github.com/muhammedgaygisiz/travellers-apps/issues/1741)
 - [UC - Harden Platform And Backend Trust](../use-cases/uc-harden-platform-and-backend-trust.md): none

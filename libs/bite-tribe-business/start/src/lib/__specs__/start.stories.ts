@@ -19,7 +19,8 @@ export default {
 type Story = StoryObj<Start>;
 
 /**
- * The signed-out landing page. Unlike the admin app's it offers Sign Up, since
- * a restaurant registers itself and is granted the `business` role afterwards.
+ * The signed-out landing page: Log In only, like the admin app's. The account
+ * is made in the BiteTribe app and granted the `business` role afterwards
+ * (issue #2330).
  */
 export const Default: Story = {};

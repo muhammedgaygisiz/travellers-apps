@@ -8,9 +8,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
  *
  * It exists because `authGuard` sends an unauthenticated visitor to
  * `PATH.START`. It mirrors the business and admin start pages - same logo,
- * same grid - and, unlike the admin one, offers Sign Up: any BiteTribe account
- * may create a BiteTrail, so an account is self-served here as it is in the
- * consumer app.
+ * same grid - and, like the admin one, offers no Sign Up: the creator role is
+ * granted to an account made in the BiteTribe app, so the app drops the
+ * registration route (issue #2330).
  */
 @Component({
   selector: 'lib-creator-start',
@@ -20,7 +20,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [IonContent, IonButton, RouterLink, TranslocoPipe],
 })
 export class CreatorStart {
-  /** The literal paths `AUTH_ROUTES` registers; there is no `PATH` entry. */
+  /** The literal path `AUTH_ROUTES` registers; there is no `PATH` entry. */
   readonly loginPath = '/login';
-  readonly registrationPath = '/registration';
 }

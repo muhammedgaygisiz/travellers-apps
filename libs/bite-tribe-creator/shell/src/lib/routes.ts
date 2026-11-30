@@ -21,43 +21,49 @@ import { PATH } from 'utils';
 /** Built once, so every route carries the same guard instance. */
 const CREATOR = roleGuard('creator');
 
-export const ROUTES: Routes = withAuthRoutes([
-  {
-    path: PATH.START,
-    loadComponent: () =>
-      import('bite-tribe-creator/start').then((m) => m.CreatorStart),
-    canActivate: [startGuard],
-  },
-  {
-    path: 'bite-trails',
-    title: 'BiteTrails',
-    loadComponent: () =>
-      import('bite-tribe-creator/bite-trails').then(
-        (m) => m.BiteTrailsContainer,
-      ),
-    canActivate: [authGuard, CREATOR],
-  },
-  {
-    path: 'create-bite-trail',
-    title: 'New BiteTrail',
-    loadComponent: () =>
-      import('bite-tribe-creator/create-bite-trail').then(
-        (m) => m.CreateBiteTrailContainer,
-      ),
-    canActivate: [authGuard, CREATOR],
-  },
-  {
-    path: 'edit-bite-trail/:biteTrailId',
-    title: 'Edit BiteTrail',
-    loadComponent: () =>
-      import('bite-tribe-creator/create-bite-trail').then(
-        (m) => m.EditBiteTrailContainer,
-      ),
-    canActivate: [authGuard, CREATOR],
-  },
-  {
-    path: '',
-    redirectTo: 'bite-trails',
-    pathMatch: 'full',
-  },
-]);
+export const ROUTES: Routes = withAuthRoutes(
+  [
+    {
+      path: PATH.START,
+      loadComponent: () =>
+        import('bite-tribe-creator/start').then((m) => m.CreatorStart),
+      canActivate: [startGuard],
+    },
+    {
+      path: 'bite-trails',
+      title: 'BiteTrails',
+      loadComponent: () =>
+        import('bite-tribe-creator/bite-trails').then(
+          (m) => m.BiteTrailsContainer,
+        ),
+      canActivate: [authGuard, CREATOR],
+    },
+    {
+      path: 'create-bite-trail',
+      title: 'New BiteTrail',
+      loadComponent: () =>
+        import('bite-tribe-creator/create-bite-trail').then(
+          (m) => m.CreateBiteTrailContainer,
+        ),
+      canActivate: [authGuard, CREATOR],
+    },
+    {
+      path: 'edit-bite-trail/:biteTrailId',
+      title: 'Edit BiteTrail',
+      loadComponent: () =>
+        import('bite-tribe-creator/create-bite-trail').then(
+          (m) => m.EditBiteTrailContainer,
+        ),
+      canActivate: [authGuard, CREATOR],
+    },
+    {
+      path: '',
+      redirectTo: 'bite-trails',
+      pathMatch: 'full',
+    },
+  ],
+  // The creator role is granted to an account that already exists, never
+  // self-served: accounts are made in the BiteTribe app (issue #2330). Dropping
+  // the route also removes the login page's Sign Up button.
+  { registration: false },
+);

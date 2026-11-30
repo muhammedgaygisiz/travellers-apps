@@ -23,7 +23,8 @@ jest.mock('@capacitor-firebase/firestore');
  * forgets the role guard fails here instead of shipping an ungated operator
  * surface (issue #1469).
  */
-const UNGATED_PATHS = ['login', 'registration', 'forgot-password', ''];
+// No `registration`: accounts are made in the BiteTribe app (issue #2330).
+const UNGATED_PATHS = ['login', 'forgot-password', ''];
 
 const isAuthenticated = (route: Route): boolean =>
   (route.canActivate ?? []).includes(authGuard);
@@ -619,9 +620,10 @@ describe('business ROUTES', () => {
   describe('lazy routes', () => {
     const lazyRoutes = ROUTES.filter((route) => route.loadComponent);
 
-    // The business app still offers registration; only the admin app drops it.
-    it('keeps the registration route', () => {
-      expect(ROUTES.map((route) => route.path)).toContain('registration');
+    // Business and staff access is granted to an existing account, so the page
+    // that would create one must not exist (issue #2330).
+    it('registers no registration route', () => {
+      expect(ROUTES.map((route) => route.path)).not.toContain('registration');
     });
 
     it('has lazy routes to check', () => {

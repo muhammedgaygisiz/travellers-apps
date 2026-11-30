@@ -32,7 +32,10 @@ Backend callables validate request.auth where required
 - `signInAsGuest()` signs in anonymously, and only from the table-scan flow. It
   keeps an existing session rather than replacing it, so a member who scans a
   code orders as themselves.
-- `withAuthRoutes` provides shared auth routes.
+- `withAuthRoutes` provides shared auth routes. `{ registration: false }` drops
+  the registration route and the login page's Sign Up button; the Admin,
+  Business and Bite Creator apps all pass it, so an account is made in the
+  BiteTribe app only (`RD-UR-13`, [#2330]).
 - `authGuard` protects authenticated routes.
 - `REQUIRED_ROLES` is the set of roles an app admits, any one of which is enough
   to sign in; sign-in fails generically when the account holds none of them.
@@ -660,3 +663,4 @@ apps/bite-tribe-firebase/functions/src/functions/users/send-email-verification-r
 [#1489]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1489
 [#2253]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2253
 [#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328
+[#2330]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2330

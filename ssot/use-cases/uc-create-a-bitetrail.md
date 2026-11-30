@@ -103,8 +103,8 @@ but never write `imagePath`. Delete is gated on
 
 **Deliberately not gated.** Edit and delete stay with the owner whatever it holds: an
 account whose `creator` was revoked keeps its trails, cannot reach them in the creator app, and
-could still change them through the API. Self-registration stays open, as in the business
-app: an Operator grants the role to an account that already exists.
+could still change them through the API. There is no registration in the creator app: an
+Operator grants the role to an account made in the BiteTribe app (`RD-UR-13`, [#2330]).
 
 ## MVP Classification
 

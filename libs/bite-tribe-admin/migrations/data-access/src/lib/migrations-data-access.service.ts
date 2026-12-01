@@ -188,6 +188,26 @@ interface ImageModerationBackfillCall {
   complete: boolean;
 }
 
+/**
+ * What the timeline back-fill reports (issue #2386), in a dry run and in a
+ * run alike: a dry run counts what a run would write.
+ */
+export interface BackfillTimelinesResult extends CollectionMigrationResult {
+  /** User documents walked as authors. */
+  users: number;
+  /** Follow edges found on those authors, receiving or not. */
+  follows: number;
+  /** Timeline entries written, or that a run would write. */
+  entries: number;
+}
+
+/**
+ * How long the page waits for one timeline back-fill call: past the
+ * function's 540 seconds, for the reason
+ * {@link IMAGE_MODERATION_BACKFILL_CALL_TIMEOUT_MS} gives.
+ */
+export const TIMELINE_BACKFILL_CALL_TIMEOUT_MS = 600_000;
+
 export interface RecomputeMenuItemStatsResult extends CollectionMigrationResult {
   /** Dishes that now carry an aggregate. */
   dishes: number;
@@ -496,6 +516,41 @@ export class MigrationsDataAccessService {
       if (complete) {
         return { checked, passed, refused, unavailable, skipped };
       }
+    }
+  }
+
+  /**
+   * Fills the timeline of every follow made before the timeline existed
+   * (issue #2386), or in a dry run counts what that would write.
+   *
+   * One call works through one page of authors and keeps where it got to, so
+   * this calls again until the run is complete, tells `onProgress` the run's
+   * counts after every call, and returns the final ones. A run that stops
+   * halfway is continued by the next press rather than started over.
+   *
+   * No resource is reloaded: nothing in this app shows timelines.
+   */
+  async backfillTimelines(
+    dryRun: boolean,
+    onProgress: (progress: BackfillTimelinesResult) => void = () => undefined,
+  ): Promise<BackfillTimelinesResult> {
+    for (;;) {
+      const result = await FirebaseFunctions.callByName<
+        { dryRun: boolean },
+        BackfillTimelinesResult & { dryRun: boolean; complete: boolean }
+      >({
+        name: 'backfillTimelinesCallable',
+        data: { dryRun },
+        timeout: TIMELINE_BACKFILL_CALL_TIMEOUT_MS,
+      });
+      const { users, follows, entries, complete } = result.data;
+      const counts = { users, follows, entries };
+
+      if (complete) {
+        return counts;
+      }
+
+      onProgress(counts);
     }
   }
 

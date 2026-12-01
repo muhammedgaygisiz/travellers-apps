@@ -4,10 +4,10 @@
 
 **Level:** L1
 Supported today. Every migration runs from its own surface in the admin app behind
-`roleGuard('admin')`, and every callable behind one calls `requireAdmin`. Eight collection-wide
+`roleGuard('admin')`, and every callable behind one calls `requireAdmin`. Nine collection-wide
 migrations are registered - `review-timestamps`, `menu-item-ids`, `menu-item-stats`,
-`bite-image-status`, `bite-countries`, `restaurant-owner-ids`, `follower-acceptance` and
-`image-moderation-backfill`, the last run in two passes - alongside the four per-Bite migrations and the new version announcement. The display-name claim backfill was
+`bite-image-status`, `bite-countries`, `restaurant-owner-ids`, `follower-acceptance`,
+`image-moderation-backfill` and `timeline-backfill`, the last two run in two passes - alongside the four per-Bite migrations and the new version announcement. The display-name claim backfill was
 removed rather than carried over, for the reasons below.
 
 ## Goal
@@ -52,6 +52,12 @@ means, and what an operator is shown when a run succeeds or fails.
   and lists the refused documents in the operator log, then an apply pass that
   takes those photos down. It reports how many it checked, passed, refused,
   could not get an answer for, and skipped.
+- **Timeline backfill** fills the timeline of every follow made before the
+  timeline existed, in two passes on one surface: a dry run that counts the
+  follow edges and the entries a run would write and writes none, then the run
+  that writes them. Both report how many accounts they walked, how many follow
+  edges they found and how many entries they wrote or would write, after every
+  page of accounts as well as at the end.
 - **Bite address backfill**, **Restaurant clustering**, **Image migration** and
   **Geohash migration** each act on one Bite the operator picks from a table.
 
@@ -76,7 +82,9 @@ collection itself.
   changes nothing that is already correct. That is what makes a plain button
   enough, with no confirmation step in front of it.
 - A run reports counts, and the shared collection-migration card renders
-  whatever counts it is given rather than markup written per migration. A rewrite leaves nothing on the page to
+  whatever counts it is given rather than markup written per migration. A
+  migration that spans several calls reports its counts so far after each one,
+  and the card shows them beside `Running…`. A rewrite leaves nothing on the page to
   look at, so pressing the button again must not be the only way to find out
   whether the first press worked — the same reasoning as the release
   announcement.
@@ -91,9 +99,10 @@ collection itself.
 Registered today: `review-timestamps` ([issue-1283](../history/records/issue-1283.md)), `menu-item-ids`
 (issue [#1099]), `menu-item-stats` (issue [#1113]), `bite-image-status` (issue [#1717]),
 `bite-countries` (issue [#1893]), `restaurant-owner-ids` (issue [#1752]),
-`follower-acceptance` (issue [#2168]) and `image-moderation-backfill` (issue [#2143]),
+`follower-acceptance` (issue [#2168]), `image-moderation-backfill` (issue [#2143]),
 registered as two names, `image-moderation-report` and `image-moderation-backfill`, one per
-pass.
+pass, and `timeline-backfill` (issue [#2386]), registered as `timeline-backfill-dry-run` and
+`timeline-backfill`.
 
 `image-moderation-backfill` checks once every Bite, profile, restaurant and Bite Trail
 photo published before the image check existed (epic [#2137]). It lists `images/bites/`,
@@ -102,7 +111,7 @@ its document publishes - the one `imagePath`, or `photoUrl` on a profile, names.
 object there, an earlier photo of an edited Bite or an upload still waiting for its own
 check, is counted as skipped and not sent. The check is [Architecture - AI](../architecture/ai.md)'s.
 
-It is the one migration that **looks before it writes**, by the maintainer's decision in
+It was the first migration that **looks before it writes**, by the maintainer's decision in
 [Current State - Open Questions](../current-state/open-questions.md):
 
 - The **report** pass writes nothing to any photo or document. Its counts are on the page,
@@ -119,7 +128,7 @@ It is the one migration that **looks before it writes**, by the maintainer's dec
   model about nothing already judged. A photo the check could not answer for is left as it
   is, counted, and checked again by the next run; a stored photo is never marked `failed`.
 
-It is also the one migration that **spans several calls**. A run is one model call per
+It was also the first migration that **spans several calls**. A run is one model call per
 photo, so one call works for at most five minutes and keeps its place - the prefix and the
 Storage page token - in the server-only `migrationRuns`, and the next call carries on from
 there. The admin app calls until the run is complete, so one press is one run; a press after
@@ -149,6 +158,31 @@ How an operator runs it, as learnt on that first run:
 - **Settle what the report could not answer.** A photo the check could not answer for has
   no kept verdict, so apply asks the model about it and takes it down at once if refused,
   without a review. Run the report again, or settle each such photo's verdict, before apply.
+
+`timeline-backfill` fills the timelines of follows made before the timeline
+existed (epic [#2384]). The timeline triggers of issue [#2385] write entries from
+their deploy on, on a new Bite and on a new follow, so without it nearly every
+member's tribe would open empty while they follow people who post. It walks
+`/users` as authors and gives every follower who receives an author's Bites the
+author's 20 most recent listable Bites - the receiving rule and the writer
+`backfillTimelineOnFollow` uses on a new follow, so a private author's Bites go
+only to accepted followers and no pair blocked either way gets any. See the
+timeline in [User](../domain/user.md). It is **run once after the timeline triggers
+deploy**; nothing runs it on deploy.
+
+- The **dry run** writes no entry. It counts every follow edge, receiving or
+  not, and the entries a run would write.
+- The **run** writes an entry by its Bite's id, so a second run rewrites the same
+  entries with the same content and adds none. It removes nothing: an entry the
+  triggers wrote for an older Bite stays.
+- Like the stored photo check it **spans several calls**: one call works through
+  one page of 25 authors and keeps the last author it finished in
+  `migrationRuns`, under `timeline-backfill-dry-run` or `timeline-backfill`, and the
+  next call carries on after it. A call that fails halfway leaves its page to the
+  next call, which writes it again whole. The admin app calls until the run is
+  complete, so one press is one run, and a press after a complete run starts a
+  new one. A run logs `started` and `succeeded` once each, as the stored photo
+  check does.
 
 `follower-acceptance` stamps `acceptedAt` on both follow edges of every
 follower of every private profile that lacks it (epic [#2144]). A private
@@ -313,6 +347,8 @@ reaches a device is the new version announcement, whose store considerations bel
 - `imageModerationBackfillCallable`, started in either pass from the stored photo
   check surface (`ImageModerationBackfill`), and its emulator spec
   `image-moderation-backfill.emulator-spec.ts`.
+- `backfillTimelinesCallable` in `functions/users/backfill-timelines.ts`, started
+  in either pass from the timeline backfill surface (`TimelineBackfill`).
 - `recomputeMenuItemStatsAsOperator`, started from the menu item Bite stats
   surface. It leaves an operator-log entry on both sides of the work - `started` and `succeeded` - because it reads every linked
   Bite and can time out halfway, and a `started` with no `succeeded` is exactly
@@ -348,6 +384,8 @@ reaches a device is the new version announcement, whose store considerations bel
 - Issue [#2143], part of epic [#2137], added `imageModerationBackfillCallable`, which checks
   once every photo stored before the image check and takes down the refused ones after a
   report.
+- Issue [#2386], part of [epic-2384][#2384], added `backfillTimelinesCallable`, which fills the
+  timelines of follows made before the timeline of issue [#2385] existed.
 - Issue [#945] added `backfillBiteAddress`, delivered by pull request [#1005].
 - Issue [#939] added `clusterRestaurantCandidateForBite`, the restaurant-clustering migration,
   delivered by pull request [#948].
@@ -398,3 +436,6 @@ reaches a device is the new version announcement, whose store considerations bel
 [#2168]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2168
 [#2137]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2137
 [#2143]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2143
+[#2384]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2384
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
+[#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386

@@ -88,7 +88,7 @@ reads and ask for no permission of their own.
 - Issue [#1717] lists only Bites with an uploaded photo to anybody but their poster.
 - Issue [#2022] draws the map dark in dark mode, from the same OpenStreetMap tiles so every restaurant, café and bar icon stays on it.
 - Issue [#2200] filters the feed and the home map by the member's dietary choices. Part of epic [#2193].
-- Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, built in the backend with nothing on screen yet, and [#2386] back-fills it for follows made before it. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home. Those three are not built.
+- Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, built in the backend with nothing on screen yet, and [#2386] fills it once for follows made before it, from the admin app. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home. Those three are not built.
 
 ## Related Domains
 

@@ -13,6 +13,7 @@ import {
   MigrationsDataAccessService,
   RESTAURANT_CANDIDATES_COLLECTION,
   RESTAURANT_CLUSTERING_ELIGIBLE_BITES_LIMIT,
+  TIMELINE_BACKFILL_CALL_TIMEOUT_MS,
 } from '../migrations-data-access.service';
 
 type CollectionResult = Awaited<
@@ -385,6 +386,61 @@ describe(MigrationsDataAccessService.name, () => {
 
       await expect(service.runImageModerationBackfill('apply')).rejects.toThrow(
         'failed-precondition',
+      );
+    });
+  });
+
+  describe('backfillTimelines', () => {
+    // One call answers one page of authors (issue #2386), so one press calls
+    // until the run is complete and reports the counts after every page.
+    it('calls until the run is complete, reporting the counts of each page', async () => {
+      jest
+        .mocked(FirebaseFunctions.callByName)
+        .mockResolvedValueOnce({
+          data: {
+            dryRun: true,
+            complete: false,
+            users: 25,
+            follows: 4,
+            entries: 30,
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            dryRun: true,
+            complete: true,
+            users: 31,
+            follows: 6,
+            entries: 42,
+          },
+        });
+      const service = TestBed.inject(MigrationsDataAccessService);
+      const onProgress = jest.fn();
+
+      const result = await service.backfillTimelines(true, onProgress);
+
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledTimes(2);
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
+        name: 'backfillTimelinesCallable',
+        data: { dryRun: true },
+        timeout: TIMELINE_BACKFILL_CALL_TIMEOUT_MS,
+      });
+      expect(onProgress).toHaveBeenCalledWith({
+        users: 25,
+        follows: 4,
+        entries: 30,
+      });
+      expect(result).toEqual({ users: 31, follows: 6, entries: 42 });
+    });
+
+    it('rejects when a call fails, so the next press continues the run', async () => {
+      jest
+        .mocked(FirebaseFunctions.callByName)
+        .mockRejectedValue(new Error('deadline-exceeded'));
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      await expect(service.backfillTimelines(false)).rejects.toThrow(
+        'deadline-exceeded',
       );
     });
   });

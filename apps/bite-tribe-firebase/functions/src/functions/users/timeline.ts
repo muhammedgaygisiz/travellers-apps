@@ -238,14 +238,69 @@ export const updateBitePositionInTimelines = async (
 };
 
 /**
- * Back-fills a new follower's timeline with the author's most recent listable
- * Bites, at most {@link TIMELINE_BACKFILL_LIMIT}, under the receiving rule.
- * Returns the entries written.
+ * The author's most recent listable Bites, newest first, at most
+ * {@link TIMELINE_BACKFILL_LIMIT}: what a follow back-fills.
  *
  * The author's Bites are read whole and sorted here rather than queried with
  * `orderBy` and `limit`: listability is not a query constraint (see
  * `bite-listability.ts`), so the newest twenty Bites may hold fewer than twenty
  * listable ones, and one author's Bites are few enough to read.
+ */
+export const loadRecentTimelineBites = async (
+  db: Firestore,
+  authorUid: string,
+): Promise<TimelineBite[]> => {
+  const bites = await db
+    .collection(BITES_COLLECTION)
+    .where('userId', '==', authorUid)
+    .get();
+
+  return bites.docs
+    .map((doc) => ({ id: doc.id, data: doc.data() }))
+    .filter((bite) => belongsInTimelines(bite.data))
+    .sort(
+      (a, b) =>
+        (numberOrUndefined(b.data['createdAtTimestamp']) ?? 0) -
+        (numberOrUndefined(a.data['createdAtTimestamp']) ?? 0),
+    )
+    .slice(0, TIMELINE_BACKFILL_LIMIT);
+};
+
+/** A Bite as the back-fill writes it: its id and its document. */
+export interface TimelineBite {
+  id: string;
+  data: DocumentData;
+}
+
+/**
+ * Writes every one of `bites` into the timeline of every one of
+ * `followerUids`, by Bite id, so writing the same Bites again rewrites the
+ * same documents. Returns the entries written.
+ */
+export const writeTimelineEntries = async (
+  db: Firestore,
+  followerUids: string[],
+  bites: TimelineBite[],
+): Promise<number> => {
+  const writes = followerUids.flatMap((followerUid) =>
+    bites.map((bite) => ({ followerUid, bite })),
+  );
+
+  await writeInBatches(db, writes, (batch, { followerUid, bite }) =>
+    batch.set(
+      db.doc(timelineEntryPath(followerUid, bite.id)),
+      toTimelineEntry(bite.id, bite.data),
+    ),
+  );
+
+  return writes.length;
+};
+
+/**
+ * Back-fills a new follower's timeline with the author's most recent listable
+ * Bites, at most {@link TIMELINE_BACKFILL_LIMIT}, under the receiving rule.
+ * Returns the entries written. `backfillTimelines` (issue #2386) writes the
+ * follows made before the timeline existed through the same two steps.
  */
 export const backfillTimelineForFollow = async (
   db: Firestore,
@@ -264,28 +319,11 @@ export const backfillTimelineForFollow = async (
     return 0;
   }
 
-  const bites = await db
-    .collection(BITES_COLLECTION)
-    .where('userId', '==', authorUid)
-    .get();
-
-  const recent = bites.docs
-    .filter((doc) => belongsInTimelines(doc.data()))
-    .sort(
-      (a, b) =>
-        (numberOrUndefined(b.data()['createdAtTimestamp']) ?? 0) -
-        (numberOrUndefined(a.data()['createdAtTimestamp']) ?? 0),
-    )
-    .slice(0, TIMELINE_BACKFILL_LIMIT);
-
-  await writeInBatches(db, recent, (batch, doc) =>
-    batch.set(
-      db.doc(timelineEntryPath(followerUid, doc.id)),
-      toTimelineEntry(doc.id, doc.data()),
-    ),
+  return writeTimelineEntries(
+    db,
+    [followerUid],
+    await loadRecentTimelineBites(db, authorUid),
   );
-
-  return recent.length;
 };
 
 /**

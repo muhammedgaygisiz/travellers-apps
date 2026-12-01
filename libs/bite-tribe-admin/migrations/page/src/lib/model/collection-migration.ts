@@ -21,6 +21,10 @@ export const COLLECTION_MIGRATIONS = [
   // The two passes of the stored-photo backfill (issue #2143), on one surface.
   'image-moderation-report',
   'image-moderation-backfill',
+  // The two kinds of run of the timeline back-fill (issue #2386), on one
+  // surface.
+  'timeline-backfill-dry-run',
+  'timeline-backfill',
 ] as const;
 
 export type CollectionMigrationName = (typeof COLLECTION_MIGRATIONS)[number];
@@ -35,7 +39,11 @@ export type CollectionMigrationName = (typeof COLLECTION_MIGRATIONS)[number];
  */
 export interface CollectionMigrationState {
   status: 'running' | 'done' | 'failed';
-  /** The counts the run reported, absent while it is running or if it failed. */
+  /**
+   * The counts the run reported. Absent if it failed, and while it is running
+   * unless the migration reports progress, as the ones that span several
+   * calls do: then it holds the counts so far.
+   */
   result?: CollectionMigrationResult;
 }
 

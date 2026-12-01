@@ -9,6 +9,7 @@ import { logger } from 'firebase-functions';
 import { CallableRequest, HttpsError } from 'firebase-functions/https';
 import { storagePathFromDownloadUrl } from '../../bites/delete-bite-as-operator';
 import { onAppCheck } from '../callable-options';
+import { MIGRATION_RUNS_COLLECTION } from '../migration-runs';
 import { logOperatorAction } from '../operator-log';
 import { requireAdmin } from '../roles';
 import { checkImage } from './check-image';
@@ -50,8 +51,7 @@ import {
  * marked `failed`, because it was published and nothing about it failed.
  */
 
-/** The server-only store of migration progress. Denied to every client. */
-export const MIGRATION_RUNS_COLLECTION = 'migrationRuns';
+export { MIGRATION_RUNS_COLLECTION };
 
 export type ImageModerationBackfillMode = 'report' | 'apply';
 

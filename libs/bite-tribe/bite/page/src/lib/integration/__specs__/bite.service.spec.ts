@@ -104,7 +104,7 @@ describe('BiteService', () => {
 
       expect(AnalyticsMock.logEvent).toHaveBeenCalledWith(
         AnalyticsEvent.BiteCreated,
-        { source: 'manual' },
+        { entry_point: 'manual' },
       );
     });
 
@@ -202,7 +202,7 @@ describe('BiteService', () => {
 
       expect(AnalyticsMock.logEvent).toHaveBeenCalledWith(
         AnalyticsEvent.BiteCreated,
-        { source: 'manual' },
+        { entry_point: 'manual' },
       );
     });
   });
@@ -543,7 +543,7 @@ describe('BiteService', () => {
 
       expect(AnalyticsMock.logEvent).toHaveBeenCalledWith(
         AnalyticsEvent.BiteCreated,
-        { source: 'visit' },
+        { entry_point: 'visit' },
       );
     });
 

@@ -185,7 +185,7 @@ export class FollowSuggestionsService {
       reason: suggestion.reason,
     });
     this.analytics.logEvent(AnalyticsEvent.UserFollowed, {
-      source: 'suggestion',
+      entry_point: 'suggestion',
     });
 
     if (followedAnybody === false) {

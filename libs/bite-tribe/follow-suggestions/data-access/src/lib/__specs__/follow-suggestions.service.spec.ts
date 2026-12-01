@@ -197,7 +197,7 @@ describe(FollowSuggestionsService.name, () => {
         reason: 'active',
       });
       expect(logEvent).toHaveBeenCalledWith('user_followed', {
-        source: 'suggestion',
+        entry_point: 'suggestion',
       });
     });
 

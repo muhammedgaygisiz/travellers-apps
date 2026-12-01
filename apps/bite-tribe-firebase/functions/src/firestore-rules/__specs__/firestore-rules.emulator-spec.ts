@@ -4201,6 +4201,14 @@ describe('users', () => {
     );
   });
 
+  it('refuses claiming or clearing its own first-Bite activation (issue #2382)', async () => {
+    await assertFails(
+      updateDoc(doc(asConsumer(), 'users', CONSUMER), {
+        activation: { backfilled: true },
+      }),
+    );
+  });
+
   /**
    * The profile write paths send whole objects back. A backend-owned field
    * carried at the value it already has is not a change, and must not be

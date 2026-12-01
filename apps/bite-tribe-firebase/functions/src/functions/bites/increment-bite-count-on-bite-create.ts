@@ -17,6 +17,7 @@ import {
 } from '../shared/utils/weekly-most-liked';
 import { removeCountryCodeFromUser } from '../shared/utils/user-country-codes';
 import { applyBiteToPostingStreak } from '../shared/utils/user-posting-streak';
+import { recordFirstBite } from '../users/first-bite-activation';
 
 const db = getFirestore();
 
@@ -108,6 +109,30 @@ const updatePostingStreak = async (
   }
 };
 
+/**
+ * Records the author's activation when this is their first Bite (issue
+ * #2382). A failure here must not fail the trigger: the count is already
+ * written, and the activation is only analytics state.
+ */
+const recordActivation = async (
+  biteId: string,
+  authorUid: string,
+  bite: Bite,
+): Promise<void> => {
+  try {
+    const outcome = await recordFirstBite(authorUid, biteId, bite);
+
+    if (outcome !== 'already-recorded') {
+      logger.info('recorded the first Bite of an account', { biteId, outcome });
+    }
+  } catch (error) {
+    logger.warn('failed to record the first Bite of an account', {
+      biteId,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+};
+
 export const incrementBiteCountOnBiteCreate = onDocumentCreated(
   'bites/{biteId}',
   async (event) => {
@@ -147,6 +172,8 @@ export const incrementBiteCountOnBiteCreate = onDocumentCreated(
       bite.createdAtTimestamp,
       event.time,
     );
+
+    await recordActivation(biteId, authorUid, bite);
 
     await rebuildLeaderboard(db);
     await rebuildWeeklyIfCurrent(biteId, bite.createdAtTimestamp);

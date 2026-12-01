@@ -105,15 +105,24 @@ export const ORDER_TO_BITE_STEPS = [
     event: 'bite_created',
     surface: 'consumer',
     unit: 'event',
-    note: 'The Bite reached the collection. Read off `bite_created` with `source = visit` rather than a second event for the same moment, so the launch dashboard\'s count of Bites does not change because the funnel wanted to read one.',
+    note: "The Bite reached the collection. Read off `bite_created` with `entry_point = visit` (`source` before issue #2381) rather than a second event for the same moment, so the launch dashboard's count of Bites does not change because the funnel wanted to read one.",
   },
 ];
 
 /**
  * The parameter and value that separate a Bite made from a meal from every
  * other Bite. Applied to the last step alone.
+ *
+ * The parameter was `source` until issue #2381 renamed it, because GA4 reads
+ * a `source` parameter as the session's traffic source. `legacyParameter` is
+ * what the export holds for every Bite posted from an older release, and the
+ * query reads either.
  */
-export const BITE_FROM_MEAL = { parameter: 'source', value: 'visit' };
+export const BITE_FROM_MEAL = {
+  parameter: 'entry_point',
+  legacyParameter: 'source',
+  value: 'visit',
+};
 
 /** The one step the business app emits, named so a reader is not surprised. */
 export const BUSINESS_STEP = 'table_visit_closed';

@@ -31,6 +31,7 @@ export const AnalyticsEvent = {
   AccountDeletionFailed: 'account_deletion_failed',
   // Creation
   BiteCreated: 'bite_created',
+  FirstBiteCreated: 'first_bite_created',
   BiteDescriptionGenerated: 'bite_description_generated',
   BiteImageUploaded: 'bite_image_uploaded',
   BiteImageUploadFailed: 'bite_image_upload_failed',
@@ -93,6 +94,33 @@ export type AnalyticsEventName =
   (typeof AnalyticsEvent)[keyof typeof AnalyticsEvent];
 
 /**
+ * Parameter names GA4 reads as traffic-source data (GitHub issue #2381).
+ *
+ * An event parameter named `source`, `medium` or `campaign` - with `term`,
+ * `content` and their `campaign_` spellings - is taken by GA4 as the campaign
+ * the session came from, and re-attributes the session it lands in. Until
+ * #2381 four of our own events sent `source`, so `suggestion`, `profile`,
+ * `manual`, `globe` and `app_start` showed up as session sources next to
+ * Google Play and the sticker campaign. Where an in-app event says which
+ * screen or route something came from, the parameter is `entry_point`.
+ *
+ * `analytics-events.spec.ts` fails if any event declares one of these.
+ */
+export const RESERVED_ATTRIBUTION_PARAMS = [
+  'source',
+  'medium',
+  'campaign',
+  'term',
+  'content',
+  'campaign_source',
+  'campaign_medium',
+  'campaign_name',
+  'campaign_term',
+  'campaign_content',
+  'campaign_id',
+] as const;
+
+/**
  * Typed parameters per event. Use `never` for events that carry no parameters.
  * GA4 parameter values must be primitives (string, number, boolean).
  */
@@ -123,7 +151,7 @@ export interface AnalyticsEventParamMap {
   // every verified user on every app start.
   [AnalyticsEvent.EmailVerificationSynced]: {
     verified: boolean;
-    source: 'app_start' | 'app_resume';
+    entry_point: 'app_start' | 'app_resume';
   };
   [AnalyticsEvent.AccountDeletionStarted]: never;
   [AnalyticsEvent.AccountDeletionCompleted]: never;
@@ -151,9 +179,26 @@ export interface AnalyticsEventParamMap {
    * from **Generate** as it was, edited after it, typed by hand, or is empty.
    */
   [AnalyticsEvent.BiteCreated]: {
-    source: 'visit' | 'menu' | 'manual';
+    entry_point: 'visit' | 'menu' | 'manual';
     description_source?: 'generated' | 'generated_edited' | 'manual' | 'none';
   };
+  /**
+   * A member's first Bite, once per account (GitHub issue #2382): the
+   * activation event, beside `bite_created` rather than instead of it.
+   *
+   * Decided by the backend, not by the device: the Bite create trigger records
+   * the account's first Bite on its user document, and the app logs this only
+   * when the `claimFirstBiteActivation` callable hands it the event, which it
+   * does once per account. So a second Bite, a reinstall, a second device or a
+   * member who posted before tracking started never produce it. Logged by the
+   * app rather than the backend because only an app event carries the
+   * session's acquisition source. At most once, not exactly once: a claim
+   * whose event is lost on the device is not retried.
+   *
+   * `hours_to_first_bite`: whole hours from the account's creation to the
+   * Bite, absent when the profile has no creation time.
+   */
+  [AnalyticsEvent.FirstBiteCreated]: { hours_to_first_bite?: number };
   /** Every tap of **Generate** on the Bite form (issue #2030). */
   [AnalyticsEvent.BiteDescriptionGenerated]: {
     result: 'success' | 'error' | 'limit_reached';
@@ -237,7 +282,7 @@ export interface AnalyticsEventParamMap {
    * all, so followers could not be told apart from everybody else when
    * reading retention.
    */
-  [AnalyticsEvent.UserFollowed]: { source: 'suggestion' | 'profile' };
+  [AnalyticsEvent.UserFollowed]: { entry_point: 'suggestion' | 'profile' };
   [AnalyticsEvent.TableSeated]: TableOperationParams & {
     from_status: TableOperationStatus;
     /**
@@ -376,13 +421,13 @@ export interface AnalyticsEventParamMap {
   /**
    * A country tapped on the globe. The alpha-2 code is a country, not a
    * person: the profile's flags show the same list to everybody who can open
-   * it. `has_bites` says whether it was a highlighted country, and `source`
-   * whether it was tapped on the globe or in the list under it.
+   * it. `has_bites` says whether it was a highlighted country, and
+   * `entry_point` whether it was tapped on the globe or in the list under it.
    */
   [AnalyticsEvent.WorldGlobeCountryTapped]: {
     country_code: string;
     has_bites: boolean;
-    source: 'globe' | 'list';
+    entry_point: 'globe' | 'list';
   };
   /**
    * The globe was zoomed, at most once per visit to the page: the question is
@@ -624,6 +669,7 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.AccountDeletionCompleted]: 'consumer',
   [AnalyticsEvent.AccountDeletionFailed]: 'consumer',
   [AnalyticsEvent.BiteCreated]: 'consumer',
+  [AnalyticsEvent.FirstBiteCreated]: 'consumer',
   [AnalyticsEvent.BiteDescriptionGenerated]: 'consumer',
   [AnalyticsEvent.BiteImageUploaded]: 'consumer',
   [AnalyticsEvent.BiteImageUploadFailed]: 'consumer',

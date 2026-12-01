@@ -4,6 +4,7 @@ import {
   ANALYTICS_EVENT_SURFACE,
   AnalyticsEvent,
   AnalyticsEventName,
+  RESERVED_ATTRIBUTION_PARAMS,
 } from '../analytics-events';
 
 /**
@@ -286,14 +287,13 @@ const biteSources = (): string[] => {
   return [...union[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 };
 
-/** The `source` values the taxonomy will accept on `bite_created`. */
+/** The `entry_point` values the taxonomy will accept on `bite_created`. */
 const taxonomySources = (): string[] => {
   const source = readFileSync(ANALYTICS_EVENTS, 'utf8');
   // The declaration spans lines since `description_source` joined it
-  // (issue #2030); the sources are the union on its `source` line.
-  const entry = /\[AnalyticsEvent\.BiteCreated\]: \{\s*source:([^;]*);/.exec(
-    source,
-  );
+  // (issue #2030); the sources are the union on its `entry_point` line.
+  const entry =
+    /\[AnalyticsEvent\.BiteCreated\]: \{\s*entry_point:([^;]*);/.exec(source);
 
   if (!entry) {
     throw new Error('No BiteCreated parameter declaration found');
@@ -359,6 +359,25 @@ describe('analytics taxonomy', () => {
       'cleaning',
       'disabled',
     ]);
+  });
+
+  /**
+   * GA4 reads a parameter with one of these names as the campaign a session
+   * came from, so an in-app event carrying one rewrites the session's
+   * acquisition source (issue #2381). Read as text because the parameter map
+   * is a type and has no runtime keys.
+   */
+  it('declares no parameter GA4 reads as traffic-source data', () => {
+    const taxonomy = readFileSync(ANALYTICS_EVENTS, 'utf8');
+    const declared = [
+      ...taxonomy.matchAll(/^\s+(?:readonly\s+)?([a-z_]+)\??:/gm),
+    ].map((match) => match[1]);
+
+    expect(declared).toContain('entry_point');
+
+    for (const reserved of RESERVED_ATTRIBUTION_PARAMS) {
+      expect(declared).not.toContain(reserved);
+    }
   });
 
   it('assigns every event to a surface the apps know', () => {

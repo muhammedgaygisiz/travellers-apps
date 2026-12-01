@@ -460,7 +460,7 @@ describe(ProfileService.name, () => {
       } as PublicUser);
 
       expect(logEvent).toHaveBeenCalledWith('user_followed', {
-        source: 'profile',
+        entry_point: 'profile',
       });
     });
 
@@ -578,7 +578,7 @@ describe(ProfileService.name, () => {
       expect(logEvent).toHaveBeenCalledWith('world_globe_country_tap', {
         country_code: 'TH',
         has_bites: false,
-        source: 'list',
+        entry_point: 'list',
       });
     });
 

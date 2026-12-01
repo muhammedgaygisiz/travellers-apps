@@ -156,6 +156,7 @@ export { acknowledgeTableAssistance } from './functions/restaurants/acknowledge-
 export { dismissScanAnomaly } from './functions/restaurants/dismiss-scan-anomaly';
 export { createUserOnAuthCreate } from './functions/users/create-user-on-auth-create';
 export { upgradeGuestAccount } from './functions/users/upgrade-guest-account';
+export { claimFirstBiteActivation } from './functions/users/first-bite-activation';
 export { claimTableVisit } from './functions/restaurants/claim-table-visit';
 export { claimDisplayName } from './functions/users/claim-display-name';
 export { updateProfileText } from './functions/users/update-profile-text';

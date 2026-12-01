@@ -308,7 +308,9 @@ was specified, and nothing in the app pointed a newcomer at anyone. What a follo
 gives the follower is a push when that person posts (`notifyFollowersOnNewBite`) and
 a populated Following list. The home feed sorts by distance or date across everyone
 and has no following filter, so a suggestion is only worth making for somebody who
-actually posts.
+actually posts. [epic-2384][#2384] specifies a tribe slot on home and a `Your tribe`
+page that show the followed accounts' Bites, owned by
+[UC - Discover Bites](uc-discover-bites.md); it is not built.
 
 - **Who can be suggested.** A profile with `public == true`, a display name, a
   `biteCount` of at least 1 and a `lastSeenTimestamp` within the last 30 days, whose
@@ -336,7 +338,9 @@ actually posts.
     under a filled one it starts in line with the rows;
   - a card above the home feed while the user follows nobody. It can be closed, which
     hides it for seven days on every device (`settings.followSuggestionsDismissedAt`),
-    and it goes once the user follows anybody.
+    and it goes once the user follows anybody. Intended, not built: under
+    [epic-2384][#2384] the card becomes the last state of the tribe slot, shown while
+    nobody the user follows has a Bite to show rather than while they follow nobody.
 - **One tap.** Follow writes both follow edges at once. A failed write leaves the
   person in the list, puts the button back and says so; a followed person leaves every
   surface's list at once. Tapping a card on home or the Following list opens the
@@ -664,6 +668,7 @@ It changes no declaration: the data collected and its purpose are the same.
 - Issue [#1610] is the `Profile Text Check` above.
 - Issue [#1863] is the `Profile Visibility Contract` above, part of epic [#1823].
 - Epic [#2144] turns a follow of a private profile into a request its owner accepts or declines. Its backend story [#2163] stores the request and writes the follow only on acceptance. Its requester's story [#2164] turns the follow button on a private profile into a request and stops a client writing a follow edge onto one. Its owner's story [#2165] lists the pending requests and answers each with Accept or Decline. Its push story [#2166] tells the owner of a new request and the requester of an accepted one. Its story [#2167] sends a private author's new-Bite push to the followers they accepted. Its story [#2168] keeps the followers when a profile turns private and accepts the pending requests when it turns public. Together they are the `Follow Request Contract` above. The epic's questions are settled under `Follow Request Questions` in [Current State - Open Questions](../current-state/open-questions.md).
+- [epic-2384][#2384] shows the Bites of the people a member follows, on a tribe slot on home and a `Your tribe` page owned by [UC - Discover Bites](uc-discover-bites.md). Its story [#2385] keeps a timeline per member that every follow, unfollow and block on this page writes to, under the new-Bite push's rule for who receives a Bite, and [#2386] back-fills it for follows made before it. Not built.
 - Issue [#1953] is the `Profile Photo Upload Contract` above.
 - Issue [#2140] checks the profile photo before it is published, including the identity-provider avatar, part of epic [#2137].
 - Issue [#2142] checks again a profile photo whose check could not run, part of epic [#2137].
@@ -728,3 +733,6 @@ It changes no declaration: the data collected and its purpose are the same.
 [#2142]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2142
 [#2143]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2143
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
+[#2384]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2384
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
+[#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386

@@ -5,13 +5,16 @@
 **Level:** L1
 Supported today. The feed, its map view, search and filter, and the location-bounded
 loading with its timeouts and error separation all ship. The Pro widening of the radius is
-specified but not built, [epic-1122][#1122].
+specified but not built, [epic-1122][#1122]. The tribe slot on home and the `Your tribe`
+page, which show the Bites of the people a member follows, are specified under
+[epic-2384][#2384] and not built.
 
 ## Goal
 
 Any account can discover real dishes nearby or in a broader feed before deciding what to
 eat. This page owns the home feed, its map view, and the location-based loading behind
-them.
+them, and, once [epic-2384][#2384] lands, the tribe slot above the feed and the
+`Your tribe` page.
 
 ## Actors
 
@@ -37,6 +40,10 @@ them.
 - A position read that lands under the movement threshold ends the initial load itself, because it deliberately skips the refetch and no later event would clear the loading state.
 - The skeleton stands in only for a feed that is not there yet. Once bites are on screen, a resynchronization reports itself through the header progress bar and leaves them readable and navigable.
 - A feed synchronization that fails or runs out of time raises its own error, separate from the location error, and offers a retry. The two are kept apart so a stalled feed is never reported as a location problem, and a location error never outlives the read that produced it.
+- Intended, not built ([epic-2384][#2384]): the Bites of the people a member follows reach them without changing the home feed. The home title, its Search, Bitemap and sort chips, and its feed of everyone stay as they are.
+  - **Who counts.** Every account the member follows, and a private one only where its owner accepted the follow, minus every pair blocked in either direction: the rule the new-Bite push already applies, per [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md). Only new, listable Bites count; likes, saves and ratings do not.
+  - **Tribe slot.** In the place of today's follow suggestions card, a slot that is always present and changes density rather than appearing and disappearing with each post. With a Bite by a followed account within 10 km, posted since the member last saw the rail, it shows a rail headed with the number of new Bites, nearest first, at most ten, the new ones marked. With such Bites but none new, one line counting them. With such Bites only further away, or no position, one line naming the most recent one's author, place and age. With none at all, the follow suggestions card as today. The 10 km radius is the follow suggestions' own, and the slot never asks for location.
+  - **`Your tribe` page.** A page of its own, reached from the slot's `See all` and from the side menu, listing every such Bite with the home feed's sort, distance first, and its own Bitemap. See issues [#2387] and [#2388].
 - Regaining connectivity while the app is in the foreground resynchronizes the feed once. Nothing else covers that transition: the app-state hooks only run on a background round trip, so a user who saved a Bite offline and switched the radio back on stayed on what the offline session had produced.
 
 ## MVP Classification
@@ -50,13 +57,18 @@ connectivity. All of it ships today.
 15 km. Specified as a Pro capability under [epic-1122][#1122] and not built. See
 [Monetization](../product/monetization.md).
 
+**[Secondary]** — the tribe slot and the `Your tribe` page, specified under
+[epic-2384][#2384] and not built.
+
 ## App Store Review Area
 
 Relevant. Nearby loading reads the device position, so the location permission and its
 purpose string are exercised here, although the permission itself is requested during
 onboarding rather than from this flow — see [UC - Guide New Users After Registration](uc-guide-new-users-after-registration.md).
 **Precise Location** under App Functionality is already declared in
-[Implementation - Store Declarations](../implementation/store-declarations.md).
+[Implementation - Store Declarations](../implementation/store-declarations.md). The tribe
+slot and the `Your tribe` page of [epic-2384][#2384] use the position the feed already
+reads and ask for no permission of their own.
 
 ## Supported Evidence
 
@@ -76,6 +88,7 @@ onboarding rather than from this flow — see [UC - Guide New Users After Regist
 - Issue [#1717] lists only Bites with an uploaded photo to anybody but their poster.
 - Issue [#2022] draws the map dark in dark mode, from the same OpenStreetMap tiles so every restaurant, café and bar icon stays on it.
 - Issue [#2200] filters the feed and the home map by the member's dietary choices. Part of epic [#2193].
+- Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, and [#2386] back-fills it for follows made before it. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home. Not built.
 
 ## Related Domains
 
@@ -90,6 +103,7 @@ onboarding rather than from this flow — see [UC - Guide New Users After Regist
 - [epic-1122][#1122]
 - [Implementation - Store Declarations](../implementation/store-declarations.md)
 - [UC - Guide New Users After Registration](uc-guide-new-users-after-registration.md)
+- [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md) — owns the follow relation and the follow suggestions the tribe slot reads
 
 [#1122]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1122
 [#1230]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1230
@@ -101,3 +115,8 @@ onboarding rather than from this flow — see [UC - Guide New Users After Regist
 [#2022]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2022
 [#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
 [#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193
+[#2384]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2384
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
+[#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386
+[#2387]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2387
+[#2388]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2388

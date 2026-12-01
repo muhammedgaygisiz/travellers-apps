@@ -1,4 +1,4 @@
-import type { Bite, BlogBlock, BlogPost } from 'model';
+import type { Bite, BiteTrail, BlogBlock, BlogPost } from 'model';
 
 /** Served from the Storybook build, so Loki never reaches an external host. */
 export const BITE_IMAGE = 'assets/demo/bite-demo.png';
@@ -113,3 +113,25 @@ export const STORY_POST: BlogPost = {
   blocks: STORY_BLOCKS,
   updatedAtTimestamp: 1,
 };
+
+const trail = (id: string, name: string, biteIds: string[]): BiteTrail =>
+  ({
+    id,
+    name,
+    biteIds,
+    ownerId: 'creator-uid',
+    ownerName: 'Lena Travels',
+    ownerImagePath: AVATAR_IMAGE,
+    imagePath: BITE_IMAGE,
+    price: 0,
+    currency: 'EUR',
+  }) as BiteTrail;
+
+/** The creator's trails: one made from the story trip, one from elsewhere. */
+export const STORY_TRAILS: BiteTrail[] = [
+  trail('trail-naples', 'Naples in three bites', [
+    'margherita',
+    'sfogliatella',
+  ]),
+  trail('trail-hanoi', 'Hanoi in five bites', ['bun-cha', 'pho-bo', 'cha-ca']),
+];

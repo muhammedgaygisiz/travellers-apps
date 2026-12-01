@@ -15,11 +15,24 @@ import {
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { resourceValue } from 'utils';
-import { awaitFolderPhotoVerdict, BiteTribeApiService } from 'bite-tribe/api';
+import {
+  awaitFolderPhotoVerdict,
+  BiteTribeApiService,
+  TripApiService,
+} from 'bite-tribe/api';
 
 export const USERS_COLLECTION = 'users';
 export const BITE_COLLECTION = 'bites';
 export const BITE_TRAIL_COLLECTION = 'biteTrails';
+
+/** A trip a BiteTrail can start from (issue #2396). */
+export interface BiteTrailTrip {
+  id: string;
+  title: string;
+  startDate: string;
+  /** The trip's Bites, oldest first: the order the trip went. */
+  biteIds: string[];
+}
 
 interface OwnerLoaderParams {
   userId: string | undefined;
@@ -148,6 +161,44 @@ export class CreateBiteTrailDataAccessService {
   });
 
   /** Guarded reads: `value()` throws once the read has failed (#1232). */
+  private readonly tripApi = inject(TripApiService);
+
+  /**
+   * The account's trips with their Bites, oldest first, for "Start from a
+   * trip" (issue #2396). A trip without Bites is left out: it has nothing to
+   * start a trail with.
+   */
+  tripsLoader: ResourceLoader<BiteTrailTrip[], OwnerLoaderParams> = async ({
+    params,
+  }) => {
+    if (!params.userId) {
+      return [];
+    }
+
+    const trips = await this.tripApi.loadMyTrips();
+    const withBites = await Promise.all(
+      trips.map(async (trip) => ({
+        id: trip.id,
+        title: trip.title,
+        startDate: trip.startDate,
+        biteIds: (await this.tripApi.loadTripBites(trip))
+          .map((bite) => bite.id)
+          .reverse(),
+      })),
+    );
+
+    return withBites
+      .filter((trip) => trip.biteIds.length > 0)
+      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+  };
+
+  trips = resource({
+    params: () => ({ userId: this.signedInUserId() }),
+    loader: this.tripsLoader.bind(this),
+  });
+
+  tripsValue = resourceValue(this.trips, [] as BiteTrailTrip[]);
+
   ownerValue = resourceValue(this.owner);
   bitesValue = resourceValue(this.bites, [] as Bite[]);
   editedTrailValue = resourceValue(this.editedTrail);

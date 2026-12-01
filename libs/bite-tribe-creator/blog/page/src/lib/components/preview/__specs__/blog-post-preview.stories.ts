@@ -5,6 +5,7 @@ import {
   AVATAR_IMAGE,
   LOCAL_VIDEO_THUMBNAIL,
   STORY_BLOCKS,
+  STORY_TRAILS,
   TRIP_BITES,
 } from '../../../story-fixtures';
 import { BlogPostPreviewComponent } from '../blog-post-preview';
@@ -42,4 +43,16 @@ export const WithVideo: Story = {
   render: (args) => ({
     props: { ...args, videoThumbnail: LOCAL_VIDEO_THUMBNAIL },
   }),
+};
+
+/** The post ends on its BiteTrail, with Follow (issue #2396). */
+export const WithTrail: Story = {
+  args: {
+    ...Default.args,
+    blocks: [
+      ...STORY_BLOCKS.slice(1),
+      { id: 'trail', type: 'biteTrail', biteTrailId: 'trail-hanoi' },
+    ],
+    biteTrails: STORY_TRAILS,
+  },
 };

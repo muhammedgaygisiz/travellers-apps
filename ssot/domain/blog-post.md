@@ -102,7 +102,7 @@ Blocks, each with an `id` of its own:
 
 ## Technical Implementation
 
-The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]) and the YouTube block in the editor and at publish ([#2395]) are built. The BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
+The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), the YouTube block in the editor and at publish ([#2395]), and the BiteTrail block with a BiteTrail started from a trip ([#2396]) are built. The page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
 
 - **Model**: `BlogPost`, `BlogBlock`, `PublishedBlogPost` and the checks `parseBlogTitle`, `parseBlogBlocks`, `parseRichText` and `slugifyBlogTitle` in `libs/bite-tribe-common/model/src/lib/blog-post.ts`. The section between its `blog-post-shared` markers is copied verbatim to `apps/bite-tribe-firebase/functions/src/functions/shared/model/blog-post.ts`, because Functions cannot reach a library. `blog-post-parity.spec.ts` fails the build when the copies differ.
 - **Rich text**: `parseRichText` accepts the nodes `doc`, `paragraph`, `text`, `hardBreak`, `bulletList`, `orderedList` and `listItem`, and the marks `bold`, `italic` and `link`, and rebuilds the document from those alone. A link keeps only its `href`, which must be `https`. Lists nest at most 3 deep.
@@ -113,6 +113,7 @@ The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]) and
 - **`deletePublishedBlogPostOnDraftDelete`**: deletes the copy of a deleted draft, after checking the copy belongs to that draft.
 - **Editor**: the Blog section of the Bite Creator app, in `libs/bite-tribe-creator/blog`. Text blocks are edited with Tiptap, loaded with only the extensions the allowlist names. See [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md).
 - **YouTube**: `parseYouTubeVideoId` in the model reads the link. `copyYouTubeThumbnails` in `functions/blog/blog-posts.ts` fetches `i.ytimg.com/vi/<id>/hqdefault.jpg` once per video and post, and stores it at `blogPosts/<postId>/youtube-<id>.jpg`, outside `images/`, so none of the upload checks touch it. Deleting a draft deletes everything under `blogPosts/<postId>/`.
+- **BiteTrail block**: the editor lists the creator's BiteTrails, those sharing a Bite with the post's trip first. A BiteTrail stores no trip, so the shared Bites are the only sign it was made from it. Publishing copies the trail's name, photo, number of Bites, price and currency, and leaves out a trail deleted since.
 - **Account deletion**: `deleteOwnAccount` deletes the account's drafts and public copies (`deletedBlogPosts` on the deletion job).
 
 ## Current Limitations

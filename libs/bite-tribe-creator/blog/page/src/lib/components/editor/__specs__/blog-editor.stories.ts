@@ -5,6 +5,7 @@ import {
   AVATAR_IMAGE,
   LOCAL_VIDEO_THUMBNAIL,
   STORY_POST,
+  STORY_TRAILS,
   TRIP_BITES,
 } from '../../../story-fixtures';
 import { BlogEditorComponent } from '../blog-editor';
@@ -71,4 +72,18 @@ export const WithVideo: Story = {
   render: (args) => ({
     props: { ...args, videoThumbnail: LOCAL_VIDEO_THUMBNAIL },
   }),
+};
+
+/** A linked BiteTrail at the end of the post (issue #2396). */
+export const WithTrail: Story = {
+  args: {
+    post: {
+      ...STORY_POST,
+      blocks: [
+        ...STORY_POST.blocks.slice(1),
+        { id: 'trail', type: 'biteTrail', biteTrailId: 'trail-hanoi' },
+      ],
+    },
+    biteTrails: STORY_TRAILS,
+  },
 };

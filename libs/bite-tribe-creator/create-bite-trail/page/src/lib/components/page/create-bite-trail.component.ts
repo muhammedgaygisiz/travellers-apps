@@ -19,6 +19,8 @@ import {
   IonIcon,
   IonInput,
   IonModal,
+  IonSelect,
+  IonSelectOption,
   IonText,
   IonTextarea,
 } from '@ionic/angular/standalone';
@@ -35,6 +37,7 @@ import { CurrencySelectorComponent } from 'currency-selector';
 import { currencyCodes, getLocalizedCurrencyName, linkOrigin } from 'utils';
 import { ImageUploadComponent } from 'image-upload';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import type { BiteTrailTrip } from 'bite-tribe-creator/create-bite-trail-data-access';
 
 /** A saved edit, and the replacement photo when one was picked (#2372). */
 export interface BiteTrailEditSubmission {
@@ -62,6 +65,8 @@ export const MAX_SHOWN_RESULTS = 20;
     IonCardContent,
     IonText,
     IonModal,
+    IonSelect,
+    IonSelectOption,
     ReactiveFormsModule,
     CurrencySelectorComponent,
     ImageUploadComponent,
@@ -84,6 +89,32 @@ export class CreateBiteTrailComponent {
   biteTrail = input<BiteTrail | undefined>();
 
   readonly isEdit = computed(() => !!this.biteTrail());
+
+  /** The account's trips with Bites, for "Start from a trip" (issue #2396). */
+  trips = input<BiteTrailTrip[]>([]);
+
+  /** The trip the creator started from, shown as chosen in its select. */
+  readonly startedFromTripId = signal<string | undefined>(undefined);
+
+  /**
+   * Starts the trail from a trip (issue #2396): its Bites, oldest first, in
+   * place of any chosen so far, and its title as the name when none is typed
+   * yet. Everything stays editable, and the trail is created as any other.
+   */
+  startFromTrip(tripId: string | undefined): void {
+    const trip = this.trips().find((candidate) => candidate.id === tripId);
+
+    if (!trip) {
+      return;
+    }
+
+    this.startedFromTripId.set(trip.id);
+    this.localSelectedBiteIds.set([...trip.biteIds]);
+
+    if (!this.biteTrailFormGroup.controls.name.value.trim()) {
+      this.biteTrailFormGroup.patchValue({ name: trip.title });
+    }
+  }
 
   readonly submitEdit = output<BiteTrailEditSubmission>();
 

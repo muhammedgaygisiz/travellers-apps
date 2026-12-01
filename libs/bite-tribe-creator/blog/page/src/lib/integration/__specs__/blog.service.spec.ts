@@ -31,6 +31,7 @@ describe(BlogService.name, () => {
     loadPost: jest.fn(),
     loadTripBites: jest.fn(),
     loadOwnProfile: jest.fn(),
+    loadMyBiteTrails: jest.fn(),
     createPost: jest.fn(),
     savePost: jest.fn(),
     publishPost: jest.fn(),
@@ -151,6 +152,7 @@ describe(BlogService.name, () => {
     dataAccess.loadPost.mockResolvedValue(post());
     dataAccess.loadMyTrips.mockResolvedValue([{ id: 't1', title: 'SEA' }]);
     dataAccess.loadOwnProfile.mockResolvedValue({ displayName: 'Lena' });
+    dataAccess.loadMyBiteTrails.mockResolvedValue([{ id: 'trail-1' }]);
     dataAccess.loadTripBites.mockResolvedValue([{ id: 'bite-1' }]);
 
     await service.openEditor('p1');
@@ -159,6 +161,7 @@ describe(BlogService.name, () => {
     expect(service.trip()).toEqual({ id: 't1', title: 'SEA' });
     expect(service.tripBites()).toEqual([{ id: 'bite-1' }]);
     expect(service.author()).toEqual({ displayName: 'Lena' });
+    expect(service.biteTrails()).toEqual([{ id: 'trail-1' }]);
   });
 
   it('says a post is missing rather than opening another account’s', async () => {

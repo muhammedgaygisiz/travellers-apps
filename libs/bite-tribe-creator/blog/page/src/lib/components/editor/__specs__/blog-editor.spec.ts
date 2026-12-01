@@ -7,6 +7,8 @@ import type { Bite, BlogBlock, BlogPost } from 'model';
 import { BlogPostEdit } from 'bite-tribe-creator/blog-data-access';
 import { BiteSheetComponent } from '../../bite-sheet/bite-sheet';
 import { BlogPostPreviewComponent } from '../../preview/blog-post-preview';
+import { TrailSheetComponent } from '../../trail-sheet/trail-sheet';
+import { VideoSheetComponent } from '../../video-sheet/video-sheet';
 import { RichTextEditorComponent } from '../../rich-text/rich-text-editor';
 import { BlogEditorComponent, cleanEdit, newBlockId } from '../blog-editor';
 
@@ -102,6 +104,8 @@ describe(BlogEditorComponent.name, () => {
             RichTextEditorComponent,
             BiteSheetComponent,
             BlogPostPreviewComponent,
+            VideoSheetComponent,
+            TrailSheetComponent,
           ],
         },
         add: {
@@ -342,5 +346,30 @@ describe(BlogEditorComponent.name, () => {
       type: 'youtube',
       videoId: 'dQw4w9WgXcQ',
     });
+  });
+
+  it('links a BiteTrail once, at the end, and names a trail that is gone', () => {
+    fixture.componentRef.setInput('biteTrails', [
+      { id: 'trail-1', name: 'Hanoi in five bites', biteIds: ['a', 'b'] },
+    ]);
+    const internals = component as unknown as {
+      trailSheetOpen: () => boolean;
+      addTrail: (id: string) => void;
+    };
+
+    byTestId('blog-add-trail')[0].click();
+    expect(internals.trailSheetOpen()).toBe(true);
+
+    internals.addTrail('trail-1');
+    internals.addTrail('trail-1');
+    internals.addTrail('deleted-trail');
+    fixture.detectChanges();
+
+    expect(internals.trailSheetOpen()).toBe(false);
+    expect(blockIds()).toHaveLength(4);
+    expect(byTestId('blog-trail-block')[0].textContent).toContain(
+      'Hanoi in five bites',
+    );
+    expect(byTestId('blog-trail-gone')).toHaveLength(1);
   });
 });

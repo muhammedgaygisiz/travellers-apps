@@ -22,6 +22,7 @@ import { BlogService } from './blog.service';
         [post]="post"
         [tripTitle]="service.trip()?.title ?? ''"
         [tripBites]="service.tripBites()"
+        [biteTrails]="service.biteTrails()"
         [authorName]="service.author()?.displayName ?? ''"
         [authorPhotoUrl]="service.author()?.photoUrl"
         [busy]="service.busy()"

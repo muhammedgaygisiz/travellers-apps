@@ -5,7 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Bite, BlogBlock, youTubeThumbnailUrl } from 'model';
+import { Bite, BiteTrail, BlogBlock, youTubeThumbnailUrl } from 'model';
 import { RichTextViewComponent } from '../rich-text/rich-text-view';
 
 /**
@@ -69,7 +69,26 @@ import { RichTextViewComponent } from '../rich-text/rich-text-view';
             </div>
           }
           @case ('biteTrail') {
-            <div class="trail-card">{{ 'bite-trail' | transloco }}</div>
+            @if (trailsById().get(block.biteTrailId); as trail) {
+              <div class="trail-card" data-testid="blog-preview-trail">
+                @if (trail.imagePath) {
+                  <img [src]="trail.imagePath" [alt]="trail.name" />
+                }
+                <div class="trail-card__text">
+                  <span class="kicker">{{ 'bite-trail' | transloco }}</span>
+                  <strong>{{ trail.name }}</strong>
+                  <span class="meta">{{
+                    (trail.biteIds?.length === 1
+                      ? 'blog-trip-one-bite'
+                      : 'blog-trip-bites'
+                    ) | transloco: { count: trail.biteIds?.length ?? 0 }
+                  }}</span>
+                </div>
+                <span class="follow">{{
+                  'blog-follow-trail' | transloco
+                }}</span>
+              </div>
+            }
           }
         }
       }
@@ -131,7 +150,29 @@ import { RichTextViewComponent } from '../rich-text/rich-text-view';
       font-size: 0.85rem;
     }
     .trail-card {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
       padding: 0.75rem;
+      border-color: var(--ion-color-primary);
+    }
+    .trail-card img {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .trail-card__text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+    .follow {
+      padding: 0.375rem 0.75rem;
+      border-radius: 6px;
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
+      font-size: 0.85rem;
     }
     .video {
       position: relative;
@@ -154,6 +195,11 @@ export class BlogPostPreviewComponent {
   authorPhotoUrl = input<string | undefined>();
   blocks = input<BlogBlock[]>([]);
   bites = input<Bite[]>([]);
+  biteTrails = input<BiteTrail[]>([]);
+
+  protected readonly trailsById = computed(
+    () => new Map(this.biteTrails().map((trail) => [trail.id, trail])),
+  );
   /** Where a video's thumbnail is read from; Storybook passes a local image. */
   videoThumbnail = input<(videoId: string) => string>(youTubeThumbnailUrl);
 

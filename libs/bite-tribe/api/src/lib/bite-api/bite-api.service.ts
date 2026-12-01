@@ -48,6 +48,13 @@ import { readLocalImageAsDataUrl } from '../utils/read-local-image-as-data-url';
 const LATEST_BITES_RETRY_DELAYS_MS = [1_000, 5_000, 30_000, 60_000];
 
 /**
+ * How long a latest-Bites listener has to stay up before its next error counts
+ * as the first in a row again. As long as the longest retry delay, so a
+ * listener refused on every attempt never earns a reset.
+ */
+export const LATEST_BITES_HEALTHY_MS = 60_000;
+
+/**
  * How long the latest-Bites listener waits before it is registered again after
  * its `retryCount`-th error in a row: 1 s, 5 s, 30 s, then every minute.
  */
@@ -334,8 +341,13 @@ export class BiteApiService {
    * refused read or an expired session is. That error used to be dropped, so
    * the feed stopped receiving new Bites until the app was killed (issue
    * #2076). It is now reported, and the listener is registered again after
-   * {@link latestBitesRetryDelayMs}; the delay starts over once a snapshot
-   * arrives.
+   * {@link latestBitesRetryDelayMs}.
+   *
+   * The delay starts over only once a listener has stayed up for
+   * {@link LATEST_BITES_HEALTHY_MS}, not on its first snapshot: a new listener
+   * answers from the local cache before the server refuses it, so a reset on
+   * that snapshot kept a refused listener retrying, and reporting, every
+   * second.
    *
    * This listener reads Firestore directly and the home feed merges it with
    * `loadBitesByLocation`, so it needs the same rule the callable applies: a
@@ -349,7 +361,11 @@ export class BiteApiService {
    * callable already fills.
    */
   latestBites$(number: number): Observable<Bite[]> {
+    let failuresInARow = 0;
+    let registeredAt = 0;
+
     const listener$ = new Observable<Bite[]>((subscriber) => {
+      registeredAt = Date.now();
       let callbackId: string | undefined;
       let unsubscribed = false;
 
@@ -398,12 +414,16 @@ export class BiteApiService {
 
     return listener$.pipe(
       retry({
-        delay: (error: unknown, retryCount: number) => {
+        delay: (error: unknown) => {
           this.errorHandler.handleError(error);
 
-          return timer(latestBitesRetryDelayMs(retryCount));
+          failuresInARow =
+            Date.now() - registeredAt >= LATEST_BITES_HEALTHY_MS
+              ? 1
+              : failuresInARow + 1;
+
+          return timer(latestBitesRetryDelayMs(failuresInARow));
         },
-        resetOnSuccess: true,
       }),
     );
   }

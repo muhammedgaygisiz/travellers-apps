@@ -1,4 +1,8 @@
-import { BiteApiService, latestBitesRetryDelayMs } from '../bite-api.service';
+import {
+  BiteApiService,
+  LATEST_BITES_HEALTHY_MS,
+  latestBitesRetryDelayMs,
+} from '../bite-api.service';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from 'ta-firestore';
 import { of } from 'rxjs';
@@ -573,7 +577,7 @@ describe(BiteApiService.name, () => {
         subscription.unsubscribe();
       });
 
-      it('waits longer after every error in a row, and starts over after a snapshot', async () => {
+      it('waits longer after every error in a row', async () => {
         jest.useFakeTimers();
         const subscription = service.latestBites$(5).subscribe();
         await flushPromises();
@@ -589,7 +593,47 @@ describe(BiteApiService.name, () => {
 
         expect(addListener).toHaveBeenCalledTimes(3);
 
-        callback(2)({ snapshots: [] });
+        subscription.unsubscribe();
+      });
+
+      /**
+       * A new listener answers from the local cache before the server refuses
+       * it. Seen in the browser against the emulator: resetting on that
+       * snapshot kept a refused listener retrying every second.
+       */
+      it('keeps the longer delay when a cached snapshot precedes the refusal', async () => {
+        jest.useFakeTimers();
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        callback(0)(null, error);
+        jest.advanceTimersByTime(1_000);
+        callback(1)({ snapshots: [] });
+        callback(1)(null, error);
+        jest.advanceTimersByTime(4_999);
+
+        expect(addListener).toHaveBeenCalledTimes(2);
+
+        jest.advanceTimersByTime(1);
+
+        expect(addListener).toHaveBeenCalledTimes(3);
+
+        subscription.unsubscribe();
+      });
+
+      it('starts the delay over once a listener has stayed up a minute', async () => {
+        jest.useFakeTimers();
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        callback(0)(null, error);
+        jest.advanceTimersByTime(1_000);
+        callback(1)(null, error);
+        jest.advanceTimersByTime(5_000);
+
+        expect(addListener).toHaveBeenCalledTimes(3);
+
+        jest.advanceTimersByTime(LATEST_BITES_HEALTHY_MS);
         callback(2)(null, error);
         jest.advanceTimersByTime(1_000);
 

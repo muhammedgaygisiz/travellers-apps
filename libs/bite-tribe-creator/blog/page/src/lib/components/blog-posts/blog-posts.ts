@@ -38,6 +38,7 @@ const STATUS: Record<BlogPostRow['status'], { key: string; color: string }> = {
   draft: { key: 'blog-post-status-draft', color: 'medium' },
   published: { key: 'blog-post-status-published', color: 'success' },
   changed: { key: 'blog-post-status-changed', color: 'warning' },
+  takenDown: { key: 'blog-post-status-takenDown', color: 'danger' },
 };
 
 /**

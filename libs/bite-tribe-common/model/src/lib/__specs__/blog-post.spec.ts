@@ -296,6 +296,15 @@ describe('blogPostStatusOf', () => {
       }),
     ).toBe('changed');
   });
+
+  it('tells a post an Operator took offline apart from a draft (#2398)', () => {
+    expect(
+      blogPostStatusOf({
+        updatedAtTimestamp: 5,
+        unpublishedByOperatorAtTimestamp: 9,
+      }),
+    ).toBe('takenDown');
+  });
 });
 
 describe('parseYouTubeVideoId', () => {

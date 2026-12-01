@@ -165,11 +165,11 @@ export const deleteBlogPostFiles = async (postId: string): Promise<void> => {
 /** How many numbered slugs to try before giving up on a title. */
 const MAX_SLUG_ATTEMPTS = 50;
 
-interface PostRequest {
+export interface PostRequest {
   postId?: unknown;
 }
 
-const parsePostId = (value: unknown): string => {
+export const parsePostId = (value: unknown): string => {
   if (
     typeof value !== 'string' ||
     !value ||
@@ -449,6 +449,7 @@ export const publishBlogPostHandler = async (
           ? draft['updatedAtTimestamp']
           : FieldValue.delete(),
       unpublishedAtTimestamp: FieldValue.delete(),
+      unpublishedByOperatorAtTimestamp: FieldValue.delete(),
     });
 
     return claimed;
@@ -457,6 +458,51 @@ export const publishBlogPostHandler = async (
   logger.info('Blog post published', { postId, slug, biteCount });
 
   return { slug };
+};
+
+/**
+ * Turns a live post's public copy into a tombstone that keeps the slug the
+ * post's own, and marks the draft offline. The draft itself is kept. Answers
+ * false, and writes nothing, for a post that is not live.
+ */
+export const takeOffline = async (
+  db: Firestore,
+  postId: string,
+  draft: Record<string, unknown>,
+  draftFields: Record<string, unknown> = {},
+): Promise<string | undefined> => {
+  const slug = draft['slug'];
+
+  if (
+    typeof slug !== 'string' ||
+    typeof draft['publishedAtTimestamp'] !== 'number'
+  ) {
+    return undefined;
+  }
+
+  const now = Date.now();
+  const tombstone: PublishedBlogPost = {
+    status: 'unpublished',
+    slug,
+    postId,
+    ownerId: String(draft['ownerId']),
+    unpublishedAtTimestamp: now,
+  };
+  const batch = db.batch();
+
+  batch.set(
+    db.collection(PUBLISHED_BLOG_POSTS_COLLECTION).doc(slug),
+    tombstone,
+  );
+  batch.update(db.collection(BLOG_POSTS_COLLECTION).doc(postId), {
+    publishedAtTimestamp: FieldValue.delete(),
+    publishedVersionTimestamp: FieldValue.delete(),
+    unpublishedAtTimestamp: now,
+    ...draftFields,
+  });
+  await batch.commit();
+
+  return slug;
 };
 
 /**
@@ -474,35 +520,11 @@ export const unpublishBlogPostHandler = async (
   const postId = parsePostId(request.data?.postId);
   const db = getFirestore();
   const draft = await readOwnDraft(db, postId, uid);
-  const slug = draft['slug'];
+  const slug = await takeOffline(db, postId, draft);
 
-  if (
-    typeof slug !== 'string' ||
-    typeof draft['publishedAtTimestamp'] !== 'number'
-  ) {
+  if (!slug) {
     return { unpublished: false };
   }
-
-  const now = Date.now();
-  const tombstone: PublishedBlogPost = {
-    status: 'unpublished',
-    slug,
-    postId,
-    ownerId: uid,
-    unpublishedAtTimestamp: now,
-  };
-  const batch = db.batch();
-
-  batch.set(
-    db.collection(PUBLISHED_BLOG_POSTS_COLLECTION).doc(slug),
-    tombstone,
-  );
-  batch.update(db.collection(BLOG_POSTS_COLLECTION).doc(postId), {
-    publishedAtTimestamp: FieldValue.delete(),
-    publishedVersionTimestamp: FieldValue.delete(),
-    unpublishedAtTimestamp: now,
-  });
-  await batch.commit();
 
   logger.info('Blog post unpublished', { postId, slug });
 

@@ -16,7 +16,9 @@
               ? 'success'
               : status() === 'changed'
                 ? 'warning'
-                : 'medium'
+                : status() === 'takenDown'
+                  ? 'danger'
+                  : 'medium'
           "
           >{{ 'blog-post-status-' + status() | transloco }}</ion-badge
         >

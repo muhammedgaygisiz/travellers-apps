@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. The public page at `/blog/<slug>` is built ([#2397]). Not built yet: an Operator's unpublish ([#2398]) and analytics ([#2399]).
+The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. The public page at `/blog/<slug>` is built ([#2397]). An Operator unpublishes a post from the Admin App ([#2398]). Not built yet: analytics ([#2399]).
 
 ## Goal
 
@@ -15,7 +15,7 @@ This page owns writing a post: choosing the trip, the editor and its blocks, sav
 ## Actors
 
 - **Creator** - acts: an account holding `creator` (`RD-UR-12`). It writes posts about its own trips, publishes, unpublishes and deletes them.
-- **Operator** - grants `creator` in the Admin App. Unpublishing someone's post is issue [#2398].
+- **Operator** - grants `creator` in the Admin App, and may take any live post offline there ([#2398]).
 
 ## Guarantees
 
@@ -40,7 +40,7 @@ This page owns writing a post: choosing the trip, the editor and its blocks, sav
 5. **Preview** shows the post laid out as the public page will be, without publishing.
 6. **Save** drops empty headings and text blocks, checks the rest with the model's checks and writes the draft. **Publish** saves, then calls `publishBlogPost`. A post with no Bite with a photo is refused with a message, and so is one whose video thumbnail cannot be fetched from YouTube; publishing copies each thumbnail into BiteTribe's own Storage.
 7. A published post is a public page at `bitetribe.app/blog/<slug>`, listed at `/blog` and in `/blog/sitemap.xml` ([Blog Post](../domain/blog-post.md)).
-8. A live post shows **Unpublish**, which takes its page offline and keeps the draft and the address. Editing a live post marks it "Changes not live" until it is published again.
+8. A live post shows **Unpublish**, which takes its page offline and keeps the draft and the address. Editing a live post marks it "Changes not live" until it is published again. A post an Operator took offline shows "Unpublished by BiteTribe" in red, in the list and the editor, and may be published again, which clears the mark ([#2398]).
 
 ## Authorization
 

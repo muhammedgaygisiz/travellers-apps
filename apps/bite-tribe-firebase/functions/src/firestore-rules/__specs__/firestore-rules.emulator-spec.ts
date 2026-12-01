@@ -4128,6 +4128,7 @@ describe('blog posts (issue #2400)', () => {
     ['its slug', { slug: 'better' }],
     ['its publish time', { publishedAtTimestamp: 1 }],
     ['its version', { publishedVersionTimestamp: 1 }],
+    ['the Operator mark (#2398)', { unpublishedByOperatorAtTimestamp: 1 }],
     ['its trip', { tripId: 'stranger-trip' }],
     ['its owner', { ownerId: STRANGER }],
   ])('refuses the owner changing %s', async (_, change) => {
@@ -4152,6 +4153,16 @@ describe('blog posts (issue #2400)', () => {
       );
       await assertFails(getDoc(doc(db, 'publishedBlogPosts', 'taken-down')));
     }
+  });
+
+  // The Admin App's Blog posts page lists the live copies this way (#2398).
+  it('lets an Operator list the live copies, and nobody list the tombstones', async () => {
+    const copies = collection(asOperator(), 'publishedBlogPosts');
+
+    await assertSucceeds(
+      getDocs(query(copies, where('status', '==', 'published'))),
+    );
+    await assertFails(getDocs(copies));
   });
 
   it('refuses every client write to a public copy, the owner and operators included', async () => {

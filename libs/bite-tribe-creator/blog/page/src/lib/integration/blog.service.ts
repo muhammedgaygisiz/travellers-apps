@@ -253,6 +253,7 @@ export class BlogService {
         firstPublishedAtTimestamp: post.firstPublishedAtTimestamp ?? now,
         publishedVersionTimestamp: updatedAtTimestamp,
         unpublishedAtTimestamp: undefined,
+        unpublishedByOperatorAtTimestamp: undefined,
       });
       await loading.dismiss();
       await this.toast.present({

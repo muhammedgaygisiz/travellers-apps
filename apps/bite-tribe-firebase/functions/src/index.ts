@@ -38,6 +38,7 @@ export {
   publishBlogPost,
   unpublishBlogPost,
 } from './functions/blog/blog-posts';
+export { unpublishBlogPostAsOperator } from './functions/blog/blog-posts-as-operator';
 export { deleteBiteTrailRemainsOnBiteTrailDelete } from './functions/bite-trails/delete-bite-trail-remains-on-bite-trail-delete';
 export { recheckPendingImages } from './functions/shared/moderation/recheck-pending-images';
 export { imageModerationBackfillCallable } from './functions/shared/moderation/image-moderation-backfill';

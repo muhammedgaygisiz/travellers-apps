@@ -55,6 +55,7 @@ describe(BlogPostsComponent.name, () => {
       row({ id: 'live', status: 'published', live: true, slug: 'hanoi' }),
       row({ id: 'changed', status: 'changed', live: true, slug: 'bkk' }),
       row({ id: 'draft', status: 'draft', slug: 'was-live' }),
+      row({ id: 'down', status: 'takenDown', slug: 'taken-down' }),
     ]);
     fixture.componentRef.setInput(
       'pageUrl',
@@ -68,6 +69,7 @@ describe(BlogPostsComponent.name, () => {
       'blog-post-status-published',
       'blog-post-status-changed',
       'blog-post-status-draft',
+      'blog-post-status-takenDown',
     ]);
     expect(
       byTestId('blog-post-view').map(

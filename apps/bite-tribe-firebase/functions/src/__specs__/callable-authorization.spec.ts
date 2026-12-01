@@ -363,6 +363,8 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   // it. It reads one `landingPages` document with the Admin SDK, serves it
   // only when `published`, and writes nothing.
   renderCityPage: 'public',
+  // Creators' published blog posts (issue #2397), public like the city pages.
+  renderBlogPage: 'public',
 
   // The unsubscribe link in the new-user follow-up mail (issue #1707). Public
   // because the reader of a mail is not necessarily signed in anywhere. The

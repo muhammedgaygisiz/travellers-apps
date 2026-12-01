@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. Not built yet: the public page at `/blog/<slug>` ([#2397]), so a published post has no page to open and no video plays; an Operator's unpublish ([#2398]); and analytics ([#2399]).
+The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. The public page at `/blog/<slug>` is built ([#2397]). Not built yet: an Operator's unpublish ([#2398]) and analytics ([#2399]).
 
 ## Goal
 
@@ -39,7 +39,8 @@ This page owns writing a post: choosing the trip, the editor and its blocks, sav
    - **Bite** opens a sheet of the trip's Bites by day, oldest first, with a search by name or place. A Bite already in the post is greyed out and marked "In the post".
 5. **Preview** shows the post laid out as the public page will be, without publishing.
 6. **Save** drops empty headings and text blocks, checks the rest with the model's checks and writes the draft. **Publish** saves, then calls `publishBlogPost`. A post with no Bite with a photo is refused with a message, and so is one whose video thumbnail cannot be fetched from YouTube; publishing copies each thumbnail into BiteTribe's own Storage.
-7. A live post shows **Unpublish**, which takes its page offline and keeps the draft and the address. Editing a live post marks it "Changes not live" until it is published again.
+7. A published post is a public page at `bitetribe.app/blog/<slug>`, listed at `/blog` and in `/blog/sitemap.xml` ([Blog Post](../domain/blog-post.md)).
+8. A live post shows **Unpublish**, which takes its page offline and keeps the draft and the address. Editing a live post marks it "Changes not live" until it is published again.
 
 ## Authorization
 

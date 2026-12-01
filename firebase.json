@@ -47,7 +47,7 @@
           "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
         },
         {
-          "source": "/!(s|eat|download|unsubscribe|imprint|assets|media|apple-app-site-association|*.*){,/**}",
+          "source": "/!(s|eat|blog|download|unsubscribe|imprint|assets|media|apple-app-site-association|*.*){,/**}",
           "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
         }
       ],
@@ -58,6 +58,8 @@
         { "source": "/s/**", "function": "handleSharedLinkToBite" },
         { "source": "/eat", "function": "renderCityPage" },
         { "source": "/eat/**", "function": "renderCityPage" },
+        { "source": "/blog", "function": "renderBlogPage" },
+        { "source": "/blog/**", "function": "renderBlogPage" },
         { "source": "/download", "function": "handleDownloadLink" },
         { "source": "/download/**", "function": "handleDownloadLink" },
         { "source": "/unsubscribe/**", "function": "handleEmailUnsubscribe" },

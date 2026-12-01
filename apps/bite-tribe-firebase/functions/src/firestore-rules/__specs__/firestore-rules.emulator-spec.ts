@@ -4604,6 +4604,60 @@ describe('users', () => {
       );
     });
   });
+
+  /**
+   * A timeline is read by its member alone and written by the backend alone
+   * (issue #2385): it says whom the member follows, and an entry a client
+   * could write would put any Bite in front of them.
+   */
+  describe('timelines', () => {
+    const entry = { biteId: 'bite-1', authorUid: STRANGER };
+
+    beforeEach(async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await setDoc(
+          doc(context.firestore(), 'users', CONSUMER, 'timeline', 'bite-1'),
+          entry,
+        );
+      });
+    });
+
+    it('lets a member read their own timeline', async () => {
+      await assertSucceeds(
+        getDocs(collection(asConsumer(), 'users', CONSUMER, 'timeline')),
+      );
+      await assertSucceeds(
+        getDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+    });
+
+    it("refuses reading somebody else's timeline", async () => {
+      await assertFails(
+        getDocs(collection(asStranger(), 'users', CONSUMER, 'timeline')),
+      );
+      await assertFails(
+        getDoc(doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+    });
+
+    it('refuses writing a timeline entry from a client', async () => {
+      await assertFails(
+        setDoc(
+          doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-2'),
+          entry,
+        ),
+      );
+      await assertFails(
+        deleteDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+      await assertFails(
+        setDoc(
+          doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-2'),
+          entry,
+        ),
+      );
+    });
+  });
 });
 
 /**

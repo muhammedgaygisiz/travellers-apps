@@ -145,6 +145,7 @@ export * from './lib/review-report';
  * reads the state of its follow button (issue #2163).
  */
 export * from './lib/follow-request';
+export * from './lib/timeline';
 /**
  * A value export: the length limit and the trim rule are applied by the edit
  * form and by the profile write alike (issue #1826).

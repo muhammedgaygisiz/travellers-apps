@@ -19,7 +19,7 @@ Firebase provides backend persistence, authentication integration, storage, func
 ```text
 bites               bites/{id}/likes
 users               users/{id}/followers, users/{id}/following, users/{id}/pushTokens,
-                    users/{id}/followedRestaurants
+                    users/{id}/followedRestaurants, users/{id}/timeline
 restaurants         restaurants/{id}/rooms, restaurants/{id}/tables,
                     restaurants/{id}/tableStates,
                     restaurants/{id}/tableStateTransitions,
@@ -81,7 +81,9 @@ now scopes every write by ownership. Three rules of thumb carry the file:
   every member; an operator and the item's own author read it, and no client writes it
   ([#2118]). `followRequests` holds a request to follow a private profile; its owner and
   its requester read it, and only the follow-request callables, `blockUser` and
-  `deleteOwnAccount` write it ([#2163]). `/users/{uid}` is the one collection whose reads were
+  `deleteOwnAccount` write it ([#2163]). `/users/{uid}/timeline` is a read model
+  of the Bites of the accounts a member follows; the member alone reads it, and
+  only its triggers, `blockUser` and `deleteOwnAccount` write it ([#2385]). `/users/{uid}` is the one collection whose reads were
   narrowed: another member reads a profile only while it is public, because a
   read returns the whole document and a private profile's fields are the thing
   being protected ([#1863]). See the `Profile Visibility Contract` in
@@ -404,6 +406,9 @@ setRestaurantImagePathOnUpload
 setBiteTrailImagePathOnUpload
 recheckPendingImages
 notifyFollowersOnNewBite
+keepTimelinesOnBiteWrite
+backfillTimelineOnFollow
+pruneTimelineOnUnfollow
 notifyBiteCreatorOnLike
 notifyBiteCreatorOnReview
 notifyUserOnNewFollower
@@ -711,3 +716,4 @@ libs/bite-tribe/api
 [#2118]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2118
 [#2163]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2163
 [#2164]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2164
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385

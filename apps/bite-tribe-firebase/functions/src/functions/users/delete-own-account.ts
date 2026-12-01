@@ -54,6 +54,7 @@ import {
   BLOCKED_SUBCOLLECTION,
 } from '../shared/utils/user-blocks';
 import { FOLLOW_REQUESTS_COLLECTION } from './follow-request';
+import { deleteTimelinesForAccount } from './timeline';
 
 const BITES_COLLECTION = 'bites';
 const BITE_TRAILS_COLLECTION = 'biteTrails';
@@ -638,6 +639,8 @@ export const deleteAccountForUser = async (
     const anonymizedSales = await anonymizeBiteTrailSalesByUser(db, uid);
     const deletedFollowEdges = await deleteFollowEdgesForUser(db, uid);
     const deletedBlockEdges = await deleteBlockEdgesForUser(db, uid);
+    // The account's own timeline and its Bites in everyone else's (#2385).
+    const deletedTimelineEntries = await deleteTimelinesForAccount(db, uid);
     const deletedRestaurantFollows = await deleteRestaurantFollowsForUser(
       db,
       uid,
@@ -679,6 +682,7 @@ export const deleteAccountForUser = async (
         anonymizedSales,
         deletedFollowEdges,
         deletedBlockEdges,
+        deletedTimelineEntries,
         deletedRestaurantFollows,
         deletedFollowRequests,
         deletedPushTokens,
@@ -705,6 +709,7 @@ export const deleteAccountForUser = async (
       anonymizedSales,
       deletedFollowEdges,
       deletedBlockEdges,
+      deletedTimelineEntries,
       deletedRestaurantFollows,
       deletedFollowRequests,
       deletedPushTokens,

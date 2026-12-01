@@ -110,6 +110,27 @@ describe('blockUserHandler', () => {
     ]);
   });
 
+  it("removes each account's Bites from the other's timeline", async () => {
+    db.seed(`users/${BLOCKER}/timeline/blockeds-bite`, {
+      biteId: 'blockeds-bite',
+      authorUid: BLOCKED,
+    });
+    db.seed(`users/${BLOCKER}/timeline/bystanders-bite`, {
+      biteId: 'bystanders-bite',
+      authorUid: BYSTANDER,
+    });
+    db.seed(`users/${BLOCKED}/timeline/blockers-bite`, {
+      biteId: 'blockers-bite',
+      authorUid: BLOCKER,
+    });
+
+    await blockUserHandler(asBlocker(BLOCKED));
+
+    expect(db.exists(`users/${BLOCKER}/timeline/blockeds-bite`)).toBe(false);
+    expect(db.exists(`users/${BLOCKED}/timeline/blockers-bite`)).toBe(false);
+    expect(db.exists(`users/${BLOCKER}/timeline/bystanders-bite`)).toBe(true);
+  });
+
   it('leaves follow relations with anybody else alone', async () => {
     db.seed(`users/${BLOCKER}/following/${BYSTANDER}`, {});
     db.seed(`users/${BLOCKED}/followers/${BYSTANDER}`, {});

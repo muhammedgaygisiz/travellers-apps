@@ -10,6 +10,7 @@ import {
   USERS_COLLECTION,
 } from '../shared/utils/user-blocks';
 import { FOLLOW_REQUESTS_COLLECTION, followRequestId } from './follow-request';
+import { removeAuthorFromTimeline } from './timeline';
 
 const FOLLOWERS_SUBCOLLECTION = 'followers';
 const FOLLOWING_SUBCOLLECTION = 'following';
@@ -57,6 +58,10 @@ const targetUidOf = (request: CallableRequest<BlockUserRequest>): string => {
  * failure there leaves the block in place, and the tagged-users trigger drops
  * a blocked uid from any Bite written afterwards regardless.
  *
+ * Each account's Bites leave the other's timeline (GitHub issue #2385), after
+ * the commit like the tags. The follow edges going would remove them through
+ * `pruneTimelineOnUnfollow` too, but only where an edge existed.
+ *
  * Nothing is written anywhere the blocked account reads, and no notification
  * is sent: the block is invisible to them.
  */
@@ -101,6 +106,8 @@ export const blockUserForCaller = async (
   await batch.commit();
 
   await removeTagsBetween(db, blockerUid, blockedUid);
+  await removeAuthorFromTimeline(db, blockerUid, blockedUid);
+  await removeAuthorFromTimeline(db, blockedUid, blockerUid);
 };
 
 /**

@@ -668,6 +668,14 @@ describe('deleteAccountForUser', () => {
 
   it('records the job as completed', async () => {
     seedFullAccount();
+    db.seed(`users/${UID}/timeline/followed-bite`, {
+      biteId: 'followed-bite',
+      authorUid: 'followed-user',
+    });
+    db.seed('users/follower-user/timeline/own-bite', {
+      biteId: 'own-bite',
+      authorUid: UID,
+    });
 
     const result = await deleteAccountForUser(UID, NOW);
 
@@ -685,6 +693,7 @@ describe('deleteAccountForUser', () => {
       anonymizedSales: 1,
       deletedFollowEdges: 0,
       deletedBlockEdges: 0,
+      deletedTimelineEntries: 2,
       deletedRestaurantFollows: 1,
       deletedFollowRequests: 0,
       deletedPushTokens: 1,
@@ -692,6 +701,8 @@ describe('deleteAccountForUser', () => {
     });
     expect(db.exists('trips/trip-1')).toBe(false);
     expect(db.exists('trips/trip-2')).toBe(true);
+    expect(db.exists(`users/${UID}/timeline/followed-bite`)).toBe(false);
+    expect(db.exists('users/follower-user/timeline/own-bite')).toBe(false);
   });
 
   it('is a no-op when the account was already deleted', async () => {

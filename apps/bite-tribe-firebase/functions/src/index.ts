@@ -200,3 +200,8 @@ export {
   incrementFollowingCountOnFollowingCreate,
 } from './functions/users/update-follow-counts-on-follow-write';
 export { resyncFollowCounts } from './functions/users/resync-follow-counts';
+export {
+  backfillTimelineOnFollow,
+  keepTimelinesOnBiteWrite,
+  pruneTimelineOnUnfollow,
+} from './functions/users/keep-timelines';

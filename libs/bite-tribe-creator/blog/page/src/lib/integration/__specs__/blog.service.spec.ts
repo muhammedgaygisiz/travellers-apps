@@ -193,17 +193,25 @@ describe(BlogService.name, () => {
     expect(loading.dismiss).toHaveBeenCalled();
   });
 
-  it('explains a refused publish', async () => {
+  it.each([
+    ['no-bite', 'blog-post-needs-a-bite'],
+    ['video-not-embeddable', 'blog-video-not-embeddable'],
+    ['video-unavailable', 'blog-video-unavailable'],
+    ['invalid-post', 'blog-post-invalid'],
+    ['something-new', 'something-went-wrong-please-try-again'],
+    [undefined, 'something-went-wrong-please-try-again'],
+  ])('explains a publish refused for %s', async (reason, messageKey) => {
     service.post.set(post());
     dataAccess.savePost.mockResolvedValue(7);
     dataAccess.publishPost.mockRejectedValue({
       code: 'functions/failed-precondition',
+      details: reason ? { reason } : undefined,
     });
 
     await service.publish({ title: 'Hanoi', blocks: [] });
 
     expect(toast.present).toHaveBeenLastCalledWith({
-      messageKey: 'blog-post-needs-a-bite',
+      messageKey,
       outcome: 'failure',
     });
     expect(service.busy()).toBe(false);

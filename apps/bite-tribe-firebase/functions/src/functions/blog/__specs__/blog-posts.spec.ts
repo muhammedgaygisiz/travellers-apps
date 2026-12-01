@@ -48,6 +48,7 @@ jest.mock('firebase-functions/https', () => ({
     constructor(
       public code: string,
       message: string,
+      public details?: unknown,
     ) {
       super(message);
     }
@@ -131,14 +132,36 @@ const bite = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
 describe('blog posts', () => {
   const fetchMock = jest.fn();
 
+  /** YouTube's answers: oEmbed's status, and the thumbnail's response. */
+  const answer = ({
+    oEmbed = 200,
+    thumbnail = {
+      ok: true,
+      arrayBuffer: async (): Promise<ArrayBuffer> =>
+        new Uint8Array([1, 2, 3]).buffer,
+    },
+  }: {
+    oEmbed?: number | Error;
+    thumbnail?: object | Error;
+  }): void => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const reply = url.includes('/oembed?') ? oEmbed : thumbnail;
+
+      if (reply instanceof Error) {
+        throw reply;
+      }
+
+      return typeof reply === 'number'
+        ? { status: reply, ok: reply < 400 }
+        : reply;
+    });
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
     storedFiles.clear();
     deletedPrefixes.length = 0;
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
-    });
+    answer({});
     global.fetch = fetchMock as never;
     db = createFakeFirestore();
     db.seed('blogPosts/post-1', draft());
@@ -406,11 +429,12 @@ describe('blog posts', () => {
       await call(publishBlogPostHandler, { postId: 'post-1' });
       await call(publishBlogPostHandler, { postId: 'post-1' });
 
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(fetchMock).toHaveBeenCalledWith(
-        'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-        expect.anything(),
+      const thumbnailFetches = fetchMock.mock.calls.filter(([url]) =>
+        String(url).startsWith('https://i.ytimg.com/'),
       );
+      expect(thumbnailFetches).toEqual([
+        ['https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg', expect.anything()],
+      ]);
       expect([...storedFiles.keys()]).toEqual([
         'blogPosts/post-1/youtube-dQw4w9WgXcQ.jpg',
       ]);
@@ -426,23 +450,82 @@ describe('blog posts', () => {
         },
       ],
     ])('refuses the publish when %s, naming the video', async (_, response) => {
-      fetchMock.mockResolvedValue(response);
+      answer({ thumbnail: response });
 
       await expect(
         call(publishBlogPostHandler, { postId: 'post-1' }),
       ).rejects.toMatchObject({
         code: 'failed-precondition',
         message: expect.stringContaining('dQw4w9WgXcQ'),
+        details: { reason: 'video-unavailable', videoId: 'dQw4w9WgXcQ' },
       });
       expect(db.exists('publishedBlogPosts/pho-in-ha-noi')).toBe(false);
     });
 
     it('refuses the publish when YouTube cannot be reached', async () => {
-      fetchMock.mockRejectedValue(new Error('timeout'));
+      answer({ oEmbed: new Error('timeout'), thumbnail: new Error('timeout') });
 
       await expect(
         call(publishBlogPostHandler, { postId: 'post-1' }),
       ).rejects.toMatchObject({ code: 'failed-precondition' });
+    });
+
+    it.each([
+      [401, 'video-not-embeddable'],
+      [403, 'video-not-embeddable'],
+      [404, 'video-unavailable'],
+      [400, 'video-unavailable'],
+    ])(
+      'refuses a video YouTube answers %i for, as %s, before copying anything',
+      async (status, reason) => {
+        answer({ oEmbed: status });
+
+        await expect(
+          call(publishBlogPostHandler, { postId: 'post-1' }),
+        ).rejects.toMatchObject({
+          code: 'failed-precondition',
+          details: { reason, videoId: 'dQw4w9WgXcQ' },
+        });
+        expect(storedFiles.size).toBe(0);
+        expect(db.exists('publishedBlogPosts/pho-in-ha-noi')).toBe(false);
+      },
+    );
+
+    it('asks YouTube again on every publish, even with the thumbnail copied', async () => {
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+      answer({ oEmbed: 401 });
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).rejects.toMatchObject({ details: { reason: 'video-not-embeddable' } });
+    });
+
+    it('publishes when only the embed check cannot reach YouTube', async () => {
+      answer({ oEmbed: new Error('timeout') });
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).resolves.toEqual({ slug: 'pho-in-ha-noi' });
+
+      answer({ oEmbed: 503 });
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).resolves.toEqual({ slug: 'pho-in-ha-noi' });
+    });
+
+    it('gives each refusal a reason the app can word', async () => {
+      db.seed('bites/bite-1', bite({ imagePath: '' }));
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).rejects.toMatchObject({ details: { reason: 'no-bite' } });
+
+      db.seed('blogPosts/post-1', draft({ title: '' }));
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).rejects.toMatchObject({ details: { reason: 'invalid-post' } });
     });
 
     it('refuses a malformed post id', async () => {

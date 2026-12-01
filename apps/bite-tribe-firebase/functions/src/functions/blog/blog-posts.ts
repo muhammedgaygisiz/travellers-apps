@@ -23,6 +23,8 @@ import {
   parseBlogBlocks,
   parseBlogTitle,
   slugifyBlogTitle,
+  BlogPublishRefusal,
+  youTubeOEmbedUrl,
   youTubeThumbnailUrl,
 } from '../shared/model/blog-post';
 import { requireMember, requireRole } from '../shared/roles';
@@ -43,6 +45,49 @@ import { storageDownloadUrl } from '../shared/utils/storage-download-url';
 const BITES_COLLECTION = 'bites';
 const BITE_TRAILS_COLLECTION = 'biteTrails';
 const USERS_COLLECTION = 'users';
+
+/** A refusal the creator can act on, with its reason for the app's message. */
+const refused = (message: string, refusal: BlogPublishRefusal): HttpsError =>
+  new HttpsError('failed-precondition', message, refusal);
+
+/**
+ * Asks YouTube whether a video may be embedded (oEmbed). A video whose owner
+ * does not allow it would show readers only "Video unavailable", so it is
+ * refused with its own message; so is one that does not exist or is private.
+ * When YouTube cannot be asked - a timeout, a 5xx - publishing goes on: the
+ * thumbnail fetch still has to succeed, and a hiccup at YouTube must not
+ * block a post. Seen on the emulator with `dQw4w9WgXcQ` (1 December 2026).
+ */
+export const assertEmbeddable = async (videoId: string): Promise<void> => {
+  let status: number | undefined;
+
+  try {
+    status = (
+      await fetch(youTubeOEmbedUrl(videoId), {
+        signal: AbortSignal.timeout(THUMBNAIL_FETCH_TIMEOUT_MS),
+      })
+    ).status;
+  } catch (error) {
+    logger.warn('YouTube oEmbed check failed', { videoId, error });
+  }
+
+  if (status === 401 || status === 403) {
+    throw refused(
+      `The video ${videoId} can't be shown on other sites: its owner doesn't allow embedding.`,
+      { reason: 'video-not-embeddable', videoId },
+    );
+  }
+
+  if (status === 400 || status === 404) {
+    throw refused(
+      `The video ${videoId} can't be found on YouTube, or is private.`,
+      {
+        reason: 'video-unavailable',
+        videoId,
+      },
+    );
+  }
+};
 
 /** Where a post's copied files live: outside `images/`, which the upload checks watch. */
 export const blogPostStoragePrefix = (postId: string): string =>
@@ -66,6 +111,9 @@ export const copyYouTubeThumbnails = async (
   const urls = new Map<string, string>();
 
   for (const videoId of new Set(videoIds)) {
+    // Every publish asks again: an owner can turn embedding off later.
+    await assertEmbeddable(videoId);
+
     const path = `${blogPostStoragePrefix(postId)}youtube-${videoId}.jpg`;
     const file = bucket.file(path);
     const [exists] = await file.exists();
@@ -86,9 +134,9 @@ export const copyYouTubeThumbnails = async (
       }
 
       if (!bytes?.length || bytes.length > MAX_THUMBNAIL_BYTES) {
-        throw new HttpsError(
-          'failed-precondition',
+        throw refused(
           `The video ${videoId} could not be loaded from YouTube. Check the link, or remove the video.`,
+          { reason: 'video-unavailable', videoId },
         );
       }
 
@@ -156,7 +204,7 @@ const checked = <T>(parse: () => T): T => {
     return parse();
   } catch (error) {
     if (error instanceof BlogPostInvalidError) {
-      throw new HttpsError('failed-precondition', error.message);
+      throw refused(error.message, { reason: 'invalid-post' });
     }
 
     throw error;
@@ -348,10 +396,9 @@ export const publishBlogPostHandler = async (
   const biteCount = published.filter((block) => block.type === 'bite').length;
 
   if (biteCount === 0) {
-    throw new HttpsError(
-      'failed-precondition',
-      'A post needs at least one Bite with a photo.',
-    );
+    throw refused('A post needs at least one Bite with a photo.', {
+      reason: 'no-bite',
+    });
   }
 
   const user =

@@ -200,6 +200,29 @@ export const blogPostStatusOf = (
     : 'changed';
 };
 
+/**
+ * Why `publishBlogPost` refused a post, sent as the error's `details.reason`
+ * so the creator app can say it in the creator's words.
+ */
+export type BlogPublishRefusalReason =
+  'invalid-post' | 'no-bite' | 'video-unavailable' | 'video-not-embeddable';
+
+export interface BlogPublishRefusal {
+  reason: BlogPublishRefusalReason;
+  /** The video concerned, for the two video reasons. */
+  videoId?: string;
+}
+
+/**
+ * YouTube's oEmbed address for a video. It answers 401 or 403 for a video
+ * whose owner does not allow embedding, and 404 or 400 for one that does not
+ * exist or is private (issue #2395).
+ */
+export const youTubeOEmbedUrl = (videoId: string): string =>
+  `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(
+    `https://www.youtube.com/watch?v=${videoId}`,
+  )}`;
+
 /** Why a draft cannot be published, in words a creator can act on. */
 export class BlogPostInvalidError extends Error {
   constructor(message: string) {

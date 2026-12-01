@@ -602,27 +602,70 @@ describe(BiteEffects.name, () => {
   });
 
   describe('listenToLatest20Bites$', () => {
-    describe('on loginSucceeded', () => {
-      it('should call api.listenToLatest20Bites', () => {
-        const listenToLatest20BitesSpy = jest.spyOn(apiService, 'latestBites$');
+    const bites = [{ id: 'bite-1' }] as Bite[];
+    const loaded = BiteActions.loadedLatestFromAPI({ bites });
 
-        scheduler.run(({ cold, expectObservable }) => {
-          actions$ = cold('a', {
-            a: fromAuth.AuthActions.loginSucceeded(),
-          });
+    // The API mock is one object shared by every test, so a spy on it would
+    // otherwise carry its calls into the next one.
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
 
-          const expected = '200ms (a|)';
-          const output = {
-            a: BiteActions.loadedLatestFromAPI({ bites: [] }),
-          };
+    it('listens to the latest 20 Bites on sign-in', () => {
+      const latestBitesSpy = jest
+        .spyOn(apiService, 'latestBites$')
+        .mockReturnValue(of(bites));
 
-          expectObservable(effects.listenToLatest20Bites$).toBe(
-            expected,
-            output,
-          );
+      scheduler.run(({ cold, expectObservable }) => {
+        actions$ = cold('a', { a: fromAuth.AuthActions.loginSucceeded() });
+
+        expectObservable(effects.listenToLatest20Bites$).toBe('200ms a', {
+          a: loaded,
+        });
+      });
+
+      expect(latestBitesSpy).toHaveBeenCalledWith(20);
+    });
+
+    /**
+     * The listener used to start on the first sign-in only, so one Firestore
+     * had ended stayed dead until the app was killed (issue #2076).
+     */
+    it('listens again on every sign-in and on a restart', () => {
+      const latestBitesSpy = jest
+        .spyOn(apiService, 'latestBites$')
+        .mockReturnValue(of(bites));
+
+      scheduler.run(({ cold, expectObservable }) => {
+        actions$ = cold('a 999ms b 999ms c', {
+          a: fromAuth.AuthActions.loginSucceeded(),
+          b: fromAuth.AuthActions.loginSucceeded(),
+          c: BiteActions.restartLatestListener(),
         });
 
-        expect(listenToLatest20BitesSpy).toHaveBeenCalledTimes(1);
+        expectObservable(effects.listenToLatest20Bites$).toBe(
+          '200ms a 999ms a 999ms a',
+          { a: loaded },
+        );
+      });
+
+      expect(latestBitesSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it('stops listening on sign-out', () => {
+      scheduler.run(({ cold, hot, expectObservable, expectSubscriptions }) => {
+        const listener = hot('-', {});
+        jest
+          .spyOn(apiService, 'latestBites$')
+          .mockReturnValue(listener as never);
+
+        actions$ = cold('a 999ms b', {
+          a: fromAuth.AuthActions.loginSucceeded(),
+          b: fromAuth.AuthActions.logoutSucceeded(),
+        });
+
+        expectObservable(effects.listenToLatest20Bites$).toBe('');
+        expectSubscriptions(listener.subscriptions).toBe('200ms ^ 999ms !');
       });
     });
   });

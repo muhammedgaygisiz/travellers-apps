@@ -1,4 +1,4 @@
-import { BiteApiService } from '../bite-api.service';
+import { BiteApiService, latestBitesRetryDelayMs } from '../bite-api.service';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from 'ta-firestore';
 import { of } from 'rxjs';
@@ -412,15 +412,50 @@ describe(BiteApiService.name, () => {
     });
   });
 
-  describe('startlatestBitesListener', () => {
-    it('should call FirebaseFirestore.addCollectionSnapshotListener', async () => {
-      const addCollectionSnapshotListenerSpy = jest
-        .spyOn(FirebaseFirestore, 'addCollectionSnapshotListener')
-        .mockImplementation();
+  /** The live list the home feed tops up from (issues #1717 and #2076). */
+  describe('latestBites$', () => {
+    /** The shape the Capacitor listener delivers: `data` is a property. */
+    const snapshot = (
+      id: string,
+      data: Record<string, unknown>,
+    ): { id: string; data: Record<string, unknown> } => ({ id, data });
 
-      await service.startlatestBitesListener(5);
+    const addListener = jest.mocked(
+      FirebaseFirestore.addCollectionSnapshotListener,
+    );
+    const removeListener = jest.mocked(
+      FirebaseFirestore.removeSnapshotListener,
+    );
 
-      expect(addCollectionSnapshotListenerSpy).toHaveBeenCalledWith(
+    /** The callback of the `index`-th registration. */
+    const callback = (index = 0): ((event: unknown, error?: unknown) => void) =>
+      addListener.mock.calls[index][1] as never;
+
+    const flushPromises = (): Promise<void> =>
+      new Promise((resolve) =>
+        jest.requireActual('timers').setImmediate(resolve),
+      );
+
+    let ids: number;
+
+    beforeEach(() => {
+      signedInUser = mockedUser;
+      ids = 0;
+      addListener.mockReset();
+      addListener.mockImplementation(async () => `callback-${++ids}`);
+      removeListener.mockReset();
+      removeListener.mockResolvedValue(undefined);
+      MockedErrorHandler.handleError.mockClear();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('listens to the newest Bites, newest first', () => {
+      const subscription = service.latestBites$(5).subscribe();
+
+      expect(addListener).toHaveBeenCalledWith(
         {
           reference: BITE_COLLECTION,
           queryConstraints: [
@@ -434,93 +469,194 @@ describe(BiteApiService.name, () => {
         },
         expect.any(Function),
       );
+
+      subscription.unsubscribe();
     });
 
-    describe('given passed callback of listener', () => {
-      it('should handle response when listener callback is invoked', async () => {
-        const addCollectionSnapshotListenerSpy = jest.spyOn(
-          FirebaseFirestore,
-          'addCollectionSnapshotListener',
-        );
+    it('emits the Bites of every snapshot', () => {
+      const emitted: Bite[][] = [];
+      const subscription = service
+        .latestBites$(5)
+        .subscribe((bites) => emitted.push(bites));
 
-        await service.startlatestBitesListener(5);
-
-        const listenerCallback =
-          addCollectionSnapshotListenerSpy.mock.calls[0][1];
-
-        const mockSnapshot = { snapshots: [] } as any;
-        listenerCallback(mockSnapshot, null);
-
-        // Since the actual implementation of the callback is not defined,
-        // we just ensure that invoking the callback does not throw an error.
-        expect(true).toBe(true);
-      });
-    });
-  });
-
-  describe('handleLatestBites', () => {
-    /** The shape the Capacitor listener delivers: `data` is a property. */
-    const snapshot = (
-      id: string,
-      data: Record<string, unknown>,
-    ): { id: string; data: Record<string, unknown> } => ({ id, data });
-
-    const emitted = (): Bite[] => {
-      let bites: Bite[] = [];
-      service.latestBites$.subscribe((value) => (bites = value)).unsubscribe();
-      return bites;
-    };
-
-    it('should update _latestBitesChannel$ with bites from snapshots', () => {
-      service.handleLatestBites({
+      callback()({
         snapshots: [
           snapshot('bite1', { name: 'Bite 1', imageStatus: 'uploaded' }),
           snapshot('bite2', { name: 'Bite 2', imageStatus: 'uploaded' }),
         ],
-      } as never);
+      });
+      callback()(null);
 
-      expect(emitted().map((bite) => [bite.id, bite.name])).toEqual([
-        ['bite1', 'Bite 1'],
-        ['bite2', 'Bite 2'],
+      expect(
+        emitted.map((bites) => bites.map((bite) => [bite.id, bite.name])),
+      ).toEqual([
+        [
+          ['bite1', 'Bite 1'],
+          ['bite2', 'Bite 2'],
+        ],
+        [],
       ]);
+
+      subscription.unsubscribe();
     });
 
     /**
      * The listener reads Firestore directly and the home feed merges it in, so
      * it must hide what the location callable hides (GitHub issue #1717).
      */
-    it("should drop another user's Bite whose photo has not arrived", () => {
-      service.handleLatestBites({
-        snapshots: [
-          snapshot('listed', { userId: 'other', imageStatus: 'uploaded' }),
-          snapshot('pending', { userId: 'other', imageStatus: 'pending' }),
-          snapshot('failed', { userId: 'other', imageStatus: 'failed' }),
-          snapshot('legacy', { userId: 'other' }),
-        ],
-      } as never);
-
-      expect(emitted().map((bite) => bite.id)).toEqual(['listed']);
+    it("drops another user's Bite whose photo has not arrived", () => {
+      expect(
+        service
+          .toLatestBites({
+            snapshots: [
+              snapshot('listed', { userId: 'other', imageStatus: 'uploaded' }),
+              snapshot('pending', { userId: 'other', imageStatus: 'pending' }),
+              snapshot('failed', { userId: 'other', imageStatus: 'failed' }),
+              snapshot('legacy', { userId: 'other' }),
+            ],
+          } as never)
+          .map((bite) => bite.id),
+      ).toEqual(['listed']);
     });
 
-    it("should keep the signed-in user's own Bite whatever its upload state", () => {
-      service.handleLatestBites({
-        snapshots: [
-          snapshot('own-failed', {
-            userId: mockedUser.uid,
-            imageStatus: 'failed',
-          }),
-        ],
-      } as never);
-
-      expect(emitted().map((bite) => bite.id)).toEqual(['own-failed']);
+    it("keeps the signed-in user's own Bite whatever its upload state", () => {
+      expect(
+        service
+          .toLatestBites({
+            snapshots: [
+              snapshot('own-failed', {
+                userId: mockedUser.uid,
+                imageStatus: 'failed',
+              }),
+            ],
+          } as never)
+          .map((bite) => bite.id),
+      ).toEqual(['own-failed']);
     });
 
-    it('should update _latestBitesChannel$ with empty array when event is null', () => {
-      service.handleLatestBites(null);
+    /**
+     * Firestore ends a listener for good once it delivers an error; dropping
+     * the error left the feed frozen until the app was killed (issue #2076).
+     */
+    describe('when Firestore ends the listener with an error', () => {
+      const error = new Error('permission-denied');
 
-      service.latestBites$.subscribe((bites) => {
-        expect(bites.length).toBe(0);
+      it('reports the error and listens again after a second', async () => {
+        jest.useFakeTimers();
+        const emitted: Bite[][] = [];
+        const subscription = service
+          .latestBites$(5)
+          .subscribe((bites) => emitted.push(bites));
+        await flushPromises();
+
+        callback(0)(null, error);
+        await flushPromises();
+
+        expect(MockedErrorHandler.handleError).toHaveBeenCalledWith(error);
+        expect(removeListener).toHaveBeenCalledWith({
+          callbackId: 'callback-1',
+        });
+        expect(addListener).toHaveBeenCalledTimes(1);
+
+        jest.advanceTimersByTime(1_000);
+
+        expect(addListener).toHaveBeenCalledTimes(2);
+
+        callback(1)({
+          snapshots: [snapshot('fresh', { imageStatus: 'uploaded' })],
+        });
+
+        expect(emitted.map((bites) => bites.map((bite) => bite.id))).toEqual([
+          ['fresh'],
+        ]);
+
+        subscription.unsubscribe();
       });
+
+      it('waits longer after every error in a row, and starts over after a snapshot', async () => {
+        jest.useFakeTimers();
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        callback(0)(null, error);
+        jest.advanceTimersByTime(1_000);
+        callback(1)(null, error);
+        jest.advanceTimersByTime(4_999);
+
+        expect(addListener).toHaveBeenCalledTimes(2);
+
+        jest.advanceTimersByTime(1);
+
+        expect(addListener).toHaveBeenCalledTimes(3);
+
+        callback(2)({ snapshots: [] });
+        callback(2)(null, error);
+        jest.advanceTimersByTime(1_000);
+
+        expect(addListener).toHaveBeenCalledTimes(4);
+
+        subscription.unsubscribe();
+      });
+
+      it('listens again when the registration itself fails', async () => {
+        jest.useFakeTimers();
+        addListener.mockRejectedValueOnce(error);
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        expect(MockedErrorHandler.handleError).toHaveBeenCalledWith(error);
+
+        jest.advanceTimersByTime(1_000);
+
+        expect(addListener).toHaveBeenCalledTimes(2);
+
+        subscription.unsubscribe();
+      });
+    });
+
+    describe('when the subscription ends', () => {
+      it('removes the listener', async () => {
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        subscription.unsubscribe();
+
+        expect(removeListener).toHaveBeenCalledWith({
+          callbackId: 'callback-1',
+        });
+      });
+
+      it('removes a listener whose registration resolves afterwards', async () => {
+        service.latestBites$(5).subscribe().unsubscribe();
+
+        expect(removeListener).not.toHaveBeenCalled();
+
+        await flushPromises();
+
+        expect(removeListener).toHaveBeenCalledWith({
+          callbackId: 'callback-1',
+        });
+      });
+
+      it('reports a listener that cannot be removed', async () => {
+        const error = new Error('unknown callback');
+        removeListener.mockRejectedValue(error);
+        const subscription = service.latestBites$(5).subscribe();
+        await flushPromises();
+
+        subscription.unsubscribe();
+        await flushPromises();
+
+        expect(MockedErrorHandler.handleError).toHaveBeenCalledWith(error);
+      });
+    });
+  });
+
+  describe('latestBitesRetryDelayMs', () => {
+    it('waits 1 s, 5 s, 30 s, then every minute', () => {
+      expect([1, 2, 3, 4, 5, 50].map(latestBitesRetryDelayMs)).toEqual([
+        1_000, 5_000, 30_000, 60_000, 60_000, 60_000,
+      ]);
     });
   });
 });

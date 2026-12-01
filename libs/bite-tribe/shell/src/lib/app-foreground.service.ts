@@ -97,7 +97,19 @@ export class AppForegroundService {
     if (inactiveDuration > FOREGROUND_REFRESH_THRESHOLD_MS) {
       this.lastBackgroundTimestamp = null;
       this.storeService.reloadGPSPosition();
+      this.restartLatestBitesListener();
       void this.refreshSession();
+    }
+  }
+
+  /**
+   * Registers the latest-Bites listener again after a long background, in case
+   * Firestore ended it while the app was away (issue #2076). Signed out, there
+   * is no listener to restart.
+   */
+  private restartLatestBitesListener(): void {
+    if (this.isAuthenticated()) {
+      this.storeService.restartLatestBitesListener();
     }
   }
 

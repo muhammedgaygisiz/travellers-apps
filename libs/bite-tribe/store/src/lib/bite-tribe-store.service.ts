@@ -431,6 +431,10 @@ export class BiteTribeStoreService implements StoreService {
     this.store.dispatch(FilteringAndSortingActions.clearHomeFilters());
   }
 
+  restartLatestBitesListener(): void {
+    this.store.dispatch(BiteActions.restartLatestListener());
+  }
+
   reloadGPSPosition(): void {
     this.store.dispatch(AppActions.reloadGPSPosition());
   }

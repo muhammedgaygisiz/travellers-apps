@@ -96,7 +96,7 @@ class BiteApiMock {
   saveEditedBite = jest.fn();
   deleteBite = jest.fn();
   loadBitesByBucketlist = jest.fn();
-  startlatestBitesListener = jest.fn();
+  latestBites$ = jest.fn();
   getTotalNumberOfBites = jest.fn();
   uploadImage = jest.fn();
   setImageStatus = jest.fn();
@@ -1201,19 +1201,16 @@ describe(BiteTribeApiService.name, () => {
   });
 
   describe('latestBites$', () => {
-    it('should call startlatestBitesListener and return latestBites$ from BiteApiService', inject(
+    it('should return the latest-Bites listener of BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const startlatestBitesListenerSpy = jest.spyOn(
-          biteApiService,
-          'startlatestBitesListener',
-        );
         const latestBitesObservable = of([{ id: 'bite-id' }] as any);
-        biteApiService.latestBites$ = latestBitesObservable;
-        const numberOfBites = 5;
-        const latestBites$ = service.latestBites$(numberOfBites);
-        expect(startlatestBitesListenerSpy).toHaveBeenCalledWith(numberOfBites);
-        expect(latestBites$).toBe(latestBitesObservable);
+        const latestBitesSpy = jest
+          .spyOn(biteApiService, 'latestBites$')
+          .mockReturnValue(latestBitesObservable);
+
+        expect(service.latestBites$(5)).toBe(latestBitesObservable);
+        expect(latestBitesSpy).toHaveBeenCalledWith(5);
       },
     ));
   });

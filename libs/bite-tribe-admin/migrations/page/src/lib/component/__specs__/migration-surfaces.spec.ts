@@ -144,6 +144,45 @@ describe('migration surfaces', () => {
       ).toBe(true);
     });
 
+    // A run that spans several calls reports its counts so far (issue #2386).
+    it('shows the counts so far while a run reports progress', async () => {
+      const { fixture, ref } = await render(CollectionMigration, {
+        migration: 'timeline-backfill',
+      });
+
+      ref.setInput('state', {
+        status: 'running',
+        result: { users: 25, follows: 4, entries: 30 },
+      });
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="migration-running"]',
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="migration-progress"]',
+        ).textContent,
+      ).toContain('migration-count-entries: 30');
+    });
+
+    it('shows no counts while a run without progress is in flight', async () => {
+      const { fixture, ref } = await render(CollectionMigration, {
+        migration: 'review-timestamps',
+      });
+
+      ref.setInput('state', { status: 'running' });
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="migration-progress"]',
+        ),
+      ).toBeNull();
+    });
+
     /**
      * The menu id backfill, registered by issue #1099, adds no markup of its
      * own: it is this card given a different name and a different set of

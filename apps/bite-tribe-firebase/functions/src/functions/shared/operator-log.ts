@@ -52,6 +52,7 @@ export const OPERATOR_ACTIONS = [
   'backfillFollowerAcceptance',
   'backfillMenuItemIds',
   'backfillReviewTimestamps',
+  'backfillTimelines',
   'clusterRestaurantCandidateForBite',
   'deleteBiteAsOperator',
   'dismissBiteReports',

@@ -18,7 +18,15 @@
         <span data-testid="migration-running">
           {{ 'migration-running' | transloco }}
         </span>
-        } @case ('failed') {
+        @if (counts().length) {
+        <ul class="migration-counts" data-testid="migration-progress">
+          @for (count of counts(); track count.key) {
+          <li>
+            {{ 'migration-count-' + count.key | transloco }}: {{ count.value }}
+          </li>
+          }
+        </ul>
+        } } @case ('failed') {
         <ion-text color="danger" data-testid="migration-failed">
           {{ 'migration-failed' | transloco }}
         </ion-text>

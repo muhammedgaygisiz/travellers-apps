@@ -370,6 +370,14 @@ export class AdminDashboard {
       group: 'secondary',
     },
     {
+      titleKey: 'admin-tool-timeline-backfill',
+      descriptionKey: 'admin-tool-timeline-backfill-description',
+      icon: 'list-outline',
+      path: '/timeline-backfill',
+      testId: 'admin-tool-timeline-backfill',
+      group: 'secondary',
+    },
+    {
       titleKey: 'admin-tool-menu-item-stats-recompute',
       descriptionKey: 'admin-tool-menu-item-stats-recompute-description',
       icon: 'stats-chart-outline',

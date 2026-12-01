@@ -229,6 +229,15 @@ export const ROUTES: Routes = withAuthRoutes(
       canActivate: [authGuard, roleGuard('admin')],
     },
     {
+      path: 'timeline-backfill',
+      title: 'Timeline backfill',
+      loadComponent: () =>
+        import('bite-tribe-admin/migrations').then(
+          (m) => m.TimelineBackfillContainer,
+        ),
+      canActivate: [authGuard, roleGuard('admin')],
+    },
+    {
       path: 'menu-item-stats-recompute',
       title: 'Menu item Bite stats',
       loadComponent: () =>

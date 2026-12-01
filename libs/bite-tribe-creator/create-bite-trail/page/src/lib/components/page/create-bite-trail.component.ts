@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -22,17 +23,26 @@ import {
   IonLabel,
   IonList,
   IonModal,
+  IonReorder,
+  IonReorderGroup,
   IonText,
   IonTextarea,
 } from '@ionic/angular/standalone';
+import type { ItemReorderEventDetail } from '@ionic/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { Bite, BiteTrail, PublicUser } from 'model';
+import { Bite, BiteTrail, BiteTrailEdit, PublicUser } from 'model';
 import { CurrencySelectorComponent } from 'currency-selector';
 import { currencyCodes, getLocalizedCurrencyName } from 'utils';
 import { ImageUploadComponent } from 'image-upload';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
+/** A saved edit, and the replacement photo when one was picked (#2372). */
+export interface BiteTrailEditSubmission {
+  edit: BiteTrailEdit;
+  image?: string;
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +69,9 @@ import { TranslocoService } from '@jsverse/transloco';
     CurrencySelectorComponent,
     ImageUploadComponent,
     IonIcon,
+    IonReorderGroup,
+    IonReorder,
+    TranslocoPipe,
   ],
 })
 export class CreateBiteTrailComponent {
@@ -67,6 +80,16 @@ export class CreateBiteTrailComponent {
 
   bites = input<Bite[]>([]);
   owner = input<PublicUser | undefined>();
+  /**
+   * The published trail being edited (GitHub issue #2372). Without one the
+   * form creates a trail; with one it is prefilled from it and saves an edit,
+   * which goes live as it is saved.
+   */
+  biteTrail = input<BiteTrail | undefined>();
+
+  readonly isEdit = computed(() => !!this.biteTrail());
+
+  readonly submitEdit = output<BiteTrailEditSubmission>();
 
   readonly submitTrail =
     output<
@@ -145,6 +168,57 @@ export class CreateBiteTrailComponent {
     longitude: number;
   } | null>(null);
 
+  /**
+   * The picked Bites in trail order, for the reorder list. A Bite the account
+   * no longer has is not shown, and keeps its place at the end on save.
+   */
+  selectedBites = computed((): Bite[] => {
+    const bites = this.bites();
+
+    return this.localSelectedBiteIds().flatMap((id) => {
+      const bite = bites.find((candidate) => candidate.id === id);
+
+      return bite ? [bite] : [];
+    });
+  });
+
+  constructor() {
+    // Prefills once per trail. A later read of the same trail must not undo
+    // what the creator has changed since.
+    let prefilledId: string | undefined;
+
+    effect(() => {
+      const trail = this.biteTrail();
+
+      if (!trail || trail.id === prefilledId) {
+        return;
+      }
+      prefilledId = trail.id;
+
+      this.biteTrailFormGroup.patchValue({
+        name: trail.name ?? '',
+        description: trail.description ?? '',
+        location: trail.location ?? '',
+        price: trail.price ?? 0,
+        currency: trail.currency || 'EUR',
+        image: '',
+        imagePath: trail.imagePath ?? '',
+      });
+      this.localSelectedBiteIds.set([...(trail.biteIds ?? [])]);
+    });
+  }
+
+  /** Moves a picked Bite within the trail's sequence (GitHub issue #2372). */
+  reorderBites(event: CustomEvent<ItemReorderEventDetail>): void {
+    const shown = this.selectedBites().map((bite) => bite.id);
+    const reordered = event.detail.complete(shown) as string[];
+    const hidden = this.localSelectedBiteIds().filter(
+      (id) => !shown.includes(id),
+    );
+
+    this.localSelectedBiteIds.set([...reordered, ...hidden]);
+  }
+
   isBiteSelected(bite: Bite): boolean {
     return this.localSelectedBiteIds().includes(bite.id);
   }
@@ -165,12 +239,31 @@ export class CreateBiteTrailComponent {
   }
 
   saveTrail(): void {
-    if (!this.biteTrailFormGroup.valid) {
+    if (this.isInvalid()) {
       return;
     }
 
     const owner = this.owner();
     const formValue = this.biteTrailFormGroup.getRawValue();
+    // `ion-input` hands back what was typed as a string, whatever the
+    // control's type says; the trail stores a number.
+    const price = Number(formValue.price);
+
+    if (this.isEdit()) {
+      this.submitEdit.emit({
+        edit: {
+          name: formValue.name,
+          description: formValue.description,
+          location: formValue.location,
+          price,
+          currency: formValue.currency,
+          biteIds: this.localSelectedBiteIds(),
+        },
+        ...(formValue.image ? { image: formValue.image } : {}),
+      });
+
+      return;
+    }
 
     this.submitTrail.emit({
       ownerId: owner?.userId ?? '',
@@ -179,7 +272,7 @@ export class CreateBiteTrailComponent {
       name: formValue.name,
       description: formValue.description,
       location: formValue.location,
-      price: formValue.price,
+      price,
       currency: formValue.currency,
       image: formValue.image,
       imagePath: formValue.imagePath,

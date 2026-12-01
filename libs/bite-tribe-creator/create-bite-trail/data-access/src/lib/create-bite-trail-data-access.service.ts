@@ -1,5 +1,17 @@
-import { inject, Injectable, resource, ResourceLoader } from '@angular/core';
-import { Bite, BiteTrail, FolderPhotoVerdict, PublicUser } from 'model';
+import {
+  inject,
+  Injectable,
+  resource,
+  ResourceLoader,
+  signal,
+} from '@angular/core';
+import {
+  Bite,
+  BiteTrail,
+  BiteTrailEdit,
+  FolderPhotoVerdict,
+  PublicUser,
+} from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { resourceValue } from 'utils';
@@ -11,6 +23,11 @@ export const BITE_TRAIL_COLLECTION = 'biteTrails';
 
 interface OwnerLoaderParams {
   userId: string | undefined;
+}
+
+interface EditedTrailLoaderParams {
+  userId: string | undefined;
+  biteTrailId: string | undefined;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -92,9 +109,48 @@ export class CreateBiteTrailDataAccessService {
     loader: this.bitesLoader.bind(this),
   });
 
+  /**
+   * The trail being edited (GitHub issue #2372), read only when it is the
+   * signed-in account's own: another account's trail loads as `undefined`, so
+   * the page offers no form for it. The rules refuse the write regardless.
+   */
+  editedTrailLoader: ResourceLoader<
+    BiteTrail | undefined,
+    EditedTrailLoaderParams
+  > = async ({ params }) => {
+    const { userId, biteTrailId } = params;
+
+    if (!userId || !biteTrailId) {
+      return undefined;
+    }
+
+    const doc = await FirebaseFirestore.getDocument({
+      reference: `${BITE_TRAIL_COLLECTION}/${biteTrailId}`,
+    });
+    const data = doc.snapshot.data as Omit<BiteTrail, 'id'> | null;
+
+    if (!data || data.ownerId !== userId) {
+      return undefined;
+    }
+
+    return { ...data, id: doc.snapshot.id };
+  };
+
+  /** Which trail the edit page is for; `undefined` on the create page. */
+  readonly editedBiteTrailId = signal<string | undefined>(undefined);
+
+  editedTrail = resource({
+    params: () => ({
+      userId: this.signedInUserId(),
+      biteTrailId: this.editedBiteTrailId(),
+    }),
+    loader: this.editedTrailLoader.bind(this),
+  });
+
   /** Guarded reads: `value()` throws once the read has failed (#1232). */
   ownerValue = resourceValue(this.owner);
   bitesValue = resourceValue(this.bites, [] as Bite[]);
+  editedTrailValue = resourceValue(this.editedTrail);
 
   /**
    * Creates the trail and, with a photo, waits for the image check (GitHub
@@ -120,5 +176,35 @@ export class CreateBiteTrailDataAccessService {
     return awaitFolderPhotoVerdict(
       this.api.biteTrailPhotoVerdict$(biteTrailId),
     );
+  }
+
+  /**
+   * Saves a creator's edit of a published trail (GitHub issue #2372). It goes
+   * live as it is saved.
+   *
+   * With a replacement photo, the trail is marked `pending` first, the verdict
+   * listener starts, and only then does the photo upload, so the verdict read
+   * is the one on the new photo. The previous photo stays published until the
+   * image check passes the new one. `undefined` without a photo, or when the
+   * check has not answered yet.
+   */
+  async updateBiteTrail(
+    biteTrailId: string,
+    edit: BiteTrailEdit,
+    image: string | undefined,
+  ): Promise<FolderPhotoVerdict | undefined> {
+    await this.api.updateBiteTrail(biteTrailId, edit, { withPhoto: !!image });
+
+    if (!image) {
+      return undefined;
+    }
+
+    const verdict = awaitFolderPhotoVerdict(
+      this.api.biteTrailPhotoVerdict$(biteTrailId, { afterPending: true }),
+    );
+
+    await this.api.uploadBiteTrailPhoto(biteTrailId, image);
+
+    return verdict;
   }
 }

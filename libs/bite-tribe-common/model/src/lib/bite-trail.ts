@@ -30,3 +30,13 @@ export interface BiteTrail {
   updatedAt?: string;
   updatedAtTimestamp?: number;
 }
+
+/**
+ * What a creator may change on a published trail (GitHub issue #2372): every
+ * field the create form sets. The photo is not among them - a replacement is
+ * uploaded, and only the image check publishes it.
+ */
+export type BiteTrailEdit = Pick<
+  BiteTrail,
+  'name' | 'description' | 'location' | 'biteIds' | 'price' | 'currency'
+>;

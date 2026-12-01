@@ -76,3 +76,27 @@ export const Default: Story = {};
 export const WithoutBites: Story = {
   args: { bites: [] },
 };
+
+/**
+ * Editing a published trail (GitHub issue #2372): the form opens filled from
+ * the trail, its photo shown, its Bites picked and listed in the order they
+ * are followed, ready to be dragged into another. Saving goes live.
+ */
+export const EditMode: Story = {
+  args: {
+    biteTrail: {
+      id: 'trail-naples',
+      ownerId: 'owner-uid',
+      ownerName: 'Giulia Bianchi',
+      ownerImagePath: AVATAR_IMAGE,
+      name: 'Naples in three bites',
+      description: 'From the oven to the pastry shop.',
+      location: 'Napoli',
+      price: 0,
+      currency: 'EUR',
+      imagePath: BITE_IMAGE,
+      imageStatus: 'uploaded',
+      biteIds: ['bite-sfogliatella', 'bite-margherita'],
+    },
+  },
+};

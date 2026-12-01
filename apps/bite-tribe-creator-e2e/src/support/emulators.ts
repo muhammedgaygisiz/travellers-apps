@@ -38,6 +38,7 @@ export interface StoredBiteTrail {
   fieldNames: string[];
   ownerId?: string;
   biteIds: string[];
+  price?: number;
 }
 
 /** The BiteTrails named `name`, as stored. */
@@ -72,6 +73,8 @@ export const findBiteTrailsByName = async (
         string,
         {
           stringValue?: string;
+          integerValue?: string;
+          doubleValue?: number;
           arrayValue?: { values?: { stringValue?: string }[] };
         }
       >;
@@ -87,6 +90,11 @@ export const findBiteTrailsByName = async (
             ownerId: document.fields['ownerId']?.stringValue,
             biteIds: (document.fields['biteIds']?.arrayValue?.values ?? []).map(
               (value) => value.stringValue as string,
+            ),
+            price: Number(
+              document.fields['price']?.integerValue ??
+                document.fields['price']?.doubleValue ??
+                Number.NaN,
             ),
           },
         ]

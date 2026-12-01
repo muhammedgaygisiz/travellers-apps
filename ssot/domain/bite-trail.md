@@ -96,6 +96,8 @@ Saved as Bucket List
 |
 Rated or counted as sold
 |
+Edited by its owner, live as saved
+|
 Deleted by its owner or an Operator
 ```
 
@@ -107,7 +109,7 @@ Current implementation notes:
 - `soldCount` is derived by counting `/biteTrails/{biteTrailId}/sells`.
 - Saving a BiteTrail as Bucket List writes a sell record.
 - Ratings are stored under `/biteTrails/{biteTrailId}/ratings/{userId}`.
-- A trail is live from creation; there is no draft or unpublished state. Deleting one is final. The client deletes the document, and `deleteBiteTrailRemainsOnBiteTrailDelete` removes its `sells` and `ratings`, every object under `images/biteTrails/{biteTrailId}/`, and the `biteTrailId` of each bucket list saved from it, which keeps its own `biteIds` (issue [#2373]).
+- A trail is live from creation; there is no draft or unpublished state. Its owner edits it in place: every field the create form sets, and a replacement photo, which the image check publishes while the current one stays (issue [#2372]). Bucket lists saved before an edit keep the `biteIds` they copied. Deleting one is final. The client deletes the document, and `deleteBiteTrailRemainsOnBiteTrailDelete` removes its `sells` and `ratings`, every object under `images/biteTrails/{biteTrailId}/`, and the `biteTrailId` of each bucket list saved from it, which keeps its own `biteIds` (issue [#2373]).
 
 ## Permissions
 
@@ -118,8 +120,8 @@ Current implementation notes:
   - Open BiteTrail detail and map.
   - Save BiteTrail as Bucket List.
   - Rate a BiteTrail once.
-  - Create a BiteTrail from its own Bites, in the Bite Creator app (`RD-UR-11`), and delete
-    one it owns. No role is required for now; a creator role is issue [#2328].
+  - Create a BiteTrail from its own Bites, in the Bite Creator app (`RD-UR-11`), and edit
+    or delete one it owns. No role is required for now; a creator role is issue [#2328].
 - Admin
   - Delete any BiteTrail; the rules admit an Operator, and the same trigger cleans up after it.
   - Moderation and publishing control are otherwise future or operational capabilities, not clearly modeled today.
@@ -128,7 +130,7 @@ Current implementation notes:
 
 Supported today:
 
-- Create and delete a BiteTrail in the Bite Creator app ([UC - Create A BiteTrail](../use-cases/uc-create-a-bitetrail.md)).
+- Create, edit and delete a BiteTrail in the Bite Creator app ([UC - Create A BiteTrail](../use-cases/uc-create-a-bitetrail.md)).
 - View BiteTrails in Marketplace.
 - Open BiteTrail detail.
 - Open BiteTrail map.
@@ -138,7 +140,6 @@ Supported today:
 
 Related future or expanding use cases:
 
-- Edit an existing BiteTrail of a creator.
 - Select Bites from assigned users.
 - Show free BiteTrail content.
 - Monthly BiteTrail contest.
@@ -195,7 +196,6 @@ images/biteTrails/{biteTrailId}/{filename}
 - BiteTrail ownership works through owner fields, and a trail is owned by the account that created it. Team or assigned-user workflows do not exist: creating a trail curates the creator's own Bites only.
 - Paid purchase semantics are not complete; current sell records are lightweight.
 - Completion progress and badges are not complete.
-- A published trail cannot be edited yet; it can only be deleted.
 - Ranking, curation quality, and duplicate handling are not formalized.
 
 ## Future Ideas
@@ -225,3 +225,4 @@ images/biteTrails/{biteTrailId}/{filename}
 [#2143]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2143
 [#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373
+[#2372]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2372

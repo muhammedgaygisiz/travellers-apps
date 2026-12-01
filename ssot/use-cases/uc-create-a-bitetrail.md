@@ -8,17 +8,18 @@ Built in the Bite Creator app, `bite-tribe-creator`, a web-only app of its own (
 `RD-UR-11`). Any signed-in BiteTribe account may sign in there and create a BiteTrail from its
 own Bites; no role is required. The business app no longer creates BiteTrails. A trail is
 live from the moment it is created: there is no publish step, no draft and no published flag,
-and none is planned. The creator can delete a trail it owns (issue [#2373]); nothing edits one
-yet. A creator role that will gate the app is issue [#2328].
+and none is planned. The creator can edit every field of a trail it owns, its photo included,
+and the edit goes live as it is saved (issue [#2372]); it can delete one (issue [#2373]). A creator role that will gate the app is issue [#2328].
 
 ## Goal
 
 A signed-in account packages its own Bites into a BiteTrail, without being registered as a
 restaurant.
 
-This page owns making a BiteTrail exist and ending it: the account's list of its own trails,
-the create form and everything that form writes, price and currency included, and deleting a
-trail with everything that hangs off it. What has to be true for a
+This page owns making a BiteTrail exist, changing it and ending it: the account's list of its
+own trails, the create form and everything that form writes, price and currency included,
+editing a published trail on the same form, and deleting a trail with everything that hangs
+off it. What has to be true for a
 priced trail to sell is [UC - Price A BiteTrail For Sale](uc-price-a-bitetrail-for-sale.md);
 finding it is [UC - Discover BiteTrails In The Marketplace](uc-discover-bitetrails-in-the-marketplace.md);
 taking a free one as a Bucket List is
@@ -63,8 +64,17 @@ Once a BiteTrail has been created:
   [#2142]).
 - Back on the list, the new trail is there. Creation is what makes it visible in the Market
   Place.
-- Each trail on the list offers Delete, as trips and bucket lists do in the consumer app.
-  Delete asks first and is final: confirmed, the trail is gone from the list and the Market
+- Each trail on the list offers Edit and Delete, as trips and bucket lists do in the consumer
+  app.
+- Edit opens the create form for that trail, filled from it (issue [#2372]). Every field can
+  change: name, description, location, the Bites, price and currency, and the photo. Once more
+  than one Bite is picked, here as on creation, the form lists them in the order the trail follows, and the order is
+  changed by dragging. Saving goes live at once and sets `updatedAt`; a trail with no Bite
+  cannot be saved. A replacement photo is checked like a first one, and the trail keeps its
+  current photo while the new one is checked and when it is refused. Bucket lists already saved
+  from the trail keep the Bites they were saved with. A trail that is not the account's own, or
+  no longer exists, opens no form.
+- Delete asks first and is final: confirmed, the trail is gone from the list and the Market
   Place. `deleteBiteTrailRemainsOnBiteTrailDelete` then removes what the app cannot reach
   (issue [#2373]): the trail's sells and ratings, its photo and every earlier upload, and the
   `biteTrailId` of each bucket list saved from it. Clearing that link takes the consumer app's
@@ -76,7 +86,9 @@ Once a BiteTrail has been created:
 `authGuard` alone, and the app binds no `REQUIRED_ROLES`, so sign-in refuses nobody for a
 missing role. `firestore.rules` gates `/biteTrails/{biteTrailId}` create on
 `owns(request.resource.data, 'ownerId')`, which admits any signed-in account naming itself as
-the owner. The app and the rules therefore admit the same accounts. Delete is gated on
+the owner. The app and the rules therefore admit the same accounts. Update is gated on
+the same ownership plus `keepsPublishedFolderPhoto()`, so an edit may mark the photo `pending`
+but never write `imagePath`. Delete is gated on
 `isOperator() || owns(resource.data, 'ownerId')`: the owner and an Operator, nobody else.
 
 **Not enforced.** No role narrows who may publish into the Market Place. That is deliberate
@@ -109,7 +121,12 @@ it displays.
   Operator may delete a trail, a stranger may not, and the owner may not delete a sale
 - `libs/bite-tribe-creator/create-bite-trail` - the form, whose group carries `name`, `price`
   and `currency` with `price` defaulted to `0` and validated as a required non-negative
-  number, and whose data access writes through `BiteTribeApiService.createBiteTrail`
+  number, and whose data access writes through `BiteTribeApiService.createBiteTrail`; in edit
+  mode, `EditBiteTrailContainer` on `edit-bite-trail/:biteTrailId`, a loader that reads only
+  the account's own trail, and `updateBiteTrail`, which marks the trail `pending`, listens and
+  only then uploads a replacement photo
+- `apps/bite-tribe-creator-e2e`, `edit-bite-trail.spec.ts` - a rename, a dropped Bite and a
+  new price reach the stored trail, and another account's trail opens no form
 - `apps/bite-tribe-creator-e2e`, `create-bite-trail.spec.ts` - an account holding no role and
   a `business` account each create a trail from their own Bite, and the stored document is
   owned by that account
@@ -121,6 +138,7 @@ it displays.
 - Issue [#2130] builds the creator app, moves creation into it and removes it from the
   business app. Part of epic [#2123].
 - Issue [#2328] gates the creator app on a creator role.
+- Issue [#2372] lets the creator edit a published trail. Part of epic [#2331].
 - Issue [#2373] lets the creator delete a trail, with everything that hangs off it. Part of
   epic [#2331].
 - Issue [#1519] placed creation in the consumer app; `RD-UR-11` moves it to the creator app
@@ -158,3 +176,4 @@ it displays.
 [#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328
 [#2331]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2331
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373
+[#2372]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2372

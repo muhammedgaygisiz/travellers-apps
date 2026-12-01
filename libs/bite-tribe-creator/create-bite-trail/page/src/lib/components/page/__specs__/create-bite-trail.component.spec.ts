@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateBiteTrailComponent } from '../create-bite-trail.component';
 import { IonModal, provideIonicAngular } from '@ionic/angular/standalone';
-import { Bite, PublicUser } from 'model';
+import { Bite, BiteTrail, PublicUser } from 'model';
 import { ComponentRef } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 import { of } from 'rxjs';
@@ -252,6 +252,164 @@ describe('CreateBiteTrailComponent', () => {
         ?.setValue('path/to/image.jpg');
       component.resetImagePath();
       expect(component.biteTrailFormGroup.get('imagePath')?.value).toEqual('');
+    });
+  });
+
+  describe('editing a published trail (issue #2372)', () => {
+    const bite = (id: string): Bite =>
+      ({
+        id,
+        name: `Bite ${id}`,
+        image: '',
+        place: '',
+        price: 0,
+        position: { latitude: 0, longitude: 0 },
+      }) as Bite;
+
+    const trail: BiteTrail = {
+      id: 'trail-1',
+      ownerId: 'user-1',
+      ownerName: 'Mo',
+      ownerImagePath: '',
+      name: 'Munich Trail',
+      description: 'Pretzels first',
+      location: 'Munich',
+      price: 5,
+      currency: 'CHF',
+      imagePath: 'https://example.test/trail.jpg',
+      imageStatus: 'uploaded',
+      biteIds: ['bite-a', 'bite-b', 'bite-c'],
+    };
+
+    const editTrail = (value: BiteTrail = trail): void => {
+      compRef.setInput('bites', [
+        bite('bite-a'),
+        bite('bite-b'),
+        bite('bite-c'),
+      ]);
+      compRef.setInput('biteTrail', value);
+      fixture.detectChanges();
+    };
+
+    it('prefills the form and the Bites, in order, from the trail', () => {
+      editTrail();
+
+      expect(component.isEdit()).toBe(true);
+      expect(component.biteTrailFormGroup.getRawValue()).toEqual(
+        expect.objectContaining({
+          name: 'Munich Trail',
+          description: 'Pretzels first',
+          location: 'Munich',
+          price: 5,
+          currency: 'CHF',
+          image: '',
+          imagePath: 'https://example.test/trail.jpg',
+        }),
+      );
+      expect(component.localSelectedBiteIds()).toEqual([
+        'bite-a',
+        'bite-b',
+        'bite-c',
+      ]);
+    });
+
+    it('keeps the creator’s changes when the same trail is read again', () => {
+      editTrail();
+      component.biteTrailFormGroup.patchValue({ name: 'Renamed' });
+
+      editTrail({ ...trail });
+
+      expect(component.biteTrailFormGroup.controls.name.value).toBe('Renamed');
+    });
+
+    it('emits every editable field, and no photo when none was picked', () => {
+      editTrail();
+      const submitTrail = jest.fn();
+      const submitEdit = jest.fn();
+      component.submitTrail.subscribe(submitTrail);
+      component.submitEdit.subscribe(submitEdit);
+
+      // What `ion-input` hands the control once the price is typed.
+      component.biteTrailFormGroup.patchValue({
+        name: 'Renamed',
+        price: '7' as unknown as number,
+      });
+      component.saveTrail();
+
+      expect(submitTrail).not.toHaveBeenCalled();
+      expect(submitEdit).toHaveBeenCalledWith({
+        edit: {
+          name: 'Renamed',
+          description: 'Pretzels first',
+          location: 'Munich',
+          price: 7,
+          currency: 'CHF',
+          biteIds: ['bite-a', 'bite-b', 'bite-c'],
+        },
+      });
+    });
+
+    it('emits a picked replacement photo with the edit', () => {
+      editTrail();
+      const submitEdit = jest.fn();
+      component.submitEdit.subscribe(submitEdit);
+
+      component.biteTrailFormGroup.patchValue({
+        image: 'data:image/png;base64,abc',
+      });
+      component.saveTrail();
+
+      expect(submitEdit).toHaveBeenCalledWith(
+        expect.objectContaining({ image: 'data:image/png;base64,abc' }),
+      );
+    });
+
+    it('emits nothing once every Bite has been removed', () => {
+      editTrail();
+      const submitEdit = jest.fn();
+      component.submitEdit.subscribe(submitEdit);
+
+      component.localSelectedBiteIds.set([]);
+      component.saveTrail();
+
+      expect(submitEdit).not.toHaveBeenCalled();
+    });
+
+    it('reorders the picked Bites, keeping one it cannot show at the end', () => {
+      editTrail({ ...trail, biteIds: ['bite-a', 'gone', 'bite-b', 'bite-c'] });
+
+      expect(component.selectedBites().map(({ id }) => id)).toEqual([
+        'bite-a',
+        'bite-b',
+        'bite-c',
+      ]);
+
+      component.reorderBites({
+        detail: {
+          from: 2,
+          to: 0,
+          complete: (items: string[]) => [items[2], items[0], items[1]],
+        },
+      } as unknown as CustomEvent);
+
+      expect(component.localSelectedBiteIds()).toEqual([
+        'bite-c',
+        'bite-a',
+        'bite-b',
+        'gone',
+      ]);
+    });
+
+    it('shows the order only once there is more than one Bite to order', () => {
+      const order = (): HTMLElement | null =>
+        fixture.nativeElement.querySelector('[data-testid="bite-trail-order"]');
+
+      editTrail({ ...trail, biteIds: ['bite-a'] });
+      expect(order()).toBeNull();
+
+      component.localSelectedBiteIds.set(['bite-a', 'bite-b']);
+      fixture.detectChanges();
+      expect(order()).not.toBeNull();
     });
   });
 });

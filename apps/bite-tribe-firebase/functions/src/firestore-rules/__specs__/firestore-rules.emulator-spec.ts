@@ -3917,6 +3917,22 @@ describe('bite trails', () => {
     });
   });
 
+  it('lets the owner save an edit of every field, with a photo on its way (issue #2372)', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asConsumer(), 'biteTrails', 'consumer-trail'), {
+        name: 'Renamed Trail',
+        description: 'Pretzels first',
+        location: 'Munich',
+        biteIds: ['bite-b', 'bite-a'],
+        price: 5,
+        currency: 'CHF',
+        imageStatus: 'pending',
+        updatedAt: new Date().toISOString(),
+        updatedAtTimestamp: Date.now(),
+      }),
+    );
+  });
+
   it("refuses editing another account's trail", async () => {
     await assertFails(
       updateDoc(doc(asStranger(), 'biteTrails', 'consumer-trail'), {

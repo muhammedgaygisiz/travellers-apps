@@ -330,4 +330,89 @@ describe('BiteTrailApiService', () => {
       expect(handleError).toHaveBeenCalledWith(error);
     });
   });
+
+  describe('updateBiteTrail (issue #2372)', () => {
+    const edit = {
+      name: 'Renamed',
+      description: 'Pretzels first',
+      location: 'Munich',
+      price: 5,
+      currency: 'CHF',
+      biteIds: ['bite-b', 'bite-a'],
+    };
+    let updateDocumentSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      updateDocumentSpy = jest
+        .spyOn(FirebaseFirestore, 'updateDocument')
+        .mockResolvedValue(undefined as never);
+    });
+
+    afterEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('writes the edit and when it was made, and nothing of the photo', async () => {
+      await service.updateBiteTrail('trail-123', edit, { withPhoto: false });
+
+      expect(updateDocumentSpy).toHaveBeenCalledWith({
+        reference: `${BITE_TRAIL_COLLECTION}/trail-123`,
+        data: {
+          ...edit,
+          updatedAt: mockDate.toISOString(),
+          updatedAtTimestamp: mockDate.getTime(),
+        },
+      });
+    });
+
+    it('marks the trail pending when a replacement photo follows', async () => {
+      await service.updateBiteTrail('trail-123', edit, { withPhoto: true });
+
+      const { data } = updateDocumentSpy.mock.calls[0][0];
+      expect(data).toEqual(expect.objectContaining({ imageStatus: 'pending' }));
+      expect(data).not.toHaveProperty('imagePath');
+    });
+
+    it('uploads a replacement photo into the trail folder', async () => {
+      await service.uploadPhoto('trail-123', 'data:image/png;base64,abc');
+
+      expect(
+        uploadBase64Utils.uploadBase64ToFirebaseStorage,
+      ).toHaveBeenCalledWith({
+        base64: 'data:image/png;base64,abc',
+        docId: 'trail-123',
+        collection: BITE_TRAIL_COLLECTION,
+      });
+    });
+  });
+
+  describe('photoVerdict$ after a replacement (issue #2372)', () => {
+    it('ignores the verdict the previous photo left on the trail', async () => {
+      let listener: (event: unknown) => void = () => undefined;
+      Object.assign(FirebaseFirestore, {
+        addDocumentSnapshotListener: jest.fn(
+          async (_options: unknown, callback: unknown) => {
+            listener = callback as typeof listener;
+            return 'listener-1';
+          },
+        ),
+        removeSnapshotListener: jest.fn().mockResolvedValue(undefined),
+      });
+      const verdicts: unknown[] = [];
+
+      service
+        .photoVerdict$('trail-123', { afterPending: true })
+        .subscribe((v) => verdicts.push(v));
+      await Promise.resolve();
+      listener({
+        snapshot: { data: { imageStatus: 'uploaded', imagePath: 'old' } },
+      });
+      listener({ snapshot: { data: { imageStatus: 'pending' } } });
+      listener({
+        snapshot: { data: { imageStatus: 'uploaded', imagePath: 'new' } },
+      });
+
+      expect(verdicts).toEqual([{ imageStatus: 'uploaded', imagePath: 'new' }]);
+    });
+  });
 });

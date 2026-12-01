@@ -33,8 +33,9 @@ const CANCEL = 'cancel';
  * account owns, and the way to create another.
  *
  * Each row carries its actions the way the consumer app's trips and bucket
- * lists do. Delete is final and asks first (issue #2373): there is no draft
- * or unpublished state to fall back to.
+ * lists do. Edit opens the trail's form, and saving goes live (issue #2372).
+ * Delete is final and asks first (issue #2373): there is no draft or
+ * unpublished state to fall back to.
  */
 @Component({
   selector: 'bt-creator-bite-trails',
@@ -101,6 +102,13 @@ const CANCEL = 'cancel';
                       <div class="bite-trail-actions">
                         <ion-button
                           size="small"
+                          data-testid="bite-trail-edit"
+                          (click)="editBiteTrail.emit(biteTrail.id)"
+                        >
+                          {{ 'edit' | transloco }}
+                        </ion-button>
+                        <ion-button
+                          size="small"
                           color="danger"
                           data-testid="bite-trail-delete"
                           (click)="openDeleteConfirmation(biteTrail.id)"
@@ -148,6 +156,7 @@ export class BiteTrailsComponent {
   readonly logoutClick = output();
   readonly createBiteTrailClick = output<void>();
   readonly deleteBiteTrail = output<string>();
+  readonly editBiteTrail = output<string>();
 
   readonly refusalReasonKey = photoRefusalReasonKey;
 

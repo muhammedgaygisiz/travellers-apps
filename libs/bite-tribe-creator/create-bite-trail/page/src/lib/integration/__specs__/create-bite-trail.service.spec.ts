@@ -23,6 +23,8 @@ describe('CreateBiteTrailService', () => {
       bites: mockResource,
       owner: mockResource,
       createBiteTrail: jest.fn().mockResolvedValue(undefined),
+      updateBiteTrail: jest.fn().mockResolvedValue(undefined),
+      editedBiteTrailId: { set: jest.fn() },
     } as unknown as jest.Mocked<CreateBiteTrailDataAccessService>;
 
     navControllerMock = { navigateBack: jest.fn() };
@@ -197,6 +199,98 @@ describe('CreateBiteTrailService', () => {
         .mockRejectedValue(new Error('Firebase error'));
 
       await service.submitBiteTrail(trailData);
+
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'something-went-wrong-please-try-again',
+        outcome: 'failure',
+      });
+      expect(navControllerMock.navigateBack).not.toHaveBeenCalled();
+      expect(loading.dismiss).toHaveBeenCalled();
+    });
+  });
+
+  describe('submitBiteTrailEdit (issue #2372)', () => {
+    const edit = {
+      name: 'Renamed',
+      description: '',
+      location: 'Munich',
+      price: 0,
+      currency: 'EUR',
+      biteIds: ['bite-2', 'bite-1'],
+    };
+
+    it('points the edit page at a trail', () => {
+      service.editBiteTrail('trail-1');
+
+      expect(dataAccessMock.editedBiteTrailId.set).toHaveBeenCalledWith(
+        'trail-1',
+      );
+    });
+
+    it('saves the edit, says so and goes back to the list', async () => {
+      await service.submitBiteTrailEdit('trail-1', edit, undefined);
+
+      expect(dataAccessMock.updateBiteTrail).toHaveBeenCalledWith(
+        'trail-1',
+        edit,
+        undefined,
+      );
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'bite-trail-updated',
+        outcome: 'success',
+      });
+      expect(navControllerMock.navigateBack).toHaveBeenCalledWith([
+        '/bite-trails',
+      ]);
+      expect(loading.dismiss).toHaveBeenCalled();
+    });
+
+    it('says a replacement photo is still being checked', async () => {
+      await service.submitBiteTrailEdit('trail-1', edit, 'data:image/png;x');
+
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'bite-trail-updated-photo-checking',
+        outcome: 'success',
+      });
+    });
+
+    it('says why a replacement photo was refused', async () => {
+      dataAccessMock.updateBiteTrail = jest.fn().mockResolvedValue({
+        imageStatus: 'refused',
+        imageRefusalCategory: 'violence',
+      });
+
+      await service.submitBiteTrailEdit('trail-1', edit, 'data:image/png;x');
+
+      expect(toastMock.present).toHaveBeenCalledWith({
+        message:
+          '[bite-trail-updated-photo-refused] [photo-refused-reason-violence]',
+        outcome: 'failure',
+      });
+    });
+
+    it('ignores a second save while the first is saving', async () => {
+      let finish: (value: undefined) => void = () => undefined;
+      dataAccessMock.updateBiteTrail = jest.fn(
+        () => new Promise<undefined>((resolve) => (finish = resolve)),
+      );
+
+      const first = service.submitBiteTrailEdit('trail-1', edit, undefined);
+      await service.submitBiteTrailEdit('trail-1', edit, undefined);
+      await Promise.resolve();
+      await Promise.resolve();
+      finish(undefined);
+      await first;
+
+      expect(dataAccessMock.updateBiteTrail).toHaveBeenCalledTimes(1);
+    });
+
+    it('says the save failed and stays on the form', async () => {
+      dataAccessMock.updateBiteTrail = jest
+        .fn()
+        .mockRejectedValue(new Error('denied'));
+
+      await service.submitBiteTrailEdit('trail-1', edit, undefined);
 
       expect(toastMock.present).toHaveBeenCalledWith({
         messageKey: 'something-went-wrong-please-try-again',

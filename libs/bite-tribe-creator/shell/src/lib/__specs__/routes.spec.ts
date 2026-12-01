@@ -44,9 +44,13 @@ describe('creator ROUTES', () => {
     expect(root?.redirectTo).toBe('bite-trails');
   });
 
-  it('routes the BiteTrail list and its create page', () => {
+  it('routes the BiteTrail list, its create page and its edit page', () => {
     expect(ROUTES.map((route) => route.path)).toEqual(
-      expect.arrayContaining(['bite-trails', 'create-bite-trail']),
+      expect.arrayContaining([
+        'bite-trails',
+        'create-bite-trail',
+        'edit-bite-trail/:biteTrailId',
+      ]),
     );
   });
 

@@ -12,6 +12,7 @@ import { BiteTrailsService } from './bite-trails.service';
       [isAuthenticated]="service.isAuthenticated()"
       (createBiteTrailClick)="service.createBiteTrailClicked()"
       (deleteBiteTrail)="service.deleteBiteTrail($event)"
+      (editBiteTrail)="service.editBiteTrailClicked($event)"
       (logoutClick)="service.logout()"
     />
   `,

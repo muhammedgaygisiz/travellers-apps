@@ -224,7 +224,11 @@ The host owns the list, the search and the order, and the component only shows
 them. It searches in one of two ways: by default a term is submitted once it has
 `minSearchLength` characters, which suits a callable such as `searchBites`; with
 `live` every keystroke is a `termChange`, which suits a list the host already
-holds, such as an account's own Bites. `requirePhoto` refuses a Bite without a
+holds, such as an account's own Bites. A host that searches its own list
+should list nothing for an empty term and cap what it lists, as the creator form
+does with 20: the component renders every result it is given. Matching an
+account's own Bites stays in the client because a server could not read fewer of
+them, Firestore having no match on part of a word. `requirePhoto` refuses a Bite without a
 photo, and `full` withdraws the search once no more may be added.
 
 Its labels are the `bite-sequence-*` keys, carried by every app that uses it.

@@ -43,6 +43,12 @@ for (const [label, user] of [['a creator', TEST_USERS.creator]] as const) {
       await page
         .locator('ion-input[formcontrolname="name"] input')
         .fill(trailName);
+      // No Bite is listed until a term is typed (issue #2330).
+      await page
+        .locator('create-bite-trail-page')
+        .getByTestId('bite-sequence-search')
+        .locator('input')
+        .fill(biteName);
       await page
         .locator('create-bite-trail-page')
         .getByTestId('bite-sequence-result')

@@ -306,5 +306,6 @@
   "bite-sequence-move-down": "Move down",
   "bite-sequence-search": "Search",
   "bite-trail-search-bites": "Search your Bites by name or place",
+  "bite-trail-more-results": "Showing the first {{ count }} matches. Type more to narrow the search.",
   "bite-trail-no-bites-chosen": "No Bites chosen yet. Add them from your Bites below."
 }

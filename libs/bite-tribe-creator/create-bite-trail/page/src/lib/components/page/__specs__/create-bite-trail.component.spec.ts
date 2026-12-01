@@ -70,9 +70,29 @@ describe('CreateBiteTrailComponent', () => {
       fixture.detectChanges();
     });
 
-    it('offers every Bite of the account without choosing any', () => {
-      expect(component.searchResults()).toEqual(bites);
+    it('lists no Bite and chooses none before a term is typed', () => {
+      expect(component.searchResults()).toEqual([]);
+      expect(component.moreResults()).toBe(false);
       expect(component.localSelectedBiteIds()).toEqual([]);
+    });
+
+    it('lists at most 20 matches and says when more match', () => {
+      const many = Array.from({ length: 21 }, (_, index) =>
+        bite(`pizza-${index}`, `Pizza ${index}`, 'Da Michele'),
+      );
+      compRef.setInput('bites', many);
+      component.searchTerm.set('pizza');
+
+      expect(component.searchResults()).toEqual(many.slice(0, 20));
+      expect(component.moreResults()).toBe(true);
+
+      component.searchTerm.set('pizza 2');
+
+      expect(component.searchResults().map(({ id }) => id)).toEqual([
+        'pizza-2',
+        'pizza-20',
+      ]);
+      expect(component.moreResults()).toBe(false);
     });
 
     it('filters the account’s Bites by name or place', () => {

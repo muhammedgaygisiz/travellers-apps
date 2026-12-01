@@ -92,6 +92,14 @@
                 (removeBite)="removeBite($event)"
                 (moveBite)="moveBite($event)"
               />
+              @if (moreResults()) {
+                <p class="more-results" data-testid="bite-trail-more-results">
+                  {{
+                    'bite-trail-more-results'
+                      | transloco: { count: maxShownResults }
+                  }}
+                </p>
+              }
             } @else {
               <!-- A trail is made of the account's own Bites, which are
               posted in the BiteTribe app, not here (issue #2330). -->

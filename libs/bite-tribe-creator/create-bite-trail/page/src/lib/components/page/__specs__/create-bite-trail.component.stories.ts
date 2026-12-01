@@ -38,6 +38,22 @@ const bites: Bite[] = [
   ),
 ];
 
+/**
+ * Types a term into the form's Bite search, as `ion-searchbar` reports it, and
+ * waits for the list to paint.
+ */
+const search = async (
+  canvasElement: HTMLElement,
+  term: string,
+): Promise<void> => {
+  canvasElement
+    .querySelector('[data-testid="bite-sequence-search"]')
+    ?.dispatchEvent(new CustomEvent('ionInput', { detail: { value: term } }));
+  // Two frames: one for the change detection, one for Ionic to paint.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
 const owner: PublicUser = {
   userId: 'owner-uid',
   displayName: 'Giulia Bianchi',
@@ -64,9 +80,28 @@ type Story = StoryObj<CreateBiteTrailComponent>;
 
 /**
  * The form as it opens: nothing typed and no Bite picked, so the submit is
- * refused - a BiteTrail with no Bites is not a trail.
+ * refused - a BiteTrail with no Bites is not a trail. No Bite is listed until
+ * a term is typed (issue #2330).
  */
 export const Default: Story = {};
+
+/** A term typed: the account's Bites whose name or place hold it. */
+export const Searching: Story = {
+  play: async ({ canvasElement }) => search(canvasElement, 'ri'),
+};
+
+/**
+ * More Bites match than the form lists (issue #2330): the first 20 are shown,
+ * and a note asks for a narrower term.
+ */
+export const TooManyMatches: Story = {
+  args: {
+    bites: Array.from({ length: 25 }, (_, index) =>
+      bite(`bite-pizza-${index + 1}`, `Pizza ${index + 1}`, 'Da Michele', 8),
+    ),
+  },
+  play: async ({ canvasElement }) => search(canvasElement, 'pizza'),
+};
 
 /**
  * Nothing to pick from. The restaurant has no Bites yet, so the trail cannot be

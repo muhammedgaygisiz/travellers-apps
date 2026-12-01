@@ -13,9 +13,9 @@ settings with consent for the religious and health ones. Diners
 confirm and dispute labels since [#2197], and a restaurant's label they dispute is removed,
 locked and counted as a strike since [#2198], and an Operator restores it or confirms the
 removal since [#2199]. The feed, search, the home map, the restaurant page and the menu are
-filtered by the member's choices since [#2200]. The ad exclusion of [#2201] is the one story
-left: its mapping from each choice to the ad categories it excludes exists, and applying it waits
-for the ads of [#542] and for `Dietary Choice Questions`. A free-text tag such as `#vegan` on a Bite stays a tag that
+filtered by the member's choices since [#2200]. The mapping from each choice to the ad
+categories it excludes exists; applying it is [#2201], a story of the ad epic [#1123] since
+30 November 2026, and waits for the ads of [#542] and for `Dietary Choice Questions`. A free-text tag such as `#vegan` on a Bite stays a tag that
 nothing filters on. `explainBite` states no dietary property by design (`UC-IBD` `R-2`), and this page keeps
 it that way. The flow below is the behaviour as the team agreed it on 20 November 2026; the
 questions still open are `Dietary Choice Questions` in
@@ -344,7 +344,8 @@ BiteTrails.
 - [#2198] removes and locks a disputed restaurant label.
 - [#2199] adds restoration by an Operator.
 - [#2200] adds the filters to the feed, search, the home map, the restaurant page and the menu.
-- [#2201] applies the ad and promoted-content exclusion.
+- [#2201] applies the ad and promoted-content exclusion. It built the mapping under this epic
+  and moved to the ad epic [#1123] on 30 November 2026, where the rest of it waits.
 - [#401] asked for persisted default search tags such as halal, which [#2196] replaces.
 
 ## Related Domains

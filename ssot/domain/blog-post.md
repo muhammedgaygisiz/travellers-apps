@@ -92,7 +92,7 @@ Blocks, each with an `id` of its own:
 
 ## Use Cases
 
-- `UC - Write A Blog Post From A Trip`, to be written with issue [#2394].
+- [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md)
 
 ## Related Epics
 
@@ -101,7 +101,7 @@ Blocks, each with an `id` of its own:
 
 ## Technical Implementation
 
-The data layer is built (issue [#2400]). The editor ([#2394]), the YouTube block ([#2395]), the BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
+The data layer (issue [#2400]) and the editor in the Bite Creator app ([#2394]) are built. The YouTube block ([#2395]), the BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
 
 - **Model**: `BlogPost`, `BlogBlock`, `PublishedBlogPost` and the checks `parseBlogTitle`, `parseBlogBlocks`, `parseRichText` and `slugifyBlogTitle` in `libs/bite-tribe-common/model/src/lib/blog-post.ts`. The section between its `blog-post-shared` markers is copied verbatim to `apps/bite-tribe-firebase/functions/src/functions/shared/model/blog-post.ts`, because Functions cannot reach a library. `blog-post-parity.spec.ts` fails the build when the copies differ.
 - **Rich text**: `parseRichText` accepts the nodes `doc`, `paragraph`, `text`, `hardBreak`, `bulletList`, `orderedList` and `listItem`, and the marks `bold`, `italic` and `link`, and rebuilds the document from those alone. A link keeps only its `href`, which must be `https`. Lists nest at most 3 deep.
@@ -110,11 +110,12 @@ The data layer is built (issue [#2400]). The editor ([#2394]), the YouTube block
 - **`publishBlogPost`**: a callable that requires the `creator` role. It reads the caller's draft, checks it again with the model's checks, copies the Bites and BiteTrails, and claims the slug and writes the copy in one transaction. It refuses another account's Bite or BiteTrail, and a draft with no Bite left to show.
 - **`unpublishBlogPost`**: a callable for any member, on its own post. It replaces the copy with a tombstone and keeps the draft.
 - **`deletePublishedBlogPostOnDraftDelete`**: deletes the copy of a deleted draft, after checking the copy belongs to that draft.
+- **Editor**: the Blog section of the Bite Creator app, in `libs/bite-tribe-creator/blog`. Text blocks are edited with Tiptap, loaded with only the extensions the allowlist names. See [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md).
 - **Account deletion**: `deleteOwnAccount` deletes the account's drafts and public copies (`deletedBlogPosts` on the deletion job).
 
 ## Current Limitations
 
-- Nothing in the apps writes or shows a post yet. The editor and the page are the next issues of epic [#2393].
+- A published post has no page yet: the page at `/blog/<slug>` is issue [#2397].
 - A YouTube block is stored as its video id only. Copying its thumbnail is issue [#2395].
 
 ## Sources Used

@@ -17,6 +17,8 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonSegment,
+  IonSegmentButton,
   IonText,
 } from '@ionic/angular/standalone';
 import type { OverlayEventDetail } from '@ionic/core';
@@ -49,6 +51,8 @@ const CANCEL = 'cancel';
     IonCardTitle,
     IonCardContent,
     IonList,
+    IonSegment,
+    IonSegmentButton,
     IonItem,
     IonLabel,
     IonText,
@@ -64,6 +68,20 @@ const CANCEL = 'cancel';
     >
       <ion-content class="ion-padding">
         <div class="section-page">
+          <!-- The app's two sections, BiteTrails and the Blog (epic #2393). -->
+          <ion-segment
+            class="sections"
+            value="bite-trails"
+            data-testid="creator-sections"
+            (ionChange)="onSection($event.detail.value)"
+          >
+            <ion-segment-button value="bite-trails">
+              {{ 'creator-section-bite-trails' | transloco }}
+            </ion-segment-button>
+            <ion-segment-button value="blog" data-testid="creator-section-blog">
+              {{ 'blog' | transloco }}
+            </ion-segment-button>
+          </ion-segment>
           <ion-card>
             <ion-card-header>
               <ion-card-title>{{ 'bite-trails' | transloco }}</ion-card-title>
@@ -170,6 +188,14 @@ export class BiteTrailsComponent {
   readonly createBiteTrailClick = output<void>();
   readonly deleteBiteTrail = output<string>();
   readonly editBiteTrail = output<string>();
+  /** Opens the Blog section (epic #2393). */
+  readonly blogClick = output<void>();
+
+  protected onSection(value: unknown): void {
+    if (value === 'blog') {
+      this.blogClick.emit();
+    }
+  }
 
   readonly refusalReasonKey = photoRefusalReasonKey;
 

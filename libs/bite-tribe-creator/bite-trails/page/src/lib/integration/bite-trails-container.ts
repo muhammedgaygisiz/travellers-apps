@@ -13,6 +13,7 @@ import { BiteTrailsService } from './bite-trails.service';
       (createBiteTrailClick)="service.createBiteTrailClicked()"
       (deleteBiteTrail)="service.deleteBiteTrail($event)"
       (editBiteTrail)="service.editBiteTrailClicked($event)"
+      (blogClick)="service.blogClicked()"
       (logoutClick)="service.logout()"
     />
   `,

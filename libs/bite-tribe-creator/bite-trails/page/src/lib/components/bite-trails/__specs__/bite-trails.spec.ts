@@ -181,4 +181,20 @@ describe(BiteTrailsComponent.name, () => {
       expect(alert().isOpen).toBe(false);
     });
   });
+
+  it('opens the Blog section from the switch, and only from its Blog side', () => {
+    render([]);
+    let opened = 0;
+    fixture.componentInstance.blogClick.subscribe(() => opened++);
+    const onSection = (
+      fixture.componentInstance as unknown as {
+        onSection: (value: unknown) => void;
+      }
+    ).onSection.bind(fixture.componentInstance);
+
+    onSection('bite-trails');
+    onSection('blog');
+
+    expect(opened).toBe(1);
+  });
 });

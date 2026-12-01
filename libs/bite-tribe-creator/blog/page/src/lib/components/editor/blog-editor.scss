@@ -1,0 +1,114 @@
+.editor-column {
+  margin: 0 auto;
+  max-width: 40rem;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.title-input {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.meta {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 1rem;
+
+  ion-icon {
+    vertical-align: -2px;
+  }
+
+  .note {
+    font-style: italic;
+  }
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.block {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 10px;
+}
+
+.block__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.block__controls {
+  display: flex;
+  flex: none;
+
+  ion-button {
+    margin: 0;
+    --padding-start: 0.375rem;
+    --padding-end: 0.375rem;
+  }
+}
+
+.bite-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  ion-thumbnail {
+    --size: 44px;
+    --border-radius: 6px;
+    background: var(--ion-color-light);
+  }
+}
+
+.sub {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.empty {
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
+.add-label {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  margin: 1rem 0 0.25rem;
+}
+
+.add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.9rem;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0;
+  background: var(--ion-background-color, #fff);
+  border-top: 1px solid var(--ion-color-light-shade);
+}

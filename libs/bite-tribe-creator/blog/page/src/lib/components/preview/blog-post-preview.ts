@@ -1,0 +1,152 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Bite, BlogBlock } from 'model';
+import { RichTextViewComponent } from '../rich-text/rich-text-view';
+
+/**
+ * The post as the public page will show it (issue #2394, screen 3 of epic
+ * #2393), drawn from the editor's unsaved state: one readable column with the
+ * title, the author, then the blocks. Nothing is published.
+ *
+ * The page itself is rendered by a Function (issue #2397). This keeps to its
+ * agreed layout so a creator sees the shape of what they will publish.
+ */
+@Component({
+  selector: 'bt-creator-blog-post-preview',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RichTextViewComponent, TranslocoPipe],
+  template: `
+    <article class="post" data-testid="blog-post-preview">
+      <p class="kicker">{{ 'blog' | transloco }}</p>
+      <h1>{{ title() }}</h1>
+      <div class="author">
+        @if (authorPhotoUrl()) {
+          <img class="avatar" [src]="authorPhotoUrl()" alt="" />
+        }
+        <div>
+          <strong>{{ authorName() }}</strong>
+          <div class="meta">
+            {{
+              (biteCount() === 1 ? 'blog-trip-one-bite' : 'blog-trip-bites')
+                | transloco: { count: biteCount() }
+            }}
+          </div>
+        </div>
+      </div>
+
+      @for (block of blocks(); track block.id) {
+        @switch (block.type) {
+          @case ('heading') {
+            <h2>{{ block.text }}</h2>
+          }
+          @case ('text') {
+            <bt-rich-text-view [doc]="block.doc" />
+          }
+          @case ('bite') {
+            @if (bitesById().get(block.biteId); as bite) {
+              <figure class="bite-card">
+                @if (bite.imagePath) {
+                  <img [src]="bite.imagePath" [alt]="bite.name" />
+                }
+                <figcaption>
+                  <strong>{{ bite.name }}</strong>
+                  <span>{{ bite.place }}</span>
+                </figcaption>
+              </figure>
+            }
+          }
+          @case ('youtube') {
+            <!-- The thumbnail comes with issue #2395, copied to our own Storage. -->
+            <div class="video">{{ 'blog-block-video' | transloco }}</div>
+          }
+          @case ('biteTrail') {
+            <div class="trail-card">{{ 'bite-trail' | transloco }}</div>
+          }
+        }
+      }
+    </article>
+  `,
+  styles: `
+    .post {
+      max-width: 32rem;
+      margin: 0 auto;
+      padding: 1rem;
+      line-height: 1.7;
+    }
+    .kicker {
+      color: var(--ion-color-medium);
+      font-size: 0.8rem;
+      margin: 0;
+    }
+    h1 {
+      margin: 0.25rem 0 0.75rem;
+    }
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .meta {
+      color: var(--ion-color-medium);
+      font-size: 0.8rem;
+    }
+    .bite-card,
+    .trail-card,
+    .video {
+      margin: 0 0 1rem;
+      border: 1px solid var(--ion-color-light-shade);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .bite-card img,
+    .video img {
+      display: block;
+      width: 100%;
+      max-height: 18rem;
+      object-fit: cover;
+    }
+    .bite-card figcaption {
+      display: flex;
+      flex-direction: column;
+      padding: 0.5rem 0.75rem;
+    }
+    .bite-card figcaption span {
+      color: var(--ion-color-medium);
+      font-size: 0.85rem;
+    }
+    .trail-card,
+    .video {
+      padding: 0.75rem;
+    }
+  `,
+})
+export class BlogPostPreviewComponent {
+  title = input('');
+  authorName = input('');
+  authorPhotoUrl = input<string | undefined>();
+  blocks = input<BlogBlock[]>([]);
+  bites = input<Bite[]>([]);
+
+  protected readonly bitesById = computed(
+    () => new Map(this.bites().map((bite) => [bite.id, bite])),
+  );
+
+  protected readonly biteCount = computed(
+    () =>
+      this.blocks().filter(
+        (block) => block.type === 'bite' && this.bitesById().has(block.biteId),
+      ).length,
+  );
+}

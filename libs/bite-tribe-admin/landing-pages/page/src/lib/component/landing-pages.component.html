@@ -213,102 +213,25 @@
                         }
                 }}
               </h4>
-              <ion-list lines="full" data-testid="admin-landing-entries">
-                @for (
-                  entry of entries();
-                  track entry.biteId;
-                  let first = $first;
-                  let last = $last;
-                  let index = $index
-                ) {
-                  <ion-item>
-                    <ion-thumbnail slot="start">
-                      @if (entry.imageUrl) {
-                        <img [src]="entry.imageUrl" [alt]="entry.name" />
-                      }
-                    </ion-thumbnail>
-                    <ion-label>
-                      <h3>{{ index + 1 }}. {{ entry.name }}</h3>
-                      <p>{{ entry.place }}</p>
-                    </ion-label>
-                    <ion-button
-                      slot="end"
-                      fill="clear"
-                      size="small"
-                      [disabled]="first"
-                      [attr.aria-label]="'admin-landing-move-up' | transloco"
-                      (click)="
-                        moveBite.emit({ biteId: entry.biteId, offset: -1 })
-                      "
-                      >↑</ion-button
-                    >
-                    <ion-button
-                      slot="end"
-                      fill="clear"
-                      size="small"
-                      [disabled]="last"
-                      [attr.aria-label]="'admin-landing-move-down' | transloco"
-                      (click)="
-                        moveBite.emit({ biteId: entry.biteId, offset: 1 })
-                      "
-                      >↓</ion-button
-                    >
-                    <ion-button
-                      slot="end"
-                      fill="clear"
-                      size="small"
-                      color="danger"
-                      (click)="removeBite.emit(entry.biteId)"
-                      >{{ 'admin-landing-remove' | transloco }}</ion-button
-                    >
-                  </ion-item>
-                } @empty {
-                  <p>{{ 'admin-landing-no-bites' | transloco }}</p>
-                }
-              </ion-list>
-
-              @if (!full()) {
-                <ion-searchbar
-                  [value]="term()"
-                  [placeholder]="'admin-landing-search-placeholder' | transloco"
-                  data-testid="admin-landing-search"
-                  (ionInput)="onTermChange($event.detail.value ?? '')"
-                  (keyup.enter)="onSearch()"
-                />
-                <ion-button
-                  size="small"
-                  data-testid="admin-landing-search-submit"
-                  [disabled]="!canSearch() || searching()"
-                  (click)="onSearch()"
-                >
-                  @if (searching()) {
-                    <ion-spinner name="crescent" slot="start" />
-                  }
-                  {{ 'admin-bites-search' | transloco }}
-                </ion-button>
-                <ion-list lines="full" data-testid="admin-landing-results">
-                  @for (bite of results(); track bite.id) {
-                    <ion-item>
-                      <ion-thumbnail slot="start">
-                        @if (bite.imagePath) {
-                          <img [src]="bite.imagePath" [alt]="bite.name" />
-                        }
-                      </ion-thumbnail>
-                      <ion-label>
-                        <h3>{{ bite.name || bite.id }}</h3>
-                        <p>{{ bite.place }}</p>
-                      </ion-label>
-                      <ion-button
-                        slot="end"
-                        size="small"
-                        [disabled]="chosenIds().has(bite.id) || !bite.imagePath"
-                        (click)="addBite.emit(bite)"
-                        >{{ 'admin-landing-add' | transloco }}</ion-button
-                      >
-                    </ion-item>
-                  }
-                </ion-list>
-              } @else {
+              <!-- The same ordered Bite choice as a BiteTrail in the Bite
+              Creator app (issue #2330). -->
+              <bite-sequence
+                [entries]="entries()"
+                [results]="results()"
+                [searching]="searching()"
+                [full]="full()"
+                [minSearchLength]="minSearchLength"
+                [requirePhoto]="true"
+                [searchPlaceholder]="
+                  'admin-landing-search-placeholder' | transloco
+                "
+                [emptyText]="'admin-landing-no-bites' | transloco"
+                (searchSubmit)="searchSubmit.emit($event)"
+                (addBite)="addBite.emit($event)"
+                (removeBite)="removeBite.emit($event)"
+                (moveBite)="moveBite.emit($event)"
+              />
+              @if (full()) {
                 <ion-note class="landing-pages__hint">{{
                   'admin-landing-full' | transloco: { max: maxItems }
                 }}</ion-note>

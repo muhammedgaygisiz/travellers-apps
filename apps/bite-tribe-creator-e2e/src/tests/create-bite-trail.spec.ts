@@ -44,16 +44,24 @@ for (const [label, user] of [['a creator', TEST_USERS.creator]] as const) {
         .locator('ion-input[formcontrolname="name"] input')
         .fill(trailName);
       await page
-        .locator('create-bite-trail-page ion-item', { hasText: biteName })
+        .locator('create-bite-trail-page')
+        .getByTestId('bite-sequence-result')
+        .filter({ hasText: biteName })
+        .getByTestId('bite-sequence-add')
         .click();
+      await expect(
+        page
+          .locator('create-bite-trail-page')
+          .getByTestId('bite-sequence-entry'),
+      ).toContainText(`1. ${biteName}`);
 
       // The button enables on the next render after the Bite is ticked, and a
       // click on a disabled `ion-button` is swallowed without an error. Scoped
       // to the form: Ionic keeps the list page, and its own Create button, in
       // the DOM underneath.
-      const create = page.locator('create-bite-trail-page ion-button', {
-        hasText: 'Create Bite Trail',
-      });
+      const create = page
+        .locator('create-bite-trail-page')
+        .getByTestId('save-bite-trail');
       await expect(create).not.toHaveAttribute('disabled');
       await create.click();
 

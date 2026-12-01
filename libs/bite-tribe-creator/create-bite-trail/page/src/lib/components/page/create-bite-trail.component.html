@@ -7,11 +7,9 @@
 >
   <ion-content class="ion-padding">
     <h1 class="ion-margin-bottom">
-      @if (isEdit()) {
-        {{ 'edit-bite-trail' | transloco }}
-      } @else {
-        Create Bite Trail
-      }
+      {{
+        (isEdit() ? 'edit-bite-trail' : 'create-bite-trail-title') | transloco
+      }}
     </h1>
 
     <form [formGroup]="biteTrailFormGroup">
@@ -22,7 +20,7 @@
       />
 
       <ion-input
-        label="Trail Name?"
+        [label]="'bite-trail-name-label' | transloco"
         formControlName="name"
         fill="outline"
         class="ion-margin-top"
@@ -31,19 +29,19 @@
 
       <div class="ion-margin-vertical">
         <ion-textarea
-          label="Description?"
+          [label]="'bite-trail-description-label' | transloco"
           formControlName="description"
           fill="outline"
           auto-grow="true"
           [maxlength]="500"
-          placeholder="Describe this bite trail..."
+          [placeholder]="'bite-trail-description-placeholder' | transloco"
           [rows]="4"
           mode="md"
         />
       </div>
 
       <ion-input
-        label="Location?"
+        [label]="'bite-trail-location-label' | transloco"
         formControlName="location"
         fill="outline"
         class="ion-margin-top"
@@ -53,7 +51,7 @@
       <div class="ion-flex-1 price-container ion-margin-bottom">
         <div class="price">
           <ion-input
-            label="Price?"
+            [label]="'bite-trail-price-label' | transloco"
             formControlName="price"
             fill="outline"
             inputmode="decimal"
@@ -74,68 +72,54 @@
       <div class="ion-margin-top">
         <ion-card>
           <ion-card-header>
-            <ion-card-title>Your Bites</ion-card-title>
+            <ion-card-title>{{
+              'bite-trail-pick-bites' | transloco
+            }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <ion-list lines="full">
-              @for (bite of displayedBites(); track bite.id) {
-                <ion-item
-                  data-testid="bite-trail-bite"
-                  [button]="true"
-                  (click)="toggleBite(bite)"
+            @if (bites().length) {
+              <!-- The same ordered Bite choice as a city landing page in the
+              admin app: the trail in order, then the account's own Bites to
+              add (issues #2372, #2330). -->
+              <bite-sequence
+                [entries]="selectedEntries()"
+                [results]="searchResults()"
+                [live]="true"
+                [searchPlaceholder]="'bite-trail-search-bites' | transloco"
+                [emptyText]="'bite-trail-no-bites-chosen' | transloco"
+                (termChange)="searchTerm.set($event)"
+                (addBite)="addBite($event)"
+                (removeBite)="removeBite($event)"
+                (moveBite)="moveBite($event)"
+              />
+            } @else {
+              <!-- A trail is made of the account's own Bites, which are
+              posted in the BiteTribe app, not here (issue #2330). -->
+              <div class="no-bites" data-testid="bite-trail-no-bites">
+                <p>{{ 'bite-trail-no-bites' | transloco }}</p>
+                <ion-button
+                  fill="outline"
+                  target="_blank"
+                  rel="noopener"
+                  data-testid="bite-trail-open-bitetribe"
+                  [href]="biteTribeUrl"
                 >
-                  <ion-checkbox
-                    slot="start"
-                    [checked]="isBiteSelected(bite)"
-                    aria-label="Toggle Bite selection"
-                  />
-                  <ion-label>{{ bite.name }}</ion-label>
-                </ion-item>
-              } @empty {
-                <p>No bites found.</p>
-              }
-            </ion-list>
+                  {{ 'bite-trail-open-bitetribe' | transloco }}
+                </ion-button>
+              </div>
+            }
           </ion-card-content>
         </ion-card>
       </div>
 
-      @if (selectedBites().length > 1) {
-        <!-- The trail is a sequence: the picked Bites in the order they are
-        followed, reordered by drag (GitHub issue #2372). -->
-        <div class="ion-margin-top">
-          <ion-card data-testid="bite-trail-order">
-            <ion-card-header>
-              <ion-card-title>{{
-                'bite-trail-order' | transloco
-              }}</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <ion-list lines="full">
-                <ion-reorder-group
-                  [disabled]="false"
-                  (ionItemReorder)="reorderBites($event)"
-                >
-                  @for (
-                    bite of selectedBites();
-                    track bite.id;
-                    let i = $index
-                  ) {
-                    <ion-item data-testid="bite-trail-order-item">
-                      <ion-label>{{ i + 1 }}. {{ bite.name }}</ion-label>
-                      <ion-reorder slot="end" />
-                    </ion-item>
-                  }
-                </ion-reorder-group>
-              </ion-list>
-            </ion-card-content>
-          </ion-card>
-        </div>
-      }
-
       @if (owner()) {
         <div class="ion-margin-top owner-info">
           <ion-text color="medium">
-            <p>Owner: {{ owner()?.displayName }}</p>
+            <p>
+              {{
+                'bite-trail-owner' | transloco: { name: owner()?.displayName }
+              }}
+            </p>
           </ion-text>
         </div>
       }
@@ -149,11 +133,7 @@
         data-testid="save-bite-trail"
         (click)="saveTrail()"
       >
-        @if (isEdit()) {
-          {{ 'save' | transloco }}
-        } @else {
-          Create Bite Trail
-        }
+        {{ (isEdit() ? 'save' : 'create-bite-trail-submit') | transloco }}
       </ion-button>
     </form>
   </ion-content>

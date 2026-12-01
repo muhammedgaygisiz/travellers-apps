@@ -167,7 +167,9 @@ export class CreateBiteTrailDataAccessService {
       | 'updatedAtTimestamp'
     >,
   ): Promise<FolderPhotoVerdict | undefined> {
-    const biteTrailId = await this.api.createBiteTrail(trailData);
+    const biteTrailId = await this.api.createBiteTrail(
+      this.ownedBySignedInAccount(trailData),
+    );
 
     if (!trailData.image) {
       return undefined;
@@ -176,6 +178,32 @@ export class CreateBiteTrailDataAccessService {
     return awaitFolderPhotoVerdict(
       this.api.biteTrailPhotoVerdict$(biteTrailId),
     );
+  }
+
+  /**
+   * The trail, owned by the signed-in account (issue #2330).
+   *
+   * The owner used to come from the `/users` document alone, so a missing
+   * document wrote an empty `ownerId`, which the rules refuse with a generic
+   * error. The uid is the account's own and needs no document; the profile
+   * only supplies the name and photo shown on the card, with the sign-in's
+   * own as the fallback.
+   */
+  private ownedBySignedInAccount<
+    T extends Pick<BiteTrail, 'ownerId' | 'ownerName' | 'ownerImagePath'>,
+  >(trailData: T): T {
+    const user = this.storeService.user();
+
+    if (!user?.uid) {
+      throw new Error('Creating a BiteTrail needs a signed-in account.');
+    }
+
+    return {
+      ...trailData,
+      ownerId: user.uid,
+      ownerName: trailData.ownerName || user.displayName || '',
+      ownerImagePath: trailData.ownerImagePath || user.photoUrl || '',
+    };
   }
 
   /**

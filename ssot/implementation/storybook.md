@@ -101,12 +101,13 @@ Business/*              bite-tribe-business
 Creator/*               bite-tribe-creator
 ```
 
-`loki.config.js` carries `skipStories: '^(Admin|Business|Creator)/'` on the
+`loki.config.js` carries `skipStories: '^(Admin|Business)/'` on the
 `chrome.iphone7` configuration. Loki matches that regex per configuration
-against `kind + ' ' + name`, so the three apps baseline at `chrome.laptop` and
-nowhere else. They are opened on a laptop by an operator, a restaurant or a
-creator, and none ships as a native build, so a phone reference asserts a layout nobody
-uses. This is **not** `parameters.loki.skip`, which drops a story from every
+against `kind + ' ' + name`, so the admin and business apps baseline at
+`chrome.laptop` and nowhere else. They are opened on a laptop by an operator or a
+restaurant, and neither ships as a native build, so a phone reference asserts a layout
+nobody uses. `Creator/*` stories are baselined at both sizes since issue [#2330]: the
+Bite Creator app is web-only too, but a creator may open it on a phone. This is **not** `parameters.loki.skip`, which drops a story from every
 configuration including the laptop one.
 
 Give an `Admin/*`, `Business/*` or `Creator/*` story the app's own `APP_TITLE` -
@@ -263,3 +264,4 @@ gitignored, then remove the entry afterwards.
 [#1411]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1411
 [#1547]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1547
 [#2022]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2022
+[#2330]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2330

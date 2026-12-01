@@ -548,10 +548,6 @@
   "admin-landing-no-bites": "No Bites chosen yet. Search below to add some.",
   "admin-landing-search-placeholder": "Search Bites by name or tag",
   "admin-landing-search-failed": "The Bite search failed.",
-  "admin-landing-add": "Add",
-  "admin-landing-remove": "Remove",
-  "admin-landing-move-up": "Move up",
-  "admin-landing-move-down": "Move down",
   "admin-landing-full": "A page holds at most {{max}} Bites.",
   "admin-landing-save": "Save",
   "admin-landing-preview": "Preview",
@@ -569,5 +565,10 @@
   "admin-landing-published": "Page is live.",
   "admin-landing-publish-failed": "Couldn't publish the page. {{detail}}",
   "admin-landing-withdrawn": "Page withdrawn.",
-  "admin-landing-withdraw-failed": "Couldn't withdraw the page. {{detail}}"
+  "admin-landing-withdraw-failed": "Couldn't withdraw the page. {{detail}}",
+  "bite-sequence-add": "Add",
+  "bite-sequence-remove": "Remove",
+  "bite-sequence-move-up": "Move up",
+  "bite-sequence-move-down": "Move down",
+  "bite-sequence-search": "Search"
 }

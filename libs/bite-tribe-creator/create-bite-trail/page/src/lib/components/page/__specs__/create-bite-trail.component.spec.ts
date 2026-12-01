@@ -50,98 +50,72 @@ describe('CreateBiteTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('isBiteSelected', () => {
-    it('should return true when bite id is in localSelectedBiteIds', () => {
-      const bite: Bite = {
-        id: 'bite-1',
-        name: 'Pasta',
-        image: '',
-        place: 'Restaurant A',
-        price: 12,
-        position: { latitude: 0, longitude: 0 },
-      };
-
-      component.localSelectedBiteIds.set(['bite-1']);
-
-      expect(component.isBiteSelected(bite)).toBe(true);
+  describe('choosing Bites (issue #2330)', () => {
+    const bite = (id: string, name: string, place: string): Bite => ({
+      id,
+      name,
+      image: '',
+      place,
+      price: 0,
+      position: { latitude: 0, longitude: 0 },
     });
 
-    it('should return false when bite id is not in localSelectedBiteIds', () => {
-      const bite: Bite = {
-        id: 'bite-2',
-        name: 'Pizza',
-        image: '',
-        place: 'Restaurant B',
-        price: 10,
-        position: { latitude: 0, longitude: 0 },
-      };
+    const bites = [
+      bite('bite-1', 'Pasta', 'Trattoria Roma'),
+      bite('bite-2', 'Pizza', 'Da Michele'),
+    ];
 
-      component.localSelectedBiteIds.set(['bite-1']);
-
-      expect(component.isBiteSelected(bite)).toBe(false);
-    });
-  });
-
-  describe('toggleBite', () => {
-    it('should add bite id when not already selected', () => {
-      const bite: Bite = {
-        id: 'bite-1',
-        name: 'Pasta',
-        image: '',
-        place: 'Restaurant A',
-        price: 12,
-        position: { latitude: 0, longitude: 0 },
-      };
-
-      component.localSelectedBiteIds.set([]);
-      component.toggleBite(bite);
-
-      expect(component.localSelectedBiteIds()).toContain('bite-1');
-    });
-
-    it('should remove bite id when already selected', () => {
-      const bite: Bite = {
-        id: 'bite-1',
-        name: 'Pasta',
-        image: '',
-        place: 'Restaurant A',
-        price: 12,
-        position: { latitude: 0, longitude: 0 },
-      };
-
-      component.localSelectedBiteIds.set(['bite-1']);
-      component.toggleBite(bite);
-
-      expect(component.localSelectedBiteIds()).not.toContain('bite-1');
-    });
-  });
-
-  describe('bites input', () => {
-    it('should display the bites it is given without preselecting any', () => {
-      const bites: Bite[] = [
-        {
-          id: 'bite-1',
-          name: 'Pasta',
-          image: '',
-          place: 'Restaurant A',
-          price: 12,
-          position: { latitude: 0, longitude: 0 },
-        },
-        {
-          id: 'bite-2',
-          name: 'Pizza',
-          image: '',
-          place: 'Restaurant B',
-          price: 10,
-          position: { latitude: 0, longitude: 0 },
-        },
-      ];
-
+    beforeEach(() => {
       compRef.setInput('bites', bites);
       fixture.detectChanges();
+    });
 
-      expect(component.displayedBites()).toEqual(bites);
+    it('offers every Bite of the account without choosing any', () => {
+      expect(component.searchResults()).toEqual(bites);
       expect(component.localSelectedBiteIds()).toEqual([]);
+    });
+
+    it('filters the account’s Bites by name or place', () => {
+      component.searchTerm.set(' michele ');
+      expect(component.searchResults().map(({ id }) => id)).toEqual(['bite-2']);
+
+      component.searchTerm.set('PASTA');
+      expect(component.searchResults().map(({ id }) => id)).toEqual(['bite-1']);
+    });
+
+    it('adds a Bite once, at the end, and removes it again', () => {
+      component.addBite(bites[1]);
+      component.addBite(bites[0]);
+      component.addBite(bites[1]);
+
+      expect(component.localSelectedBiteIds()).toEqual(['bite-2', 'bite-1']);
+
+      component.removeBite('bite-2');
+
+      expect(component.localSelectedBiteIds()).toEqual(['bite-1']);
+    });
+
+    it('lists the chosen Bites in order with their place and photo', () => {
+      compRef.setInput('bites', [
+        { ...bites[0], imagePath: 'https://example.test/pasta.jpg' },
+        bites[1],
+      ]);
+      component.localSelectedBiteIds.set(['bite-2', 'bite-1']);
+
+      expect(component.selectedEntries()).toEqual([
+        {
+          biteId: 'bite-2',
+          name: 'Pizza',
+          place: 'Da Michele',
+          imageUrl: undefined,
+        },
+        {
+          biteId: 'bite-1',
+          name: 'Pasta',
+          place: 'Trattoria Roma',
+          imageUrl: 'https://example.test/pasta.jpg',
+        },
+      ]);
     });
   });
 
@@ -252,6 +226,42 @@ describe('CreateBiteTrailComponent', () => {
         ?.setValue('path/to/image.jpg');
       component.resetImagePath();
       expect(component.biteTrailFormGroup.get('imagePath')?.value).toEqual('');
+    });
+  });
+
+  describe('the Bites to pick from (issue #2330)', () => {
+    const byTestId = (id: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+
+    it('shows the shared ordered Bite list while the account has Bites', () => {
+      compRef.setInput('bites', [
+        {
+          id: 'bite-1',
+          name: 'Pasta',
+          image: '',
+          place: 'Trattoria Roma',
+          price: 12,
+          position: { latitude: 0, longitude: 0 },
+        } as Bite,
+      ]);
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('bite-sequence'),
+      ).not.toBeNull();
+      expect(byTestId('bite-trail-no-bites')).toBeNull();
+    });
+
+    it('sends an account with no Bites to the BiteTribe app for some', () => {
+      compRef.setInput('bites', []);
+      fixture.detectChanges();
+
+      expect(byTestId('bite-trail-no-bites')).not.toBeNull();
+      expect(
+        (byTestId('bite-trail-open-bitetribe') as { href?: string } | null)
+          ?.href,
+      ).toBe('https://bitetribe.app');
+      expect(component.isInvalid()).toBe(true);
     });
   });
 
@@ -375,7 +385,7 @@ describe('CreateBiteTrailComponent', () => {
       expect(submitEdit).not.toHaveBeenCalled();
     });
 
-    it('reorders the picked Bites, keeping one it cannot show at the end', () => {
+    it('moves a picked Bite one place, keeping one it cannot show at the end', () => {
       editTrail({ ...trail, biteIds: ['bite-a', 'gone', 'bite-b', 'bite-c'] });
 
       expect(component.selectedBites().map(({ id }) => id)).toEqual([
@@ -384,32 +394,28 @@ describe('CreateBiteTrailComponent', () => {
         'bite-c',
       ]);
 
-      component.reorderBites({
-        detail: {
-          from: 2,
-          to: 0,
-          complete: (items: string[]) => [items[2], items[0], items[1]],
-        },
-      } as unknown as CustomEvent);
+      component.moveBite({ biteId: 'bite-c', offset: -1 });
 
       expect(component.localSelectedBiteIds()).toEqual([
-        'bite-c',
         'bite-a',
+        'bite-c',
         'bite-b',
         'gone',
       ]);
     });
 
-    it('shows the order only once there is more than one Bite to order', () => {
-      const order = (): HTMLElement | null =>
-        fixture.nativeElement.querySelector('[data-testid="bite-trail-order"]');
+    it('does not move the first Bite up or the last one down', () => {
+      editTrail();
 
-      editTrail({ ...trail, biteIds: ['bite-a'] });
-      expect(order()).toBeNull();
+      component.moveBite({ biteId: 'bite-a', offset: -1 });
+      component.moveBite({ biteId: 'bite-c', offset: 1 });
+      component.moveBite({ biteId: 'unknown', offset: 1 });
 
-      component.localSelectedBiteIds.set(['bite-a', 'bite-b']);
-      fixture.detectChanges();
-      expect(order()).not.toBeNull();
+      expect(component.localSelectedBiteIds()).toEqual([
+        'bite-a',
+        'bite-b',
+        'bite-c',
+      ]);
     });
   });
 });

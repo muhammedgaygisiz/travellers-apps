@@ -73,8 +73,9 @@ test.describe('Edit BiteTrail', () => {
     await name.fill(renamed);
     await form.locator('ion-input[formcontrolname="price"] input').fill('4');
     await form
-      .getByTestId('bite-trail-bite')
+      .getByTestId('bite-sequence-entry')
       .filter({ hasText: droppedBite.name })
+      .getByTestId('bite-sequence-remove')
       .click();
 
     const save = form.getByTestId('save-bite-trail');

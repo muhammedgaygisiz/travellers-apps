@@ -18,5 +18,5 @@ export default {
 
 type Story = StoryObj<CreatorStart>;
 
-/** The signed-out landing page: Log In, and Sign Up for a new creator. */
+/** The signed-out landing page: Log In only (issue #2330). */
 export const Default: Story = {};

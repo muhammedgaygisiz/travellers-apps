@@ -1,0 +1,100 @@
+<ion-list lines="full" data-testid="bite-sequence-entries">
+  @for (
+    entry of entries();
+    track entry.biteId;
+    let first = $first;
+    let last = $last;
+    let index = $index
+  ) {
+    <ion-item data-testid="bite-sequence-entry">
+      <ion-thumbnail slot="start">
+        @if (entry.imageUrl) {
+          <img [src]="entry.imageUrl" [alt]="entry.name" />
+        }
+      </ion-thumbnail>
+      <ion-label>
+        <h3>{{ index + 1 }}. {{ entry.name }}</h3>
+        <p>{{ entry.place }}</p>
+      </ion-label>
+      <ion-button
+        slot="end"
+        fill="clear"
+        size="small"
+        data-testid="bite-sequence-move-up"
+        [disabled]="first"
+        [attr.aria-label]="'bite-sequence-move-up' | transloco"
+        (click)="moveBite.emit({ biteId: entry.biteId, offset: -1 })"
+        >↑</ion-button
+      >
+      <ion-button
+        slot="end"
+        fill="clear"
+        size="small"
+        data-testid="bite-sequence-move-down"
+        [disabled]="last"
+        [attr.aria-label]="'bite-sequence-move-down' | transloco"
+        (click)="moveBite.emit({ biteId: entry.biteId, offset: 1 })"
+        >↓</ion-button
+      >
+      <ion-button
+        slot="end"
+        fill="clear"
+        size="small"
+        color="danger"
+        data-testid="bite-sequence-remove"
+        (click)="removeBite.emit(entry.biteId)"
+        >{{ 'bite-sequence-remove' | transloco }}</ion-button
+      >
+    </ion-item>
+  } @empty {
+    @if (emptyText()) {
+      <p data-testid="bite-sequence-empty">{{ emptyText() }}</p>
+    }
+  }
+</ion-list>
+
+@if (!full()) {
+  <ion-searchbar
+    [value]="term()"
+    [placeholder]="searchPlaceholder()"
+    data-testid="bite-sequence-search"
+    (ionInput)="onTermChange($event.detail.value ?? '')"
+    (keyup.enter)="onSearch()"
+  />
+  @if (!live()) {
+    <ion-button
+      size="small"
+      data-testid="bite-sequence-search-submit"
+      [disabled]="!canSearch() || searching()"
+      (click)="onSearch()"
+    >
+      @if (searching()) {
+        <ion-spinner name="crescent" slot="start" />
+      }
+      {{ 'bite-sequence-search' | transloco }}
+    </ion-button>
+  }
+  <ion-list lines="full" data-testid="bite-sequence-results">
+    @for (bite of results(); track bite.id) {
+      <ion-item data-testid="bite-sequence-result">
+        <ion-thumbnail slot="start">
+          @if (bite.imagePath) {
+            <img [src]="bite.imagePath" [alt]="bite.name" />
+          }
+        </ion-thumbnail>
+        <ion-label>
+          <h3>{{ bite.name || bite.id }}</h3>
+          <p>{{ bite.place }}</p>
+        </ion-label>
+        <ion-button
+          slot="end"
+          size="small"
+          data-testid="bite-sequence-add"
+          [disabled]="!canAdd(bite)"
+          (click)="addBite.emit(bite)"
+          >{{ 'bite-sequence-add' | transloco }}</ion-button
+        >
+      </ion-item>
+    }
+  </ion-list>
+}

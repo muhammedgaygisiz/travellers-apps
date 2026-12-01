@@ -13,6 +13,7 @@ import {
   LandingPage,
   LandingPageDraft,
 } from 'bite-tribe-admin/landing-pages-data-access';
+import { BiteSequenceComponent } from 'bite-sequence';
 import { LandingPagesComponent } from '../landing-pages.component';
 
 @Pipe({ name: 'transloco' })
@@ -89,6 +90,10 @@ describe(LandingPagesComponent.name, () => {
         remove: { imports: [TranslocoPipe] },
         add: { imports: [MockTranslocoPipe] },
       })
+      .overrideComponent(BiteSequenceComponent, {
+        remove: { imports: [TranslocoPipe] },
+        add: { imports: [MockTranslocoPipe] },
+      })
       .compileComponents();
 
     fixture = TestBed.createComponent(LandingPagesComponent);
@@ -154,14 +159,20 @@ describe(LandingPagesComponent.name, () => {
       ]);
     });
 
-    it('searches only once the term is long enough', () => {
+    // The list itself is `bite-sequence`, shared with the Bite Creator app
+    // and tested there (issue #2330). This asserts what the page asks of it.
+    it('searches only once the term is as long as the Bite search needs', () => {
+      setInputs({ editing: true });
       const emitted: string[] = [];
       component.searchSubmit.subscribe((term) => emitted.push(term));
+      const sequence = fixture.debugElement.query(
+        (node) => node.componentInstance instanceof BiteSequenceComponent,
+      ).componentInstance as BiteSequenceComponent;
 
-      component.onTermChange('a');
-      component.onSearch();
-      component.onTermChange('  maki ');
-      component.onSearch();
+      sequence.onTermChange('a');
+      sequence.onSearch();
+      sequence.onTermChange('  maki ');
+      sequence.onSearch();
 
       expect(emitted).toEqual(['maki']);
     });
@@ -180,7 +191,7 @@ describe(LandingPagesComponent.name, () => {
       });
 
       const buttons = Array.from(
-        element('admin-landing-results')?.querySelectorAll('ion-button') ?? [],
+        element('bite-sequence-results')?.querySelectorAll('ion-button') ?? [],
       ).map((button) => button.disabled);
 
       expect(buttons).toEqual([true, true, false]);
@@ -189,7 +200,7 @@ describe(LandingPagesComponent.name, () => {
     it('replaces the search with the limit once the page is full', () => {
       setInputs({ editing: true, full: true });
 
-      expect(element('admin-landing-search')).toBeNull();
+      expect(element('bite-sequence-search')).toBeNull();
     });
 
     it('explains Publish while the page is not publishable', () => {

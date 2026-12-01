@@ -17,7 +17,8 @@ import { ROUTES } from '../routes';
  * so a route added later with a role guard - or without the auth guard - fails
  * here rather than shipping (issue #2130).
  */
-const UNGATED_PATHS = ['login', 'registration', 'forgot-password', ''];
+// No `registration`: accounts are made in the BiteTribe app (issue #2330).
+const UNGATED_PATHS = ['login', 'forgot-password', ''];
 
 describe('creator ROUTES', () => {
   // Creating a BiteTrail takes the creator role (issue #2328), which is also
@@ -70,6 +71,12 @@ describe('creator ROUTES', () => {
   // runtime, as a blank page. Resolving them here is what catches it.
   describe('lazy routes', () => {
     const lazyRoutes = ROUTES.filter((route) => route.loadComponent);
+
+    // The creator role is granted to an existing account, so the page that
+    // would create one must not exist (issue #2330).
+    it('registers no registration route', () => {
+      expect(ROUTES.map((route) => route.path)).not.toContain('registration');
+    });
 
     it('has lazy routes to check', () => {
       expect(lazyRoutes.length).toBeGreaterThan(0);

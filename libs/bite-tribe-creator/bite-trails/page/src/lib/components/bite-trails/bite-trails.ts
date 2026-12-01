@@ -24,6 +24,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { BiteTrail } from 'model';
 import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
+import { linkOrigin, PATH } from 'utils';
 
 const DELETE = 'delete';
 const CANCEL = 'cancel';
@@ -100,6 +101,18 @@ const CANCEL = 'cancel';
                         }
                       }
                       <div class="bite-trail-actions">
+                        <!-- Where followers see it: the consumer app's page
+                        for the trail, on QA the QA site (issue #2330). -->
+                        <ion-button
+                          size="small"
+                          fill="outline"
+                          target="_blank"
+                          rel="noopener"
+                          data-testid="bite-trail-view"
+                          [href]="consumerUrl(biteTrail.id)"
+                        >
+                          {{ 'bite-trail-view' | transloco }}
+                        </ion-button>
                         <ion-button
                           size="small"
                           data-testid="bite-trail-edit"
@@ -159,6 +172,13 @@ export class BiteTrailsComponent {
   readonly editBiteTrail = output<string>();
 
   readonly refusalReasonKey = photoRefusalReasonKey;
+
+  private readonly origin = linkOrigin();
+
+  /** The trail's page in the BiteTribe app (issue #2330). */
+  protected consumerUrl(biteTrailId: string): string {
+    return `${this.origin}/${PATH.BITE_TRAIL}/${encodeURIComponent(biteTrailId)}`;
+  }
 
   private readonly transloco = inject(TranslocoService);
 

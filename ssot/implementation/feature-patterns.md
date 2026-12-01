@@ -211,6 +211,24 @@ imagePath || image || ''
 
 `imagePath` often contains the usable Firebase Storage download URL.
 
+## Choosing And Ordering Bites
+
+A surface that builds an ordered list of Bites uses the shared `bite-sequence`
+component (`libs/common/ui/bite-sequence`), never a picker of its own: the
+chosen Bites in order, numbered, each moved with up and down and removed on its
+row, and below them a search whose results are added one at a time. A city
+landing page in the admin app and a BiteTrail in the Bite Creator app both build
+on it (issue [#2330]).
+
+The host owns the list, the search and the order, and the component only shows
+them. It searches in one of two ways: by default a term is submitted once it has
+`minSearchLength` characters, which suits a callable such as `searchBites`; with
+`live` every keystroke is a `termChange`, which suits a list the host already
+holds, such as an account's own Bites. `requirePhoto` refuses a Bite without a
+photo, and `full` withdraws the search once no more may be added.
+
+Its labels are the `bite-sequence-*` keys, carried by every app that uses it.
+
 ## Related Pages
 
 - [Implementation - Performance Guidelines](performance-guidelines.md)
@@ -226,3 +244,4 @@ imagePath || image || ''
 [#2072]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2072
 [#2073]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2073
 [#2081]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2081
+[#2330]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2330

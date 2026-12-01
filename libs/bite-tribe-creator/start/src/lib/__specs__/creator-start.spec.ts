@@ -30,13 +30,13 @@ describe(CreatorStart.name, () => {
     fixture.detectChanges();
   });
 
-  // `AUTH_ROUTES` registers both under these literals. Any account may create
-  // a BiteTrail, so the page offers Sign Up as well as Log In (issue #2130).
-  it('links to the shared login and registration routes', () => {
+  // `AUTH_ROUTES` registers the login under this literal. The creator role is
+  // granted, never self-served, so there is no Sign Up (issue #2330).
+  it('links to the shared login route only', () => {
     const links = fixture.debugElement
       .queryAll(By.directive(RouterLink))
       .map((el) => el.injector.get(RouterLink).urlTree?.toString());
 
-    expect(links).toEqual(['/login', '/registration']);
+    expect(links).toEqual(['/login']);
   });
 });

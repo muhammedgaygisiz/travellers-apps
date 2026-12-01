@@ -11,5 +11,11 @@ const workspaceRoot = join(__dirname, '../..');
 // apps do. Which app the bundle is comes from `environment.isCreator`.
 module.exports = createEnvVarPlugin({
   workspaceRoot,
-  allowedKeys: [...FIREBASE_ENV_KEYS, 'NX_APP_BITE_TRIBE_CREATOR_AUTH_DOMAIN'],
+  allowedKeys: [
+    ...FIREBASE_ENV_KEYS,
+    'NX_APP_BITE_TRIBE_CREATOR_AUTH_DOMAIN',
+    // The QA site in QA builds, so a trail's "View in BiteTribe" link and the
+    // no-Bites hint open QA; unset, they name bitetribe.app (#2330).
+    'NX_APP_BITE_TRIBE_LINK_ORIGIN',
+  ],
 });

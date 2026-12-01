@@ -36,18 +36,19 @@ module.exports = {
     'chrome.iphone7': {
       target: 'chrome.docker',
       preset: 'iPhone 7',
-      // The admin, business and creator apps are desktop web products: an
-      // operator, a restaurant or a creator opens them on a laptop, and none
-      // ships as a native build. A phone reference for them asserts a layout
-      // nobody uses, so their stories are baselined at `chrome.laptop` only
-      // (issues #1547 and #2130).
+      // The admin and business apps are desktop web products: an operator or
+      // a restaurant opens them on a laptop, and neither ships as a native
+      // build. A phone reference for them asserts a layout nobody uses, so
+      // their stories are baselined at `chrome.laptop` only (issue #1547).
+      // The Bite Creator app is web-only too, but a creator may well open it
+      // on a phone, so its stories are baselined here as well (issue #2330).
       //
       // `skipStories` is matched per configuration against `kind + ' ' + name`
       // (see @loki/runner/src/commands/test/run-tests.js), which is why the
-      // three apps carry top-level story titles of their own. The story-level
+      // apps carry top-level story titles of their own. The story-level
       // `parameters.loki.skip` is the wrong tool here - it would drop the
       // story from every configuration, including this one's laptop sibling.
-      skipStories: '^(Admin|Business|Creator)/',
+      skipStories: '^(Admin|Business)/',
     },
   },
 };

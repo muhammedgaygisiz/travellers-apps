@@ -81,237 +81,253 @@ const ownedRestaurantGuard = documentOwnerGuard({
  * gate. A rejected account is signed out and returned to the login page with a
  * generic failure — never told which role it lacks.
  */
-export const ROUTES: Routes = withAuthRoutes([
-  {
-    path: 'start',
-    loadComponent: () =>
-      import('bite-tribe-business/start').then((m) => m.Start),
-    canActivate: [startGuard],
-  },
-  /**
-   * Where a sign-in lands, and where a staff account does not stay
-   * (issue #1097).
-   *
-   * `AFTER_LOGIN_PAGE` is one string for the whole app, and this page is the
-   * owner's: it lists restaurants by `Restaurant.ownerUserIds`, which never name a
-   * staff account. `staffEntryGuard` reads the association and sends
-   * such an account to the room it works in before this component is ever
-   * constructed, so the live view is one step after sign-in rather than a URL
-   * a waiter has to be told.
-   *
-   * Third guard rather than a replacement for the second: the role gate still
-   * decides who may be here, and this only decides where "here" is worth being
-   * for one kind of account. An owner has no association and falls through.
-   */
-  {
-    path: 'dashboard',
-    title: 'Dashboard',
-    loadComponent: () =>
-      import('bite-tribe-business/dashboard').then((m) => m.DashboardContainer),
-    canActivate: [authGuard, roleGuard('business', 'staff'), staffEntryGuard()],
-  },
-  {
-    path: 'restaurants',
-    title: 'Restaurants',
-    loadComponent: () =>
-      import('bite-tribe-business/dashboard').then(
-        (m) => m.RestaurantsContainer,
-      ),
-    canActivate: [authGuard, roleGuard('business', 'staff')],
-  },
-  {
-    path: 'restaurant/:restaurantId',
-    title: 'Restaurant',
-    loadComponent: () =>
-      import('bite-tribe-business/restaurant').then(
-        (m) => m.RestaurantOverviewContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  /**
-   * One section of the restaurant at a time (GitHub issue #2183): the
-   * overview above lists them, and each setup checklist item opens its own.
-   * The same guards, because it edits the same restaurant.
-   */
-  {
-    path: 'restaurant/:restaurantId/edit/:section',
-    title: 'Restaurant',
-    loadComponent: () =>
-      import('bite-tribe-business/restaurant').then(
-        (m) => m.EditRestaurantContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  /**
-   * Managing staff is the **owner's** route, not the restaurant's.
-   *
-   * `ownedRestaurantGuard` checks `Restaurant.ownerUserIds`, which never name a
-   * staff account, so a staff account cannot reach the page that would
-   * let it add more staff — and the callables behind it refuse the same
-   * account for the same reason (issue #1537). The guard is what makes that
-   * true of a shared or bookmarked URL as well as of the links.
-   */
-  {
-    path: 'restaurant/:restaurantId/staff',
-    title: 'Staff',
-    loadComponent: () =>
-      import('bite-tribe-business/staff').then(
-        (m) => m.RestaurantStaffContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  /**
-   * The floor plan is the **owner's** route too.
-   *
-   * [[Floor Plan]] gives staff a read of the *published* plan and no write, and
-   * this route is neither: it is the editor, which writes a draft as the owner
-   * arranges and publishes it when they say so. Issue #1088 opened the staff
-   * read in `firestore.rules` once there was a published state to open it to,
-   * and deliberately left this gate alone - the surface staff get is the live
-   * view of issue #1093, not the editor at a different permission.
-   * `ownedRestaurantGuard` checks `Restaurant.ownerUserIds`, which never name a
-   * staff account, and the rules refuse a draft write from the same
-   * account for the same reason (issue #1082).
-   */
-  {
-    path: 'restaurant/:restaurantId/floor-plan',
-    title: 'Floor plan',
-    loadComponent: () =>
-      import('bite-tribe-business/floor-plan').then(
-        (m) => m.FloorPlanContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  /**
-   * The live room, and the first route in this app a **staff** account was
-   * meant to reach (issue #1093). The order queue below is the second.
-   *
-   * Not `ownedRestaurantGuard`, which checks `Restaurant.ownerUserIds` and would
-   * therefore refuse every account this page exists for.
-   * `restaurantAccessGuard` admits the owner and the staff of the one
-   * restaurant, which is the two halves of `worksAt()` in `firestore.rules`, so
-   * the gate and the rules agree about who may look at a room.
-   *
-   * It sits beside the floor plan rather than under it because it is not part
-   * of it: the editor writes a draft of a plan, this reads the published one
-   * and never writes it, and the two are opened by different people at
-   * different times of day.
-   */
-  {
-    path: 'restaurant/:restaurantId/tables',
-    title: 'Tables',
-    loadComponent: () =>
-      import('bite-tribe-business/table-management').then(
-        (m) => m.TablePlanContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      restaurantAccessGuard('/restaurants'),
-    ],
-  },
-  /**
-   * The incoming order queue, beside the room rather than inside it
-   * (issue #1105).
-   *
-   * The same gate as the live view and for the same reason: `restaurantAccessGuard`
-   * admits the owner **or** the staff of this one restaurant, which is the two
-   * halves of `worksAt()` in `firestore.rules` - and the collection-group rule
-   * the queue's query is admitted by reads the same `readsFloorPlan`. A queue
-   * behind `ownedRestaurantGuard` would have been a pass no chef could open.
-   *
-   * A route of its own rather than a panel on the plan, because a pass and a
-   * host stand are two places: the plan is geometry read from across a room and
-   * a ticket is a list of dishes read at arm's length, and the tablet clamped
-   * by the grill wants one of them on screen all evening. The room stays the
-   * primary screen - it carries the per-table order count and the link here.
-   */
-  {
-    path: 'restaurant/:restaurantId/orders',
-    title: 'Orders',
-    loadComponent: () =>
-      import('bite-tribe-business/table-management').then(
-        (m) => m.OrderQueueContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      restaurantAccessGuard('/restaurants'),
-    ],
-  },
-  /**
-   * The printable table codes, under the floor plan and behind the same gate
-   * (issue #1087).
-   *
-   * A route of its own rather than a dialog inside the editor, for two
-   * reasons. A print stylesheet can strip the app's chrome off a page it owns
-   * and cannot reliably do it through an overlay's stacking and scroll
-   * container. And a sticker that was scraped off table 12 is reprinted months
-   * after the plan was last edited, by an owner who wants the sheet rather
-   * than the editor — so it is a place that can be bookmarked and returned to.
-   */
-  {
-    path: 'restaurant/:restaurantId/floor-plan/qr-codes',
-    title: 'Table QR codes',
-    loadComponent: () =>
-      import('bite-tribe-business/floor-plan').then(
-        (m) => m.TableQrSheetsContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  /**
-   * Guest Bites (GitHub issue #2216): the restaurant's Bites that are linked
-   * to no dish yet. Under the menu, because linking is about the menu's
-   * dishes and the route's `menuId` is what loads them. The owner's route,
-   * like the menu editor; `linkBiteToMenuItem` checks the ownership again.
-   */
-  {
-    path: 'restaurant/:restaurantId/menu/:menuId/guest-bites',
-    title: 'Guest Bites',
-    loadComponent: () =>
-      import('bite-tribe-business/edit-menu').then(
-        (m) => m.GuestBitesContainer,
-      ),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  {
-    path: 'restaurant/:restaurantId/menu/:menuId',
-    title: 'Menu',
-    loadComponent: () =>
-      import('bite-tribe-business/edit-menu').then((m) => m.EditMenuContainer),
-    canActivate: [
-      authGuard,
-      roleGuard('business', 'staff'),
-      ownedRestaurantGuard,
-    ],
-  },
-  {
-    path: '',
-    redirectTo: 'start',
-    pathMatch: 'full',
-  },
-]);
+export const ROUTES: Routes = withAuthRoutes(
+  [
+    {
+      path: 'start',
+      loadComponent: () =>
+        import('bite-tribe-business/start').then((m) => m.Start),
+      canActivate: [startGuard],
+    },
+    /**
+     * Where a sign-in lands, and where a staff account does not stay
+     * (issue #1097).
+     *
+     * `AFTER_LOGIN_PAGE` is one string for the whole app, and this page is the
+     * owner's: it lists restaurants by `Restaurant.ownerUserIds`, which never name a
+     * staff account. `staffEntryGuard` reads the association and sends
+     * such an account to the room it works in before this component is ever
+     * constructed, so the live view is one step after sign-in rather than a URL
+     * a waiter has to be told.
+     *
+     * Third guard rather than a replacement for the second: the role gate still
+     * decides who may be here, and this only decides where "here" is worth being
+     * for one kind of account. An owner has no association and falls through.
+     */
+    {
+      path: 'dashboard',
+      title: 'Dashboard',
+      loadComponent: () =>
+        import('bite-tribe-business/dashboard').then(
+          (m) => m.DashboardContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        staffEntryGuard(),
+      ],
+    },
+    {
+      path: 'restaurants',
+      title: 'Restaurants',
+      loadComponent: () =>
+        import('bite-tribe-business/dashboard').then(
+          (m) => m.RestaurantsContainer,
+        ),
+      canActivate: [authGuard, roleGuard('business', 'staff')],
+    },
+    {
+      path: 'restaurant/:restaurantId',
+      title: 'Restaurant',
+      loadComponent: () =>
+        import('bite-tribe-business/restaurant').then(
+          (m) => m.RestaurantOverviewContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    /**
+     * One section of the restaurant at a time (GitHub issue #2183): the
+     * overview above lists them, and each setup checklist item opens its own.
+     * The same guards, because it edits the same restaurant.
+     */
+    {
+      path: 'restaurant/:restaurantId/edit/:section',
+      title: 'Restaurant',
+      loadComponent: () =>
+        import('bite-tribe-business/restaurant').then(
+          (m) => m.EditRestaurantContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    /**
+     * Managing staff is the **owner's** route, not the restaurant's.
+     *
+     * `ownedRestaurantGuard` checks `Restaurant.ownerUserIds`, which never name a
+     * staff account, so a staff account cannot reach the page that would
+     * let it add more staff — and the callables behind it refuse the same
+     * account for the same reason (issue #1537). The guard is what makes that
+     * true of a shared or bookmarked URL as well as of the links.
+     */
+    {
+      path: 'restaurant/:restaurantId/staff',
+      title: 'Staff',
+      loadComponent: () =>
+        import('bite-tribe-business/staff').then(
+          (m) => m.RestaurantStaffContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    /**
+     * The floor plan is the **owner's** route too.
+     *
+     * [[Floor Plan]] gives staff a read of the *published* plan and no write, and
+     * this route is neither: it is the editor, which writes a draft as the owner
+     * arranges and publishes it when they say so. Issue #1088 opened the staff
+     * read in `firestore.rules` once there was a published state to open it to,
+     * and deliberately left this gate alone - the surface staff get is the live
+     * view of issue #1093, not the editor at a different permission.
+     * `ownedRestaurantGuard` checks `Restaurant.ownerUserIds`, which never name a
+     * staff account, and the rules refuse a draft write from the same
+     * account for the same reason (issue #1082).
+     */
+    {
+      path: 'restaurant/:restaurantId/floor-plan',
+      title: 'Floor plan',
+      loadComponent: () =>
+        import('bite-tribe-business/floor-plan').then(
+          (m) => m.FloorPlanContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    /**
+     * The live room, and the first route in this app a **staff** account was
+     * meant to reach (issue #1093). The order queue below is the second.
+     *
+     * Not `ownedRestaurantGuard`, which checks `Restaurant.ownerUserIds` and would
+     * therefore refuse every account this page exists for.
+     * `restaurantAccessGuard` admits the owner and the staff of the one
+     * restaurant, which is the two halves of `worksAt()` in `firestore.rules`, so
+     * the gate and the rules agree about who may look at a room.
+     *
+     * It sits beside the floor plan rather than under it because it is not part
+     * of it: the editor writes a draft of a plan, this reads the published one
+     * and never writes it, and the two are opened by different people at
+     * different times of day.
+     */
+    {
+      path: 'restaurant/:restaurantId/tables',
+      title: 'Tables',
+      loadComponent: () =>
+        import('bite-tribe-business/table-management').then(
+          (m) => m.TablePlanContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        restaurantAccessGuard('/restaurants'),
+      ],
+    },
+    /**
+     * The incoming order queue, beside the room rather than inside it
+     * (issue #1105).
+     *
+     * The same gate as the live view and for the same reason: `restaurantAccessGuard`
+     * admits the owner **or** the staff of this one restaurant, which is the two
+     * halves of `worksAt()` in `firestore.rules` - and the collection-group rule
+     * the queue's query is admitted by reads the same `readsFloorPlan`. A queue
+     * behind `ownedRestaurantGuard` would have been a pass no chef could open.
+     *
+     * A route of its own rather than a panel on the plan, because a pass and a
+     * host stand are two places: the plan is geometry read from across a room and
+     * a ticket is a list of dishes read at arm's length, and the tablet clamped
+     * by the grill wants one of them on screen all evening. The room stays the
+     * primary screen - it carries the per-table order count and the link here.
+     */
+    {
+      path: 'restaurant/:restaurantId/orders',
+      title: 'Orders',
+      loadComponent: () =>
+        import('bite-tribe-business/table-management').then(
+          (m) => m.OrderQueueContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        restaurantAccessGuard('/restaurants'),
+      ],
+    },
+    /**
+     * The printable table codes, under the floor plan and behind the same gate
+     * (issue #1087).
+     *
+     * A route of its own rather than a dialog inside the editor, for two
+     * reasons. A print stylesheet can strip the app's chrome off a page it owns
+     * and cannot reliably do it through an overlay's stacking and scroll
+     * container. And a sticker that was scraped off table 12 is reprinted months
+     * after the plan was last edited, by an owner who wants the sheet rather
+     * than the editor — so it is a place that can be bookmarked and returned to.
+     */
+    {
+      path: 'restaurant/:restaurantId/floor-plan/qr-codes',
+      title: 'Table QR codes',
+      loadComponent: () =>
+        import('bite-tribe-business/floor-plan').then(
+          (m) => m.TableQrSheetsContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    /**
+     * Guest Bites (GitHub issue #2216): the restaurant's Bites that are linked
+     * to no dish yet. Under the menu, because linking is about the menu's
+     * dishes and the route's `menuId` is what loads them. The owner's route,
+     * like the menu editor; `linkBiteToMenuItem` checks the ownership again.
+     */
+    {
+      path: 'restaurant/:restaurantId/menu/:menuId/guest-bites',
+      title: 'Guest Bites',
+      loadComponent: () =>
+        import('bite-tribe-business/edit-menu').then(
+          (m) => m.GuestBitesContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    {
+      path: 'restaurant/:restaurantId/menu/:menuId',
+      title: 'Menu',
+      loadComponent: () =>
+        import('bite-tribe-business/edit-menu').then(
+          (m) => m.EditMenuContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
+    {
+      path: '',
+      redirectTo: 'start',
+      pathMatch: 'full',
+    },
+  ],
+  // Business and staff access is granted to an account that already exists,
+  // never self-served: accounts are made in the BiteTribe app. A registration
+  // page here would create accounts the very next sign-in refuses, as in the
+  // admin app (issue #2330). Dropping the route also removes the login page's
+  // Sign Up button, which reads its answer off the router.
+  { registration: false },
+);

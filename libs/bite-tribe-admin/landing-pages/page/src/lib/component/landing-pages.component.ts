@@ -5,7 +5,6 @@ import {
   inject,
   input,
   output,
-  signal,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
@@ -22,12 +21,11 @@ import {
   IonLabel,
   IonList,
   IonNote,
-  IonSearchbar,
   IonSpinner,
   IonTextarea,
-  IonThumbnail,
 } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { BiteSequenceComponent, BiteSequenceMove } from 'bite-sequence';
 import { PageComponent } from 'common/ui/page';
 import { SearchBite } from 'model';
 import { MIN_SEARCH_TEXT_LENGTH } from 'bite-tribe-admin/bites-data-access';
@@ -51,7 +49,8 @@ export type LandingPageField = Exclude<
  *
  * The saved pages on the left, the page being edited on the right: its
  * details, its three to five Bites in order, and the actions. Bites are picked
- * with the same `searchBites` lookup the Bite search tool uses.
+ * with the same `searchBites` lookup the Bite search tool uses, in the shared
+ * `bite-sequence` list a BiteTrail is built with too (issue #2330).
  *
  * Publish is one button that saves and then publishes, so what goes live is
  * always what is on screen. Withdraw sits apart and behind a confirmation,
@@ -75,9 +74,8 @@ export type LandingPageField = Exclude<
     IonButton,
     IonInput,
     IonTextarea,
-    IonSearchbar,
     IonSpinner,
-    IonThumbnail,
+    BiteSequenceComponent,
     TranslocoPipe,
   ],
   templateUrl: './landing-pages.component.html',
@@ -109,7 +107,7 @@ export class LandingPagesComponent {
   readonly searchSubmit = output<string>();
   readonly addBite = output<SearchBite>();
   readonly removeBite = output<string>();
-  readonly moveBite = output<{ biteId: string; offset: -1 | 1 }>();
+  readonly moveBite = output<BiteSequenceMove>();
   readonly save = output<void>();
   readonly preview = output<void>();
   readonly closePreview = output<void>();
@@ -117,7 +115,7 @@ export class LandingPagesComponent {
   readonly withdraw = output<void>();
   readonly logoutClick = output<void>();
 
-  readonly term = signal('');
+  readonly minSearchLength = MIN_SEARCH_TEXT_LENGTH;
   readonly minItems = MIN_ITEMS;
   readonly maxItems = MAX_ITEMS;
 
@@ -139,10 +137,6 @@ export class LandingPagesComponent {
     this.draft().aliases.map((alias) => landingPageUrl({ city: alias })),
   );
 
-  readonly chosenIds = computed(
-    () => new Set(this.entries().map((entry) => entry.biteId)),
-  );
-
   /**
    * The callable's own HTML, rendered in a sandboxed frame with no script
    * permission. It is trusted for display only because it comes from our
@@ -153,20 +147,6 @@ export class LandingPagesComponent {
 
     return html ? this.sanitizer.bypassSecurityTrustHtml(html) : undefined;
   });
-
-  canSearch(): boolean {
-    return this.term().trim().length >= MIN_SEARCH_TEXT_LENGTH;
-  }
-
-  onTermChange(term: string): void {
-    this.term.set(term);
-  }
-
-  onSearch(): void {
-    if (this.canSearch()) {
-      this.searchSubmit.emit(this.term().trim());
-    }
-  }
 
   onField(field: LandingPageField, value: string | null | undefined): void {
     this.fieldChange.emit({ field, value: value ?? '' });

@@ -22,6 +22,7 @@ Part of the [SSOT index](../README.md).
 - [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md)
 - [UC - Maintain Restaurants In The Business App](uc-maintain-restaurants-in-the-business-app.md)
 - [UC - Create A BiteTrail](uc-create-a-bitetrail.md)
+- [UC - Write A Blog Post From A Trip](uc-write-a-blog-post-from-a-trip.md)
 - [UC - Run Operational Migrations](uc-run-operational-migrations.md)
 - [UC - Operate BiteTribe In The Admin App](uc-operate-bitetribe-in-the-admin-app.md)
 - [UC - Harden Platform And Backend Trust](uc-harden-platform-and-backend-trust.md)

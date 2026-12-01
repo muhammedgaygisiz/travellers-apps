@@ -1,0 +1,53 @@
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { provideIonicAngular } from '@ionic/angular/standalone';
+import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
+import { AVATAR_IMAGE, STORY_POST, TRIP_BITES } from '../../../story-fixtures';
+import { BlogEditorComponent } from '../blog-editor';
+
+addNecessaryIcons();
+
+export default {
+  title: 'Creator/Blog Editor',
+  component: BlogEditorComponent,
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideIonicAngular(getIonicConfig()),
+        { provide: APP_TITLE, useValue: 'BiteTribe Creator' },
+      ],
+    }),
+  ],
+  args: {
+    post: STORY_POST,
+    tripTitle: 'Southeast Asia 2026',
+    tripBites: TRIP_BITES,
+    authorName: 'Lena Travels',
+    authorPhotoUrl: AVATAR_IMAGE,
+  },
+  parameters: { lokiSettle: { resetScroll: true } },
+} as Meta<BlogEditorComponent>;
+
+type Story = StoryObj<BlogEditorComponent>;
+
+/**
+ * A draft with a text block, a heading and two Bites (screen 2 of epic
+ * #2393). The address under the title is the one the first publish will fix.
+ */
+export const Default: Story = {};
+
+/** Live: the address is fixed, and Unpublish is offered. */
+export const Published: Story = {
+  args: {
+    post: {
+      ...STORY_POST,
+      slug: 'hanoi-street-food',
+      publishedAtTimestamp: 2,
+      publishedVersionTimestamp: 1,
+    },
+  },
+};
+
+/** A post as it starts: the title only. */
+export const NewPost: Story = {
+  args: { post: { ...STORY_POST, blocks: [] } },
+};

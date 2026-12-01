@@ -1,0 +1,8 @@
+{
+  "name": "bite-tribe-creator/blog-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/bite-tribe-creator/blog/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:bite-tribe-creator", "type:data-access"]
+}

@@ -1,3 +1,22 @@
 :host {
   display: block;
 }
+
+/*
+ * On a phone the three row buttons and the thumbnail at their default sizes
+ * leave the Bite's name a column a few letters wide, broken mid-word. The
+ * admin app is used on a laptop; a BiteTrail may be built on a phone
+ * (issue #2330).
+ */
+@media (max-width: 575.98px) {
+  ion-thumbnail {
+    --size: 40px;
+    margin-inline-end: 12px;
+  }
+
+  ion-button[slot='end'] {
+    margin-inline: 0;
+    --padding-start: 0.375rem;
+    --padding-end: 0.375rem;
+  }
+}

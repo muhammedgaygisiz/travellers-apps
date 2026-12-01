@@ -3838,6 +3838,174 @@ describe('trips (issue #2352)', () => {
   });
 });
 
+describe('blog posts (issue #2400)', () => {
+  const postDoc = (db: Firestore): DocumentReference =>
+    doc(db, 'blogPosts', 'consumer-post');
+
+  const newPost = (
+    over: Record<string, unknown> = {},
+  ): Record<string, unknown> => ({
+    ownerId: CONSUMER,
+    tripId: 'consumer-trip',
+    title: 'Hanoi street food',
+    blocks: [],
+    createdAtTimestamp: 1795867200000,
+    updatedAtTimestamp: 1795867200000,
+    ...over,
+  });
+
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+
+      await setDoc(doc(db, 'blogPosts', 'consumer-post'), {
+        ...newPost(),
+        slug: 'hanoi-street-food',
+        publishedAtTimestamp: 1795867300000,
+      });
+      await setDoc(doc(db, 'trips', 'stranger-trip'), {
+        userId: STRANGER,
+        title: 'Peru',
+        startDate: '2026-12-01',
+      });
+      await setDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food'), {
+        status: 'published',
+        slug: 'hanoi-street-food',
+        postId: 'consumer-post',
+        ownerId: CONSUMER,
+        title: 'Hanoi street food',
+      });
+      await setDoc(doc(db, 'publishedBlogPosts', 'taken-down'), {
+        status: 'unpublished',
+        slug: 'taken-down',
+        postId: 'old-post',
+        ownerId: CONSUMER,
+      });
+    });
+  });
+
+  it('lets a creator start a post about its own trip', async () => {
+    await assertSucceeds(
+      addDoc(collection(asCreator(), 'blogPosts'), newPost()),
+    );
+  });
+
+  it('refuses a post from an account without the creator role', async () => {
+    await assertFails(addDoc(collection(asConsumer(), 'blogPosts'), newPost()));
+  });
+
+  it("refuses a post about another account's trip, or a missing one", async () => {
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ tripId: 'stranger-trip' }),
+      ),
+    );
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ tripId: 'no-such-trip' }),
+      ),
+    );
+  });
+
+  it('refuses a post for another account', async () => {
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ ownerId: STRANGER }),
+      ),
+    );
+  });
+
+  it.each([
+    ['a slug', { slug: 'mine' }],
+    ['a publish time', { publishedAtTimestamp: 1 }],
+    ['an empty title', { title: '' }],
+    ['a title over 120 characters', { title: 'x'.repeat(121) }],
+    ['blocks that are not a list', { blocks: 'html' }],
+    [
+      'more than 100 blocks',
+      { blocks: Array.from({ length: 101 }, () => ({})) },
+    ],
+    ['an unknown field', { html: '<script>' }],
+  ])('refuses starting a post with %s', async (_, change) => {
+    await assertFails(
+      addDoc(collection(asCreator(), 'blogPosts'), newPost(change)),
+    );
+  });
+
+  it('lets the owner read, edit and delete its post, role or not', async () => {
+    await assertSucceeds(getDoc(postDoc(asConsumer())));
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(asConsumer(), 'blogPosts'),
+          where('ownerId', '==', CONSUMER),
+        ),
+      ),
+    );
+    await assertSucceeds(
+      updateDoc(postDoc(asConsumer()), {
+        title: 'Hanoi, again',
+        blocks: [{ id: 'h1', type: 'heading', text: 'Day 1' }],
+        updatedAtTimestamp: 1795867400000,
+      }),
+    );
+    await assertSucceeds(deleteDoc(postDoc(asConsumer())));
+  });
+
+  it.each([
+    ['its slug', { slug: 'better' }],
+    ['its publish time', { publishedAtTimestamp: 1 }],
+    ['its version', { publishedVersionTimestamp: 1 }],
+    ['its trip', { tripId: 'stranger-trip' }],
+    ['its owner', { ownerId: STRANGER }],
+  ])('refuses the owner changing %s', async (_, change) => {
+    await assertFails(updateDoc(postDoc(asCreator()), change));
+  });
+
+  it('keeps every other account out of a draft, operators included', async () => {
+    for (const db of [asStranger(), asOperator()]) {
+      await assertFails(getDoc(postDoc(db)));
+      await assertFails(updateDoc(postDoc(db), { title: 'Mine now' }));
+      await assertFails(deleteDoc(postDoc(db)));
+    }
+    await assertFails(getDoc(postDoc(signedOut())));
+    await assertFails(getDoc(postDoc(asTableGuest())));
+    await assertFails(getDocs(collection(asStranger(), 'blogPosts')));
+  });
+
+  it('lets anyone read a live public copy, and nobody a tombstone', async () => {
+    for (const db of [signedOut(), asStranger(), asConsumer()]) {
+      await assertSucceeds(
+        getDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food')),
+      );
+      await assertFails(getDoc(doc(db, 'publishedBlogPosts', 'taken-down')));
+    }
+  });
+
+  it('refuses every client write to a public copy, the owner and operators included', async () => {
+    for (const db of [asCreator(), asOperator()]) {
+      await assertFails(
+        updateDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food'), {
+          title: 'Edited live',
+        }),
+      );
+      await assertFails(
+        setDoc(doc(db, 'publishedBlogPosts', 'new-slug'), {
+          status: 'published',
+          postId: 'consumer-post',
+          ownerId: CONSUMER,
+        }),
+      );
+      await assertFails(
+        deleteDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food')),
+      );
+    }
+  });
+});
+
 describe('bite trails', () => {
   it('lets a creator create its own trail, and edit it', async () => {
     await assertSucceeds(

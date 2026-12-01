@@ -35,6 +35,8 @@ scanRateLimits
 menus
 bucketlists
 biteTrails          biteTrails/{id}/sells, biteTrails/{id}/ratings
+blogPosts
+publishedBlogPosts
 reviews
 settings
 restaurantCandidates
@@ -329,6 +331,17 @@ keeps "the public path exposes the menu only" true as those documents grow. It
 is `public`, App-Check enforced, writes nothing, and refuses on four grounds
 that are all about there being nothing to read - never about ordering, because
 a restaurant that takes no orders is the case it exists for.
+
+### Blog Posts Publish Through A Callable
+
+A blog post's draft at `/blogPosts/{postId}` is a client write, private to its
+owner, and the rules check only its shape: they cannot walk a list of rich-text
+blocks. What reaches the public goes through `publishBlogPost`, which checks
+the content again with the model's checks and writes the copy at
+`/publishedBlogPosts/{slug}` that no client may write. The checks are copied
+from `libs/bite-tribe-common/model` into Functions, and
+`blog-post-parity.spec.ts` keeps the two identical. See
+[Blog Post](../domain/blog-post.md).
 
 ### Testing And Deploying The Rules
 

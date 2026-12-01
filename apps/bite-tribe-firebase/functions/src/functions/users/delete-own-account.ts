@@ -55,6 +55,10 @@ import {
 } from '../shared/utils/user-blocks';
 import { FOLLOW_REQUESTS_COLLECTION } from './follow-request';
 import { deleteTimelinesForAccount } from './timeline';
+import {
+  BLOG_POSTS_COLLECTION,
+  PUBLISHED_BLOG_POSTS_COLLECTION,
+} from '../shared/model/blog-post';
 
 const BITES_COLLECTION = 'bites';
 const BITE_TRAILS_COLLECTION = 'biteTrails';
@@ -229,6 +233,28 @@ export const deleteTripsByUser = (
     db.collection(TRIPS_COLLECTION).where('userId', '==', uid),
     (batch, ref) => batch.delete(ref),
   );
+
+/**
+ * Deletes the user's blog posts and their public copies (issue #2400): the
+ * drafts, and every published page or tombstone, so the account's `/blog/`
+ * pages go offline and their slugs are free again.
+ */
+export const deleteBlogPostsByUser = async (
+  db: Firestore,
+  uid: string,
+): Promise<number> => {
+  await applyToQuery(
+    db,
+    db.collection(PUBLISHED_BLOG_POSTS_COLLECTION).where('ownerId', '==', uid),
+    (batch, ref) => batch.delete(ref),
+  );
+
+  return applyToQuery(
+    db,
+    db.collection(BLOG_POSTS_COLLECTION).where('ownerId', '==', uid),
+    (batch, ref) => batch.delete(ref),
+  );
+};
 
 /**
  * Deletes the user's BiteTrail ratings.
@@ -635,6 +661,7 @@ export const deleteAccountForUser = async (
     const deletedReviews = await deleteReviewsByUser(db, uid);
     const deletedBucketlists = await deleteBucketlistsByUser(db, uid);
     const deletedTrips = await deleteTripsByUser(db, uid);
+    const deletedBlogPosts = await deleteBlogPostsByUser(db, uid);
     const deletedRatings = await deleteBiteTrailRatingsByUser(db, uid);
     const anonymizedSales = await anonymizeBiteTrailSalesByUser(db, uid);
     const deletedFollowEdges = await deleteFollowEdgesForUser(db, uid);
@@ -678,6 +705,7 @@ export const deleteAccountForUser = async (
         deletedReviews,
         deletedBucketlists,
         deletedTrips,
+        deletedBlogPosts,
         deletedRatings,
         anonymizedSales,
         deletedFollowEdges,

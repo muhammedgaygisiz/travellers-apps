@@ -1317,6 +1317,69 @@ service cloud.firestore {
         && isValidTrip(request.resource.data);
     }
 
+    // ------------------------------------------------------------- blog posts
+
+    /**
+     * A creator's blog post about one of its trips (epic #2393, issue #2400,
+     * `ssot/domain/blog-post.md`).
+     *
+     * The draft is **private to its owner**, like the trip it is about, and
+     * only a creator starts one, about its own trip. The rules check the
+     * draft's shape. What it holds - the rich text, the Bites and BiteTrails it
+     * names - is checked by `publishBlogPost`, the only way anything in it
+     * reaches the public. The slug and the publish times are written by the
+     * callables alone. The limits mirror `blog-post.ts` in the model library.
+     */
+    function blogPostServerFields() {
+      return ['slug', 'publishedAtTimestamp', 'firstPublishedAtTimestamp',
+        'publishedVersionTimestamp', 'unpublishedAtTimestamp'];
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasOnly(['ownerId', 'tripId', 'title', 'blocks',
+            'createdAt', 'createdAtTimestamp', 'updatedAt', 'updatedAtTimestamp']
+            .concat(blogPostServerFields()))
+        && data.tripId is string
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.blocks is list
+        && data.blocks.size() <= 100;
+    }
+
+    function ownsTrip(tripId) {
+      let trip = /databases/$(database)/documents/trips/$(tripId);
+      return exists(trip) && get(trip).data.userId == uid();
+    }
+
+    match /blogPosts/{postId} {
+      allow read, delete: if isMember() && owns(resource.data, 'ownerId');
+      allow create: if isMember()
+        && isCreator()
+        && owns(request.resource.data, 'ownerId')
+        && isValidBlogPost(request.resource.data)
+        && absentAll(blogPostServerFields())
+        && ownsTrip(request.resource.data.tripId);
+      /**
+       * Like a BiteTrail, the role gates starting a post, not what an owner
+       * does with its own afterwards.
+       */
+      allow update: if isMember()
+        && owns(resource.data, 'ownerId')
+        && isValidBlogPost(request.resource.data)
+        && unchangedAll(['ownerId', 'tripId'].concat(blogPostServerFields()));
+    }
+
+    /**
+     * The public copy of a post, served at `/blog/<slug>` and written by the
+     * publish callables alone. Anyone may read a live one. An unpublished
+     * post leaves a tombstone holding its slug, which nobody reads.
+     */
+    match /publishedBlogPosts/{slug} {
+      allow read: if resource.data.status == 'published';
+      allow write: if false;
+    }
+
     // ------------------------------------------------------------ bite trails
 
     match /biteTrails/{biteTrailId} {

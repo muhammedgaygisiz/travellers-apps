@@ -57,6 +57,13 @@ export interface PublicUser {
    * the Monday resync. Backend-owned. Shown on the own profile only (#2148).
    */
   postingStreak?: PostingStreak;
+  /**
+   * The account's activation (GitHub issue #2382): its first Bite, recorded
+   * once by the Bite create trigger, or `backfilled` for a member who posted
+   * before tracking started. `reportedAtTimestamp` is set when an app took the
+   * `first_bite_created` analytics event for it. Backend-owned.
+   */
+  activation?: UserActivation;
 
   createdAt?: string;
   createdAtTimestamp?: number;
@@ -98,4 +105,12 @@ export interface PostingStreak {
   weeks: number;
   /** The Zurich Monday of the run's newest week, `YYYY-MM-DD`, or null. */
   lastPostingWeek: string | null;
+}
+
+/** See {@link PublicUser.activation}. */
+export interface UserActivation {
+  firstBiteId?: string;
+  firstBiteAtTimestamp?: number;
+  backfilled?: boolean;
+  reportedAtTimestamp?: number;
 }

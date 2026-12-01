@@ -1390,7 +1390,10 @@ service cloud.firestore {
         'emailVerificationLastSentAt',
         'emailVerificationLastSentAtTimestamp',
         'emailVerificationManualLastSentAt',
-        'emailVerificationManualLastSentAtTimestamp'
+        'emailVerificationManualLastSentAtTimestamp',
+        // First-Bite activation (#2382): written by the Bite-create trigger
+        // and `claimFirstBiteActivation` only.
+        'activation'
       ];
     }
 

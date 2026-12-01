@@ -69,6 +69,7 @@ const BiteTribeApiServiceMock = {
   updateLastSeen: jest.fn(),
   updateUserMetadata: jest.fn(),
   syncEmailVerificationStatus: jest.fn(),
+  claimFirstBiteActivation: jest.fn(),
   blockUser: jest.fn(),
   unblockUser: jest.fn(),
   fetchBlockedUserIds: jest.fn(),
@@ -579,6 +580,178 @@ describe(AppEffect.name, () => {
 
       expect(CelebrationServiceMock.celebrate).not.toHaveBeenCalled();
       expect(profiles.observed).toBe(false);
+    });
+  });
+
+  /** GitHub issue #2382. */
+  describe('reportFirstBiteActivation$', () => {
+    const signedInAs = (uid: string): Action =>
+      fromAuth.AuthActions.loadedUser({
+        user: { uid } as unknown as Parameters<
+          typeof fromAuth.AuthActions.loadedUser
+        >[0]['user'],
+      });
+    const recorded = {
+      activation: { firstBiteId: 'bite-1', firstBiteAtTimestamp: 1 },
+    };
+    const flush = async (): Promise<void> => {
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    };
+
+    let actions: Subject<Action>;
+    let profiles: Subject<Partial<PublicUser>>;
+    let subscription: Subscription;
+    const originalProfile$ = BiteTribeApiServiceMock.publicProfile$;
+
+    beforeEach(() => {
+      AnalyticsServiceMock.logEvent.mockClear();
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockReset();
+      actions = new Subject<Action>();
+      profiles = new Subject<Partial<PublicUser>>();
+      actions$ = actions;
+      BiteTribeApiServiceMock.publicProfile$ =
+        profiles as unknown as Observable<PublicUser>;
+      subscription = effects.reportFirstBiteActivation$.subscribe();
+    });
+
+    afterEach(() => {
+      subscription.unsubscribe();
+      BiteTribeApiServiceMock.publicProfile$ = originalProfile$;
+    });
+
+    it('should have dispatch false set', () => {
+      expect(
+        getEffectsMetadata(effects).reportFirstBiteActivation$?.dispatch,
+      ).toBeFalsy();
+    });
+
+    it('logs first_bite_created when the claim is handed to this app', async () => {
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockResolvedValue({
+        status: 'claimed',
+        hoursToFirstBite: 3,
+      });
+      actions.next(signedInAs('ana'));
+      profiles.next(recorded);
+      await flush();
+
+      expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledWith(
+        AnalyticsEvent.FirstBiteCreated,
+        { hours_to_first_bite: 3 },
+      );
+    });
+
+    it('logs without a duration when the server has none', async () => {
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockResolvedValue({
+        status: 'claimed',
+      });
+      actions.next(signedInAs('ana'));
+      profiles.next(recorded);
+      await flush();
+
+      expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledWith(
+        AnalyticsEvent.FirstBiteCreated,
+        {},
+      );
+    });
+
+    it.each(['already-reported', 'not-new', 'pending'])(
+      'logs nothing when the claim answers %s',
+      async (status) => {
+        BiteTribeApiServiceMock.claimFirstBiteActivation.mockResolvedValue({
+          status,
+        });
+        actions.next(signedInAs('ana'));
+        profiles.next(recorded);
+        await flush();
+
+        expect(AnalyticsServiceMock.logEvent).not.toHaveBeenCalled();
+      },
+    );
+
+    /**
+     * A member without a recorded first Bite - none posted, or one still
+     * waiting offline - and a contributor from before tracking are never
+     * asked about, so the callable stays off ordinary profile snapshots.
+     */
+    it('does not ask before a first Bite is recorded, for a backfilled contributor, or once reported', async () => {
+      actions.next(signedInAs('ana'));
+      profiles.next({ biteCount: 0 });
+      profiles.next({ activation: { backfilled: true } });
+      profiles.next({
+        activation: { firstBiteId: 'bite-1', reportedAtTimestamp: 2 },
+      });
+      await flush();
+
+      expect(
+        BiteTribeApiServiceMock.claimFirstBiteActivation,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('asks once an offline first Bite has synced', async () => {
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockResolvedValue({
+        status: 'claimed',
+      });
+      actions.next(signedInAs('ana'));
+      profiles.next({ biteCount: 1 });
+      await flush();
+      expect(
+        BiteTribeApiServiceMock.claimFirstBiteActivation,
+      ).not.toHaveBeenCalled();
+
+      profiles.next({ biteCount: 1, ...recorded });
+      await flush();
+
+      expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts no second claim while one is in flight', async () => {
+      let answer: (value: unknown) => void = () => undefined;
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockReturnValue(
+        new Promise((resolve) => (answer = resolve)),
+      );
+      actions.next(signedInAs('ana'));
+      profiles.next(recorded);
+      profiles.next({ ...recorded, biteCount: 2 });
+      answer({ status: 'claimed' });
+      await flush();
+
+      expect(
+        BiteTribeApiServiceMock.claimFirstBiteActivation,
+      ).toHaveBeenCalledTimes(1);
+      expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks again on the next snapshot after a failed claim', async () => {
+      BiteTribeApiServiceMock.claimFirstBiteActivation
+        .mockRejectedValueOnce(new Error('unavailable'))
+        .mockResolvedValueOnce({ status: 'claimed' });
+      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      actions.next(signedInAs('ana'));
+      profiles.next(recorded);
+      await flush();
+      profiles.next(recorded);
+      await flush();
+
+      expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    });
+
+    it("asks about a switched account's own first Bite", async () => {
+      BiteTribeApiServiceMock.claimFirstBiteActivation.mockResolvedValue({
+        status: 'already-reported',
+      });
+      actions.next(signedInAs('ana'));
+      profiles.next(recorded);
+      await flush();
+      actions.next(signedInAs('ben'));
+      profiles.next(recorded);
+      await flush();
+
+      expect(
+        BiteTribeApiServiceMock.claimFirstBiteActivation,
+      ).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1403,7 +1576,7 @@ describe(AppEffect.name, () => {
       ).toHaveBeenCalledTimes(1);
       expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledWith(
         AnalyticsEvent.EmailVerificationSynced,
-        { verified: false, source: 'app_start' },
+        { verified: false, entry_point: 'app_start' },
       );
       expect(dispatchSpy).toHaveBeenCalledWith(
         AppActions.syncedEmailVerificationStatus({
@@ -1483,7 +1656,7 @@ describe(AppEffect.name, () => {
       ).toHaveBeenCalledTimes(1);
       expect(AnalyticsServiceMock.logEvent).toHaveBeenCalledWith(
         AnalyticsEvent.EmailVerificationSynced,
-        { verified: false, source: 'app_resume' },
+        { verified: false, entry_point: 'app_resume' },
       );
     });
 

@@ -84,7 +84,7 @@ export const ACTIVATION_STEPS = [
     events: ['bite_created'],
     origin: 'taxonomy',
     conversion: true,
-    note: "The person did the thing the product is for. Any `bite_created`, whatever its `source`: a Bite typed by hand and a Bite made from a meal are both this person becoming a user. Which route they took is `funnel.config.mjs`'s question, not this one.",
+    note: "The person did the thing the product is for. Any `bite_created`, whatever its `entry_point`: a Bite typed by hand and a Bite made from a meal are both this person becoming a user. Which route they took is `funnel.config.mjs`'s question, not this one.",
   },
 ];
 

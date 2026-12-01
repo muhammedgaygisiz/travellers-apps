@@ -24,6 +24,7 @@ loadEnv();
 /** Events promoted to GA4 key events (conversions). */
 const KEY_EVENTS = [
   'sign_up',
+  'first_bite_created',
   'bite_created',
   'bucketlist_created',
   'bucketlist_rated',
@@ -72,7 +73,14 @@ const CUSTOM_DIMENSIONS = [
   { parameterName: 'has_account', displayName: 'Guest had an account' },
   { parameterName: 'status', displayName: 'Table session status' },
   { parameterName: 'surface', displayName: 'Prompt surface' },
+  // `source` stays registered for the history it labels: issue #2381 renamed
+  // it to `entry_point`, because GA4 reads an event parameter named `source`
+  // as the session's traffic source and every in-app event that sent one
+  // re-attributed its session. `entry_point` is the same vocabulary on
+  // `bite_created`, `user_followed`, `world_globe_country_tap` and
+  // `email_verification_synced`, so a breakdown by it needs an event filter.
   { parameterName: 'source', displayName: 'Bite source' },
+  { parameterName: 'entry_point', displayName: 'Entry point' },
   // The share-as-image funnel (issue #1733). `target` is the share menu entry,
   // `format` and `template` what the image was made as, `action` whether it was
   // saved or shared, and `reason` why a hand-off did not happen. `bite_id` is

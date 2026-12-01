@@ -20,7 +20,8 @@
 --   visits_closed      distinct visits staff cleared - the business app's event
 --   bites_offered      distinct visits whose summary reached a guest
 --   bites_started      drafts opened from that offer
---   bites_published    `bite_created` with `source = visit`
+--   bites_published    `bite_created` with `entry_point = visit` (`source`
+--                      on releases before issue #2381)
 --
 -- Two joins to know about.
 --
@@ -52,9 +53,13 @@ WITH funnel AS (
       WHERE key = 'outcome'
     ) AS outcome,
     (
+      -- `entry_point` since issue #2381; `source` on every older release,
+      -- renamed because GA4 reads a `source` parameter as the session's
+      -- traffic source.
       SELECT value.string_value FROM UNNEST(event_params)
-      WHERE key = 'source'
-    ) AS source,
+      WHERE key IN ('entry_point', 'source')
+      LIMIT 1
+    ) AS entry_point,
     (
       -- Booleans arrive as `int_value` 0/1 through the native bridge and as
       -- `string_value` from the web SDK, so both are read and normalised.
@@ -95,7 +100,7 @@ steps AS (
     COUNTIF(event_name = 'table_bite_started') AS bites_started,
     -- The only step that reads a parameter to decide what it is counting: a
     -- Bite somebody typed by hand is a Bite, and is not this funnel's.
-    COUNTIF(event_name = 'bite_created' AND source = 'visit')
+    COUNTIF(event_name = 'bite_created' AND entry_point = 'visit')
       AS bites_published,
     -- Guests BiteTribe did not already have, at the top of the funnel. The
     -- numerator of "did the offer bring anybody in" is a `sign_up` in the same

@@ -50,6 +50,7 @@ import { reachedPostingStreakMilestone } from './utils/posting-streak-milestone'
 import { weeklyAwardToCelebrate } from './utils/weekly-award-to-celebrate';
 import { claimTopTenWeek, enteredTopTen } from './utils/entered-top-ten';
 import { overtookInTopTen } from './utils/overtook-in-top-ten';
+import { hasFirstBiteToReport } from './utils/first-bite-to-report';
 import type { PublicUser, WeeklyBadge } from 'model';
 
 @Injectable()
@@ -142,6 +143,56 @@ export class AppEffect {
       map((profile) => AppActions.setPublicProfile({ profile })),
     );
   });
+
+  /**
+   * Logs `first_bite_created` for the signed-in member, once per account
+   * (GitHub issue #2382).
+   *
+   * Listens on the own-profile stream the celebrations already hold, so it
+   * costs no read: the create trigger records the first Bite on the user
+   * document, the snapshot arrives, and the callable is asked whether this
+   * app may log the event. It answers `claimed` once per account, on
+   * whichever device asks first, and the snapshot that follows carries
+   * `reportedAtTimestamp`, which ends the asking. A first Bite posted offline
+   * is reported once it syncs - while the app runs, or at the next start,
+   * because a cold start delivers the profile as it now is.
+   *
+   * `exhaustMap`, so the snapshots that arrive while a claim is in flight do
+   * not start a second one. A failed claim (offline, App Check) is asked
+   * again on the next snapshot. A new sign-in starts a new stream, so a
+   * switched account is asked about on its own.
+   */
+  reportFirstBiteActivation$ = createEffect(
+    () =>
+      this.ownProfileSessions$.pipe(
+        switchMap((profiles) =>
+          profiles.pipe(
+            filter((profile) => hasFirstBiteToReport(profile)),
+            exhaustMap(() => from(this.claimFirstBiteActivation())),
+          ),
+        ),
+      ),
+    { dispatch: false },
+  );
+
+  private async claimFirstBiteActivation(): Promise<void> {
+    try {
+      const result = await this.api.claimFirstBiteActivation();
+
+      if (result.status !== 'claimed') {
+        return;
+      }
+
+      this.analytics.logEvent(
+        AnalyticsEvent.FirstBiteCreated,
+        result.hoursToFirstBite === undefined
+          ? {}
+          : { hours_to_first_bite: result.hoursToFirstBite },
+      );
+    } catch (error) {
+      console.warn('Failed to claim the first-Bite activation:', error);
+    }
+  }
 
   /**
    * Celebrates what a Bite earns once the backend has counted it, while the
@@ -400,7 +451,7 @@ export class AppEffect {
       );
       this.analytics.logEvent(AnalyticsEvent.EmailVerificationSynced, {
         verified: !!metadata.emailVerified,
-        source,
+        entry_point: source,
       });
     } catch (error) {
       console.warn(

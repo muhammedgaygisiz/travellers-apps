@@ -59,7 +59,7 @@ import {
 import { MenuApiService } from './menu-api/menu-api.service';
 import { LikeApiService } from './like-api/like-api.service';
 import { BucketlistApiService } from './bucketlist-api/bucketlist-api.service';
-import { ProfileApiService } from './profile-api.service';
+import { ClaimFirstBiteResult, ProfileApiService } from './profile-api.service';
 import { BiteApiService } from './bite-api/bite-api.service';
 import { SettingsApiService } from './settings-api/settings-api.service';
 import {
@@ -611,6 +611,10 @@ export class BiteTribeApiService {
 
   updateUserMetadata(): Promise<void> {
     return this.profileApiService.updateUserMetadata();
+  }
+
+  claimFirstBiteActivation(): Promise<ClaimFirstBiteResult> {
+    return this.profileApiService.claimFirstBiteActivation();
   }
 
   syncEmailVerificationStatus(): Promise<

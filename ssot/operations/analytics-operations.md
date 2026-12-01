@@ -157,7 +157,13 @@ in a window; these two count **people**, followed from the day they arrived.
   → sign-up → first Bite, per arrival day and per platform. The two conversion
   steps are `sign_up` and `bite_created`, which are GA4 key events registered
   by `provision-ga4.mjs`, so the funnel and the GA4 console agree on what a
-  conversion is. Until
+  conversion is. The query keeps reading the first `bite_created` per arriving
+  person, which for an arrival cohort is the first Bite and keeps the history;
+  `first_bite_created` ([#2382], key event since then) is the same moment
+  decided once per account, for GA4's own explorations and for members who
+  arrived before the window. See `Activation And Acquisition Attribution` in
+  [Implementation - Analytics Events](../implementation/analytics-events.md).
+  Until
   [issue 2324](https://github.com/muhammedgaygisiz/travellers-apps/issues/2324)
   only the email/password form logged `sign_up`. A Google or Apple sign-up
   logged nothing, so from app 1.1.1 on, when the start page offered those
@@ -280,3 +286,4 @@ are met.
 [#912]: https://github.com/muhammedgaygisiz/travellers-apps/issues/912
 [#2034]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2034
 [#2150]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2150
+[#2382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2382

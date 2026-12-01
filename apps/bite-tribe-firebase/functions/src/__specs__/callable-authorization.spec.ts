@@ -253,6 +253,8 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   searchUsers: 'member',
   suggestPeopleToFollow: 'member',
   syncEmailVerificationStatus: 'member',
+  // Hands out the caller's own `first_bite_created` event (issue #2382).
+  claimFirstBiteActivation: 'member',
   unblockUser: 'member',
   updateLastSeen: 'member',
   updateUserMetadata: 'member',

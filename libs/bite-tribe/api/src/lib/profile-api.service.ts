@@ -541,6 +541,20 @@ export class ProfileApiService {
     }
   }
 
+  /**
+   * Asks for the account's `first_bite_created` analytics event (GitHub issue
+   * #2382). The callable answers `claimed` to one call per account; anything
+   * else means this app must not log it.
+   */
+  async claimFirstBiteActivation(): Promise<ClaimFirstBiteResult> {
+    const { data } = await FirebaseFunctions.callByName<
+      void,
+      ClaimFirstBiteResult
+    >({ name: 'claimFirstBiteActivation' });
+
+    return data;
+  }
+
   async syncEmailVerificationStatus(): Promise<
     Pick<
       PublicUser,
@@ -1068,4 +1082,10 @@ export class ProfileApiService {
 
     return users.filter((user): user is PublicUser => !!user);
   }
+}
+
+/** What `claimFirstBiteActivation` answers (GitHub issue #2382). */
+export interface ClaimFirstBiteResult {
+  status: 'claimed' | 'already-reported' | 'not-new' | 'pending';
+  hoursToFirstBite?: number;
 }

@@ -179,7 +179,7 @@ export class BiteService {
       }
 
       this.analytics.logEvent(AnalyticsEvent.BiteCreated, {
-        source: biteSourceOf(document),
+        entry_point: biteSourceOf(document),
         ...(descriptionSource ? { description_source: descriptionSource } : {}),
       });
 

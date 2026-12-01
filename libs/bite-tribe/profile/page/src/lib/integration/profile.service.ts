@@ -249,7 +249,7 @@ export class ProfileService {
 
     if (user.public === true) {
       this.analytics.logEvent(AnalyticsEvent.UserFollowed, {
-        source: 'profile',
+        entry_point: 'profile',
       });
     }
   }
@@ -340,7 +340,7 @@ export class ProfileService {
     this.analytics.logEvent(AnalyticsEvent.WorldGlobeCountryTapped, {
       country_code: countryCode,
       has_bites: hasBites,
-      source,
+      entry_point: source,
     });
   }
 

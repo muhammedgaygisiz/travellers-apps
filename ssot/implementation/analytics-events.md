@@ -50,11 +50,12 @@ See [Architecture - Analytics](../architecture/analytics.md) for how this fits t
 | Activation   | `email_verification_resend_tapped`    | `surface: 'home' \| 'settings' \| 'profile_edit'`                                                          | User taps resend verification email                                                                 | Home, settings, and profile integration services                                                            |
 | Activation   | `email_verification_resend_succeeded` | `surface: 'home' \| 'settings' \| 'profile_edit'`                                                          | Backend resend callable succeeds                                                                    | Home, settings, and profile integration services                                                            |
 | Activation   | `email_verification_resend_failed`    | `surface: 'home' \| 'settings' \| 'profile_edit'`, `reason: string`                                        | Backend resend callable fails or rate-limits                                                        | Home, settings, and profile integration services                                                            |
-| Activation   | `email_verification_synced`           | `verified: boolean`, `source: 'app_start' \| 'app_resume' \| 'profile_edit'`                               | App syncs Firebase Auth email verification metadata                                                 | `libs/bite-tribe/store/src/lib/app/effects.ts`                                                              |
+| Activation   | `email_verification_synced`           | `verified: boolean`, `entry_point: 'app_start' \| 'app_resume'`                                            | App syncs Firebase Auth email verification metadata                                                 | `libs/bite-tribe/store/src/lib/app/effects.ts`                                                              |
 | Account      | `account_deletion_started`            | –                                                                                                          | User confirms the destructive delete-account alert                                                  | `libs/bite-tribe/account/data-access/.../delete-my-account.service.ts`                                      |
 | Account      | `account_deletion_completed`          | –                                                                                                          | Backend cascade succeeds and the user is signed out                                                 | `libs/bite-tribe/account/data-access/.../delete-my-account.service.ts`                                      |
 | Account      | `account_deletion_failed`             | `reason: 'reauth_required' \| 'reauth_failed' \| 'account_changed' \| 'unknown'`                           | Deletion needs a fresh sign-in, targets an account other than the confirmed one, or fails outright  | `libs/bite-tribe/account/data-access/.../delete-my-account.service.ts`                                      |
-| Creation     | `bite_created`                        | `source: 'visit' \| 'menu' \| 'manual'`, `description_source?`                                             | New Bite persisted                                                                                  | `libs/bite-tribe/bite/page/.../integration/bite.service.ts`                                                 |
+| Creation     | `bite_created`                        | `entry_point: 'visit' \| 'menu' \| 'manual'`, `description_source?`                                        | New Bite persisted                                                                                  | `libs/bite-tribe/bite/page/.../integration/bite.service.ts`                                                 |
+| Activation   | `first_bite_created`                  | `hours_to_first_bite?: number`                                                                             | A member's first Bite, once per account; see `Activation And Acquisition Attribution`               | `libs/bite-tribe/store/src/lib/app/effects.ts`                                                              |
 | Creation     | `bite_description_generated`          | `result: 'success' \| 'error' \| 'limit_reached'`, `mode: 'create' \| 'edit'`                              | Generate on the Bite form answers                                                                   | `libs/bite-tribe/bite/page/.../integration/bite.service.ts`                                                 |
 | Creation     | `bucketlist_created`                  | –                                                                                                          | Bucket list created                                                                                 | `libs/bite-tribe/bucketlist/page/.../integration/bucketlists.service.ts`                                    |
 | Creation     | `bucketlist_rated`                    | `rating: number`                                                                                           | BiteTrail rating submitted                                                                          | `libs/bite-tribe/bucketlist/page/.../integration/rate-bucketlist.service.ts`                                |
@@ -71,7 +72,7 @@ See [Architecture - Analytics](../architecture/analytics.md) for how this fits t
 | Onboarding   | `coach_mark_dismissed`                | `surface: CoachMarkSurface`                                                                                | A coach mark is dismissed for the first time                                                        | `libs/bite-tribe/coach-mark/src/lib/coach-mark-state.service.ts`                                            |
 | Social       | `follow_suggestions_shown`            | `surface: 'onboarding' \| 'following' \| 'home'`, `count: number`                                          | A suggestions list first renders with somebody in it, once per visit to the surface                 | `libs/bite-tribe/follow-suggestions/data-access/.../follow-suggestions.service.ts`                          |
 | Social       | `follow_suggestion_followed`          | `surface`, `position: number` (one-based), `reason: 'nearby' \| 'curated' \| 'active'`                     | A follow from a suggestion is written                                                               | `libs/bite-tribe/follow-suggestions/data-access/.../follow-suggestions.service.ts`                          |
-| Social       | `user_followed`                       | `source: 'suggestion' \| 'profile'`                                                                        | Any follow: written from a suggestion, or tapped on a profile                                       | Follow-suggestions service; `libs/bite-tribe/profile/page/.../profile.service.ts`                           |
+| Social       | `user_followed`                       | `entry_point: 'suggestion' \| 'profile'`                                                                   | Any follow: written from a suggestion, or tapped on a profile                                       | Follow-suggestions service; `libs/bite-tribe/profile/page/.../profile.service.ts`                           |
 | Table ops    | `table_seated`                        | `TableOperation`, `from_status: TableStatus`, `guests?: number`                                            | A transition into `occupied` is confirmed                                                           | `libs/bite-tribe-business/table-management/page/.../table-plan.service.ts`                                  |
 | Table ops    | `table_freed`                         | `TableOperation`, `from_status: TableStatus`                                                               | A transition into `available` is confirmed                                                          | `libs/bite-tribe-business/table-management/page/.../table-plan.service.ts`                                  |
 | Table ops    | `table_reserved`                      | `TableOperation`, `from_status: TableStatus`                                                               | A transition into `reserved` is confirmed                                                           | `libs/bite-tribe-business/table-management/page/.../table-plan.service.ts`                                  |
@@ -91,7 +92,7 @@ See [Architecture - Analytics](../architecture/analytics.md) for how this fits t
 | Share funnel | `share_handoff_succeeded`             | `ShareImageParams`, `action: 'save' \| 'share' \| 'open_app'`                                              | Saved, taken from the share sheet, or the target app opened with it - not that it was posted        | `libs/bite-tribe/details/page/.../integration/details.service.ts`                                           |
 | Share funnel | `share_handoff_failed`                | `ShareImageParams`, `action`, `reason: 'cancelled' \| 'permission_denied' \| 'unavailable' \| 'failed'`    | The image did not leave; `cancelled` is the user closing the share sheet                            | `libs/bite-tribe/details/page/.../integration/details.service.ts`                                           |
 | World globe  | `world_globe_open`                    | `own_profile: boolean`                                                                                     | The world page is entered and its profile is known                                                  | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
-| World globe  | `world_globe_country_tap`             | `country_code: string`, `has_bites: boolean`, `source: 'globe' \| 'list'`                                  | A country is tapped on the globe or in the list under it                                            | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
+| World globe  | `world_globe_country_tap`             | `country_code: string`, `has_bites: boolean`, `entry_point: 'globe' \| 'list'`                             | A country is tapped on the globe or in the list under it                                            | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
 | World globe  | `world_globe_zoom`                    | `control: 'button' \| 'gesture'`                                                                           | The first zoom of a visit to the page; later ones are not counted                                   | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
 | Celebration  | `celebration_shown`                   | `moment: CelebrationMoment`, `count?: number`, `rank?: number`                                             | Once per celebration that plays, including when reduced motion skips the confetti; never suppressed | `libs/common/celebration/src/lib/celebration.service.ts`                                                    |
 | Acquisition  | `store_link_clicked`                  | `store: 'app_store' \| 'google_play'`, `surface: 'start' \| 'public_menu' \| 'about'`                      | A store badge or QR link is followed on the web; `bt-store-links` renders nothing in a native build | `libs/bite-tribe/store-links/src/lib/store-links.component.ts`                                              |
@@ -127,9 +128,9 @@ flags, which everybody who can open the profile already sees; no event names
 the profile. `world_globe_zoom` is counted once per visit, because a pinch fires
 continuously and the question is whether people zoom, not how much. Four
 parameters were added to `provision-ga4.mjs`: `own_profile`, `country_code`,
-`has_bites` and `control`. The tap's `source` reuses the already registered,
-shared `source` dimension (also the Bite source of `bite_created`), so a
-breakdown by it needs an event filter. GA4 does not backfill, so every event collected
+`has_bites` and `control`. The tap's `entry_point` (`source` until [#2381])
+shares one registered dimension with `bite_created`, `user_followed` and
+`email_verification_synced`, so a breakdown by it needs an event filter. GA4 does not backfill, so every event collected
 before the `--apply` reports `(not set)` for them.
 
 `celebration_shown` belongs to issue [#1795], the celebrations of epic [#1741].
@@ -366,15 +367,15 @@ this issue is mostly instrumentation, and only then a funnel.
 
 ### The Steps
 
-| #   | Step               | Event                                 | App          | One row is            |
-| --- | ------------------ | ------------------------------------- | ------------ | --------------------- |
-| 1   | Table code scanned | `table_code_scanned`                  | consumer     | an event              |
-| 2   | Session started    | `table_session_started`               | consumer     | an event              |
-| 3   | Order submitted    | `table_order_submitted`               | consumer     | an event              |
-| 4   | Visit closed       | `table_visit_closed`                  | **business** | a distinct `visit_id` |
-| 5   | Bite offered       | `table_bite_prompt_shown`             | consumer     | a distinct `visit_id` |
-| 6   | Bite draft started | `table_bite_started`                  | consumer     | an event              |
-| 7   | Bite published     | `bite_created` where `source = visit` | consumer     | an event              |
+| #   | Step               | Event                                      | App          | One row is            |
+| --- | ------------------ | ------------------------------------------ | ------------ | --------------------- |
+| 1   | Table code scanned | `table_code_scanned`                       | consumer     | an event              |
+| 2   | Session started    | `table_session_started`                    | consumer     | an event              |
+| 3   | Order submitted    | `table_order_submitted`                    | consumer     | an event              |
+| 4   | Visit closed       | `table_visit_closed`                       | **business** | a distinct `visit_id` |
+| 5   | Bite offered       | `table_bite_prompt_shown`                  | consumer     | a distinct `visit_id` |
+| 6   | Bite draft started | `table_bite_started`                       | consumer     | an event              |
+| 7   | Bite published     | `bite_created` where `entry_point = visit` | consumer     | an event              |
 
 The list lives as data in `tools/analytics/funnel.config.mjs`, and
 `analytics-events.spec.ts` fails if a step names an event this taxonomy does
@@ -389,10 +390,10 @@ it would have to be kept in step with the first forever. It is also what makes
 the guest's phone offers the Bite, and only the id ties the two sides
 together.
 
-**`bite_created`**, which gained a `source` parameter rather than a
-`table_bite_published` beside it. A published Bite is a published Bite, and
-the launch dashboard's count of them must not change because the funnel
-wanted to read one. `source` is derived from the document rather than passed
+**`bite_created`**, which gained a `source` parameter (renamed `entry_point`
+by [#2381]) rather than a `table_bite_published` beside it. A published Bite
+is a published Bite, and the launch dashboard's count of them must not change
+because the funnel wanted to read one. It is derived from the document rather than passed
 down from the screen that opened the form - a draft whose link was dropped,
 because the guest picked a different restaurant, is honestly `manual` no
 matter which button started it.
@@ -829,7 +830,9 @@ can check metrics without opening the console:
   parameters:
 - Register a new account → `sign_up` (`method: 'password'`). Continue with Google or Apple on a
   new account → `sign_up` with that method; on an existing account → no `sign_up`.
-- Create a Bite → `bite_created`.
+- Create a Bite → `bite_created` with `entry_point`. On a new account's first
+  Bite, seconds later once it reached the server → `first_bite_created`; on the
+  second Bite, or the first Bite again on another device → none.
 - Create a bucket list → `bucketlist_created`; rate a BiteTrail →
   `bucketlist_rated`.
 - Create, edit and delete a trip under "My Trips" → `trip_created`,
@@ -918,11 +921,11 @@ In one pass, on one table:
 - Open the summary → `table_bite_prompt_shown` with `surface: table`. Tap
   "look again" → no second event.
 - Tap "create a Bite" → `table_bite_started`, then post it → `bite_created`
-  with `source: visit`.
+  with `entry_point: visit`.
 - Open the same meal from _My visits_ afterwards → `table_bite_prompt_shown`
   with `surface: visit_detail` and `has_account: true`.
 - Write a Bite by hand from the home screen → `bite_created` with
-  `source: manual`.
+  `entry_point: manual`.
 
 ### DebugView, the share-as-image funnel
 
@@ -976,6 +979,86 @@ Then, on one table, and confirming each event carries `restaurant_id`,
 - Confirm the session carries the `app_surface: business` user property, and
   that a consumer session carries `app_surface: consumer`.
 
+## Activation And Acquisition Attribution
+
+The funnel the product is measured on is
+`acquisition → sign_up → first_bite_created → bite_created`, read per person
+rather than as event counts against sessions. Issues [#2381] and [#2382].
+
+### No event parameter named like a traffic source
+
+GA4 reads an event parameter named `source`, `medium`, `campaign`, `term` or
+`content` (or a `campaign_` spelling of them) as the campaign the session came
+from. Until [#2381] four of our events sent `source`, which is why
+`suggestion`, `profile`, `manual`, `globe` and `app_start` appeared as session
+sources beside Google Play and the sticker campaign, and took sessions away
+from them. The parameter is now `entry_point` on `bite_created`,
+`user_followed`, `world_globe_country_tap` and `email_verification_synced`.
+`RESERVED_ATTRIBUTION_PARAMS` in `analytics-events.ts` lists the names and
+`analytics-events.spec.ts` fails if an event declares one.
+
+GA4 does not re-process collected sessions: sessions before the release stay
+re-attributed. The BigQuery queries read `entry_point` and fall back to
+`source`, so their history keeps counting. Acquisition itself stays GA4's own
+attribution - campaign tags on the link (`utm_*`, sticker QR codes, the City
+pages' links), the Play install referrer, the referrer - with no custom
+first-touch logic. The activation funnel query
+(`tools/analytics/queries/activation-funnel.sql`) already reads each person's
+first-touch `traffic_source`.
+
+### `first_bite_created`
+
+An **activated member** is a registered member whose first Bite reached the
+server. The event is split into a state transition and a delivery:
+
+- **State, exactly once - backend.** `incrementBiteCountOnBiteCreate` calls
+  `recordFirstBite` (`apps/bite-tribe-firebase/functions/src/functions/users/first-bite-activation.ts`),
+  which in a transaction on `users/{uid}` writes `activation.firstBiteId` and
+  `activation.firstBiteAtTimestamp` once. Two first Bites at the same moment
+  from two devices serialise on the user document; the second sees the first.
+  Edits and deletions never reach it, and deleting the first Bite leaves the
+  activation standing.
+- **Existing contributors - lazily, no migration.** A member with a Bite whose
+  `createdAtTimestamp` is before `FIRST_BITE_TRACKING_SINCE` (1 December 2026)
+  is marked `activation.backfilled` the first time the trigger sees them, by
+  one query on the existing `userId` + `createdAtTimestamp` index, and never
+  produces the event. An account created after the cut-off skips the query. A
+  member who registered earlier but never posted is activated normally.
+- **Delivery, at most once - app.** Only an event the app logs carries the
+  session's acquisition source, so the backend does not send it. The app's
+  `reportFirstBiteActivation$` effect listens on the own-profile stream; when a
+  snapshot shows a recorded, unreported first Bite it calls
+  `claimFirstBiteActivation`, which marks `activation.reportedAtTimestamp` in a
+  transaction and answers `claimed` to one call per account. The app logs the
+  event on `claimed` only. Reinstalls, cleared storage, a second device and a
+  switched account all ask the same server state.
+- **Offline.** The Bite write is fire-and-forget; the trigger runs when it
+  syncs. The claim is asked when that snapshot arrives, or at the next start.
+- **Limits.** A claim whose event is then lost on the device (app killed before
+  the SDK flushed) is not retried, so GA4 can under-count by that much; the
+  user documents stay the authoritative count. `bite_created` still fires on
+  the local write, before sync, and is unchanged. Members who registered
+  without a `/users` document (anonymous table guests) are never activated.
+  `hours_to_first_bite` is measured from the profile's `createdAtTimestamp`.
+- `activation` is backend-owned in `firestore.rules`.
+
+### GA4 configuration
+
+Run `npm run analytics:provision -- --apply` after the release. It registers
+`first_bite_created` as a **key event** and `entry_point` as an event-scoped
+custom dimension; `source` stays registered for the history it labels.
+`hours_to_first_bite` is read from the export or registered by hand as a custom
+metric if a GA4 report needs it.
+
+### Reading the funnel in GA4 Explorations
+
+Funnel exploration, **open** funnel off, steps `first_open` or `first_visit`,
+then `sign_up`, then `first_bite_created`, then `bite_created`; breakdown by
+`First user source / medium` (or `First user campaign` for sticker campaigns
+and the City pages' links); `Show elapsed time` for time to activation. Use
+user counts, never event counts. GA4 keeps event data for two months; the
+BigQuery export (`npm run analytics:query`) keeps it all.
+
 ## Related Pages
 
 - [Architecture - Analytics](../architecture/analytics.md)
@@ -984,6 +1067,8 @@ Then, on one table, and confirming each event carries `restaurant_id`,
 - [Implementation - Testing](testing.md)
 
 [#907]: https://github.com/muhammedgaygisiz/travellers-apps/issues/907
+[#2381]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2381
+[#2382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2382
 [#1017]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1017
 [#1071]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1071
 [#1221]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1221

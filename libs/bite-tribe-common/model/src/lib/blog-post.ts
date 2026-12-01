@@ -519,4 +519,64 @@ export const numberedBlogSlug = (base: string, n: number): string => {
 
   return `${head || 'post'}${suffix}`;
 };
+/** The YouTube hosts whose links name a video the way {@link parseYouTubeVideoId} reads. */
+const YOUTUBE_HOSTS = [
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+];
+
+/**
+ * The video id in a YouTube link (issue #2395), or `undefined` for anything
+ * else. Reads `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`,
+ * `youtube.com/embed/` and `youtube.com/live/`, so a creator pastes whatever
+ * the share button gave them. A post stores the id only, never the link.
+ */
+export const parseYouTubeVideoId = (link: string): string | undefined => {
+  let url: URL;
+
+  try {
+    url = new URL(link.trim());
+  } catch {
+    return undefined;
+  }
+
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return undefined;
+  }
+
+  const host = url.hostname.toLowerCase();
+  const [, first, second] = url.pathname.split('/');
+  let id: string | null | undefined;
+
+  if (host === 'youtu.be') {
+    id = first;
+  } else if (YOUTUBE_HOSTS.includes(host)) {
+    id =
+      first === 'watch'
+        ? url.searchParams.get('v')
+        : ['shorts', 'embed', 'live'].includes(first ?? '')
+          ? second
+          : undefined;
+  }
+
+  return id && YOUTUBE_VIDEO_ID_PATTERN.test(id) ? id : undefined;
+};
+
+/** YouTube's own thumbnail of a video, which publishing copies (issue #2395). */
+export const youTubeThumbnailUrl = (videoId: string): string =>
+  `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+/** The video on YouTube, where the page links when it cannot play it. */
+export const youTubeWatchUrl = (videoId: string): string =>
+  `https://www.youtube.com/watch?v=${videoId}`;
+
+/**
+ * The player a click loads (decided 1 December 2026): YouTube's no-cookie
+ * host, so nothing reaches YouTube until the reader asks for the video.
+ */
+export const youTubeEmbedUrl = (videoId: string): string =>
+  `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
 // </blog-post-shared>

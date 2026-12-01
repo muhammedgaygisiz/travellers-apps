@@ -11,7 +11,11 @@ import {
   parseBlogBlocks,
   parseBlogTitle,
   parseRichText,
+  parseYouTubeVideoId,
   slugifyBlogTitle,
+  youTubeEmbedUrl,
+  youTubeThumbnailUrl,
+  youTubeWatchUrl,
 } from '../blog-post';
 
 const paragraph = (...content: unknown[]): Record<string, unknown> => ({
@@ -291,5 +295,47 @@ describe('blogPostStatusOf', () => {
         publishedVersionTimestamp: 5,
       }),
     ).toBe('changed');
+  });
+});
+
+describe('parseYouTubeVideoId', () => {
+  it.each([
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://youtube.com/watch?v=dQw4w9WgXcQ&t=42s',
+    'https://m.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://youtu.be/dQw4w9WgXcQ',
+    'https://youtu.be/dQw4w9WgXcQ?si=share-token',
+    'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+    'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    'https://www.youtube.com/live/dQw4w9WgXcQ',
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    '  http://www.youtube.com/watch?v=dQw4w9WgXcQ  ',
+  ])('reads the video id from %s', (link) => {
+    expect(parseYouTubeVideoId(link)).toBe('dQw4w9WgXcQ');
+  });
+
+  it.each([
+    'https://vimeo.com/123456',
+    'https://www.youtube.com/channel/UCabc',
+    'https://www.youtube.com/watch?v=short',
+    'https://youtu.be/',
+    'https://evil.example/watch?v=dQw4w9WgXcQ',
+    'javascript:alert(1)',
+    'dQw4w9WgXcQ',
+    '',
+  ])('refuses %s', (link) => {
+    expect(parseYouTubeVideoId(link)).toBeUndefined();
+  });
+
+  it('builds the thumbnail, watch and no-cookie player addresses', () => {
+    expect(youTubeThumbnailUrl('dQw4w9WgXcQ')).toBe(
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    );
+    expect(youTubeWatchUrl('dQw4w9WgXcQ')).toBe(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(youTubeEmbedUrl('dQw4w9WgXcQ')).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1',
+    );
   });
 });

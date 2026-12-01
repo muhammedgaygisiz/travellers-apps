@@ -21,6 +21,7 @@ A [Trip](trip.md) is private and a [BiteTrail](bite-trail.md) is a list of stops
 - **The draft is private to its owner**, like the Trip it is about.
 - **Publishing writes a public copy.** The copy carries what the page shows: the title, the creator's name and photo, and each Bite's photo, name and place as they were at publish. Editing the draft changes nothing live until the owner publishes again. The Trip and its Bites never become public.
 - A post is an ordered list of blocks, never free HTML. A block is a heading, a text, a Bite, a YouTube video or a BiteTrail link.
+- **A YouTube video is stored as its id only.** The creator pastes any YouTube link (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`); anything else is refused. Publishing copies the video's thumbnail into BiteTribe's own Storage, so the page shows our copy and a reader's browser contacts YouTube only when the reader plays the video, through `youtube-nocookie.com` (decided 1 December 2026). A video whose thumbnail cannot be fetched refuses the publish, naming the video.
 - **A text block is rich text limited to bold, italic, `https` links, and bullet and numbered lists** (decided 1 December 2026). It is stored as Tiptap JSON. No colours, font sizes, underline, inline images or tables.
 - A post shows its owner's own Bites and BiteTrails only. A Bite appears at most once in a post.
 - A new post starts with its title only. Bites are added one by one from the Trip (decided 1 December 2026).
@@ -44,13 +45,13 @@ Draft, at `/blogPosts/{postId}`:
 
 Blocks, each with an `id` of its own:
 
-| Type        | Fields        | Rule                                                      |
-| ----------- | ------------- | --------------------------------------------------------- |
-| `heading`   | `text`        | 1 to 120 characters.                                      |
-| `text`      | `doc`         | Tiptap JSON, at most 5,000 characters of text. See above. |
-| `bite`      | `biteId`      | One of the owner's Bites, once per post.                  |
-| `youtube`   | `videoId`     | An 11-character YouTube video id.                         |
-| `biteTrail` | `biteTrailId` | One of the owner's BiteTrails.                            |
+| Type        | Fields        | Rule                                                                                              |
+| ----------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| `heading`   | `text`        | 1 to 120 characters.                                                                              |
+| `text`      | `doc`         | Tiptap JSON, at most 5,000 characters of text. See above.                                         |
+| `bite`      | `biteId`      | One of the owner's Bites, once per post.                                                          |
+| `youtube`   | `videoId`     | An 11-character YouTube video id. The public copy adds `thumbnailUrl`, our copy of its thumbnail. |
+| `biteTrail` | `biteTrailId` | One of the owner's BiteTrails.                                                                    |
 
 ## Optional Data
 
@@ -101,7 +102,7 @@ Blocks, each with an `id` of its own:
 
 ## Technical Implementation
 
-The data layer (issue [#2400]) and the editor in the Bite Creator app ([#2394]) are built. The YouTube block ([#2395]), the BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
+The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]) and the YouTube block in the editor and at publish ([#2395]) are built. The BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
 
 - **Model**: `BlogPost`, `BlogBlock`, `PublishedBlogPost` and the checks `parseBlogTitle`, `parseBlogBlocks`, `parseRichText` and `slugifyBlogTitle` in `libs/bite-tribe-common/model/src/lib/blog-post.ts`. The section between its `blog-post-shared` markers is copied verbatim to `apps/bite-tribe-firebase/functions/src/functions/shared/model/blog-post.ts`, because Functions cannot reach a library. `blog-post-parity.spec.ts` fails the build when the copies differ.
 - **Rich text**: `parseRichText` accepts the nodes `doc`, `paragraph`, `text`, `hardBreak`, `bulletList`, `orderedList` and `listItem`, and the marks `bold`, `italic` and `link`, and rebuilds the document from those alone. A link keeps only its `href`, which must be `https`. Lists nest at most 3 deep.
@@ -111,12 +112,13 @@ The data layer (issue [#2400]) and the editor in the Bite Creator app ([#2394]) 
 - **`unpublishBlogPost`**: a callable for any member, on its own post. It replaces the copy with a tombstone and keeps the draft.
 - **`deletePublishedBlogPostOnDraftDelete`**: deletes the copy of a deleted draft, after checking the copy belongs to that draft.
 - **Editor**: the Blog section of the Bite Creator app, in `libs/bite-tribe-creator/blog`. Text blocks are edited with Tiptap, loaded with only the extensions the allowlist names. See [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md).
+- **YouTube**: `parseYouTubeVideoId` in the model reads the link. `copyYouTubeThumbnails` in `functions/blog/blog-posts.ts` fetches `i.ytimg.com/vi/<id>/hqdefault.jpg` once per video and post, and stores it at `blogPosts/<postId>/youtube-<id>.jpg`, outside `images/`, so none of the upload checks touch it. Deleting a draft deletes everything under `blogPosts/<postId>/`.
 - **Account deletion**: `deleteOwnAccount` deletes the account's drafts and public copies (`deletedBlogPosts` on the deletion job).
 
 ## Current Limitations
 
 - A published post has no page yet: the page at `/blog/<slug>` is issue [#2397].
-- A YouTube block is stored as its video id only. Copying its thumbnail is issue [#2395].
+- The click-to-load player on the page comes with the page itself ([#2397]).
 
 ## Sources Used
 

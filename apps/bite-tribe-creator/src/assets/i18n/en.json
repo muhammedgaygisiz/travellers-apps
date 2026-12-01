@@ -363,5 +363,9 @@
   "blog-post-needs-a-bite": "A post needs at least one Bite with a photo to go live.",
   "blog-post-not-found": "This post doesn't exist, or isn't yours.",
   "bite-trail": "BiteTrail",
-  "creator-section-bite-trails": "BiteTrails"
+  "creator-section-bite-trails": "BiteTrails",
+  "blog-add-video": "Add a video",
+  "blog-video-link": "YouTube link",
+  "blog-video-link-placeholder": "https://youtu.be/…",
+  "blog-video-not-youtube": "This isn't a link to a YouTube video. Paste the link from YouTube's Share button."
 }

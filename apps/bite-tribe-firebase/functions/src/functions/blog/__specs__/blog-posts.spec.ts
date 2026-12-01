@@ -11,6 +11,30 @@ jest.mock('firebase-admin/firestore', () => ({
   FieldValue: { delete: (): unknown => DELETE_SENTINEL },
 }));
 
+/** An in-memory bucket: what was saved, and what was deleted by prefix. */
+const storedFiles = new Map<string, Buffer>();
+const deletedPrefixes: string[] = [];
+
+jest.mock('firebase-admin/storage', () => ({
+  getStorage: (): unknown => ({
+    bucket: (): unknown => ({
+      name: 'test-bucket',
+      file: (path: string): unknown => ({
+        exists: async (): Promise<[boolean]> => [storedFiles.has(path)],
+        save: async (bytes: Buffer): Promise<void> => {
+          storedFiles.set(path, bytes);
+        },
+        getMetadata: async (): Promise<unknown[]> => [
+          { metadata: { firebaseStorageDownloadTokens: 'token' } },
+        ],
+      }),
+      deleteFiles: async ({ prefix }: { prefix: string }): Promise<void> => {
+        deletedPrefixes.push(prefix);
+      },
+    }),
+  }),
+}));
+
 jest.mock('firebase-functions', () => ({
   logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
@@ -105,8 +129,17 @@ const bite = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
 });
 
 describe('blog posts', () => {
+  const fetchMock = jest.fn();
+
   beforeEach(() => {
     jest.clearAllMocks();
+    storedFiles.clear();
+    deletedPrefixes.length = 0;
+    fetchMock.mockResolvedValue({
+      ok: true,
+      arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+    });
+    global.fetch = fetchMock as never;
     db = createFakeFirestore();
     db.seed('blogPosts/post-1', draft());
     db.seed('bites/bite-1', bite());
@@ -172,7 +205,14 @@ describe('blog posts', () => {
           imageUrl: 'https://example.test/bun-cha.jpg',
           locality: 'Hanoi',
         },
-        { id: 'y1', type: 'youtube', videoId: 'dQw4w9WgXcQ' },
+        {
+          id: 'y1',
+          type: 'youtube',
+          videoId: 'dQw4w9WgXcQ',
+          thumbnailUrl: expect.stringContaining(
+            encodeURIComponent('blogPosts/post-1/youtube-dQw4w9WgXcQ.jpg'),
+          ),
+        },
         {
           id: 'r1',
           type: 'biteTrail',
@@ -362,6 +402,49 @@ describe('blog posts', () => {
       );
     });
 
+    it("copies a video's thumbnail into our Storage once, and reuses it", async () => {
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+        expect.anything(),
+      );
+      expect([...storedFiles.keys()]).toEqual([
+        'blogPosts/post-1/youtube-dQw4w9WgXcQ.jpg',
+      ]);
+    });
+
+    it.each([
+      ['YouTube answers an error', { ok: false }],
+      [
+        'the thumbnail is empty',
+        {
+          ok: true,
+          arrayBuffer: async (): Promise<ArrayBuffer> => new ArrayBuffer(0),
+        },
+      ],
+    ])('refuses the publish when %s, naming the video', async (_, response) => {
+      fetchMock.mockResolvedValue(response);
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).rejects.toMatchObject({
+        code: 'failed-precondition',
+        message: expect.stringContaining('dQw4w9WgXcQ'),
+      });
+      expect(db.exists('publishedBlogPosts/pho-in-ha-noi')).toBe(false);
+    });
+
+    it('refuses the publish when YouTube cannot be reached', async () => {
+      fetchMock.mockRejectedValue(new Error('timeout'));
+
+      await expect(
+        call(publishBlogPostHandler, { postId: 'post-1' }),
+      ).rejects.toMatchObject({ code: 'failed-precondition' });
+    });
+
     it('refuses a malformed post id', async () => {
       await expect(
         call(publishBlogPostHandler, { postId: 'a/b' }),
@@ -442,6 +525,7 @@ describe('blog posts', () => {
         handleDeletePublishedBlogPost('post-1', db.read('blogPosts/post-1')),
       ).resolves.toBe(true);
       expect(db.exists('publishedBlogPosts/pho-in-ha-noi')).toBe(false);
+      expect(deletedPrefixes).toEqual(['blogPosts/post-1/']);
     });
 
     it("never deletes another post's copy under a stale slug", async () => {

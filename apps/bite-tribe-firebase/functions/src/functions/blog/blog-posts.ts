@@ -4,6 +4,8 @@ import {
   Transaction,
   getFirestore,
 } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
+import { randomUUID } from 'node:crypto';
 import { logger } from 'firebase-functions';
 import { onDocumentDeleted } from 'firebase-functions/firestore';
 import { CallableRequest, HttpsError } from 'firebase-functions/https';
@@ -21,9 +23,11 @@ import {
   parseBlogBlocks,
   parseBlogTitle,
   slugifyBlogTitle,
+  youTubeThumbnailUrl,
 } from '../shared/model/blog-post';
 import { requireMember, requireRole } from '../shared/roles';
 import { isListableBite } from '../shared/utils/bite-listability';
+import { storageDownloadUrl } from '../shared/utils/storage-download-url';
 
 /**
  * Publishing and unpublishing a creator's blog post (epic #2393, issue #2400).
@@ -39,6 +43,76 @@ import { isListableBite } from '../shared/utils/bite-listability';
 const BITES_COLLECTION = 'bites';
 const BITE_TRAILS_COLLECTION = 'biteTrails';
 const USERS_COLLECTION = 'users';
+
+/** Where a post's copied files live: outside `images/`, which the upload checks watch. */
+export const blogPostStoragePrefix = (postId: string): string =>
+  `blogPosts/${postId}/`;
+
+const THUMBNAIL_FETCH_TIMEOUT_MS = 10_000;
+const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Copies each video's thumbnail from YouTube into our own Storage (issue
+ * #2395), so a reader's browser fetches nothing from YouTube until it asks
+ * for the video (decided 1 December 2026). A thumbnail already copied for
+ * this post is reused. One that cannot be fetched refuses the publish, naming
+ * the video: a post must not go live with a broken player.
+ */
+export const copyYouTubeThumbnails = async (
+  postId: string,
+  videoIds: string[],
+): Promise<Map<string, string>> => {
+  const bucket = getStorage().bucket();
+  const urls = new Map<string, string>();
+
+  for (const videoId of new Set(videoIds)) {
+    const path = `${blogPostStoragePrefix(postId)}youtube-${videoId}.jpg`;
+    const file = bucket.file(path);
+    const [exists] = await file.exists();
+
+    if (!exists) {
+      let bytes: Buffer | undefined;
+
+      try {
+        const response = await fetch(youTubeThumbnailUrl(videoId), {
+          signal: AbortSignal.timeout(THUMBNAIL_FETCH_TIMEOUT_MS),
+        });
+
+        if (response.ok) {
+          bytes = Buffer.from(await response.arrayBuffer());
+        }
+      } catch (error) {
+        logger.warn('YouTube thumbnail fetch failed', { videoId, error });
+      }
+
+      if (!bytes?.length || bytes.length > MAX_THUMBNAIL_BYTES) {
+        throw new HttpsError(
+          'failed-precondition',
+          `The video ${videoId} could not be loaded from YouTube. Check the link, or remove the video.`,
+        );
+      }
+
+      await file.save(bytes, {
+        contentType: 'image/jpeg',
+        metadata: {
+          cacheControl: 'public, max-age=31536000',
+          metadata: { firebaseStorageDownloadTokens: randomUUID() },
+        },
+      });
+    }
+
+    urls.set(videoId, await storageDownloadUrl(bucket.name, path));
+  }
+
+  return urls;
+};
+
+/** Deletes every file copied for a post. */
+export const deleteBlogPostFiles = async (postId: string): Promise<void> => {
+  await getStorage()
+    .bucket()
+    .deleteFiles({ prefix: blogPostStoragePrefix(postId) });
+};
 
 /** How many numbered slugs to try before giving up on a title. */
 const MAX_SLUG_ATTEMPTS = 50;
@@ -101,6 +175,7 @@ export const snapshotBlocks = async (
   db: Firestore,
   blocks: BlogBlock[],
   uid: string,
+  postId: string,
 ): Promise<PublishedBlogBlock[]> => {
   const biteIds = blocks.flatMap((block) =>
     block.type === 'bite' ? [block.biteId] : [],
@@ -140,6 +215,13 @@ export const snapshotBlocks = async (
       `A post can show your own Bites and BiteTrails only: ${foreign.join(', ')}.`,
     );
   }
+
+  const thumbnails = await copyYouTubeThumbnails(
+    postId,
+    blocks.flatMap((block) =>
+      block.type === 'youtube' ? [block.videoId] : [],
+    ),
+  );
 
   return blocks.flatMap((block): PublishedBlogBlock[] => {
     switch (block.type) {
@@ -188,6 +270,11 @@ export const snapshotBlocks = async (
         }
 
         return [published];
+      }
+      case 'youtube': {
+        const thumbnailUrl = thumbnails.get(block.videoId);
+
+        return [thumbnailUrl ? { ...block, thumbnailUrl } : block];
       }
       default:
         return [block];
@@ -257,7 +344,7 @@ export const publishBlogPostHandler = async (
 
   const title = checked(() => parseBlogTitle(draft['title']));
   const blocks = checked(() => parseBlogBlocks(draft['blocks']));
-  const published = await snapshotBlocks(db, blocks, uid);
+  const published = await snapshotBlocks(db, blocks, uid, postId);
   const biteCount = published.filter((block) => block.type === 'bite').length;
 
   if (biteCount === 0) {
@@ -376,7 +463,8 @@ export const unpublishBlogPostHandler = async (
 };
 
 /**
- * Deletes the public copy, or its tombstone, of a deleted draft. Its slug is
+ * Deletes the public copy, or its tombstone, of a deleted draft, and the
+ * files copied for it (the video thumbnails of issue #2395). Its slug is
  * free again afterwards. Checks the copy's `postId`, so a stale slug on a
  * draft can never take down another post.
  */
@@ -384,6 +472,7 @@ export const handleDeletePublishedBlogPost = async (
   postId: string,
   draft: Record<string, unknown> | undefined,
 ): Promise<boolean> => {
+  await deleteBlogPostFiles(postId);
   const slug = draft?.['slug'];
 
   if (typeof slug !== 'string' || !slug) {

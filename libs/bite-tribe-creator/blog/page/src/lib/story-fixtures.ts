@@ -4,6 +4,13 @@ import type { Bite, BlogBlock, BlogPost } from 'model';
 export const BITE_IMAGE = 'assets/demo/bite-demo.png';
 export const AVATAR_IMAGE = 'assets/demo/avatar-demo.png';
 
+/**
+ * A video's thumbnail in a story: a local image, so Loki never reaches
+ * YouTube. Passed through a story's `render` props, because Storybook drops a
+ * function given as an arg.
+ */
+export const LOCAL_VIDEO_THUMBNAIL = (): string => BITE_IMAGE;
+
 const day = (date: number, hour: number): number =>
   new Date(2026, 0, date, hour).getTime();
 

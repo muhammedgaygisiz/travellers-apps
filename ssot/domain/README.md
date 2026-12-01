@@ -8,6 +8,7 @@ Part of the [SSOT index](../README.md).
 - [Bite Trail](bite-trail.md)
 - [Bucket List](bucket-list.md)
 - [Trip](trip.md)
+- [Blog Post](blog-post.md)
 - [Floor Plan](floor-plan.md)
 - [Market Place](market-place.md)
 - [Restaurant](restaurant.md)

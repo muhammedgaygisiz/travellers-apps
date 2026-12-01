@@ -62,10 +62,19 @@ type Access =
    * restaurant, table and visit all come off a token the caller had to hold.
    */
   | 'anySession'
+  /**
+   * Requires the `creator` role (issue #2328), and then acts on the caller's
+   * own documents only. Publishing a blog post (issue #2400) is the first: the
+   * role gates what goes public, as it gates creating a BiteTrail in the rules.
+   */
+  | 'creator'
   /** Deliberately reachable without a session. */
   | 'public';
 
 const ACCESS_BY_ENDPOINT: Record<string, Access> = {
+  // Publishing the caller's own blog post (issue #2400).
+  publishBlogPost: 'creator',
+
   // Operator actions. Each one writes or spends on behalf of the whole
   // product, and each is reachable only from the admin app.
   assignRestaurantOwner: 'operator',
@@ -197,6 +206,10 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   // every signed-in account may read, so requiring `admin` here would break
   // the consumer app.
   blockUser: 'member',
+  // Taking the caller's own blog post offline (issue #2400). `member`, not
+  // `creator`: like a BiteTrail, an owner may take down what it published
+  // whatever role it holds now.
+  unpublishBlogPost: 'member',
   // The four follow-request callables (issue #2163). Each acts only on a
   // request the caller is a party to, named by the caller's own uid.
   requestFollow: 'member',
@@ -571,6 +584,18 @@ describe('callable authorization', () => {
    * added there would refuse the guest the QR flow exists for, and the flow
    * would fail on a phone rather than in a test.
    */
+  it('guards every creator endpoint with the creator role', () => {
+    const unguarded = named('creator')
+      .filter(
+        (endpoint) =>
+          !sourceOf(endpoint.file).includes("requireRole(request, 'creator')"),
+      )
+      .map((endpoint) => endpoint.name);
+
+    expect(named('creator').length).toBeGreaterThan(0);
+    expect(unguarded).toEqual([]);
+  });
+
   it('guards every member endpoint with requireMember', () => {
     const unguarded = named('member')
       .filter((endpoint) => !sourceOf(endpoint.file).includes('requireMember('))
@@ -624,12 +649,14 @@ describe('callable authorization', () => {
       ...named('staffAuthority'),
       ...named('member'),
       ...named('anySession'),
+      ...named('creator'),
     ]
       .filter((endpoint) => {
         const source = sourceOf(endpoint.file);
 
         return (
           !source.includes('requireAdmin(') &&
+          !source.includes("requireRole(request, 'creator')") &&
           ![...RESTAURANT_AUTHORITY_GUARDS, ...STAFF_AUTHORITY_GUARDS].some(
             (guard) => source.includes(guard),
           ) &&

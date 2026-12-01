@@ -293,6 +293,13 @@ describe('deleteAccountForUser', () => {
       title: 'Peru',
       startDate: '2026-12-01',
     });
+    db.seed('blogPosts/post-1', { ownerId: UID, slug: 'hanoi' });
+    db.seed('publishedBlogPosts/hanoi', { ownerId: UID, postId: 'post-1' });
+    db.seed('blogPosts/post-2', { ownerId: 'someone-else', slug: 'lima' });
+    db.seed('publishedBlogPosts/lima', {
+      ownerId: 'someone-else',
+      postId: 'post-2',
+    });
     db.seed('biteTrails/trail-1', { ownerId: 'someone-else' });
     db.seed(`biteTrails/trail-1/ratings/${UID}`, { rating: 4 });
     db.seed('biteTrails/trail-1/sells/sell-1', { userId: UID, soldAt: 'x' });
@@ -689,6 +696,7 @@ describe('deleteAccountForUser', () => {
       deletedReviews: 1,
       deletedBucketlists: 1,
       deletedTrips: 1,
+      deletedBlogPosts: 1,
       deletedRatings: 1,
       anonymizedSales: 1,
       deletedFollowEdges: 0,
@@ -701,6 +709,10 @@ describe('deleteAccountForUser', () => {
     });
     expect(db.exists('trips/trip-1')).toBe(false);
     expect(db.exists('trips/trip-2')).toBe(true);
+    expect(db.exists('blogPosts/post-1')).toBe(false);
+    expect(db.exists('publishedBlogPosts/hanoi')).toBe(false);
+    expect(db.exists('blogPosts/post-2')).toBe(true);
+    expect(db.exists('publishedBlogPosts/lima')).toBe(true);
     expect(db.exists(`users/${UID}/timeline/followed-bite`)).toBe(false);
     expect(db.exists('users/follower-user/timeline/own-bite')).toBe(false);
   });

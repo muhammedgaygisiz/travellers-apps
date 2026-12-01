@@ -49,8 +49,8 @@ them acts here.
   state change beyond their Bite appearing under a Restaurant (`R-12`). Named because
   it is behind two of the four writers of `bite.restaurantId`, the create and the edit path (`R-8`).
 
-**BiteTrail Creator is not a role** and has no part here. `RD-UR-4` retires it, not yet finally ([#1615]); it is
-listed under _Not roles_ in [User Roles](../product/user-roles.md).
+**BiteTrail Creator** (`creator`, `RD-UR-12`) has no part here: the role only publishes
+BiteTrails ([#2328]).
 
 **The role hierarchy is decided and not implemented.** `RD-UR-6` places the Operator
 above the Restaurant Owner in capability: it may maintain every Restaurant, claimed or
@@ -684,3 +684,4 @@ discovered in review.
 [#2214]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2214
 [#2216]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2216
 [#2141]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2141
+[#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328

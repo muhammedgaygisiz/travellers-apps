@@ -1,24 +1,26 @@
 import { Routes } from '@angular/router';
 import { withAuthRoutes } from 'auth';
-import { authGuard, startGuard } from 'ta-firestore';
+import { authGuard, roleGuard, startGuard } from 'ta-firestore';
 import { PATH } from 'utils';
 
 /**
  * The Bite Creator app: where a BiteTribe account makes its BiteTrails
  * (issue #2130).
  *
- * Every authenticated route carries `authGuard` and nothing else. Creating a
- * BiteTrail needs no role (`RD-UR-4`), and `firestore.rules` admits any
- * signed-in account that names itself as the trail's owner, so the app and the
- * rules admit the same accounts. A creator role is planned; when it lands it
- * is a `roleGuard` here and a `REQUIRED_ROLES` binding in the shell providers,
- * the way the business and admin apps gate theirs.
+ * Every authenticated route carries `authGuard` and `roleGuard('creator')`
+ * (issue #2328). Sign-in refuses an account without the role through the
+ * shell's `REQUIRED_ROLES`, the guard refuses a session whose role was revoked
+ * since, and `firestore.rules` refuses such an account a BiteTrail create, so
+ * the app and the rules admit the same accounts.
  *
  * `start` and the auth routes stay ungated: they are where a signed-out
  * visitor is sent. `start` carries `startGuard`, which sends a signed-in
- * account on to its BiteTrails. Registration stays, because a creator account
- * is self-served like a consumer one.
+ * account on to its BiteTrails. Registration stays, as in the business app:
+ * an Operator grants the role to an account that already exists.
  */
+/** Built once, so every route carries the same guard instance. */
+const CREATOR = roleGuard('creator');
+
 export const ROUTES: Routes = withAuthRoutes([
   {
     path: PATH.START,
@@ -33,7 +35,7 @@ export const ROUTES: Routes = withAuthRoutes([
       import('bite-tribe-creator/bite-trails').then(
         (m) => m.BiteTrailsContainer,
       ),
-    canActivate: [authGuard],
+    canActivate: [authGuard, CREATOR],
   },
   {
     path: 'create-bite-trail',
@@ -42,7 +44,7 @@ export const ROUTES: Routes = withAuthRoutes([
       import('bite-tribe-creator/create-bite-trail').then(
         (m) => m.CreateBiteTrailContainer,
       ),
-    canActivate: [authGuard],
+    canActivate: [authGuard, CREATOR],
   },
   {
     path: 'edit-bite-trail/:biteTrailId',
@@ -51,7 +53,7 @@ export const ROUTES: Routes = withAuthRoutes([
       import('bite-tribe-creator/create-bite-trail').then(
         (m) => m.EditBiteTrailContainer,
       ),
-    canActivate: [authGuard],
+    canActivate: [authGuard, CREATOR],
   },
   {
     path: '',

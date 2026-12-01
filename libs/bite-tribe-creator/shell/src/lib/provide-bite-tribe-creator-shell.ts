@@ -13,6 +13,7 @@ import {
   APP_TITLE,
   Environment,
   provideAppTitleStrategy,
+  REQUIRED_ROLES,
 } from 'utils';
 import { provideBiteTribeStore } from 'bite-tribe/store';
 import { EnvironmentProviders, Provider } from '@angular/core';
@@ -36,8 +37,10 @@ export const provideBiteTribeCreatorShell = (
   // Every route sets the tab title, so "Login" does not outlive sign-in
   // (issue #1977).
   provideAppTitleStrategy('BiteTribe Creator'),
-  // `REQUIRED_ROLES` is deliberately left unbound, as in the consumer app:
-  // any signed-in account may create a BiteTrail (issue #2130, `RD-UR-4`).
+  // Sign-in refuses an account without the creator role (issue #2328), the
+  // way the business and admin apps refuse theirs, and `firestore.rules`
+  // refuses the same account a BiteTrail create.
+  { provide: REQUIRED_ROLES, useValue: ['creator'] },
   { provide: AFTER_LOGOUT_PAGE, useValue: '/start' },
   { provide: AFTER_LOGIN_PAGE, useValue: '/bite-trails' },
   provideBiteTribeStore(environment),

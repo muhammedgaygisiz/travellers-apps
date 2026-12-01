@@ -17,7 +17,9 @@ export const TEST_USERS = {
   /**
    * Kept out of every other journey so a spec can rely on what this account does
    * *not* own. `default` is shared, and specs seed bucket lists onto it freely,
-   * so an empty-state precondition can only be stated here.
+   * so an empty-state precondition can only be stated here. It also holds the
+   * `creator` role, which the Bite Creator app's suite signs in with and the
+   * consumer app reads nowhere (issue #2328).
    */
   fresh: {
     uid: 'sKjq4POYpxuV27V3JIJfshUre4Cw',

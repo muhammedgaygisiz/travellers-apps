@@ -10,14 +10,10 @@ import { TEST_USERS } from '../support/test-users';
 /**
  * Creating a BiteTrail in the Bite Creator app (GitHub issue #2130).
  *
- * Signed in with an account holding no role, because creating a BiteTrail
- * needs none (`RD-UR-4`); and again with a `business` account, which keeps the
- * ability it had in the business app, through this surface.
+ * Signed in as a creator, the one role that may make a BiteTrail (issue
+ * #2328). `role-gate.spec.ts` covers the accounts that may not.
  */
-for (const [label, user] of [
-  ['an account holding no role', TEST_USERS.withoutRoles],
-  ['a business account', TEST_USERS.business],
-] as const) {
+for (const [label, user] of [['a creator', TEST_USERS.creator]] as const) {
   test.describe(`Create BiteTrail as ${label}`, () => {
     const stamp = `${Date.now()}-${user.uid.slice(0, 6)}`;
     const biteId = `e2e-creator-bite-${stamp}`;

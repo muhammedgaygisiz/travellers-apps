@@ -188,6 +188,17 @@ describe(UserManagementComponent.name, () => {
       ]);
     });
 
+    it('offers the creator role beside the business role (issue #2328)', () => {
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="role-creator"]'),
+      ).not.toBeNull();
+
+      component.toggleRole('creator', true);
+
+      expect(component.draftRoles().sort()).toEqual(['business', 'creator']);
+      expect(component.rolesConflict()).toBeFalsy();
+    });
+
     it('offers the staff role, because it renders from the role list', () => {
       expect(component.allRoles).toContain('staff');
       expect(

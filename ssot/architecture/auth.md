@@ -178,8 +178,8 @@ app and run the operational migrations in it.
   password was right, that the account exists, and which role guards the app. A
   generic failure tells them nothing.
 - `REQUIRED_ROLES` is an injection token bound per shell: `business` and `staff`
-  in the business app, `admin` in the admin app, **unbound in the consumer
-  app**. An unbound token, and a bound-but-empty list, both mean "no role
+  in the business app, `admin` in the admin app, `creator` in the Bite Creator
+  app (issue [#2328]), **unbound in the consumer app**. An unbound token, and a bound-but-empty list, both mean "no role
   required" rather than "no role granted", which is what keeps the consumer app
   ungated.
 - **The roles an app admits are alternatives, not a hierarchy.** The business
@@ -659,3 +659,4 @@ apps/bite-tribe-firebase/functions/src/functions/users/send-email-verification-r
 [#1714]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1714
 [#1489]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1489
 [#2253]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2253
+[#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328

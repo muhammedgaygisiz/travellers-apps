@@ -31,7 +31,7 @@ import { CallableRequest, HttpsError } from 'firebase-functions/https';
  * `startTableSession` writes the claim on the anonymous account it just
  * admitted, and nothing else ever writes it. `setUserRoles` refuses it
  * outright, which is why {@link GRANTABLE_ROLES} exists beside the list below:
- * an operator picking roles in the admin app is picking from the three that an
+ * an operator picking roles in the admin app is picking from the ones that an
  * operator can actually give.
  *
  * It grants nothing. Every gate in the product reads what a caller *is not*:
@@ -41,11 +41,22 @@ import { CallableRequest, HttpsError } from 'firebase-functions/https';
  * admin and business session views, in a token somebody is reading, and in the
  * use case's `Actors`, which admits roles and now has one to admit.
  */
+/**
+ * The role that may publish a BiteTrail (GitHub issue #2328).
+ *
+ * Granted and revoked by an Operator in the admin app, like `business`, and it
+ * combines with any other grantable role: a restaurant owner or an operator
+ * may also be a creator. It opens the Bite Creator app and, in
+ * `firestore.rules`, the creation of a `/biteTrails` document. It gates
+ * creation only - a trail its owner made before the role existed stays
+ * readable, listed, and the owner's to edit or delete.
+ */
 export const BITE_TRIBE_ROLES = [
   'admin',
   'business',
   'staff',
   'tableGuest',
+  'creator',
 ] as const;
 
 export type BiteTribeRole = (typeof BITE_TRIBE_ROLES)[number];

@@ -1,5 +1,15 @@
-import { Route } from '@angular/router';
-import { authGuard, startGuard } from 'ta-firestore';
+import { TestBed } from '@angular/core/testing';
+import {
+  ActivatedRouteSnapshot,
+  CanActivateFn,
+  Route,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+} from '@angular/router';
+import { Store } from '@ngrx/store';
+import { authGuard, AuthService, startGuard } from 'ta-firestore';
+import { BiteTribeRole } from 'utils';
 import { ROUTES } from '../routes';
 
 /**
@@ -10,17 +20,18 @@ import { ROUTES } from '../routes';
 const UNGATED_PATHS = ['login', 'registration', 'forgot-password', ''];
 
 describe('creator ROUTES', () => {
-  // Any signed-in account may create a BiteTrail (`RD-UR-4`), which is also
-  // what `firestore.rules` admits. A second guard on a route would be a role
-  // gate the rules do not have.
-  it('gates every authenticated route on sign-in alone', () => {
+  // Creating a BiteTrail takes the creator role (issue #2328), which is also
+  // what `firestore.rules` admits: every authenticated route carries the
+  // sign-in guard and then the role guard, and nothing else.
+  it('gates every authenticated route on sign-in and the creator role', () => {
     const authenticated = ROUTES.filter((route) => route.canActivate).filter(
       (route) => route.path !== 'start',
     );
 
     expect(authenticated.length).toBeGreaterThan(0);
     for (const route of authenticated) {
-      expect(route.canActivate).toEqual([authGuard]);
+      expect(route.canActivate).toHaveLength(2);
+      expect(route.canActivate?.[0]).toBe(authGuard);
     }
   });
 
@@ -85,5 +96,83 @@ describe('creator ROUTES', () => {
     ).map((route) => route.path);
 
     expect(untitled).toEqual([]);
+  });
+
+  /**
+   * The role guard is a closure, so the route table cannot say which role it
+   * admits. These run it, on every gated route (issue #2328).
+   */
+  describe('which roles the gate admits', () => {
+    let held: BiteTribeRole[];
+    let endRejectedSession: jest.Mock;
+
+    const gated = (): Route[] =>
+      ROUTES.filter((route) => route.canActivate?.[0] === authGuard);
+
+    const runAll = (): Promise<(boolean | UrlTree)[]> =>
+      Promise.all(
+        gated().map((route) =>
+          TestBed.runInInjectionContext(
+            () =>
+              (route.canActivate?.[1] as CanActivateFn)(
+                {} as ActivatedRouteSnapshot,
+                { url: `/${route.path}` } as RouterStateSnapshot,
+              ) as Promise<boolean | UrlTree>,
+          ),
+        ),
+      );
+
+    beforeEach(() => {
+      held = [];
+      endRejectedSession = jest.fn(async () => undefined);
+
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: AuthService,
+            useValue: {
+              getUser: (): { uid: string } => ({ uid: 'user-1' }),
+              whenAuthStateRestored: (): Promise<void> => Promise.resolve(),
+              hasAnyRole: async (
+                roles: readonly BiteTribeRole[],
+              ): Promise<boolean> => roles.some((role) => held.includes(role)),
+              endRejectedSession,
+            },
+          },
+          {
+            provide: Router,
+            useValue: {
+              parseUrl: (url: string): UrlTree =>
+                ({ url }) as unknown as UrlTree,
+            },
+          },
+          { provide: Store, useValue: { dispatch: jest.fn() } },
+        ],
+      });
+    });
+
+    it('admits a creator on every gated route', async () => {
+      held = ['creator'];
+
+      expect(gated().length).toBeGreaterThan(1);
+      expect(await runAll()).toEqual(gated().map(() => true));
+    });
+
+    it('admits a restaurant owner who is also a creator', async () => {
+      held = ['business', 'creator'];
+
+      expect(await runAll()).toEqual(gated().map(() => true));
+    });
+
+    // `business` used to be enough to make a BiteTrail, in the business app.
+    // It is not a creator grant.
+    for (const roles of [[], ['business'], ['admin'], ['staff']] as const) {
+      it(`refuses an account holding ${roles.join(' and ') || 'no role'}`, async () => {
+        held = [...roles];
+
+        expect(await runAll()).toEqual(gated().map(() => ({ url: '/login' })));
+        expect(endRejectedSession).toHaveBeenCalled();
+      });
+    }
   });
 });

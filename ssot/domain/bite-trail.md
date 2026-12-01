@@ -120,8 +120,9 @@ Current implementation notes:
   - Open BiteTrail detail and map.
   - Save BiteTrail as Bucket List.
   - Rate a BiteTrail once.
-  - Create a BiteTrail from its own Bites, in the Bite Creator app (`RD-UR-11`), and edit
-    or delete one it owns. No role is required for now; a creator role is issue [#2328].
+  - Edit or delete a BiteTrail it owns, in the Bite Creator app.
+- BiteTrail Creator (`creator`, `RD-UR-12`)
+  - Create a BiteTrail from its own Bites, in the Bite Creator app (issue [#2328]).
 - Admin
   - Delete any BiteTrail; the rules admit an Operator, and the same trigger cleans up after it.
   - Moderation and publishing control are otherwise future or operational capabilities, not clearly modeled today.

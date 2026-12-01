@@ -28,7 +28,8 @@ itself is [UC - Buy A Paid BiteTrail](uc-buy-a-paid-bitetrail.md); and the money
 
 ## Actors
 
-- **Bite Creator** - acts: puts a priced BiteTrail on sale. Provisional: whether a BiteTrail creator is a role of its own or a persona is not final under `RD-UR-4`; issue [#1615] settles it, and this line is rewritten from [User Roles](../product/user-roles.md) when it does.
+- **BiteTrail Creator** - acts: an account holding `creator` (`RD-UR-12`, issue [#2328]). It
+  puts a priced BiteTrail on sale.
 
 ## Flow
 
@@ -78,8 +79,8 @@ Status and Related GitHub Scope already name, not to this one:
   Status, which other pages now own
 - Epic [#1125] owns what makes a paid BiteTrail sellable, and is stage 3 of the monetization
   umbrella epic [#1121].
-- Issue [#1615] decides whether a BiteTrail curator is a role or a persona, which is this page's
-  actor.
+- Issue [#1615] asked whether a BiteTrail curator is a role or a persona; issue [#2328]
+  answered it with the `creator` role, this page's actor.
 - [issue-1371](../history/records/issue-1371.md) removed the `organisationId` field and the assigned-users flow this page used
   to describe
 
@@ -110,3 +111,4 @@ Status and Related GitHub Scope already name, not to this one:
 [#1121]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1121
 [#1125]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1125
 [#1615]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1615
+[#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328

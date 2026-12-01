@@ -26,8 +26,9 @@ but takes that quantity from here. Making the trail in the first place is
 
 ## Actors
 
-- **Bite Creator** - acts: completes payout onboarding, earns from each sale, and reads the
-  balances those sales produce. Provisional: whether a BiteTrail creator is a role of its own or a persona is not final under `RD-UR-4`; issue [#1615] settles it, and this line is rewritten from [User Roles](../product/user-roles.md) when it does.
+- **BiteTrail Creator** - acts: an account holding `creator` (`RD-UR-12`, issue [#2328]). It
+  completes payout onboarding, earns from each sale, and reads the balances those sales
+  produce.
 
 ## Flow
 
@@ -73,8 +74,8 @@ touch are:
 
 - Epic [#1125] is the epic, paid BiteTrails and creator revenue share, and stage 3 of the
   monetization umbrella epic [#1121].
-- Issue [#1615] decides whether a BiteTrail curator is a role or a persona, which is this page's
-  actor.
+- Issue [#1615] asked whether a BiteTrail curator is a role or a persona; issue [#2328]
+  answered it with the `creator` role, this page's actor.
 - Payout-side identity verification has no issue of its own; it sits inside [#1125]
 
 ## Related Domains
@@ -99,3 +100,4 @@ touch are:
 [#1121]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1121
 [#1125]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1125
 [#1615]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1615
+[#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328

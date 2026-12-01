@@ -5,11 +5,11 @@
 **Level:** L1
 
 Built in the Bite Creator app, `bite-tribe-creator`, a web-only app of its own (issue [#2130],
-`RD-UR-11`). Any signed-in BiteTribe account may sign in there and create a BiteTrail from its
-own Bites; no role is required. The business app no longer creates BiteTrails. A trail is
+`RD-UR-11`). An account holding the `creator` role may sign in there and create a BiteTrail
+from its own Bites (`RD-UR-12`, issue [#2328]); no other account may. The business app no longer creates BiteTrails. A trail is
 live from the moment it is created: there is no publish step, no draft and no published flag,
 and none is planned. The creator can edit every field of a trail it owns, its photo included,
-and the edit goes live as it is saved (issue [#2372]); it can delete one (issue [#2373]). A creator role that will gate the app is issue [#2328].
+and the edit goes live as it is saved (issue [#2372]); it can delete one (issue [#2373]).
 
 ## Goal
 
@@ -27,11 +27,12 @@ taking a free one as a Bucket List is
 
 ## Actors
 
-- **Bite Creator** - acts: signs in to the creator app, creates a BiteTrail from its own
-  Bites, and sets its price and currency. It carries no claim, and the app asks for none
-  (`RD-UR-4`, `RD-UR-11`).
-- **Restaurant Owner** - acts no differently: holding `business` changes nothing here, and it
-  creates through the same app as any other account.
+- **BiteTrail Creator** - acts: an account holding `creator` (`RD-UR-12`), granted by an
+  Operator. It signs in to the creator app, creates a BiteTrail from its own Bites, sets its
+  price and currency, and edits and deletes its own trails.
+- **Operator** - grants and revokes `creator` in the Admin App, and may delete any trail.
+- **Restaurant Owner** - acts only when it also holds `creator`: holding `business` grants
+  nothing here.
 
 ## Guarantees
 
@@ -82,17 +83,20 @@ Once a BiteTrail has been created:
 
 ## Authorization
 
-**Enforced.** Every route of the creator app but its start and auth pages carries
-`authGuard` alone, and the app binds no `REQUIRED_ROLES`, so sign-in refuses nobody for a
-missing role. `firestore.rules` gates `/biteTrails/{biteTrailId}` create on
-`owns(request.resource.data, 'ownerId')`, which admits any signed-in account naming itself as
-the owner. The app and the rules therefore admit the same accounts. Update is gated on
+**Enforced.** The creator app binds `REQUIRED_ROLES` to `creator`, so sign-in refuses an
+account without it with the generic sign-in failure, and leaves no session. Every route but
+its start and auth pages carries `authGuard` and `roleGuard('creator')`, which also refuses a
+session whose role was revoked since. `firestore.rules` gates `/biteTrails/{biteTrailId}`
+create on `isCreator()` and `owns(request.resource.data, 'ownerId')`. The app and the rules
+therefore admit the same accounts (issue [#2328]). Update is gated on
 the same ownership plus `keepsPublishedFolderPhoto()`, so an edit may mark the photo `pending`
 but never write `imagePath`. Delete is gated on
 `isOperator() || owns(resource.data, 'ownerId')`: the owner and an Operator, nobody else.
 
-**Not enforced.** No role narrows who may publish into the Market Place. That is deliberate
-and interim; issue [#2328] adds the creator role, in the app and in the rules together.
+**Deliberately not gated.** Edit and delete stay with the owner whatever it holds: an
+account whose `creator` was revoked keeps its trails, cannot reach them in the creator app, and
+could still change them through the API. Self-registration stays open, as in the business
+app: an Operator grants the role to an account that already exists.
 
 ## MVP Classification
 
@@ -127,9 +131,15 @@ it displays.
   only then uploads a replacement photo
 - `apps/bite-tribe-creator-e2e`, `edit-bite-trail.spec.ts` - a rename, a dropped Bite and a
   new price reach the stored trail, and another account's trail opens no form
-- `apps/bite-tribe-creator-e2e`, `create-bite-trail.spec.ts` - an account holding no role and
-  a `business` account each create a trail from their own Bite, and the stored document is
-  owned by that account
+- `libs/bite-tribe-creator/shell`, `routes.spec.ts` - every gated route admits `creator` and
+  refuses an account holding none, `business`, `admin` or `staff`
+- `firestore-rules.emulator-spec.ts`, `the creator role (issue #2328)` - a create is refused to
+  an account without `creator`, to an owner and to an operator, and to a creator naming
+  another owner; an older trail stays its owner's
+- `apps/bite-tribe-creator-e2e`, `role-gate.spec.ts` - an account holding no role and a
+  `business` account are refused at sign-in and left no session
+- `apps/bite-tribe-creator-e2e`, `create-bite-trail.spec.ts` - a `creator` account creates a
+  trail from its own Bite, and the stored document is owned by that account
 - `libs/bite-tribe-business/shell`, `routes.spec.ts` - the business app routes neither
   `bite-trails` nor `create-bite-trail`
 
@@ -137,7 +147,8 @@ it displays.
 
 - Issue [#2130] builds the creator app, moves creation into it and removes it from the
   business app. Part of epic [#2123].
-- Issue [#2328] gates the creator app on a creator role.
+- Issue [#2328] gates the creator app and BiteTrail creation on the `creator` role. Part of
+  epic [#2331].
 - Issue [#2372] lets the creator edit a published trail. Part of epic [#2331].
 - Issue [#2373] lets the creator delete a trail, with everything that hangs off it. Part of
   epic [#2331].

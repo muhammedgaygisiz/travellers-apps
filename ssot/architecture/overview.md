@@ -17,20 +17,20 @@ library.
 
 ### Apps
 
-| Path                           | Role                                                                                                             | Scope                                                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `apps/bite-tribe`              | The consumer app: the web app, and the bundle the native wrappers ship                                           | `scope:bite-tribe`                                   |
-| `apps/bite-tribe-business`     | The business app, where restaurant owners and staff maintain their restaurants and run the service floor         | `scope:bite-tribe-business`                          |
-| `apps/bite-tribe-admin`        | The admin app, the internal operations tool of the BiteTribe Operator                                            | `scope:bite-tribe-admin`                             |
-| `apps/bite-tribe-creator`      | The Bite Creator app, the web-only app where any signed-in account makes BiteTrails (issue [#2130])              | `scope:bite-tribe-creator`                           |
-| `apps/bite-tribe-firebase`     | The backend: Firestore and Storage rules, indexes and emulator setup, and the Cloud Functions under `functions/` | none on the project; `scope:firebase` on `functions` |
-| `apps/bite-tribe-ios`          | The Capacitor iOS wrapper of the consumer app                                                                    | `scope:bite-tribe`                                   |
-| `apps/bite-tribe-android`      | The Capacitor Android wrapper of the consumer app                                                                | `scope:bite-tribe`                                   |
-| `apps/bite-tribe-e2e`          | Playwright end-to-end tests of the consumer app                                                                  | `scope:bite-tribe`                                   |
-| `apps/bite-tribe-business-e2e` | Playwright end-to-end tests of the business app                                                                  | `scope:bite-tribe-business`                          |
-| `apps/bite-tribe-admin-e2e`    | Playwright end-to-end tests of the admin app (issue [#1952])                                                     | `scope:bite-tribe-admin`                             |
-| `apps/bite-tribe-creator-e2e`  | Playwright end-to-end tests of the Bite Creator app (issue [#2130])                                              | `scope:bite-tribe-creator`                           |
-| `apps/storybook-host`          | Storybook for the shared and feature UI states, and the visual regression baseline                               | `scope:bite-tribe`                                   |
+| Path                           | Role                                                                                                                 | Scope                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `apps/bite-tribe`              | The consumer app: the web app, and the bundle the native wrappers ship                                               | `scope:bite-tribe`                                   |
+| `apps/bite-tribe-business`     | The business app, where restaurant owners and staff maintain their restaurants and run the service floor             | `scope:bite-tribe-business`                          |
+| `apps/bite-tribe-admin`        | The admin app, the internal operations tool of the BiteTribe Operator                                                | `scope:bite-tribe-admin`                             |
+| `apps/bite-tribe-creator`      | The Bite Creator app, the web-only app where an account holding `creator` makes BiteTrails (issues [#2130], [#2328]) | `scope:bite-tribe-creator`                           |
+| `apps/bite-tribe-firebase`     | The backend: Firestore and Storage rules, indexes and emulator setup, and the Cloud Functions under `functions/`     | none on the project; `scope:firebase` on `functions` |
+| `apps/bite-tribe-ios`          | The Capacitor iOS wrapper of the consumer app                                                                        | `scope:bite-tribe`                                   |
+| `apps/bite-tribe-android`      | The Capacitor Android wrapper of the consumer app                                                                    | `scope:bite-tribe`                                   |
+| `apps/bite-tribe-e2e`          | Playwright end-to-end tests of the consumer app                                                                      | `scope:bite-tribe`                                   |
+| `apps/bite-tribe-business-e2e` | Playwright end-to-end tests of the business app                                                                      | `scope:bite-tribe-business`                          |
+| `apps/bite-tribe-admin-e2e`    | Playwright end-to-end tests of the admin app (issue [#1952])                                                         | `scope:bite-tribe-admin`                             |
+| `apps/bite-tribe-creator-e2e`  | Playwright end-to-end tests of the Bite Creator app (issue [#2130])                                                  | `scope:bite-tribe-creator`                           |
+| `apps/storybook-host`          | Storybook for the shared and feature UI states, and the visual regression baseline                                   | `scope:bite-tribe`                                   |
 
 ### Library Families
 
@@ -195,3 +195,4 @@ tools/check-ssot.mjs
 [#1567]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1567
 [#1952]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1952
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
+[#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328

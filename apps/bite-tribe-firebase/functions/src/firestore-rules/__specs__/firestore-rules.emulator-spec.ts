@@ -212,6 +212,10 @@ const asConsumer = (): Firestore =>
 const asStranger = (): Firestore =>
   testEnv.authenticatedContext(STRANGER).firestore();
 
+/** The consumer account, made a creator (GitHub issue #2328). */
+const asCreator = (): Firestore =>
+  testEnv.authenticatedContext(CONSUMER, { roles: ['creator'] }).firestore();
+
 const CO_OWNER = 'co-owner-uid';
 
 const asCoOwner = (): Firestore =>
@@ -3835,9 +3839,9 @@ describe('trips (issue #2352)', () => {
 });
 
 describe('bite trails', () => {
-  it('lets an account create and edit its own trail', async () => {
+  it('lets a creator create its own trail, and edit it', async () => {
     await assertSucceeds(
-      addDoc(collection(asConsumer(), 'biteTrails'), {
+      addDoc(collection(asCreator(), 'biteTrails'), {
         ownerId: CONSUMER,
         name: 'New Trail',
         biteIds: [],
@@ -3850,10 +3854,52 @@ describe('bite trails', () => {
     );
   });
 
+  describe('the creator role (issue #2328)', () => {
+    const newTrail = (ownerId = CONSUMER): Record<string, unknown> => ({
+      ownerId,
+      name: 'New Trail',
+      biteIds: [],
+    });
+
+    it('refuses a trail to an account that is not a creator', async () => {
+      await assertFails(
+        addDoc(collection(asConsumer(), 'biteTrails'), newTrail()),
+      );
+    });
+
+    it('refuses a trail to a restaurant owner and to an operator', async () => {
+      await assertFails(
+        addDoc(collection(asOwner(), 'biteTrails'), newTrail(OWNER)),
+      );
+      await assertFails(
+        addDoc(collection(asOperator(), 'biteTrails'), newTrail(OPERATOR)),
+      );
+    });
+
+    it('refuses a creator a trail owned by someone else', async () => {
+      await assertFails(
+        addDoc(collection(asCreator(), 'biteTrails'), newTrail(STRANGER)),
+      );
+    });
+
+    // Creation is all the role gates: a trail made before the role existed
+    // stays its owner's to read, edit and delete.
+    it('leaves a trail its owner made before the role to its owner', async () => {
+      await assertSucceeds(
+        getDoc(doc(asStranger(), 'biteTrails', 'consumer-trail')),
+      );
+      await assertSucceeds(
+        updateDoc(doc(asConsumer(), 'biteTrails', 'consumer-trail'), {
+          name: 'Still mine',
+        }),
+      );
+    });
+  });
+
   describe('the published photo (issue #2141)', () => {
     it('lets the owner start a trail whose photo is on its way', async () => {
       await assertSucceeds(
-        setDoc(doc(asConsumer(), 'biteTrails', 'pending-trail'), {
+        setDoc(doc(asCreator(), 'biteTrails', 'pending-trail'), {
           ownerId: CONSUMER,
           name: 'Pending Trail',
           biteIds: [],
@@ -3873,7 +3919,7 @@ describe('bite trails', () => {
         ['check-trail', { imageCheckPath: 'images/biteTrails/x/photo.jpg' }],
       ] as const) {
         await assertFails(
-          setDoc(doc(asConsumer(), 'biteTrails', id), {
+          setDoc(doc(asCreator(), 'biteTrails', id), {
             ownerId: CONSUMER,
             name: 'Trail',
             biteIds: [],

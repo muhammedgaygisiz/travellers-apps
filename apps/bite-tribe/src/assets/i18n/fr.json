@@ -1137,5 +1137,7 @@
   "trip-save-failed": "Impossible d'enregistrer votre voyage. Réessayez.",
   "trip-delete-failed": "Impossible de supprimer votre voyage. Réessayez.",
   "no-bites-in-this-trip": "Pas encore de Bites dans ce voyage. Les Bites que vous publiez entre ses dates apparaissent ici.",
-  "trip-not-found": "Ce voyage n'existe pas, ou il ne vous appartient pas."
+  "trip-not-found": "Ce voyage n'existe pas, ou il ne vous appartient pas.",
+  "your-tribe": "Votre tribu",
+  "your-tribe-empty": "Pas encore de Bites de votre tribu. Suivez des personnes pour voir ici ce qu'elles mangent."
 }

@@ -17,4 +17,5 @@ export interface FollowSuggestion {
 }
 
 /** Where suggestions are shown, which is also the analytics `surface`. */
-export type FollowSuggestionSurface = 'onboarding' | 'following' | 'home';
+export type FollowSuggestionSurface =
+  'onboarding' | 'following' | 'home' | 'your-tribe';

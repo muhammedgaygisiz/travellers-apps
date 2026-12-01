@@ -6,6 +6,7 @@ export type PageMenuTarget =
   | 'my-bites'
   | 'my-bucketlists'
   | 'my-trips'
+  | 'your-tribe'
   | 'market-place'
   | 'gallery'
   | 'leaderboard';
@@ -20,6 +21,8 @@ export interface PageMenuConfig {
   myBites?: boolean;
   myBucketlists?: boolean;
   myTrips?: boolean;
+  /** The Bites of the people the member follows (GitHub issue #2387). */
+  yourTribe?: boolean;
   myProfile?: boolean;
   marketPlace?: boolean;
   gallery?: boolean;
@@ -53,6 +56,7 @@ export const DEFAULT_PAGE_MENU_CONFIG: Required<PageMenuConfig> = {
   myBites: false,
   myBucketlists: false,
   myTrips: false,
+  yourTribe: false,
   myProfile: false,
   marketPlace: false,
   gallery: false,

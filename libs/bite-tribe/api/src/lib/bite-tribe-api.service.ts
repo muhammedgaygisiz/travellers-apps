@@ -755,6 +755,11 @@ export class BiteTribeApiService {
     return this.biteApiService.loadBitesByBucketlist(bucketlist);
   }
 
+  /** The Bites of the people the member follows (GitHub issue #2387). */
+  async timelineBites(): Promise<Bite[]> {
+    return this.biteApiService.loadTimelineBites();
+  }
+
   async deleteBite(bite: Bite): Promise<Bite> {
     return this.biteApiService.deleteBite(bite);
   }

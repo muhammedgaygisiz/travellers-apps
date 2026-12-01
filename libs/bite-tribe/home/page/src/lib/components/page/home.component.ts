@@ -123,6 +123,8 @@ export class BiteTribeHomeComponent {
   followSuggestions = input<FollowSuggestion[]>([]);
   followSuggestionsPending = input<ReadonlySet<string>>(new Set());
   followSuggestionsLoading = input(false);
+  /** Off where the suggestions are the page's empty state (issue #2387). */
+  followSuggestionsDismissible = input(true);
   emailVerificationResendRunning = input(false, {
     transform: booleanAttribute,
   });

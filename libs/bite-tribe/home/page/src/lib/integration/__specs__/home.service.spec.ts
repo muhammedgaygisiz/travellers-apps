@@ -448,6 +448,7 @@ describe('HomeService', () => {
       ['my-bites', ['my-bites']],
       ['my-bucketlists', ['my-bucketlists']],
       ['my-trips', ['my-trips']],
+      ['your-tribe', ['your-tribe']],
       ['about', ['about']],
       ['market-place', ['market-place']],
       ['gallery', ['gallery']],
@@ -917,6 +918,26 @@ describe('HomeService', () => {
       expect(followSuggestionsMock.follow).toHaveBeenCalledWith(ana, 'home');
       expect(followSuggestionsMock.trackShown).toHaveBeenCalledWith('home', 4);
       expect(followSuggestionsMock.dismissHomeCard).toHaveBeenCalled();
+    });
+
+    it('follows and counts as the surface that shows them', async () => {
+      await service.followSuggestion(ana, 'your-tribe');
+      service.trackFollowSuggestionsShown(2, 'your-tribe');
+
+      expect(followSuggestionsMock.follow).toHaveBeenCalledWith(
+        ana,
+        'your-tribe',
+      );
+      expect(followSuggestionsMock.trackShown).toHaveBeenCalledWith(
+        'your-tribe',
+        2,
+      );
+    });
+
+    it('asks for the suggestions whenever a surface needs them', () => {
+      service.requestFollowSuggestions();
+
+      expect(followSuggestionsMock.request).toHaveBeenCalled();
     });
   });
 });

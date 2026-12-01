@@ -268,11 +268,11 @@ export interface AnalyticsEventParamMap {
    * the ranking needs, and a uid would be personal data in a product event.
    */
   [AnalyticsEvent.FollowSuggestionsShown]: {
-    surface: 'onboarding' | 'following' | 'home';
+    surface: 'onboarding' | 'following' | 'home' | 'your-tribe';
     count: number;
   };
   [AnalyticsEvent.FollowSuggestionFollowed]: {
-    surface: 'onboarding' | 'following' | 'home';
+    surface: 'onboarding' | 'following' | 'home' | 'your-tribe';
     /** One-based place in the list at the moment it was tapped. */
     position: number;
     reason: 'nearby' | 'curated' | 'active';

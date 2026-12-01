@@ -6,6 +6,7 @@ import type {
   Bite,
   DietaryFilterSource,
   FollowSuggestion,
+  FollowSuggestionSurface,
   LikeClick,
 } from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
@@ -133,6 +134,10 @@ export class HomeService {
     void this.navController.navigateForward(['my-bucketlists']);
   }
 
+  onGotoYourTribe(): void {
+    void this.navController.navigateForward([PATH.YOUR_TRIBE]);
+  }
+
   onGotoMyTrips(): void {
     void this.navController.navigateForward([PATH.MY_TRIPS]);
   }
@@ -177,6 +182,9 @@ export class HomeService {
         break;
       case 'my-trips':
         this.onGotoMyTrips();
+        break;
+      case 'your-tribe':
+        this.onGotoYourTribe();
         break;
       case 'about':
         this.onGotoAboutClick();
@@ -353,6 +361,17 @@ export class HomeService {
 
   readonly followSuggestionsPending = this.followSuggestions.pendingIds;
 
+  /**
+   * The suggestions themselves, for a surface that decides on its own when to
+   * show them: the empty Your tribe page (issue #2387).
+   */
+  readonly followSuggestionsList = this.followSuggestions.suggestions;
+  readonly followSuggestionsLoading = this.followSuggestions.isLoading;
+
+  requestFollowSuggestions(): void {
+    this.followSuggestions.request();
+  }
+
   /** Asks for the card's people when, and only when, the card is wanted. */
   requestFollowSuggestionsIfWanted(): void {
     if (this.followSuggestions.homeCardWanted()) {
@@ -360,12 +379,18 @@ export class HomeService {
     }
   }
 
-  followSuggestion(suggestion: FollowSuggestion): Promise<boolean> {
-    return this.followSuggestions.follow(suggestion, 'home');
+  followSuggestion(
+    suggestion: FollowSuggestion,
+    surface: FollowSuggestionSurface = 'home',
+  ): Promise<boolean> {
+    return this.followSuggestions.follow(suggestion, surface);
   }
 
-  trackFollowSuggestionsShown(count: number): void {
-    this.followSuggestions.trackShown('home', count);
+  trackFollowSuggestionsShown(
+    count: number,
+    surface: FollowSuggestionSurface = 'home',
+  ): void {
+    this.followSuggestions.trackShown(surface, count);
   }
 
   dismissFollowSuggestions(): Promise<void> {

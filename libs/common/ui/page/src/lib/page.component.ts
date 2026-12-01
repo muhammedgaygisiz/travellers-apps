@@ -148,6 +148,7 @@ export class PageComponent {
     () => this.menu().myBucketlists,
   );
   private readonly showMyTrips = computed(() => this.menu().myTrips);
+  private readonly showYourTribe = computed(() => this.menu().yourTribe);
   private readonly showMyProfile = computed(() => this.menu().myProfile);
   private readonly showMarketPlaceButton = computed(
     () => this.menu().marketPlace,
@@ -243,6 +244,7 @@ export class PageComponent {
         showMyBites: this.showMyBites,
         showMyBucketlists: this.showMyBucketlists,
         showMyTrips: this.showMyTrips,
+        showYourTribe: this.showYourTribe,
         showMyProfile: this.showMyProfile,
         showMarketPlaceButton: this.showMarketPlaceButton,
         showGalleryButton: this.showGalleryButton,

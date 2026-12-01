@@ -34,6 +34,7 @@ import {
 } from './utils/bite-photo-position';
 import { loadBiteById } from './utils/load-bite-by-id';
 import { loadBitesByBucketlist } from './utils/load-bites-by-bucketlist';
+import { loadTimelineBites } from './utils/load-timeline-bites';
 import { deleteFileInFirebaseStorage } from './utils/delete-file-in-firebasestorage';
 import { BehaviorSubject } from 'rxjs';
 import { toBite } from '../utils/to-bite';
@@ -312,6 +313,21 @@ export class BiteApiService {
       this.errorHandler.handleError(e);
       return [];
     }
+  }
+
+  /**
+   * The signed-in member's timeline Bites (GitHub issue #2387). Unlike the
+   * bucket list read, a failure is thrown: an empty answer would tell the
+   * member they follow nobody.
+   */
+  async loadTimelineBites(): Promise<Bite[]> {
+    const uid = this.authService.getUser()?.uid;
+
+    if (!uid) {
+      return [];
+    }
+
+    return loadTimelineBites(uid);
   }
 
   async startlatestBitesListener(number: number): Promise<void> {

@@ -57,7 +57,9 @@ Once a BiteTrail has been created:
   chosen the way a city landing page's are in the admin app, through the shared `bite-sequence`
   list (issue [#2330]): the chosen Bites in order, numbered, each moved with up and down and
   removed on its row, and below them the account's own Bites, searched by name or place as it is
-  typed and added one at a time. Each Bite shows its photo and its place, so two Bites of one
+  typed and added one at a time. None is listed before a term is typed, and at most the first 20
+  matches are, with a note asking for a narrower term when more match, so an account with
+  hundreds of Bites does not open the form on a list hundreds of rows long. Each Bite shows its photo and its place, so two Bites of one
   dish can be told apart. An account with no Bites is told that a BiteTrail is made of its own Bites, and
   offered a link to the BiteTribe app to post some.
 - The trail is owned by the signed-in account. The card's name and photo come from the

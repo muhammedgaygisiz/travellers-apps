@@ -42,6 +42,9 @@ export interface BiteTrailEditSubmission {
   image?: string;
 }
 
+/** The most matching Bites the form lists at once (issue #2330). */
+export const MAX_SHOWN_RESULTS = 20;
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'create-bite-trail-page',
@@ -194,8 +197,14 @@ export class CreateBiteTrailComponent {
   /**
    * The account's own Bites matching the search by name or place. A chosen
    * one stays listed, its Add disabled, as on a landing page (issue #2330).
+   *
+   * Nothing is listed before a term is typed: an account with hundreds of
+   * Bites otherwise opens the form on a list hundreds of rows long (issue
+   * #2330). All of them are loaded already, so the match stays local and
+   * instant; a server search could not read fewer, as Firestore cannot match
+   * part of a word.
    */
-  readonly searchResults = computed((): Bite[] => {
+  private readonly matchingBites = computed((): Bite[] => {
     const term = this.searchTerm().trim().toLowerCase();
 
     return term
@@ -204,8 +213,20 @@ export class CreateBiteTrailComponent {
             text?.toLowerCase().includes(term),
           ),
         )
-      : this.bites();
+      : [];
   });
+
+  /** The first {@link MAX_SHOWN_RESULTS} matches, the ones listed. */
+  readonly searchResults = computed((): Bite[] =>
+    this.matchingBites().slice(0, MAX_SHOWN_RESULTS),
+  );
+
+  /** More Bites match than are listed: the form asks for a narrower term. */
+  readonly moreResults = computed(
+    () => this.matchingBites().length > MAX_SHOWN_RESULTS,
+  );
+
+  readonly maxShownResults = MAX_SHOWN_RESULTS;
 
   constructor() {
     // Prefills once per trail. A later read of the same trail must not undo

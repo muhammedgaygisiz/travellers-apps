@@ -193,6 +193,57 @@ describe('enrich bite address helpers', () => {
     });
   });
 
+  it('takes a Turkish city from the province, not the district', () => {
+    expect(
+      extractBiteAddress({
+        formatted_address: 'Eminönü No:12, 34116 Fatih/İstanbul, Türkiye',
+        address_components: [
+          {
+            long_name: 'Fatih',
+            short_name: 'Fatih',
+            types: ['administrative_area_level_2', 'political'],
+          },
+          {
+            long_name: 'İstanbul',
+            short_name: 'İstanbul',
+            types: ['administrative_area_level_1', 'political'],
+          },
+          {
+            long_name: 'Türkiye',
+            short_name: 'TR',
+            types: ['country', 'political'],
+          },
+        ],
+      }),
+    ).toEqual({
+      city: 'İstanbul',
+      region: 'İstanbul',
+      country: 'Türkiye',
+      countryCode: 'TR',
+      formatted: 'Eminönü No:12, 34116 Fatih/İstanbul, Türkiye',
+    });
+  });
+
+  it('keeps the district as the city elsewhere when there is no locality', () => {
+    expect(
+      extractBiteAddress({
+        address_components: [
+          {
+            long_name: 'District',
+            short_name: 'District',
+            types: ['administrative_area_level_2', 'political'],
+          },
+          {
+            long_name: 'Province',
+            short_name: 'Province',
+            types: ['administrative_area_level_1', 'political'],
+          },
+          { long_name: 'Italy', short_name: 'IT', types: ['country'] },
+        ],
+      }).city,
+    ).toBe('District');
+  });
+
   it('builds status updates that delete the address fields a result lacks', () => {
     expect(
       buildBiteAddressUpdate('resolved', {

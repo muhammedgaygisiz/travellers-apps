@@ -1,3 +1,4 @@
+import { BiteActions } from '../bites/actions';
 import { inject, TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BiteTribeStoreService } from '../bite-tribe-store.service';
@@ -417,6 +418,19 @@ describe(BiteTribeStoreService.name, () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch');
         service.clearHomeFilters();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      },
+    ));
+  });
+
+  describe('restartLatestBitesListener', () => {
+    it('should dispatch restartLatestListener', inject(
+      [BiteTribeStoreService],
+      (service: BiteTribeStoreService) => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        service.restartLatestBitesListener();
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          BiteActions.restartLatestListener(),
+        );
       },
     ));
   });

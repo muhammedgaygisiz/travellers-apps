@@ -35,5 +35,8 @@ export const BiteActions = createActionGroup({
     'No public creator for bite': emptyProps(),
     'No bites for bite creator profile': emptyProps(),
     'Loaded Latest from API': props<{ bites: Bite[] }>(),
+    // Registers the latest-Bites listener again, for a listener that may have
+    // gone quiet while the app was in the background (issue #2076).
+    'Restart latest listener': emptyProps(),
   },
 });

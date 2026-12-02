@@ -36,7 +36,7 @@ import { loadBiteById } from './utils/load-bite-by-id';
 import { loadBitesByBucketlist } from './utils/load-bites-by-bucketlist';
 import { loadTimelineBites } from './utils/load-timeline-bites';
 import { deleteFileInFirebaseStorage } from './utils/delete-file-in-firebasestorage';
-import { BehaviorSubject } from 'rxjs';
+import { Observable, retry, timer } from 'rxjs';
 import { toBite } from '../utils/to-bite';
 import { AddCollectionSnapshotListenerCallbackEvent } from '@capacitor-firebase/firestore/dist/esm/definitions';
 import { uploadBase64ToFirebaseStorage } from '../utils/upload-base64-to-firebase-storage';
@@ -46,14 +46,29 @@ import {
 } from '../utils/local-image-file';
 import { readLocalImageAsDataUrl } from '../utils/read-local-image-as-data-url';
 
+const LATEST_BITES_RETRY_DELAYS_MS = [1_000, 5_000, 30_000, 60_000];
+
+/**
+ * How long a latest-Bites listener has to stay up before its next error counts
+ * as the first in a row again. As long as the longest retry delay, so a
+ * listener refused on every attempt never earns a reset.
+ */
+export const LATEST_BITES_HEALTHY_MS = 60_000;
+
+/**
+ * How long the latest-Bites listener waits before it is registered again after
+ * its `retryCount`-th error in a row: 1 s, 5 s, 30 s, then every minute.
+ */
+export const latestBitesRetryDelayMs = (retryCount: number): number =>
+  LATEST_BITES_RETRY_DELAYS_MS[
+    Math.min(retryCount, LATEST_BITES_RETRY_DELAYS_MS.length) - 1
+  ];
+
 @Injectable({ providedIn: 'root' })
 export class BiteApiService {
   private readonly authService = inject(AuthService);
   private readonly errorHandler = inject(ErrorHandler);
   private readonly platform = inject(Platform);
-
-  private readonly _latestBitesChannel$ = new BehaviorSubject<Bite[]>([]);
-  latestBites$ = this._latestBitesChannel$.asObservable();
 
   isWeb = signal(!this.platform.is('hybrid'));
 
@@ -330,27 +345,25 @@ export class BiteApiService {
     return loadTimelineBites(uid);
   }
 
-  async startlatestBitesListener(number: number): Promise<void> {
-    await FirebaseFirestore.addCollectionSnapshotListener(
-      {
-        reference: BITE_COLLECTION,
-        queryConstraints: [
-          {
-            type: 'orderBy',
-            fieldPath: 'createdAtTimestamp',
-            directionStr: 'desc',
-          },
-          { type: 'limit', limit: number },
-        ],
-      },
-      (biteDocs) => {
-        this.handleLatestBites(biteDocs);
-      },
-    );
-  }
-
   /**
-   * The newest Bites the signed-in user may see.
+   * The newest Bites the signed-in user may see, again on every change, for as
+   * long as it is subscribed.
+   *
+   * Whoever subscribes owns the native listener: the subscription ending removes
+   * it, as `TableAssistanceQueueService.requests$` does.
+   *
+   * The Firestore SDK ends a snapshot listener for good once it delivers an
+   * error. A network loss is not one (the SDK reconnects by itself), but a
+   * refused read or an expired session is. That error used to be dropped, so
+   * the feed stopped receiving new Bites until the app was killed (issue
+   * #2076). It is now reported, and the listener is registered again after
+   * {@link latestBitesRetryDelayMs}.
+   *
+   * The delay starts over only once a listener has stayed up for
+   * {@link LATEST_BITES_HEALTHY_MS}, not on its first snapshot: a new listener
+   * answers from the local cache before the server refuses it, so a reset on
+   * that snapshot kept a refused listener retrying, and reporting, every
+   * second.
    *
    * This listener reads Firestore directly and the home feed merges it with
    * `loadBitesByLocation`, so it needs the same rule the callable applies: a
@@ -363,14 +376,93 @@ export class BiteApiService {
    * admit the viewer's own hidden Bites, and this list only tops up a feed the
    * callable already fills.
    */
-  handleLatestBites(
-    biteDocs: AddCollectionSnapshotListenerCallbackEvent<DocumentData> | null,
-  ): void {
-    const viewerUid = this.authService.getUser()?.uid;
-    const bites = biteDocs?.snapshots
-      ?.map((snapshot) => toBite(snapshot))
-      .filter((bite) => isBiteVisibleTo(bite, viewerUid));
+  latestBites$(number: number): Observable<Bite[]> {
+    let failuresInARow = 0;
+    let registeredAt = 0;
 
-    this._latestBitesChannel$.next(bites || []);
+    const listener$ = new Observable<Bite[]>((subscriber) => {
+      registeredAt = Date.now();
+      let callbackId: string | undefined;
+      let unsubscribed = false;
+
+      FirebaseFirestore.addCollectionSnapshotListener(
+        {
+          reference: BITE_COLLECTION,
+          queryConstraints: [
+            {
+              type: 'orderBy',
+              fieldPath: 'createdAtTimestamp',
+              directionStr: 'desc',
+            },
+            { type: 'limit', limit: number },
+          ],
+        },
+        (biteDocs, error) => {
+          if (error) {
+            subscriber.error(error);
+
+            return;
+          }
+
+          subscriber.next(this.toLatestBites(biteDocs));
+        },
+      ).then(
+        (id) => {
+          callbackId = id;
+
+          // The subscription can end before the registration resolves, so the
+          // teardown below may already have run with no id to act on.
+          if (unsubscribed) {
+            void this.removeSnapshotListener(id);
+          }
+        },
+        (error: unknown) => subscriber.error(error),
+      );
+
+      return (): void => {
+        unsubscribed = true;
+
+        if (callbackId) {
+          void this.removeSnapshotListener(callbackId);
+        }
+      };
+    });
+
+    return listener$.pipe(
+      retry({
+        delay: (error: unknown) => {
+          this.errorHandler.handleError(error);
+
+          failuresInARow =
+            Date.now() - registeredAt >= LATEST_BITES_HEALTHY_MS
+              ? 1
+              : failuresInARow + 1;
+
+          return timer(latestBitesRetryDelayMs(failuresInARow));
+        },
+      }),
+    );
+  }
+
+  toLatestBites(
+    biteDocs: AddCollectionSnapshotListenerCallbackEvent<DocumentData> | null,
+  ): Bite[] {
+    const viewerUid = this.authService.getUser()?.uid;
+
+    return (
+      biteDocs?.snapshots
+        ?.map((snapshot) => toBite(snapshot))
+        .filter((bite) => isBiteVisibleTo(bite, viewerUid)) ?? []
+    );
+  }
+
+  private async removeSnapshotListener(callbackId: string): Promise<void> {
+    try {
+      await FirebaseFirestore.removeSnapshotListener({ callbackId });
+    } catch (error) {
+      // A listener that cannot be removed is a leak worth reporting, and must
+      // not take down the flow that was merely finished with it.
+      this.errorHandler.handleError(error);
+    }
   }
 }

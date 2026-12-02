@@ -76,9 +76,10 @@ export class TribeSlotService {
         : undefined;
     },
     loader: async (): Promise<TribeSlotLoad> => {
-      const profile = untracked(this.profile);
-      const seenAt = profile?.tribeSeenAt;
-      const followingCount = profile?.followingCount;
+      // `params` waits for the profile, so it is always there by now.
+      const { tribeSeenAt: seenAt, followingCount } = {
+        ...untracked(this.profile),
+      };
       const readAt = new Date().toISOString();
       const bites = await this.api.timelineBites();
 

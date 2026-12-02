@@ -741,15 +741,18 @@ describe(RestaurantApiService.name, () => {
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
-      await service.saveCategoriesForRestaurant('resto-123', [
-        'cafe',
-        'bakery',
-      ]);
+      await service.saveCategoriesForRestaurant(
+        'resto-123',
+        ['cafe', 'bakery'],
+        false,
+      );
 
       expect(updateDocumentSpy).toHaveBeenCalledWith({
         reference: 'restaurants/resto-123',
         data: {
           categories: ['cafe', 'bakery'],
+          mobile: { __type__: 'delete' },
+          currentPosition: { __type__: 'delete' },
           updatedAt: '2024-03-15T12:00:00.000Z',
           updatedAtTimestamp: 1710504000000,
         },
@@ -761,12 +764,37 @@ describe(RestaurantApiService.name, () => {
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
-      await service.saveCategoriesForRestaurant('resto-123', []);
+      await service.saveCategoriesForRestaurant('resto-123', [], false);
 
       expect(updateDocumentSpy).toHaveBeenCalledWith({
         reference: 'restaurants/resto-123',
         data: {
           categories: { __type__: 'delete' },
+          mobile: { __type__: 'delete' },
+          currentPosition: { __type__: 'delete' },
+          updatedAt: '2024-03-15T12:00:00.000Z',
+          updatedAtTimestamp: 1710504000000,
+        },
+      });
+    });
+
+    /** See GitHub issue #2341. */
+    it('marks a food truck mobile and leaves its current position alone', async () => {
+      const updateDocumentSpy = jest
+        .spyOn(FirebaseFirestore, 'updateDocument')
+        .mockResolvedValue({} as any);
+
+      await service.saveCategoriesForRestaurant(
+        'resto-123',
+        ['food-truck'],
+        true,
+      );
+
+      expect(updateDocumentSpy).toHaveBeenCalledWith({
+        reference: 'restaurants/resto-123',
+        data: {
+          categories: ['food-truck'],
+          mobile: true,
           updatedAt: '2024-03-15T12:00:00.000Z',
           updatedAtTimestamp: 1710504000000,
         },

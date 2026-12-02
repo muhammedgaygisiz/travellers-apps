@@ -232,6 +232,7 @@
   "restaurant-category-pub": "Pub",
   "restaurant-category-restaurant": "Restaurant",
   "restaurant-category-street-food": "Street food",
+  "restaurant-category-food-truck": "Food truck",
   "restaurant-rating": "({{ biteCount }} ratings)",
   "restaurant-section-address": "Address",
   "restaurant-section-categories": "Kind of place",

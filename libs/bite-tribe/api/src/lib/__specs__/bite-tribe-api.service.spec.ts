@@ -497,15 +497,15 @@ describe(BiteTribeApiService.name, () => {
   });
 
   describe('saveCategoriesForRestaurant', () => {
-    it('passes the categories on to RestaurantApiService', () => {
+    it('passes the categories and the mobile flag on to RestaurantApiService', () => {
       const service = TestBed.inject(BiteTribeApiService);
       const restaurantApiService = TestBed.inject(RestaurantApiService);
 
-      service.saveCategoriesForRestaurant('restaurant-id', ['bar']);
+      service.saveCategoriesForRestaurant('restaurant-id', ['bar'], true);
 
       expect(
         restaurantApiService.saveCategoriesForRestaurant,
-      ).toHaveBeenCalledWith('restaurant-id', ['bar']);
+      ).toHaveBeenCalledWith('restaurant-id', ['bar'], true);
     });
   });
 

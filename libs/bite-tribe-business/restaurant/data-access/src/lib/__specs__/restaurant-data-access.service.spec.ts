@@ -118,11 +118,12 @@ describe('RestaurantDataAccessService', () => {
     );
 
     it('saves the categories through the API', async () => {
-      await service.submitCategories('rest-1', ['pub']);
+      await service.submitCategories('rest-1', ['pub'], true);
 
       expect(apiMock.saveCategoriesForRestaurant).toHaveBeenCalledWith(
         'rest-1',
         ['pub'],
+        true,
       );
     });
 

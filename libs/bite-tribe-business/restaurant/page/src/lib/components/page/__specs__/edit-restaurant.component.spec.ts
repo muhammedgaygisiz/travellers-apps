@@ -332,7 +332,10 @@ describe('EditRestaurantComponent', () => {
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
-      expect(emitted).toHaveBeenCalledWith(['bar', 'pub']);
+      expect(emitted).toHaveBeenCalledWith({
+        categories: ['bar', 'pub'],
+        mobile: false,
+      });
     });
 
     it('saves none as an empty list, which removes the field', () => {
@@ -343,7 +346,51 @@ describe('EditRestaurantComponent', () => {
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
-      expect(emitted).toHaveBeenCalledWith([]);
+      expect(emitted).toHaveBeenCalledWith({ categories: [], mobile: false });
+    });
+
+    /** See GitHub issue #2341. */
+    it.each([
+      [undefined, false],
+      [false, false],
+      [true, true],
+    ])('shows a restaurant stored as mobile %j as %j', (mobile, shown) => {
+      componentRef.setInput('restaurant', {
+        id: '1',
+        name: 'Sakura Kitchen',
+        mobile,
+      } as Restaurant);
+      fixture.detectChanges();
+
+      expect(component.categoriesForm.value.mobile).toBe(shown);
+    });
+
+    it('saves a food truck marked mobile beside its category', () => {
+      withCategories(undefined);
+      component.categoriesForm.patchValue({
+        categories: ['food-truck'],
+        mobile: true,
+      });
+
+      const emitted = jest.fn();
+      component.submitCategories.subscribe(emitted);
+      component.saveCategories();
+
+      expect(emitted).toHaveBeenCalledWith({
+        categories: ['food-truck'],
+        mobile: true,
+      });
+    });
+
+    it('offers the mobile switch in the categories section', () => {
+      componentRef.setInput('section', 'categories');
+      withCategories(undefined);
+
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="restaurant-mobile"]',
+        ),
+      ).not.toBeNull();
     });
 
     it('refuses more than two and disables Save', () => {
@@ -583,6 +630,10 @@ describe('EditRestaurantComponent', () => {
         'categories',
         (): void =>
           component.categoriesForm.patchValue({ categories: ['bar'] }),
+      ],
+      [
+        'categories',
+        (): void => component.categoriesForm.patchValue({ mobile: true }),
       ],
       [
         'about',

@@ -64,6 +64,17 @@
               }}
             </p>
           </ion-text>
+          <ion-item>
+            <ion-toggle
+              formControlName="mobile"
+              data-testid="restaurant-mobile"
+            >
+              {{ 'restaurant-mobile' | transloco }}
+            </ion-toggle>
+          </ion-item>
+          <ion-text color="medium" data-testid="restaurant-mobile-hint">
+            <p class="text-small">{{ 'restaurant-mobile-hint' | transloco }}</p>
+          </ion-text>
           <ion-button
             data-testid="save-categories"
             [disabled]="categoriesForm.invalid || unchanged().categories"

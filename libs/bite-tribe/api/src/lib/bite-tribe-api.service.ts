@@ -232,10 +232,12 @@ export class BiteTribeApiService {
   saveCategoriesForRestaurant(
     restaurantId: string,
     categories: RestaurantCategory[],
+    mobile: boolean,
   ): Promise<void> {
     return this.restaurantApiService.saveCategoriesForRestaurant(
       restaurantId,
       categories,
+      mobile,
     );
   }
 

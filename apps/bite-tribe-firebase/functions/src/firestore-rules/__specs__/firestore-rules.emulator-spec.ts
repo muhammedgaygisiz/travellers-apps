@@ -993,6 +993,175 @@ describe('restaurants', () => {
       );
     });
   });
+
+  /**
+   * A mobile vendor (issue #2341): the holder marks it mobile and says where it
+   * is now, and nobody else does. `currentGeohash` is the backend's.
+   */
+  describe('the mobile vendor (issue #2341)', () => {
+    const HOUR = 60 * 60 * 1000;
+    const position = (
+      fields: Record<string, unknown> = {},
+    ): Record<string, unknown> => {
+      const setAtTimestamp = Date.now();
+
+      return {
+        latitude: 48.135,
+        longitude: 11.576,
+        mode: 'manual',
+        setAtTimestamp,
+        staleAtTimestamp: setAtTimestamp + 8 * HOUR,
+        ...fields,
+      };
+    };
+
+    it('lets the owner mark the restaurant mobile and a food truck', async () => {
+      await assertSucceeds(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          categories: ['food-truck'],
+        }),
+      );
+    });
+
+    it('refuses a mobile flag that is not a boolean', async () => {
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: 'yes',
+        }),
+      );
+    });
+
+    it('lets the owner write the current position of a mobile restaurant', async () => {
+      for (const mode of ['manual', 'tracked']) {
+        await assertSucceeds(
+          updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+            mobile: true,
+            currentPosition: position({ mode }),
+          }),
+        );
+      }
+    });
+
+    it('lets the owner remove the current position and the flag', async () => {
+      await updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+        mobile: true,
+        currentPosition: position(),
+      });
+
+      await assertSucceeds(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: deleteField(),
+          currentPosition: deleteField(),
+        }),
+      );
+    });
+
+    it('refuses a current position on a restaurant that is not mobile', async () => {
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          currentPosition: position(),
+        }),
+      );
+    });
+
+    it('refuses a current position that goes stale more than 24 hours after it was set', async () => {
+      const setAtTimestamp = Date.now();
+
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          currentPosition: position({
+            setAtTimestamp,
+            staleAtTimestamp: setAtTimestamp + 24 * HOUR + 1,
+          }),
+        }),
+      );
+    });
+
+    it('refuses a current position set in the future to outlive the day', async () => {
+      const setAtTimestamp = Date.now() + 30 * 24 * HOUR;
+
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          currentPosition: position({
+            setAtTimestamp,
+            staleAtTimestamp: setAtTimestamp + HOUR,
+          }),
+        }),
+      );
+    });
+
+    it('refuses a malformed current position', async () => {
+      for (const fields of [
+        { staleAtTimestamp: Date.now() - HOUR },
+        { latitude: 91 },
+        { longitude: '11.5' },
+        { mode: 'guessed' },
+        { extra: true },
+      ]) {
+        await assertFails(
+          updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+            mobile: true,
+            currentPosition: position(fields),
+          }),
+        );
+      }
+    });
+
+    it.each([
+      ['an operator', (): Firestore => asOperator()],
+      [
+        'a business account that does not hold it',
+        (): Firestore => asOtherBusiness(),
+      ],
+      ['a consumer', (): Firestore => asConsumer()],
+      ['a staff account', (): Firestore => asStaff()],
+    ])('refuses %s writing either', async (_who, as) => {
+      for (const fields of [
+        { mobile: true },
+        { currentPosition: position() },
+      ]) {
+        await assertFails(
+          updateDoc(doc(as(), 'restaurants', OWNED_RESTAURANT), fields),
+        );
+      }
+    });
+
+    it('leaves an operator editing the rest of a mobile restaurant', async () => {
+      await updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+        mobile: true,
+        currentPosition: position(),
+      });
+
+      await assertSucceeds(
+        updateDoc(doc(asOperator(), 'restaurants', OWNED_RESTAURANT), {
+          description: 'Corrected by an operator',
+        }),
+      );
+    });
+
+    it('refuses an operator creating a restaurant that is already mobile', async () => {
+      await assertFails(
+        setDoc(doc(asOperator(), 'restaurants', 'new-mobile-restaurant'), {
+          name: 'New',
+          mobile: true,
+        }),
+      );
+    });
+
+    it.each([
+      ['the owner', (): Firestore => asOwner()],
+      ['an operator', (): Firestore => asOperator()],
+    ])('refuses %s writing the current geohash', async (_who, as) => {
+      await assertFails(
+        updateDoc(doc(as(), 'restaurants', OWNED_RESTAURANT), {
+          currentGeohash: 'u281z',
+        }),
+      );
+    });
+  });
 });
 
 /**

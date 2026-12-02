@@ -457,7 +457,7 @@ describe('EditRestaurantService', () => {
   /** See GitHub issue #2131. */
   describe('submitCategories', () => {
     it('does nothing without a restaurant', async () => {
-      await service.submitCategories(['cafe']);
+      await service.submitCategories({ categories: ['cafe'], mobile: false });
       expect(dataAccessMock.submitCategories).not.toHaveBeenCalled();
     });
 
@@ -467,12 +467,16 @@ describe('EditRestaurantService', () => {
         name: 'Test',
       } as Restaurant);
 
-      await service.submitCategories(['cafe', 'bakery']);
+      await service.submitCategories({
+        categories: ['food-truck'],
+        mobile: true,
+      });
 
-      expect(dataAccessMock.submitCategories).toHaveBeenCalledWith('rest1', [
-        'cafe',
-        'bakery',
-      ]);
+      expect(dataAccessMock.submitCategories).toHaveBeenCalledWith(
+        'rest1',
+        ['food-truck'],
+        true,
+      );
       expect(toastMock.present).toHaveBeenCalledWith({
         messageKey: 'restaurant-section-categories-saved',
         outcome: 'success',
@@ -488,7 +492,7 @@ describe('EditRestaurantService', () => {
         new Error('fail'),
       );
 
-      await service.submitCategories(['cafe']);
+      await service.submitCategories({ categories: ['cafe'], mobile: false });
 
       expect(toastMock.present).toHaveBeenCalledWith({
         messageKey: 'restaurant-section-categories-not-saved',

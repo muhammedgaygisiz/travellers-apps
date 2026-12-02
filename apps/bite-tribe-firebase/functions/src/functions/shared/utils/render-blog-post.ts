@@ -251,8 +251,19 @@ const formatDate = (timestamp: number): string =>
 const biteCountLabel = (count: number): string =>
   count === 1 ? '1 Bite' : `${count} Bites`;
 
+/** The query parameter every link into the app carries (issue #2399). */
+export const BLOG_POST_PARAM = 'blog_post';
+
+/**
+ * Names the post a link into the app came from, so the app can record
+ * `blog_post_arrived`. The page itself carries no analytics, cookie or
+ * storage, as the city pages (epic #2393).
+ */
+export const fromBlogPost = (href: string, slug: string): string =>
+  `${href}?${BLOG_POST_PARAM}=${encodeURIComponent(slug)}`;
+
 const renderBlock =
-  (stage: DeploymentStage) =>
+  (stage: DeploymentStage, slug: string) =>
   (block: PublishedBlogBlock, index: number): string => {
     switch (block.type) {
       case 'heading':
@@ -260,7 +271,10 @@ const renderBlock =
       case 'text':
         return renderRichText(block.doc);
       case 'bite': {
-        const href = `${appOrigin(stage)}/s/bite/${encodeURIComponent(block.biteId)}`;
+        const href = fromBlogPost(
+          `${appOrigin(stage)}/s/bite/${encodeURIComponent(block.biteId)}`,
+          slug,
+        );
         const location = [block.place, block.locality]
           .filter(Boolean)
           .join(' · ');
@@ -291,7 +305,10 @@ const renderBlock =
     </figure>`;
       }
       case 'biteTrail': {
-        const href = `${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/bite-trail/${encodeURIComponent(block.biteTrailId)}`;
+        const href = fromBlogPost(
+          `${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/bite-trail/${encodeURIComponent(block.biteTrailId)}`,
+          slug,
+        );
         const picture = block.imageUrl
           ? `<img src="${escapeHtml(block.imageUrl)}" alt="" loading="lazy" width="72" height="72" />`
           : '';
@@ -378,9 +395,9 @@ export const renderBlogPost = (
       <p class="eyebrow">${escapeHtml(eyebrow)}</p>
       <h1>${escapeHtml(post.title)}</h1>
       <div class="author">${avatar}<span><span class="name">${escapeHtml(post.authorName)}</span><span class="meta">${escapeHtml(meta)}</span></span></div>
-      ${post.blocks.map(renderBlock(stage)).join('\n      ')}
+      ${post.blocks.map(renderBlock(stage, post.slug)).join('\n      ')}
     </article>
-    ${renderCallToActionTo(`${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/`)}
+    ${renderCallToActionTo(fromBlogPost(`${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/`, post.slug))}
   </main>`,
     hasVideo,
   );

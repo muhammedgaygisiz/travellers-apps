@@ -112,6 +112,10 @@ const CUSTOM_DIMENSIONS = [
   // The city landing page a visit came from (issue #1492). `destination` is
   // not registered: it has two values and reads fine as an event filter.
   { parameterName: 'city_page', displayName: 'City page' },
+  // The blog post a visit came from, or a creator published (issue #2399).
+  // `destination` rides unregistered as for the city pages; `first_publish`
+  // is a boolean and reads fine as an event filter.
+  { parameterName: 'blog_post', displayName: 'Blog post' },
   // The AI Bite description (issue #2030): what a Generate tap ended in, on
   // which form, and where a posted Bite's description came from.
   { parameterName: 'result', displayName: 'Generate result' },

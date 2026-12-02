@@ -4,6 +4,7 @@ import { LoadingController, NavController } from '@ionic/angular/standalone';
 import { TranslocoService } from '@jsverse/transloco';
 import { BlogDataAccessService } from 'bite-tribe-creator/blog-data-access';
 import type { BlogPost } from 'model';
+import { AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { BlogService } from '../blog.service';
 
@@ -41,6 +42,7 @@ describe(BlogService.name, () => {
   };
   const navController = { navigateForward: jest.fn(), navigateRoot: jest.fn() };
   const toast = { present: jest.fn() };
+  const analytics = { logEvent: jest.fn() };
   const loading = { present: jest.fn(), dismiss: jest.fn() };
   let service: BlogService;
 
@@ -51,6 +53,7 @@ describe(BlogService.name, () => {
         { provide: BlogDataAccessService, useValue: dataAccess },
         { provide: NavController, useValue: navController },
         { provide: ToastService, useValue: toast },
+        { provide: AnalyticsService, useValue: analytics },
         {
           provide: TranslocoService,
           useValue: { translate: (k: string): string => k },
@@ -194,6 +197,23 @@ describe(BlogService.name, () => {
       outcome: 'success',
     });
     expect(loading.dismiss).toHaveBeenCalled();
+    expect(analytics.logEvent).toHaveBeenCalledWith('blog_post_publish', {
+      blog_post: 'hanoi',
+      first_publish: true,
+    });
+  });
+
+  it('tells a republish from a first publish', async () => {
+    service.post.set(post({ firstPublishedAtTimestamp: 1 }));
+    dataAccess.savePost.mockResolvedValue(7);
+    dataAccess.publishPost.mockResolvedValue('hanoi');
+
+    await service.publish({ title: 'Hanoi', blocks: post().blocks });
+
+    expect(analytics.logEvent).toHaveBeenCalledWith('blog_post_publish', {
+      blog_post: 'hanoi',
+      first_publish: false,
+    });
   });
 
   it.each([
@@ -218,6 +238,7 @@ describe(BlogService.name, () => {
       outcome: 'failure',
     });
     expect(service.busy()).toBe(false);
+    expect(analytics.logEvent).not.toHaveBeenCalled();
   });
 
   it('unpublishes and keeps the draft', async () => {
@@ -234,6 +255,9 @@ describe(BlogService.name, () => {
     expect(dataAccess.unpublishPost).toHaveBeenCalledWith('p1');
     expect(service.post()?.publishedAtTimestamp).toBeUndefined();
     expect(service.post()?.slug).toBe('s');
+    expect(analytics.logEvent).toHaveBeenCalledWith('blog_post_unpublish', {
+      blog_post: 's',
+    });
   });
 
   it('removes a deleted post from the list, and keeps it when the delete fails', async () => {

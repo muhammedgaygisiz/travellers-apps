@@ -34,7 +34,8 @@
   }
 
   /* The labels diners vote on (issue #2197): one row each, the chip on the
-     left and the thumbs on the right. */
+     left and the thumbs on the right. No rule between rows: the gap alone
+     separates them, and a line under each chip read as a table. */
   .dietary-rows {
     margin: 0;
     padding: 0;
@@ -47,11 +48,6 @@
     justify-content: space-between;
     gap: 0.5rem;
     min-height: 2.5rem;
-    border-top: 1px solid var(--ion-color-light-shade);
-
-    &:last-child {
-      border-bottom: 1px solid var(--ion-color-light-shade);
-    }
   }
 
   /* Nothing to tap and nothing counted yet: the labels stay chips. */
@@ -62,7 +58,6 @@
 
     .dietary-row {
       min-height: 0;
-      border: 0;
     }
   }
 

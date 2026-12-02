@@ -24,21 +24,23 @@
     list-style: none;
   }
 
-  /* One height for every chip, a dispute count inside or not (#2414). */
+  /* One size for every chip, a dispute count inside or not, and the size
+     of the Bite's tag chips beside them (#2414); the menu keeps its compact
+     chips, where a row has little room. */
   .dietary-label {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: 1.5rem;
-    border: 1px solid var(--ion-color-success);
-    border-radius: var(--border-radius);
+    min-height: 2rem;
+    border: 2px solid var(--ion-color-success);
+    border-radius: 1rem;
     background: none;
     color: var(--ion-color-success-shade);
     font: inherit;
-    font-size: 0.75rem;
-    line-height: 1;
-    padding: 0 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    padding: 0.25rem 0.75rem;
   }
 
   button.dietary-label {

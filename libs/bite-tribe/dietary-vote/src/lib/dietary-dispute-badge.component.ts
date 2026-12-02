@@ -62,8 +62,9 @@ import { warningOutline } from 'ionicons/icons';
       color: var(--ion-color-danger);
     }
 
+    /* In step with the chip's own type, compact on a menu or not. */
     ion-icon {
-      font-size: 0.8rem;
+      font-size: 1.05em;
     }
 
     .sr-only {

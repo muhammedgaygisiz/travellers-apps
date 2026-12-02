@@ -613,7 +613,17 @@
       <div class="description ion-margin-vertical">
         <p>{{ biteData?.description }}</p>
       </div>
-      } @if (biteData) {
+      }
+
+      <!-- The map comes before every label, so the dietary labels and the tags
+      below it read as one group rather than being split by it. -->
+      <div class="map ion-margin-bottom">
+        @if (biteData?.position) {
+        <bt-map [geopoints]="[biteData.position]" readonly />
+        }
+      </div>
+
+      @if (biteData) {
       <!-- Each dietary claim names its source (issue #2195). -->
       <bt-bite-dietary
         class="ion-margin-bottom"
@@ -653,14 +663,6 @@
         />
       </div>
       }
-
-      <!-- The map follows every label, so the dietary labels and the tags read
-      as one group rather than being split by it. -->
-      <div class="map ion-margin-vertical">
-        @if (biteData?.position) {
-        <bt-map [geopoints]="[biteData.position]" readonly />
-        }
-      </div>
 
       <ion-list lines="full">
         <ion-list-header lines="none">

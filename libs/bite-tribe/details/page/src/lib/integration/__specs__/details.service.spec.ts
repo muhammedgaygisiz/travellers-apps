@@ -26,7 +26,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ShareImageComposerComponent } from 'bite-tribe/share-image-ui';
 import { BiteExplanationComponent } from '../../components/bite-explanation/bite-explanation.component';
 import { ToastService } from 'toast';
-import { DietaryVotePromptService } from 'bite-tribe/dietary-vote';
+import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
 import { ContentRefusedError } from 'utils';
 import { Capacitor } from '@capacitor/core';
 import { AnalyticsService } from 'ta-firestore';
@@ -86,7 +86,7 @@ const createMockDataAccess = (
     removeSelfFromBiteTags: jest.fn().mockResolvedValue(undefined),
     ownBites: jest.fn().mockResolvedValue([]),
     biteDietaryTallies: signal({}),
-    ownDietaryVotes: signal({ vegan: 'confirm' as const }),
+    ownDietaryVotes: signal({ halal: 'dispute' as const }),
     voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
   };
   return { ...base, ...overrides } as MockDetailsDataAccessService;
@@ -143,18 +143,17 @@ const mockAnalytics = {
   logEvent: jest.fn(),
 };
 
-const mockDietaryVotePrompt = {
+const mockDietaryDispute = {
   run: jest.fn(
     async (
-      _label: string,
-      _own: string | undefined,
-      send: (choice: { vote: string }) => Promise<unknown>,
-    ) => send({ vote: 'dispute' }),
+      _target: unknown,
+      send: (dispute: { label: string; reason: string }) => Promise<unknown>,
+    ) => [await send({ label: 'halal', reason: 'pork-or-alcohol-served' })],
   ),
 };
 
 const shareProviders = [
-  { provide: DietaryVotePromptService, useValue: mockDietaryVotePrompt },
+  { provide: DietaryDisputeService, useValue: mockDietaryDispute },
   { provide: AnalyticsService, useValue: mockAnalytics },
   { provide: ActionSheetController, useValue: mockActionSheetController },
   { provide: ModalController, useValue: mockModalController },
@@ -1676,21 +1675,56 @@ describe('DetailsService', () => {
     });
   });
 
-  /** Diners' votes on the creator's labels (GitHub issue #2197). */
-  describe('voteDietaryLabel', () => {
-    it("passes the thumb tapped and the viewer's own vote, and sends the choice for that label", async () => {
-      await service.voteDietaryLabel({ label: 'vegan', vote: 'dispute' });
+  /** Diners disputing the creator's labels (GitHub issue #2414). */
+  describe('disputeDietaryLabels', () => {
+    beforeEach(() => mockDietaryDispute.run.mockClear());
 
-      expect(mockDietaryVotePrompt.run).toHaveBeenCalledWith(
-        'vegan',
-        'confirm',
+    it("opens the sheet on the creator's labels, with the viewer's own disputes, and sends each as a dispute", async () => {
+      (service.biteValue as unknown as { set: (bite: Bite) => void }).set({
+        ...mockBite,
+        dietaryLabels: ['vegan', 'halal', 'keto'],
+      } as Bite);
+
+      await service.disputeDietaryLabels();
+
+      expect(mockDietaryDispute.run).toHaveBeenCalledWith(
+        expect.objectContaining({
+          labels: ['vegan', 'halal'],
+          ownDisputes: ['halal'],
+          tallies: expect.any(Object),
+          preselected: undefined,
+        }),
         expect.any(Function),
-        'dispute',
       );
       expect(service.dataAccess.voteDietaryLabel).toHaveBeenCalledWith({
-        label: 'vegan',
         vote: 'dispute',
+        label: 'halal',
+        reason: 'pork-or-alcohol-served',
       });
+    });
+
+    it('starts the sheet with the tapped label ticked', async () => {
+      (service.biteValue as unknown as { set: (bite: Bite) => void }).set({
+        ...mockBite,
+        dietaryLabels: ['vegan', 'halal'],
+      } as Bite);
+
+      await service.disputeDietaryLabels('vegan');
+
+      expect(mockDietaryDispute.run).toHaveBeenCalledWith(
+        expect.objectContaining({ preselected: 'vegan' }),
+        expect.any(Function),
+      );
+    });
+
+    it('opens nothing on a Bite without labels', async () => {
+      (service.biteValue as unknown as { set: (bite: Bite) => void }).set(
+        mockBite,
+      );
+
+      await service.disputeDietaryLabels();
+
+      expect(mockDietaryDispute.run).not.toHaveBeenCalled();
     });
   });
 

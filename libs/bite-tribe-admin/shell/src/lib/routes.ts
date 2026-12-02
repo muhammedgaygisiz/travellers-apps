@@ -227,6 +227,15 @@ export const ROUTES: Routes = withAuthRoutes(
       canActivate: [authGuard, roleGuard('admin')],
     },
     {
+      path: 'dietary-disputes-only-migration',
+      title: 'Dietary disputes only',
+      loadComponent: () =>
+        import('bite-tribe-admin/migrations').then(
+          (m) => m.DietaryDisputesOnlyMigrationContainer,
+        ),
+      canActivate: [authGuard, roleGuard('admin')],
+    },
+    {
       path: 'image-moderation-backfill',
       title: 'Stored photo check',
       loadComponent: () =>

@@ -270,7 +270,7 @@ export class MenuDataAccessService {
       : Promise.resolve({});
   }
 
-  /** Confirms or disputes a dish's label through `voteDietaryLabel`. */
+  /** Disputes a dish's label (issue #2414) through `voteDietaryLabel`. */
   voteDietaryLabel(
     request: VoteDietaryLabelRequest,
   ): Promise<VoteDietaryLabelResult> {

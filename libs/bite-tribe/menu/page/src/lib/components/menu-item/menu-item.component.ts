@@ -33,7 +33,10 @@ import type {
   MenuOptionSelection,
 } from 'model';
 import type { DietaryLabelTallies, DietaryOwnVotes } from 'model';
-import { DietaryAgreementComponent } from 'bite-tribe/dietary-vote';
+import {
+  DietaryDisputeBadgeComponent,
+  DietaryDisputeLinkComponent,
+} from 'bite-tribe/dietary-vote';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { formatMoney } from 'utils';
@@ -48,10 +51,11 @@ import { formatMoney } from 'utils';
  * direction and which nothing needs in the other.
  */
 /**
- * What diners said about the dishes' dietary labels (GitHub issue #2197),
- * threaded from the page to every row as one value: the counts and the
- * member's own votes by menu item id, and whether the reader is offered a
- * vote at all. Off on every surface but the member's menu.
+ * What diners said about the dishes' dietary labels (GitHub issues #2197 and
+ * #2414), threaded from the page to every row as one value: the dispute
+ * counts and the member's own disputes by menu item id, and whether the
+ * reader is offered the dispute link at all. Off on every surface but the
+ * member's menu, and for an account holding the restaurant.
  */
 export interface MenuDietaryVotes {
   tallies: Record<string, DietaryLabelTallies>;
@@ -65,10 +69,13 @@ export const NO_MENU_DIETARY_VOTES: MenuDietaryVotes = {
   canVote: false,
 };
 
-/** A reader taps a dish's label to confirm or dispute it (issue #2197). */
+/**
+ * A reader opens the sheet to dispute a dish's labels (issue #2414), from one
+ * of its labels, which it names, or from `Disagree?`.
+ */
 export interface MenuDietaryVoteClick {
   item: MenuItem;
-  label: DietaryLabel;
+  label?: DietaryLabel;
 }
 
 export interface MenuItemSelection {
@@ -100,7 +107,8 @@ export interface MenuItemSelection {
     IonRadioGroup,
     NgTemplateOutlet,
     TranslocoPipe,
-    DietaryAgreementComponent,
+    DietaryDisputeBadgeComponent,
+    DietaryDisputeLinkComponent,
   ],
 })
 export class MenuItemComponent {
@@ -161,37 +169,31 @@ export class MenuItemComponent {
   /** The dishes' dietary votes (issue #2197); see {@link MenuDietaryVotes}. */
   dietaryVotes = input<MenuDietaryVotes>(NO_MENU_DIETARY_VOTES);
 
-  /** The reader taps one of this row's labels to vote on it. */
+  /** The reader opens the sheet to dispute this row's labels. */
   readonly dietaryVoteClick = output<MenuDietaryVoteClick>();
 
-  /** The counts for this row's own labels. */
+  /** The dispute counts for this row's own labels. */
   protected readonly dietaryTallies = computed<DietaryLabelTallies>(
     () => this.dietaryVotes().tallies[this.item()?.id ?? ''] ?? {},
   );
 
-  /** The reader's own votes on them. */
-  protected readonly dietaryOwnVotes = computed<DietaryOwnVotes>(
-    () => this.dietaryVotes().own[this.item()?.id ?? ''] ?? {},
+  /**
+   * Only a row with an id and a label can be disputed: the dispute names
+   * both.
+   */
+  protected readonly canDisputeDietary = computed(
+    () =>
+      this.dietaryVotes().canVote &&
+      !!this.item()?.id &&
+      this.dietary().labels.length > 0,
   );
 
-  /** Only a row with an id can be voted on: the vote names it. */
-  protected readonly canVoteDietary = computed(
-    () => this.dietaryVotes().canVote && !!this.item()?.id,
-  );
-
-  protected onDietaryVoteClick(label: DietaryLabel): void {
+  protected onDietaryDisputeClick(label?: DietaryLabel): void {
     const item = this.item();
 
     if (item?.id) {
-      this.dietaryVoteClick.emit({ item, label });
+      this.dietaryVoteClick.emit(label ? { item, label } : { item });
     }
-  }
-
-  /** Whether diners voted on a label at all, which gives it a row. */
-  protected hasDietaryVotes(label: DietaryLabel): boolean {
-    const tally = this.dietaryTallies()[label];
-
-    return (tally?.confirm ?? 0) + (tally?.dispute ?? 0) > 0;
   }
 
   protected isHighRisk(label: DietaryLabel): boolean {

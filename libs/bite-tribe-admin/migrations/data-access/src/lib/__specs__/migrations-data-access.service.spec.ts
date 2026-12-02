@@ -472,6 +472,30 @@ describe(MigrationsDataAccessService.name, () => {
     });
   });
 
+  /** Issue #2414: the confirmations go, the disputes stay. */
+  describe('migrateDietaryVotesToDisputesOnly', () => {
+    it('calls the migration and hands back what it reported', async () => {
+      const data = {
+        processed: 4,
+        migrated: 3,
+        skipped: 1,
+        voteDocuments: 4,
+        confirmations: 5,
+        emptied: 2,
+        tallies: 3,
+      };
+      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data });
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      const result = await service.migrateDietaryVotesToDisputesOnly();
+
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
+        name: 'migrateDietaryVotesToDisputesOnlyCallable',
+      });
+      expect(result).toEqual(data);
+    });
+  });
+
   describe('logout', () => {
     it('should log out through the store', () => {
       const service = TestBed.inject(MigrationsDataAccessService);

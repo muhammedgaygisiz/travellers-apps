@@ -37,6 +37,9 @@ export const pt: NotificationMessages = {
   'dietaryLabelRemoved.title': 'Rótulo alimentar removido',
   'dietaryLabelRemoved.body':
     'Um rótulo alimentar em {{dish}} no {{restaurant}} foi removido após relatos de clientes.',
+  'biteDietaryLabelDisputed.title': 'Clientes contestam um rótulo do teu Bite',
+  'biteDietaryLabelDisputed.body':
+    'Clientes contestam um rótulo alimentar do teu Bite {{dish}}. Mantém-no ou remove-o.',
   'biteTagged.title': 'Identificaram-te num Bite',
   'biteTagged.body': '{{creator}} identificou-te num Bite: {{bite}}',
   'newLike.title': 'Nova curtida no teu Bite!',

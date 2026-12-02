@@ -133,6 +133,15 @@ export interface Bite {
    * `explainBite`. Absent or empty on most Bites.
    */
   dietaryLabels?: DietaryLabel[];
+  /**
+   * The creator's labels diners' disputes have marked (GitHub issue #2414,
+   * `RD-DC-9`). Written only by the backend's removal trigger; the rules
+   * refuse it to every client, the creator's included. A marked label stays
+   * the creator's and on the Bite, matches no dietary filter, and is read
+   * through `creatorDietaryLabelsOf`, which ignores a label the creator has
+   * since taken off.
+   */
+  disputedDietaryLabels?: DietaryLabel[];
   rating?: number;
   description?: string;
 

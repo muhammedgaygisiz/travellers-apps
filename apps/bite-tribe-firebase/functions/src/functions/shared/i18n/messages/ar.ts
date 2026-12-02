@@ -35,6 +35,9 @@ export const ar: NotificationMessages = {
   'dietaryLabelRemoved.title': 'تمت إزالة ملصق غذائي',
   'dietaryLabelRemoved.body':
     'تمت إزالة ملصق غذائي لطبق {{dish}} في {{restaurant}} بعد بلاغات الزبائن.',
+  'biteDietaryLabelDisputed.title': 'الزبائن يعترضون على ملصق في Bite الخاص بك',
+  'biteDietaryLabelDisputed.body':
+    'الزبائن يعترضون على ملصق غذائي في Bite {{dish}} الخاص بك. أبقِه أو أزله.',
   'biteTagged.title': 'تمت الإشارة إليك في Bite',
   'biteTagged.body': 'أشار {{creator}} إليك في Bite: {{bite}}',
   'newLike.title': 'إعجاب جديد على Bite الخاص بك!',

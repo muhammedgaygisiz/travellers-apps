@@ -37,6 +37,10 @@ export const tr: NotificationMessages = {
   'dietaryLabelRemoved.title': 'Beslenme etiketi kaldırıldı',
   'dietaryLabelRemoved.body':
     '{{restaurant}} mekanındaki {{dish}} için bir beslenme etiketi misafir bildirimleri sonrası kaldırıldı.',
+  'biteDietaryLabelDisputed.title':
+    "Misafirler Bite'ındaki bir etikete itiraz ediyor",
+  'biteDietaryLabelDisputed.body':
+    "Misafirler {{dish}} Bite'ındaki bir beslenme etiketine itiraz ediyor. Etiketi tut ya da kaldır.",
   'biteTagged.title': "Bir Bite'ta etiketlendin",
   'biteTagged.body': "{{creator}} seni bir Bite'ta etiketledi: {{bite}}",
   'newLike.title': "Bite'ına yeni beğeni!",

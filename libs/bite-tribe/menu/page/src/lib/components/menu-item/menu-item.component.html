@@ -19,29 +19,28 @@
     -->
     @if (hasDietary()) {
       <div class="dietary" data-testid="menu-item-dietary">
+        <!-- Whose claim the labels are, above them as on a Bite (#2414). -->
+        <span class="dietary-source" data-testid="menu-item-dietary-source">{{
+          'dietary-restaurant-says' | transloco
+        }}</span>
         <ul class="dietary-labels">
+          <!-- How many diners disagree sits inside each chip, for every
+          reader, and a member who may dispute taps a chip to open the sheet
+          with that label ticked (issue #2414). Nobody confirms a label. -->
           @for (label of dietary().labels; track label) {
-            <!-- A member taps a label to confirm or dispute it, and every
-            reader sees how diners split on it, as a line and a bar beside
-            the label on a row of its own (issue #2197). -->
-            <li
-              class="dietary-entry"
-              [class.dietary-entry-voted]="hasDietaryVotes(label)"
-            >
-              @if (canVoteDietary()) {
+            <li>
+              @if (canDisputeDietary()) {
                 <button
                   type="button"
-                  class="dietary-label dietary-label-votable"
+                  class="dietary-label"
                   [class.dietary-label-high-risk]="isHighRisk(label)"
                   [attr.data-testid]="'menu-item-dietary-label-' + label"
-                  [attr.aria-label]="
-                    'dietary-vote-on'
-                      | transloco
-                        : { label: ('dietary-label-' + label | transloco) }
-                  "
-                  (click)="onDietaryVoteClick(label)"
+                  (click)="onDietaryDisputeClick(label)"
                 >
                   {{ 'dietary-label-' + label | transloco }}
+                  <bt-dietary-dispute-badge
+                    [count]="dietaryTallies()[label]?.dispute ?? 0"
+                  />
                 </button>
               } @else {
                 <span
@@ -50,12 +49,11 @@
                   [attr.data-testid]="'menu-item-dietary-label-' + label"
                 >
                   {{ 'dietary-label-' + label | transloco }}
+                  <bt-dietary-dispute-badge
+                    [count]="dietaryTallies()[label]?.dispute ?? 0"
+                  />
                 </span>
               }
-              <bt-dietary-agreement
-                [tally]="dietaryTallies()[label]"
-                [ownVote]="dietaryOwnVotes()[label]"
-              />
             </li>
           }
           @for (option of dietary().options; track option) {
@@ -84,9 +82,9 @@
             </li>
           }
         </ul>
-        <span class="dietary-source" data-testid="menu-item-dietary-source">{{
-          'dietary-declared-by-restaurant' | transloco
-        }}</span>
+        @if (canDisputeDietary()) {
+          <bt-dietary-dispute-link (disputeClick)="onDietaryDisputeClick()" />
+        }
       </div>
     }
 

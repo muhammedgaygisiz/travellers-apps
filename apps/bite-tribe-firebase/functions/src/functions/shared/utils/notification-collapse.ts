@@ -100,6 +100,11 @@ export const buildCollapseKey = (
         data['label'],
       );
 
+    case 'BITE_DIETARY_LABEL_DISPUTED':
+      // The Bite is the surface, and each of its labels is its own
+      // notification, so two labels marked on one Bite both stay (#2414).
+      return buildKey(type, data['biteId'], data['label']);
+
     case 'NEW_TABLE_ORDER':
       // The restaurant is the surface - one queue per restaurant - and the
       // table is the variant, so a second round from table 12 replaces the

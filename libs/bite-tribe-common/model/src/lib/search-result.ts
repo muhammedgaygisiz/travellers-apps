@@ -31,6 +31,8 @@ export interface SearchBite {
   menuItemId?: string;
   variantId?: string;
   dietaryLabels?: DietaryLabel[];
+  /** The creator's labels diners disputed (#2414); they match no filter. */
+  disputedDietaryLabels?: DietaryLabel[];
 }
 
 export type SearchResult =

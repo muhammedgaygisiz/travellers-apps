@@ -34,6 +34,9 @@ export const am: NotificationMessages = {
   'dietaryLabelRemoved.title': 'የአመጋገብ መለያ ተወግዷል',
   'dietaryLabelRemoved.body':
     'በ{{restaurant}} ላለው {{dish}} የአመጋገብ መለያ ከተመጋቢዎች ሪፖርት በኋላ ተወግዷል።',
+  'biteDietaryLabelDisputed.title': 'ተመጋቢዎች በBiteዎ ላይ ያለን መለያ ይቃወማሉ',
+  'biteDietaryLabelDisputed.body':
+    'ተመጋቢዎች በ{{dish}} Biteዎ ላይ ያለን የአመጋገብ መለያ ይቃወማሉ። ያቆዩት ወይም ያስወግዱት።',
   'biteTagged.title': 'በBite ውስጥ መለያ ተሰጥቶዎታል',
   'biteTagged.body': '{{creator}} በBite ውስጥ መለያ ሰጥተውዎታል፦ {{bite}}',
   'newLike.title': 'በBite ላይ አዲስ ውዴታ!',

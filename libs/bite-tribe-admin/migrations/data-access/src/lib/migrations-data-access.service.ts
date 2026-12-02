@@ -137,6 +137,18 @@ export interface RebuildBiteCountriesResult extends CollectionMigrationResult {
   countries: number;
 }
 
+/** What the dispute-only migration reports (issue #2414, `RD-DC-9`). */
+export interface MigrateDietaryVotesToDisputesOnlyResult extends CollectionMigrationResult {
+  /** Vote documents looked at: one per account and scope. */
+  voteDocuments: number;
+  /** Confirmations deleted from them. */
+  confirmations: number;
+  /** Vote documents deleted because they held nothing but confirmations. */
+  emptied: number;
+  /** Count documents rewritten without their confirmations. */
+  tallies: number;
+}
+
 export interface BackfillFollowerAcceptanceResult extends CollectionMigrationResult {
   /** Every user document the migration looked at (issue #2168). */
   processed: number;
@@ -477,6 +489,20 @@ export class MigrationsDataAccessService {
    *
    * No resource is reloaded: nothing in this app reads follow edges.
    */
+  /**
+   * Deletes the confirmations diners cast before nobody confirmed a label
+   * (issue #2414) and rewrites the counts without them. A second run writes
+   * nothing.
+   */
+  async migrateDietaryVotesToDisputesOnly(): Promise<MigrateDietaryVotesToDisputesOnlyResult> {
+    const result = await FirebaseFunctions.callByName<
+      void,
+      MigrateDietaryVotesToDisputesOnlyResult
+    >({ name: 'migrateDietaryVotesToDisputesOnlyCallable' });
+
+    return result.data;
+  }
+
   async backfillFollowerAcceptance(): Promise<BackfillFollowerAcceptanceResult> {
     const result = await FirebaseFunctions.callByName<
       void,

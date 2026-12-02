@@ -37,6 +37,10 @@ export const es: NotificationMessages = {
   'dietaryLabelRemoved.title': 'Etiqueta dietética retirada',
   'dietaryLabelRemoved.body':
     'Se retiró una etiqueta dietética de {{dish}} en {{restaurant}} tras los avisos de los comensales.',
+  'biteDietaryLabelDisputed.title':
+    'Los comensales cuestionan una etiqueta de tu Bite',
+  'biteDietaryLabelDisputed.body':
+    'Los comensales cuestionan una etiqueta dietética de tu Bite {{dish}}. Mantenla o quítala.',
   'biteTagged.title': 'Te etiquetaron en un Bite',
   'biteTagged.body': '{{creator}} te etiquetó en un Bite: {{bite}}',
   'newLike.title': '¡Nuevo me gusta en tu Bite!',

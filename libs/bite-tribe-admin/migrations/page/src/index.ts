@@ -4,6 +4,7 @@ export { MenuItemIdsBackfillContainer } from './lib/integration/menu-item-ids-ba
 export { RestaurantOwnerIdsMigrationContainer } from './lib/integration/restaurant-owner-ids-migration-container';
 export { BiteImageStatusBackfillContainer } from './lib/integration/bite-image-status-backfill-container';
 export { FollowerAcceptanceBackfillContainer } from './lib/integration/follower-acceptance-backfill-container';
+export { DietaryDisputesOnlyMigrationContainer } from './lib/integration/dietary-disputes-only-migration-container';
 export { ImageModerationBackfillContainer } from './lib/integration/image-moderation-backfill-container';
 export { TimelineBackfillContainer } from './lib/integration/timeline-backfill-container';
 export { BiteCountriesRebuildContainer } from './lib/integration/bite-countries-rebuild-container';

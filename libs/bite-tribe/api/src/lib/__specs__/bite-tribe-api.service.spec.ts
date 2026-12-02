@@ -203,13 +203,14 @@ describe(BiteTribeApiService.name, () => {
 
   /** Diners' votes on dietary labels (GitHub issue #2197). */
   describe('dietary votes', () => {
-    it('passes the vote, the counts and the own votes through', inject(
+    it('passes the dispute, the counts and the own disputes through', inject(
       [BiteTribeApiService, DietaryVoteApiService],
       async (service: BiteTribeApiService, votes: DietaryVoteApiMock) => {
         const request = {
           target: { type: 'bite', biteId: 'b1' },
           label: 'vegan',
-          vote: 'confirm',
+          vote: 'dispute',
+          reason: 'animal-product',
         } as const;
 
         await service.voteDietaryLabel(request);

@@ -34,7 +34,7 @@ import {
 /**
  * The removed dietary labels waiting for an operator (GitHub issue #2199):
  * one card each, with the disputes that removed it - their reasons, notes and
- * dates, never who - its confirmations, and the owner's explanation and
+ * dates, never who - and the owner's explanation and
  * evidence photo when the owner asked for it back. The operator restores the
  * label or confirms the removal, with a reason; restoring needs no request,
  * so a removal by brigading can be reversed on sight.

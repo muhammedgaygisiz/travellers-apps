@@ -24,52 +24,43 @@
     list-style: none;
   }
 
+  /* One size for every chip, a dispute count inside or not, and the size
+     of the Bite's tag chips beside them (#2414); the menu keeps its compact
+     chips, where a row has little room. */
   .dietary-label {
-    border: 1px solid var(--ion-color-success);
-    border-radius: var(--border-radius);
-    color: var(--ion-color-success-shade);
-    font-size: 0.75rem;
-    line-height: 1;
-    padding: 0.25rem 0.4rem;
-  }
-
-  /* The labels diners vote on (issue #2197): one row each, the chip on the
-     left and the thumbs on the right. No rule between rows: the gap alone
-     separates them, and a line under each chip read as a table. */
-  .dietary-rows {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .dietary-row {
-    display: flex;
+    box-sizing: border-box;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-height: 2.5rem;
-  }
-
-  /* Nothing to tap and nothing counted yet: the labels stay chips. */
-  .dietary-rows-plain {
-    display: flex;
-    flex-wrap: wrap;
     gap: 0.25rem;
-
-    .dietary-row {
-      min-height: 0;
-    }
+    min-height: 2rem;
+    border: 2px solid var(--ion-color-success);
+    border-radius: 1rem;
+    background: none;
+    color: var(--ion-color-success-shade);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    padding: 0.25rem 0.75rem;
   }
 
-  .dietary-vote-hint {
-    margin: 0;
-    color: var(--ion-color-medium);
-    font-size: 0.75rem;
+  button.dietary-label {
+    cursor: pointer;
   }
 
   .dietary-label-high-risk {
     border-color: var(--ion-color-warning-shade);
     color: var(--ion-text-color);
+  }
+
+  /* A creator's label diners' disputes marked (issue #2414): struck
+     through, so it cannot be read as what the dish was. */
+  .dietary-label-disputed {
+    border-color: var(--ion-color-danger);
+    color: var(--ion-color-medium-shade);
+
+    .dietary-label-text {
+      text-decoration: line-through;
+    }
   }
 
   .dietary-option {
@@ -83,11 +74,15 @@
     font-size: 0.75rem;
   }
 
+  /* The notice, in the source line's quiet type, set apart in italics. */
   .dietary-notice {
-    margin: 0;
-    padding-left: 0.5rem;
-    border-left: 3px solid var(--ion-color-warning);
-    color: var(--ion-text-color);
-    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  /* The source line, and under it the notice in the same quiet type. */
+  .dietary-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
   }
 }

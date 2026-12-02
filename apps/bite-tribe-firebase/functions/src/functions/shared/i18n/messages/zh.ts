@@ -33,6 +33,9 @@ export const zh: NotificationMessages = {
   'dietaryLabelRemoved.title': '饮食标签已移除',
   'dietaryLabelRemoved.body':
     '根据食客的反馈，{{restaurant}} 的 {{dish}} 的饮食标签已被移除。',
+  'biteDietaryLabelDisputed.title': '食客对你的 Bite 标签有异议',
+  'biteDietaryLabelDisputed.body':
+    '食客对你的 Bite {{dish}} 的饮食标签有异议。你可以保留或移除它。',
   'biteTagged.title': '你在一个 Bite 中被标记了',
   'biteTagged.body': '{{creator}}在 Bite 中标记了你：{{bite}}',
   'newLike.title': '你的Bite收到了点赞！',

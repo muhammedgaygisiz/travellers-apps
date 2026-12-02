@@ -47,6 +47,23 @@ describe('dietary vote parity', () => {
     ]);
   });
 
+  /** The reasons each label may be disputed for (#2414, `RD-DC-9`). */
+  it('offers the same reasons for each label', () => {
+    const switchOf = (source: string): string =>
+      (
+        source.match(
+          /export const dietaryDisputeReasonsFor = [\s\S]*?\{\n([\s\S]*?)\n\};/,
+        )?.[1] ?? ''
+      ).replace(/\s+/g, ' ');
+    const functions = readFileSync(
+      join(__dirname, '..', 'functions', 'dietary', 'dietary-votes.ts'),
+      'utf8',
+    );
+
+    expect(switchOf(votes)).toContain("case 'halal':");
+    expect(switchOf(functions)).toEqual(switchOf(votes));
+  });
+
   it('knows the same labels in the same order', () => {
     const block =
       labels.match(/DIETARY_LABEL_CLASSES = \{([\s\S]*?)\} as const/)?.[1] ??

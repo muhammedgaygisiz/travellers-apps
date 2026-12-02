@@ -1247,9 +1247,20 @@ service cloud.firestore {
 
       allow read: if isMember();
 
+      /**
+       * The creator's labels diners' disputes marked (GitHub issue #2414,
+       * `RD-DC-9`): written by the `removeDisputedDietaryLabels` trigger alone.
+       * A creator removes a marked label by taking it off `dietaryLabels`,
+       * never by clearing the mark.
+       */
+      function keepsDietaryDisputes() {
+        return unchangedAll(['disputedDietaryLabels']);
+      }
+
       allow create: if owns(request.resource.data, 'userId')
         && hasValidTaggedUsers()
         && hasValidDietaryLabels()
+        && absentAll(['disputedDietaryLabels'])
         && createsUnpublishedPhoto();
 
       /**
@@ -1265,7 +1276,9 @@ service cloud.firestore {
        * owner is the only account that can touch them.
        */
       allow update: if (isOperator()
-          || (owns(resource.data, 'userId') && keepsPublishedPhoto()))
+          || (owns(resource.data, 'userId')
+            && keepsPublishedPhoto()
+            && keepsDietaryDisputes()))
         && hasValidTaggedUsers()
         && hasValidDietaryLabels();
 

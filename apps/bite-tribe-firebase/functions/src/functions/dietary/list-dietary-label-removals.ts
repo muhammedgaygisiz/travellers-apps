@@ -39,7 +39,7 @@ const INTERNAL_FIELDS = [
 /**
  * The removed dietary labels waiting for an operator, newest request or
  * removal first (GitHub issue #2199): each with its disputes - their reasons,
- * their notes and when - its confirmations, and the owner's explanation and
+ * their notes and when - and the owner's explanation and
  * evidence photo when there is a request. Never who disputed or who asked.
  *
  * The rules refuse `dietaryLabelRemovals` and the votes to every client, so

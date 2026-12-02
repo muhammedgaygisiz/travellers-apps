@@ -22,7 +22,6 @@ import {
   menuScopeKey,
   scopeItemsOf,
   StoredDietaryVote,
-  tallyOf,
 } from './dietary-votes';
 import {
   DIETARY_LABEL_REMOVALS_COLLECTION,
@@ -98,8 +97,7 @@ const withoutDisputes = (
  *
  * **Restore** puts the label back on the dish, so it shows again and matches
  * filters. It discards the disputes that removed it - their votes are deleted
- * and the label's dispute count starts from zero, while its confirmations stay
- * - and takes back the strike the removal cost (`RD-DC-8`). The queue item and
+ * and the label's dispute count starts from zero - and takes back the strike the removal cost (`RD-DC-8`). The queue item and
  * its evidence photo go. An operator restores with or without a request, for
  * example after brigading.
  *
@@ -229,14 +227,10 @@ export const answerDietaryLabelRemovalHandler = async (
 
     if (tallySnapshot.exists) {
       const tallies = scopeItemsOf<unknown>(tallySnapshot.data());
-      const { confirm } = tallyOf(tallies[menuItemId]?.[label]);
       const dish = { ...(tallies[menuItemId] ?? {}) };
 
-      if (confirm) {
-        dish[label] = { confirm, dispute: 0 };
-      } else {
-        delete dish[label];
-      }
+      // Only disputes are counted since #2414, so a restored label has none.
+      delete dish[label];
 
       const next = { ...tallies, [menuItemId]: dish };
 

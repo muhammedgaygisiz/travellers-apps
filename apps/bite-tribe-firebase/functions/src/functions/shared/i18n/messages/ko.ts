@@ -34,6 +34,10 @@ export const ko: NotificationMessages = {
   'dietaryLabelRemoved.title': '식단 라벨이 삭제되었어요',
   'dietaryLabelRemoved.body':
     '손님 신고에 따라 {{restaurant}}의 {{dish}} 식단 라벨이 삭제되었어요.',
+  'biteDietaryLabelDisputed.title':
+    '손님들이 내 Bite의 라벨에 이의를 제기했어요',
+  'biteDietaryLabelDisputed.body':
+    '손님들이 내 Bite {{dish}}의 식단 라벨에 이의를 제기했어요. 유지하거나 삭제하세요.',
   'biteTagged.title': 'Bite에 태그되었어요',
   'biteTagged.body': '{{creator}}님이 Bite에 나를 태그했어요: {{bite}}',
   'newLike.title': '누군가 내 Bite를 좋아해요!',

@@ -1,15 +1,18 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
-import { DietaryVotePromptService } from 'bite-tribe/dietary-vote';
-import type {
-  Bite,
-  DietaryFilterSource,
-  DietaryLabelTallies,
-  DietaryOwnVotes,
-  Menu,
-  MenuItem,
-  MenuItemStats,
+import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
+import {
+  isRestaurantOwner,
+  menuItemDietaryOf,
+  type Bite,
+  type DietaryFilterSource,
+  type DietaryLabel,
+  type DietaryLabelTallies,
+  type DietaryOwnVotes,
+  type Menu,
+  type MenuItem,
+  type MenuItemStats,
 } from 'model';
 import { NavController } from '@ionic/angular';
 import { distinctUntilChanged, of, switchMap } from 'rxjs';
@@ -24,7 +27,7 @@ import type {
 export class MenuService {
   dataAccess = inject(MenuDataAccessService);
   private readonly navController = inject(NavController);
-  private readonly dietaryVotePrompt = inject(DietaryVotePromptService);
+  private readonly dietaryDispute = inject(DietaryDisputeService);
 
   bite = this.dataAccess.bite;
   restaurant = this.dataAccess.restaurant;
@@ -62,11 +65,17 @@ export class MenuService {
     {},
   );
 
-  /** The counts, the member's own votes, and whether a vote is offered. */
+  /**
+   * The counts, the member's own disputes, and whether the dispute link is
+   * offered: to a signed-in member who does not hold the restaurant
+   * (issue #2414). The callable decides the rest of who may.
+   */
   readonly dietaryVotes = computed<MenuDietaryVotes>(() => ({
     tallies: this.dietaryTallies(),
     own: this.ownDietaryVotes(),
-    canVote: this.dataAccess.isAuthenticated(),
+    canVote:
+      this.dataAccess.isAuthenticated() &&
+      !isRestaurantOwner(this.restaurant(), this.dataAccess.userId()),
   }));
 
   /** What people thought of each dish, keyed by menu item id (issue #1113). */
@@ -109,29 +118,41 @@ export class MenuService {
   }
 
   /**
-   * Confirms or disputes one of a dish's labels (GitHub issue #2197): asks,
-   * sends and says what came of it, and reads the member's votes again once
-   * it counted.
+   * Opens the sheet to dispute a dish's labels (GitHub issue #2414), with
+   * the label the member tapped ticked, sends one dispute per label ticked, says what came of it, and reads
+   * the member's disputes again once one counted.
    */
-  async voteDietaryLabel({ item, label }: MenuDietaryVoteClick): Promise<void> {
+  async voteDietaryLabel({
+    item,
+    label: preselected,
+  }: MenuDietaryVoteClick): Promise<void> {
     const restaurantId = this.restaurantId();
+    const { labels } = menuItemDietaryOf(item);
 
-    if (!restaurantId || !item.id) {
+    if (!restaurantId || !item.id || !labels.length) {
       return;
     }
 
-    const result = await this.dietaryVotePrompt.run(
-      label,
-      this.ownDietaryVotes()[item.id]?.[label],
-      (choice) =>
+    const own = this.ownDietaryVotes()[item.id] ?? {};
+
+    const results = await this.dietaryDispute.run(
+      {
+        labels,
+        ownDisputes: (Object.keys(own) as DietaryLabel[]).filter(
+          (label) => own[label] === 'dispute',
+        ),
+        tallies: this.dietaryTallies()[item.id] ?? {},
+        preselected,
+      },
+      (dispute) =>
         this.dataAccess.voteDietaryLabel({
           target: { type: 'menuItem', restaurantId, menuItemId: item.id },
-          label,
-          ...choice,
+          vote: 'dispute',
+          ...dispute,
         }),
     );
 
-    if (result?.status === 'saved') {
+    if (results?.some((result) => result?.status === 'saved')) {
       await this.loadOwnDietaryVotes();
     }
   }

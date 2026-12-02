@@ -18,6 +18,8 @@ export const COLLECTION_MIGRATIONS = [
   'bite-countries',
   'restaurant-owner-ids',
   'follower-acceptance',
+  // Diners' confirmations deleted once nobody confirms a label (#2414).
+  'dietary-disputes-only',
   // The two passes of the stored-photo backfill (issue #2143), on one surface.
   'image-moderation-report',
   'image-moderation-backfill',

@@ -247,10 +247,10 @@
             [creatorLabels]="biteData.dietaryLabels"
             [restaurantLabels]="menuItemDietary().labels"
             [restaurantOptions]="menuItemDietary().options"
+            [disputedLabels]="biteData.disputedDietaryLabels"
             [tallies]="dietaryTallies()"
-            [ownVotes]="ownDietaryVotes()"
-            [canVote]="canVoteDietary()"
-            (voteClick)="dietaryVoteClick.emit($event)"
+            [canDispute]="canDisputeDietary()"
+            (disputeClick)="dietaryDisputeClick.emit($event)"
           />
           @if (biteData.tags?.length) {
           <bt-tags-input [readonly]="true" [tags]="biteData.tags" />
@@ -630,10 +630,10 @@
         [creatorLabels]="biteData.dietaryLabels"
         [restaurantLabels]="menuItemDietary().labels"
         [restaurantOptions]="menuItemDietary().options"
+        [disputedLabels]="biteData.disputedDietaryLabels"
         [tallies]="dietaryTallies()"
-        [ownVotes]="ownDietaryVotes()"
-        [canVote]="canVoteDietary()"
-        (voteClick)="dietaryVoteClick.emit($event)"
+        [canDispute]="canDisputeDietary()"
+        (disputeClick)="dietaryDisputeClick.emit($event)"
       />
       }
 

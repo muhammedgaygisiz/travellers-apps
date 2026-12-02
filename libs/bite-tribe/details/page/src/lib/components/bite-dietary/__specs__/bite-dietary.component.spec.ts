@@ -2,6 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Pipe, PipeTransform } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import {
+  DietaryDisputeBadgeComponent,
+  DietaryDisputeLinkComponent,
+} from 'bite-tribe/dietary-vote';
 import { BiteDietaryComponent } from '../bite-dietary.component';
 
 /** The key itself, so a spec can tell which sentence a node shows. */
@@ -25,11 +29,11 @@ describe(BiteDietaryComponent.name, () => {
 
   const render = (inputs: {
     creatorLabels?: unknown;
+    disputedLabels?: unknown;
     restaurantLabels?: string[];
     restaurantOptions?: string[];
-    tallies?: Record<string, { confirm: number; dispute: number }>;
-    ownVotes?: Record<string, string>;
-    canVote?: boolean;
+    tallies?: Record<string, { dispute: number }>;
+    canDispute?: boolean;
   }): HTMLElement => {
     Object.entries(inputs).forEach(([name, value]) =>
       fixture.componentRef.setInput(name, value),
@@ -52,10 +56,16 @@ describe(BiteDietaryComponent.name, () => {
       ],
     });
 
-    TestBed.overrideComponent(BiteDietaryComponent, {
-      remove: { imports: [TranslocoPipe] },
-      add: { imports: [KeyPipe] },
-    });
+    [
+      BiteDietaryComponent,
+      DietaryDisputeBadgeComponent,
+      DietaryDisputeLinkComponent,
+    ].forEach((component) =>
+      TestBed.overrideComponent(component, {
+        remove: { imports: [TranslocoPipe] },
+        add: { imports: [KeyPipe] },
+      }),
+    );
 
     fixture = TestBed.createComponent(BiteDietaryComponent);
   });
@@ -96,7 +106,7 @@ describe(BiteDietaryComponent.name, () => {
     expect(
       element.querySelector('[data-testid="bite-dietary-restaurant-source"]')
         ?.textContent,
-    ).toContain('dietary-declared-by-restaurant');
+    ).toContain('dietary-restaurant-says');
   });
 
   it('adds the notice to a high-risk label only the creator claims', () => {
@@ -118,116 +128,78 @@ describe(BiteDietaryComponent.name, () => {
     ).toBeNull();
   });
 
-  describe('votes (GitHub issue #2197)', () => {
-    const REPORTED = { confirm: 3, dispute: 0 };
+  describe('disputes (GitHub issue #2414)', () => {
+    const chip = (element: HTMLElement, label: string): HTMLElement | null =>
+      element.querySelector(
+        `[data-testid="bite-dietary-creator-label-${label}"]`,
+      );
 
-    it('moves a label with three confirmations and no dispute to the diners', () => {
+    it("carries each label's dispute count inside its own chip", () => {
       const element = render({
-        creatorLabels: ['vegan', 'vegetarian'],
-        tallies: { vegan: REPORTED, vegetarian: { confirm: 2, dispute: 0 } },
+        creatorLabels: ['vegan', 'halal'],
+        tallies: { halal: { dispute: 2 } },
       });
 
-      expect(testIds(element, 'bite-dietary-diners-label-')).toEqual([
-        'bite-dietary-diners-label-vegan',
-      ]);
-      expect(testIds(element, 'bite-dietary-creator-label-')).toEqual([
-        'bite-dietary-creator-label-vegetarian',
-      ]);
       expect(
-        element.querySelector('[data-testid="bite-dietary-diners-source"]')
-          ?.textContent,
-      ).toContain('dietary-reported-by-diners');
+        chip(element, 'halal')?.querySelector(
+          '[data-testid="dietary-dispute-badge"]',
+        )?.textContent,
+      ).toContain('2');
+      expect(
+        chip(element, 'vegan')?.querySelector(
+          '[data-testid="dietary-dispute-badge"]',
+        ),
+      ).toBeNull();
     });
 
-    it('keeps a disputed label as the creator claim, whatever its count', () => {
+    it('strikes a marked label through, and keeps it the creator claim', () => {
       const element = render({
-        creatorLabels: ['vegan'],
-        tallies: { vegan: { confirm: 9, dispute: 1 } },
+        creatorLabels: ['vegan', 'halal'],
+        disputedLabels: ['halal', 'nut-free'],
+        tallies: { halal: { dispute: 3 } },
       });
 
-      expect(testIds(element, 'bite-dietary-diners-label-')).toEqual([]);
       expect(testIds(element, 'bite-dietary-creator-label-')).toEqual([
         'bite-dietary-creator-label-vegan',
+        'bite-dietary-creator-label-halal',
       ]);
-      expect(element.querySelector('.dietary-rows-plain')).toBeNull();
+      expect(chip(element, 'halal')?.classList).toContain(
+        'dietary-label-disputed',
+      );
+      expect(chip(element, 'vegan')?.classList).not.toContain(
+        'dietary-label-disputed',
+      );
       expect(
-        element.querySelector(
-          '[data-testid="bite-dietary-creator-votes-vegan"]',
-        ),
+        chip(element, 'halal')?.querySelector('.badge-marked'),
       ).not.toBeNull();
     });
 
-    it('keeps the notice on a high-risk label reported by diners', () => {
+    it('opens the sheet on the tapped label, and on none from the link', () => {
+      const clicks = jest.fn();
+
+      fixture.componentInstance.disputeClick.subscribe(clicks);
       const element = render({
-        creatorLabels: ['gluten-free'],
-        tallies: { 'gluten-free': { confirm: 12, dispute: 0 } },
+        creatorLabels: ['vegan', 'halal'],
+        canDispute: true,
       });
 
-      expect(
-        element.querySelector('[data-testid="bite-dietary-diners-notice"]')
-          ?.textContent,
-      ).toContain('dietary-confirm-with-restaurant');
-    });
-
-    it('reports halal only where the restaurant declares it too', () => {
-      expect(
-        testIds(
-          render({ creatorLabels: ['halal'], tallies: { halal: REPORTED } }),
-          'bite-dietary-diners-label-',
-        ),
-      ).toEqual([]);
-      expect(
-        testIds(
-          render({
-            creatorLabels: ['halal'],
-            tallies: { halal: REPORTED },
-            restaurantLabels: ['halal'],
-          }),
-          'bite-dietary-diners-label-',
-        ),
-      ).toEqual(['bite-dietary-diners-label-halal']);
-    });
-
-    it('offers a vote as a thumb on the label row, and says which label and which vote', () => {
-      const clicked: { label: string; vote: string }[] = [];
-
-      fixture.componentInstance.voteClick.subscribe((click) =>
-        clicked.push(click),
-      );
-      const element = render({
-        creatorLabels: ['vegan'],
-        canVote: true,
-        ownVotes: { vegan: 'confirm' },
-      });
-      const row = element.querySelector(
-        '[data-testid="bite-dietary-creator-votes-vegan"]',
-      );
-
-      row
-        ?.querySelector<HTMLButtonElement>(
-          '[data-testid="dietary-vote-dispute"]',
+      (chip(element, 'halal') as HTMLButtonElement).click();
+      element
+        .querySelector<HTMLButtonElement>(
+          '[data-testid="dietary-dispute-link"]',
         )
         ?.click();
 
-      expect(clicked).toEqual([{ label: 'vegan', vote: 'dispute' }]);
-      expect(element.querySelector('.dietary-rows-plain')).toBeNull();
-      expect(
-        element.querySelector('[data-testid="bite-dietary-vote-hint"]'),
-      ).not.toBeNull();
-      expect(
-        row
-          ?.querySelector('[data-testid="dietary-vote-confirm"]')
-          ?.getAttribute('aria-pressed'),
-      ).toBe('true');
+      expect(clicks.mock.calls).toEqual([['halal'], [undefined]]);
     });
 
-    it('offers no vote where the viewer may not cast one', () => {
+    it('offers no tap and no link where the viewer may not dispute', () => {
       const element = render({ creatorLabels: ['vegan'] });
 
-      expect(element.querySelector('button')).toBeNull();
-      expect(element.querySelector('.dietary-rows-plain')).not.toBeNull();
+      expect(chip(element, 'vegan')?.tagName).toBe('SPAN');
+      expect(element.querySelectorAll('button')).toHaveLength(0);
       expect(
-        element.querySelector('[data-testid="bite-dietary-vote-hint"]'),
+        element.querySelector('[data-testid="dietary-dispute-link"]'),
       ).toBeNull();
     });
   });

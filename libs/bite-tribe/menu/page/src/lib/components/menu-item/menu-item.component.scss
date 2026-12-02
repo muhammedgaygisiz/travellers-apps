@@ -46,42 +46,30 @@
         list-style: none;
       }
 
+      /* One height for every chip, a dispute count inside or not (#2414). */
       .dietary-label {
-        border: 1px solid var(--ion-color-success);
-        border-radius: var(--border-radius);
-        color: var(--ion-color-success-shade);
-        font-size: 0.75rem;
-        line-height: 1;
-        padding: 0.25rem 0.4rem;
-      }
-
-      .dietary-entry {
+        box-sizing: border-box;
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
-      }
-
-      /* A label diners voted on (issue #2197) takes a row of its own: the
-         chip, then how they split, so the line never wraps beside another
-         label. */
-      .dietary-labels:has(.dietary-entry-voted) {
-        flex: 1 1 100%;
-      }
-
-      .dietary-entry-voted {
-        flex: 1 1 100%;
-
-        bt-dietary-agreement {
-          flex: 1;
-        }
-      }
-
-      /* A label a member can vote on (issue #2197), still read as a chip. */
-      .dietary-label-votable {
+        gap: 0.25rem;
+        min-height: 1.5rem;
+        border: 1px solid var(--ion-color-success);
+        border-radius: var(--border-radius);
         background: none;
+        color: var(--ion-color-success-shade);
         font: inherit;
         font-size: 0.75rem;
+        line-height: 1;
+        padding: 0 0.4rem;
+      }
+
+      button.dietary-label {
         cursor: pointer;
+      }
+
+      /* The dispute link (issue #2414) goes under the labels. */
+      bt-dietary-dispute-link {
+        flex: 1 1 100%;
       }
 
       /* The warning colour, not tertiary: this theme's tertiary is a light
@@ -106,6 +94,7 @@
       }
 
       .dietary-source {
+        flex: 1 1 100%;
         color: var(--ion-color-medium);
         font-size: 0.75rem;
       }

@@ -62,6 +62,7 @@ export const OPERATOR_ACTIONS = [
   'imageModerationBackfill',
   'issueTableQrTokens',
   'linkBiteToMenuItem',
+  'migrateDietaryVotesToDisputesOnly',
   'migrateRestaurantOwnerIds',
   'rebuildBiteCountries',
   'recomputeMenuItemStats',
@@ -96,6 +97,8 @@ export type OperatorTargetType =
   | 'bite'
   /** A creator's blog post (issue #2398). */
   | 'blogPost'
+  /** Diners' dietary votes, walked by the dispute-only migration (#2414). */
+  | 'dietaryVote'
   /**
    * Stored photos across Bites, profiles, restaurants and Bite Trails, walked
    * by the image moderation backfill (issue #2143).

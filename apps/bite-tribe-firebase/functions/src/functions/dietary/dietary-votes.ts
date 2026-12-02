@@ -1,8 +1,10 @@
 import type { DocumentData, Firestore } from 'firebase-admin/firestore';
 
 /**
- * Diners confirming or disputing a dietary label (GitHub issue #2197), as the
- * backend keeps them.
+ * Diners disputing a dietary label (GitHub issues #2197 and #2414), as the
+ * backend keeps them. Nobody confirms a label since #2414 (`RD-DC-9`); a
+ * `confirm` vote or count stored before it is removed by
+ * `migrateDietaryVotesToDisputesOnly` and never read.
  *
  * ```text
  * /dietaryLabelTallies/{scopeKey}         the counts, readable by members
@@ -37,26 +39,49 @@ export const DIETARY_LABELS = [
 
 export type DietaryLabel = (typeof DIETARY_LABELS)[number];
 
-export const DIETARY_VOTES = ['confirm', 'dispute'] as const;
+export const DIETARY_VOTES = ['dispute'] as const;
 
 export type DietaryVote = (typeof DIETARY_VOTES)[number];
 
 export const DIETARY_DISPUTE_REASONS = [
   'animal-product',
-  'gluten',
-  'staff-said-not',
+  'alcohol',
+  'allergen',
   'got-sick',
+  'pork-or-alcohol-served',
+  'staff-said-not',
   'other',
+  'gluten',
 ] as const;
 
 export type DietaryDisputeReason = (typeof DIETARY_DISPUTE_REASONS)[number];
+
+/** The reasons a dispute of `label` may give (`RD-DC-9`); see the model. */
+export const dietaryDisputeReasonsFor = (
+  label: DietaryLabel,
+): readonly DietaryDisputeReason[] => {
+  switch (label) {
+    case 'vegan':
+    case 'vegetarian':
+    case 'pescatarian':
+      return ['animal-product', 'staff-said-not', 'other'];
+    case 'alcohol-free':
+      return ['alcohol', 'staff-said-not', 'other'];
+    case 'gluten-free':
+    case 'lactose-free':
+    case 'nut-free':
+      return ['allergen', 'got-sick', 'staff-said-not', 'other'];
+    case 'halal':
+    case 'kosher':
+      return ['pork-or-alcohol-served', 'staff-said-not', 'other'];
+  }
+};
 
 export const MAX_DIETARY_VOTE_NOTE_LENGTH = 280;
 
 export const DIETARY_VOTE_MIN_ACCOUNT_AGE_DAYS = 14;
 
 export interface DietaryLabelTally {
-  confirm: number;
   dispute: number;
 }
 
@@ -114,8 +139,8 @@ const countOf = (value: unknown): number =>
     ? Math.floor(value)
     : 0;
 
+/** A stored count; a `confirm` count kept from before #2414 is dropped. */
 export const tallyOf = (value: unknown): DietaryLabelTally => ({
-  confirm: countOf((value as DietaryLabelTally | undefined)?.confirm),
   dispute: countOf((value as DietaryLabelTally | undefined)?.dispute),
 });
 
@@ -162,7 +187,7 @@ export const withoutVotes = (
         undefined,
       );
 
-      if (tally.confirm || tally.dispute) {
+      if (tally.dispute) {
         next[subjectId] = { ...(next[subjectId] ?? {}), [label]: tally };
       }
     });

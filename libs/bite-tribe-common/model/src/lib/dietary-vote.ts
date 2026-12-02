@@ -5,13 +5,15 @@ import {
 } from './dietary-label';
 
 /**
- * Diners confirming or disputing a dietary label (GitHub issue #2197, epic
+ * Diners disputing a dietary label (GitHub issues #2197 and #2414, epic
  * #2193).
  *
- * A label is voted on where it is claimed: a creator's label on their Bite, or
- * a restaurant's label on one of its menu items. The votes and the counts are
- * kept server-side by `voteDietaryLabel`, and no client writes either
- * (`UC - Find Dishes That Fit A Dietary Choice` `R-5`).
+ * A label is disputed where it is claimed: a creator's label on their Bite, or
+ * a restaurant's label on one of its menu items. Nobody confirms a label
+ * (`RD-DC-9`): a diner cannot tell by eating a dish whether it is halal or free
+ * of an allergen, so only the restaurant's own declaration confirms anything.
+ * The disputes and the counts are kept server-side by `voteDietaryLabel`, and
+ * no client writes either (`UC - Find Dishes That Fit A Dietary Choice` `R-5`).
  *
  * The constants here are repeated in
  * `apps/bite-tribe-firebase/functions/src/functions/dietary/dietary-votes.ts`,
@@ -19,36 +21,55 @@ import {
  * `dietary-votes-parity.spec.ts` keeps the two equal.
  */
 
-export const DIETARY_VOTES = ['confirm', 'dispute'] as const;
+/** The only vote there is since #2414; the field is kept for stored votes. */
+export const DIETARY_VOTES = ['dispute'] as const;
 
 export type DietaryVote = (typeof DIETARY_VOTES)[number];
 
-/** Why a diner disputes a label, from a fixed list. */
+/**
+ * Why a diner disputes a label, from a fixed list. `gluten` is no longer
+ * offered (#2414) and stays so the disputes cast with it still read.
+ */
 export const DIETARY_DISPUTE_REASONS = [
   'animal-product',
-  'gluten',
-  'staff-said-not',
+  'alcohol',
+  'allergen',
   'got-sick',
+  'pork-or-alcohol-served',
+  'staff-said-not',
   'other',
+  'gluten',
 ] as const;
 
 export type DietaryDisputeReason = (typeof DIETARY_DISPUTE_REASONS)[number];
 
-/** The longest optional note a diner may add to a vote. */
+/**
+ * The reasons a diner may give for disputing a label: only what they can have
+ * observed for that label (`RD-DC-9`). `got-sick` is offered for the three
+ * allergen labels alone, where it is evidence; on halal or kosher it is not.
+ */
+export const dietaryDisputeReasonsFor = (
+  label: DietaryLabel,
+): readonly DietaryDisputeReason[] => {
+  switch (label) {
+    case 'vegan':
+    case 'vegetarian':
+    case 'pescatarian':
+      return ['animal-product', 'staff-said-not', 'other'];
+    case 'alcohol-free':
+      return ['alcohol', 'staff-said-not', 'other'];
+    case 'gluten-free':
+    case 'lactose-free':
+    case 'nut-free':
+      return ['allergen', 'got-sick', 'staff-said-not', 'other'];
+    case 'halal':
+    case 'kosher':
+      return ['pork-or-alcohol-served', 'staff-said-not', 'other'];
+  }
+};
+
+/** The longest optional note a diner may add to a dispute. */
 export const MAX_DIETARY_VOTE_NOTE_LENGTH = 280;
-
-/**
- * How many confirmations, with no dispute at all, turn a label into
- * "reported by diners" (settled for #2197 in `Current State - Open Questions`).
- */
-export const DIETARY_DINER_REPORT_THRESHOLD = 3;
-
-/**
- * Labels diners alone never turn into "reported by diners": only once the
- * restaurant has declared them. Their votes are still counted and shown.
- */
-export const DIETARY_LABELS_REPORTED_ONLY_WITH_RESTAURANT: readonly DietaryLabel[] =
-  ['halal', 'kosher'];
 
 /** How long an account must exist before it may vote, in days. */
 export const DIETARY_VOTE_MIN_ACCOUNT_AGE_DAYS = 14;
@@ -59,7 +80,6 @@ export type DietaryVoteTarget =
   | { type: 'menuItem'; restaurantId: string; menuItemId: string };
 
 export interface DietaryLabelTally {
-  confirm: number;
   dispute: number;
 }
 
@@ -134,11 +154,11 @@ export const dietaryLabelTalliesOf = (value: unknown): DietaryLabelTallies => {
       return;
     }
 
-    const confirm = countOf((raw as Record<string, unknown>)['confirm']);
+    // A `confirm` count stored before #2414 is not read.
     const dispute = countOf((raw as Record<string, unknown>)['dispute']);
 
-    if (confirm || dispute) {
-      tallies[label] = { confirm, dispute };
+    if (dispute) {
+      tallies[label] = { dispute };
     }
   });
 
@@ -198,37 +218,35 @@ export const dietaryScopeOwnVotesOf = (
 };
 
 /**
- * Whether diners have turned a label into "reported by diners" (`R-4`):
- * enough confirmations and no dispute at all. Halal and kosher get there only
- * where the restaurant declares them too.
+ * A creator's labels on a Bite, split by whether diners' disputes have marked
+ * them (`R-15`, #2414). A marked label stays the creator's, and on the Bite,
+ * until the creator removes it; it matches no dietary filter meanwhile. The
+ * mark is the backend's `disputedDietaryLabels`, read only for labels the Bite
+ * still carries, so a label the creator took off is no longer marked.
  */
-export const isReportedByDiners = (
-  label: DietaryLabel,
-  tally: DietaryLabelTally | undefined,
-  restaurantDeclares: boolean,
-): boolean =>
-  !!tally &&
-  tally.confirm >= DIETARY_DINER_REPORT_THRESHOLD &&
-  tally.dispute === 0 &&
-  (restaurantDeclares ||
-    !DIETARY_LABELS_REPORTED_ONLY_WITH_RESTAURANT.includes(label));
-
-/**
- * A creator's labels split by who claims them now: those diners have
- * reported, and those that are still only the creator's claim.
- */
-export const creatorLabelsBySource = (
-  labels: unknown,
-  tallies: DietaryLabelTallies,
-  restaurantLabels: readonly DietaryLabel[],
-): { reported: DietaryLabel[]; creator: DietaryLabel[] } => {
-  const known = dietaryLabelsOf(labels);
-  const reported = known.filter((label) =>
-    isReportedByDiners(label, tallies[label], restaurantLabels.includes(label)),
-  );
+export const creatorDietaryLabelsOf = (
+  bite:
+    | {
+        dietaryLabels?: unknown;
+        disputedDietaryLabels?: unknown;
+      }
+    | undefined,
+): { labels: DietaryLabel[]; disputed: DietaryLabel[] } => {
+  const labels = dietaryLabelsOf(bite?.dietaryLabels);
+  const marked = dietaryLabelsOf(bite?.disputedDietaryLabels);
 
   return {
-    reported,
-    creator: known.filter((label) => !reported.includes(label)),
+    labels,
+    disputed: labels.filter((label) => marked.includes(label)),
   };
+};
+
+/** The creator's labels a dietary filter may match: those not disputed. */
+export const undisputedCreatorDietaryLabelsOf = (
+  bite:
+    { dietaryLabels?: unknown; disputedDietaryLabels?: unknown } | undefined,
+): DietaryLabel[] => {
+  const { labels, disputed } = creatorDietaryLabelsOf(bite);
+
+  return labels.filter((label) => !disputed.includes(label));
 };

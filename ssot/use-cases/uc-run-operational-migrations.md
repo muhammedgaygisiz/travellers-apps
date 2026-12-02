@@ -4,10 +4,11 @@
 
 **Level:** L1
 Supported today. Every migration runs from its own surface in the admin app behind
-`roleGuard('admin')`, and every callable behind one calls `requireAdmin`. Nine collection-wide
+`roleGuard('admin')`, and every callable behind one calls `requireAdmin`. Ten collection-wide
 migrations are registered - `review-timestamps`, `menu-item-ids`, `menu-item-stats`,
 `bite-image-status`, `bite-countries`, `restaurant-owner-ids`, `follower-acceptance`,
-`image-moderation-backfill` and `timeline-backfill`, the last two run in two passes - alongside the four per-Bite migrations and the new version announcement. The display-name claim backfill was
+`dietary-disputes-only`, `image-moderation-backfill` and `timeline-backfill`, the last two run
+in two passes - alongside the four per-Bite migrations and the new version announcement. The display-name claim backfill was
 removed rather than carried over, for the reasons below.
 
 ## Goal
@@ -101,8 +102,8 @@ Registered today: `review-timestamps` ([issue-1283](../history/records/issue-128
 `bite-countries` (issue [#1893]), `restaurant-owner-ids` (issue [#1752]),
 `follower-acceptance` (issue [#2168]), `image-moderation-backfill` (issue [#2143]),
 registered as two names, `image-moderation-report` and `image-moderation-backfill`, one per
-pass, and `timeline-backfill` (issue [#2386]), registered as `timeline-backfill-dry-run` and
-`timeline-backfill`.
+pass, `timeline-backfill` (issue [#2386]), registered as `timeline-backfill-dry-run` and
+`timeline-backfill`, and `dietary-disputes-only` (issue [#2414]).
 
 `image-moderation-backfill` checks once every Bite, profile, restaurant and Bite Trail
 photo published before the image check existed (epic [#2137]). It lists `images/bites/`,
@@ -158,6 +159,15 @@ How an operator runs it, as learnt on that first run:
 - **Settle what the report could not answer.** A photo the check could not answer for has
   no kept verdict, so apply asks the model about it and takes it down at once if refused,
   without a review. Run the report again, or settle each such photo's verdict, before apply.
+
+`dietary-disputes-only` deletes the dietary label confirmations stored before diners could
+only dispute a label (`RD-DC-9`). It deletes every `confirm` entry in `dietaryLabelVotes`,
+and a vote document left with none, and rewrites each `dietaryLabelTallies` document without
+its confirmation counts. Dispute counts and removal state stay as they are, so a run changes
+no label a reader sees. It is safe to run again: a second run finds nothing. The page shows
+how many vote documents, confirmations, emptied documents and tallies it touched, and the
+run leaves an operator-log entry. See
+[UC - Find Dishes That Fit A Dietary Choice](uc-find-dishes-that-fit-a-dietary-choice.md).
 
 `timeline-backfill` fills the timelines of follows made before the timeline
 existed (epic [#2384]). The timeline triggers of issue [#2385] write entries from
@@ -347,6 +357,9 @@ reaches a device is the new version announcement, whose store considerations bel
 - `imageModerationBackfillCallable`, started in either pass from the stored photo
   check surface (`ImageModerationBackfill`), and its emulator spec
   `image-moderation-backfill.emulator-spec.ts`.
+- `migrateDietaryVotesToDisputesOnlyCallable` in
+  `functions/dietary/migrate-dietary-votes-to-disputes-only.ts`, started from the dietary
+  disputes only surface (`DietaryDisputesOnlyMigration`).
 - `backfillTimelinesCallable` in `functions/users/backfill-timelines.ts`, started
   in either pass from the timeline backfill surface (`TimelineBackfill`).
 - `recomputeMenuItemStatsAsOperator`, started from the menu item Bite stats
@@ -386,6 +399,9 @@ reaches a device is the new version announcement, whose store considerations bel
   report.
 - Issue [#2386], part of [epic-2384][#2384], added `backfillTimelinesCallable`, which fills the
   timelines of follows made before the timeline of issue [#2385] existed.
+- Issue [#2414], part of [epic-2193][#2193], added
+  `migrateDietaryVotesToDisputesOnlyCallable`, which deletes the stored dietary label
+  confirmations once diners only dispute a label.
 - Issue [#945] added `backfillBiteAddress`, delivered by pull request [#1005].
 - Issue [#939] added `clusterRestaurantCandidateForBite`, the restaurant-clustering migration,
   delivered by pull request [#948].
@@ -439,3 +455,5 @@ reaches a device is the new version announcement, whose store considerations bel
 [#2384]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2384
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
 [#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386
+[#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
+[#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193

@@ -8,6 +8,7 @@ import {
 } from './dietary-label';
 import type { DietaryChoice } from './dietary-choice';
 import { findMenuItemById, type Menu, type MenuItem } from './menu';
+import { undisputedCreatorDietaryLabelsOf } from './dietary-vote';
 
 /**
  * The feed, search, map, restaurant and menu filters a member's dietary
@@ -24,9 +25,10 @@ import { findMenuItemById, type Menu, type MenuItem } from './menu';
  *
  * - `declared` - only what the restaurant declares: the dish's labels, and
  *   what the restaurant's statements say about every dish it serves.
- * - `reported` - those, and the labels on Bites: what diners report and what
- *   a Bite's creator says. A label only the creator claims matches here and
- *   nowhere else.
+ * - `reported` - those, and what a Bite's creator says, shown to the member
+ *   as `Including what creators say` (#2414); the stored value keeps its old
+ *   name so a device's choice survives. A label only the creator claims
+ *   matches here and nowhere else, and one diners disputed not at all.
  *
  * A label removed after diner reports (#2198) matches neither, whoever else
  * claims it for the dish (`R-12`).
@@ -127,7 +129,7 @@ export const statementDietaryLabelsOf = (
 export interface DietaryEvidence {
   /** What the restaurant declares: the dish's labels and its statements. */
   declared: readonly DietaryLabel[];
-  /** What Bites claim: diners' reports and creators' labels. */
+  /** What Bites claim: their creators' labels that diners did not dispute. */
   reported: readonly DietaryLabel[];
   /** Labels removed after diner reports, which match nothing. */
   removed: readonly DietaryLabel[];
@@ -182,6 +184,7 @@ export interface DietaryFilterable {
   menuItemId?: string;
   variantId?: string;
   dietaryLabels?: unknown;
+  disputedDietaryLabels?: unknown;
 }
 
 const removedOf = (item: MenuItem | undefined): DietaryLabel[] =>
@@ -212,7 +215,8 @@ export const biteDietaryEvidenceOf = (
 
   return {
     declared: DIETARY_LABELS.filter((label) => declared.includes(label)),
-    reported: dietaryLabelsOf(bite.dietaryLabels),
+    // A creator's label diners disputed matches nothing (`R-15`, #2414).
+    reported: undisputedCreatorDietaryLabelsOf(bite),
     removed: dietaryLabelsOf([...removedOf(dish), ...removedOf(variant)]),
   };
 };
@@ -264,7 +268,7 @@ export const dishDietaryReportsOf = (
 
     const labels = [
       ...(reports[bite.menuItemId] ?? []),
-      ...dietaryLabelsOf(bite.dietaryLabels),
+      ...undisputedCreatorDietaryLabelsOf(bite),
     ];
 
     reports[bite.menuItemId] = DIETARY_LABELS.filter((label) =>

@@ -114,6 +114,13 @@ export const toNotificationTarget = (
         ? { commands: [PATH.RESTAURANT, data['restaurantId']] }
         : undefined;
 
+    case 'BITE_DIETARY_LABEL_DISPUTED':
+      // Told to a Bite's creator once diners' disputes mark one of its labels
+      // (issue #2414); the Bite is where they keep or remove it.
+      return data['biteId']
+        ? { commands: [PATH.BITE, data['biteId']] }
+        : undefined;
+
     case 'LEADERBOARD_RANK_CHANGE':
       // A Bite's move on the Most liked board opens that tab (issue #2028).
       return data['board'] === 'mostLiked'

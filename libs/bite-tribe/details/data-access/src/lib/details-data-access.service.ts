@@ -560,7 +560,7 @@ export class DetailsDataAccessService {
   );
 
   /**
-   * Confirms or disputes one of this Bite's labels through
+   * Disputes one of this Bite's labels (issue #2414) through
    * `voteDietaryLabel`, and reads the viewer's votes again once it counted.
    * Rejects when the call fails.
    */

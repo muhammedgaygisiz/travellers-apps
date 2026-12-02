@@ -38,7 +38,7 @@ const SCOPE = 'menu__r1';
 const send = sendLocalizedNotification as jest.Mock;
 
 const tallies = (
-  labels: Record<string, { confirm: number; dispute: number }>,
+  labels: Record<string, { dispute: number; confirm?: number }>,
 ): Record<string, unknown> => ({ scopeKey: SCOPE, items: { m1: labels } });
 
 const seedDispute = (
@@ -83,8 +83,8 @@ describe('removeDisputedDietaryLabels', () => {
 
     const result = await handleDietaryTallyWrite(
       SCOPE,
-      tallies({ vegan: { confirm: 1, dispute: 2 } }),
-      tallies({ vegan: { confirm: 1, dispute: 3 } }),
+      tallies({ vegan: { dispute: 2 } }),
+      tallies({ vegan: { dispute: 3 } }),
       NOW,
     );
 
@@ -96,7 +96,6 @@ describe('removeDisputedDietaryLabels', () => {
           vegan: {
             removedAt: NOW.toISOString(),
             disputes: 3,
-            confirmations: 1,
             reasons: { 'animal-product': 3 },
           },
         },
@@ -113,7 +112,6 @@ describe('removeDisputedDietaryLabels', () => {
       dishName: 'Pad Thai',
       label: 'vegan',
       disputes: 3,
-      confirmations: 1,
       status: 'open',
     });
     expect(send).toHaveBeenCalledTimes(1);
@@ -133,8 +131,8 @@ describe('removeDisputedDietaryLabels', () => {
 
     const result = await handleDietaryTallyWrite(
       SCOPE,
-      tallies({ vegan: { confirm: 0, dispute: 1 } }),
-      tallies({ vegan: { confirm: 0, dispute: 2 } }),
+      tallies({ vegan: { dispute: 1 } }),
+      tallies({ vegan: { dispute: 2 } }),
       NOW,
     );
 
@@ -147,8 +145,8 @@ describe('removeDisputedDietaryLabels', () => {
 
     const result = await handleDietaryTallyWrite(
       SCOPE,
-      tallies({ halal: { confirm: 0, dispute: 1 } }),
-      tallies({ halal: { confirm: 0, dispute: 2 } }),
+      tallies({ halal: { dispute: 1 } }),
+      tallies({ halal: { dispute: 2 } }),
       NOW,
     );
 
@@ -161,7 +159,7 @@ describe('removeDisputedDietaryLabels', () => {
     const result = await handleDietaryTallyWrite(
       SCOPE,
       undefined,
-      tallies({ halal: { confirm: 0, dispute: 1 } }),
+      tallies({ halal: { dispute: 1 } }),
       NOW,
     );
 
@@ -173,17 +171,17 @@ describe('removeDisputedDietaryLabels', () => {
     expect(send.mock.calls[0][0].data.type).toBe('DIETARY_LABEL_REMOVED');
   });
 
-  it('does not remove while confirmations keep up with disputes', async () => {
+  it('removes whatever confirmations were stored before #2414', async () => {
     ['d1', 'd2', 'd3'].forEach((uid) => seedDispute(uid, 'vegan'));
 
     const result = await handleDietaryTallyWrite(
       SCOPE,
-      tallies({ vegan: { confirm: 3, dispute: 2 } }),
-      tallies({ vegan: { confirm: 3, dispute: 3 } }),
+      tallies({ vegan: { confirm: 9, dispute: 2 } }),
+      tallies({ vegan: { confirm: 9, dispute: 3 } }),
       NOW,
     );
 
-    expect(result.removed).toEqual([]);
+    expect(result.removed).toEqual([{ menuItemId: 'm1', label: 'vegan' }]);
   });
 
   it('counts only disputes inside the 90-day window', async () => {
@@ -193,8 +191,8 @@ describe('removeDisputedDietaryLabels', () => {
 
     const result = await handleDietaryTallyWrite(
       SCOPE,
-      tallies({ vegan: { confirm: 0, dispute: 2 } }),
-      tallies({ vegan: { confirm: 0, dispute: 3 } }),
+      tallies({ vegan: { dispute: 2 } }),
+      tallies({ vegan: { dispute: 3 } }),
       NOW,
     );
 
@@ -207,7 +205,7 @@ describe('removeDisputedDietaryLabels', () => {
     const result = await handleDietaryTallyWrite(
       SCOPE,
       undefined,
-      tallies({ vegan: { confirm: 0, dispute: 1 } }),
+      tallies({ vegan: { dispute: 1 } }),
       NOW,
     );
 
@@ -233,8 +231,8 @@ describe('removeDisputedDietaryLabels', () => {
     const write = (): ReturnType<typeof handleDietaryTallyWrite> =>
       handleDietaryTallyWrite(
         SCOPE,
-        tallies({ vegan: { confirm: 0, dispute: 2 } }),
-        tallies({ vegan: { confirm: 0, dispute: 3 } }),
+        tallies({ vegan: { dispute: 2 } }),
+        tallies({ vegan: { dispute: 3 } }),
         NOW,
       );
 
@@ -245,15 +243,12 @@ describe('removeDisputedDietaryLabels', () => {
     expect(db.read('restaurants/r1')?.['dietaryStrikes']).toHaveLength(1);
   });
 
-  it('ignores Bite scopes, and a write that disputes nothing more', async () => {
-    await expect(
-      handleDietaryTallyWrite('bite__b1', undefined, { items: {} }, NOW),
-    ).resolves.toEqual({ removed: [], firstDisputes: [] });
+  it('ignores a write that disputes nothing more', async () => {
     await expect(
       handleDietaryTallyWrite(
         SCOPE,
-        tallies({ vegan: { confirm: 0, dispute: 2 } }),
-        tallies({ vegan: { confirm: 1, dispute: 2 } }),
+        tallies({ vegan: { dispute: 2 } }),
+        tallies({ vegan: { dispute: 2 } }),
         NOW,
       ),
     ).resolves.toEqual({ removed: [], firstDisputes: [] });
@@ -276,18 +271,150 @@ describe('removeDisputedDietaryLabels', () => {
       reasons: { gluten: 1 },
     });
     expect(
-      reachesRemoval(
-        'vegan',
-        { confirm: 0, dispute: 3 },
-        { disputes: 3, gotSick: 0, reasons: {} },
-      ),
+      reachesRemoval('vegan', { disputes: 3, gotSick: 0, reasons: {} }),
     ).toBe(true);
     expect(
-      reachesRemoval(
-        'vegan',
-        { confirm: 0, dispute: 1 },
-        { disputes: 1, gotSick: 1, reasons: {} },
-      ),
+      reachesRemoval('vegan', { disputes: 1, gotSick: 1, reasons: {} }),
     ).toBe(false);
+    expect(
+      reachesRemoval('gluten-free', { disputes: 1, gotSick: 1, reasons: {} }),
+    ).toBe(true);
+  });
+
+  /** A creator's label diners dispute is marked, never removed (#2414). */
+  describe('on a Bite', () => {
+    const BITE_SCOPE = 'bite__b1';
+    const biteTallies = (
+      labels: Record<string, { dispute: number }>,
+    ): Record<string, unknown> => ({
+      scopeKey: BITE_SCOPE,
+      items: { b1: labels },
+    });
+    const seedBiteDispute = (
+      uid: string,
+      label: string,
+      reason: string,
+      votedAt = RECENT,
+    ): void =>
+      db.seed(`dietaryLabelVotes/${BITE_SCOPE}__${uid}`, {
+        uid,
+        scopeKey: BITE_SCOPE,
+        items: { b1: { [label]: { vote: 'dispute', reason, votedAt } } },
+      });
+
+    beforeEach(() => {
+      db.seed('bites/b1', {
+        userId: 'creator',
+        name: 'Falafel wrap',
+        dietaryLabels: ['vegan', 'gluten-free'],
+      });
+    });
+
+    it('marks a label at the threshold, keeps it on the Bite and tells the creator', async () => {
+      ['d1', 'd2', 'd3'].forEach((uid) =>
+        seedBiteDispute(uid, 'vegan', 'animal-product'),
+      );
+
+      await handleDietaryTallyWrite(
+        BITE_SCOPE,
+        biteTallies({ vegan: { dispute: 2 } }),
+        biteTallies({ vegan: { dispute: 3 } }),
+        NOW,
+      );
+
+      expect(db.read('bites/b1')).toMatchObject({
+        dietaryLabels: ['vegan', 'gluten-free'],
+        disputedDietaryLabels: ['vegan'],
+      });
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0][0]).toMatchObject({
+        uids: ['creator'],
+        data: {
+          type: 'BITE_DIETARY_LABEL_DISPUTED',
+          biteId: 'b1',
+          label: 'vegan',
+        },
+      });
+      const translate = jest.fn((key: string) => key);
+      send.mock.calls[0][0].buildMessage(translate);
+      expect(translate).toHaveBeenCalledWith('biteDietaryLabelDisputed.body', {
+        dish: 'Falafel wrap',
+      });
+    });
+
+    it('marks an allergen label at a single "I got sick"', async () => {
+      seedBiteDispute('d1', 'gluten-free', 'got-sick');
+
+      await handleDietaryTallyWrite(
+        BITE_SCOPE,
+        undefined,
+        biteTallies({ 'gluten-free': { dispute: 1 } }),
+        NOW,
+      );
+
+      expect(db.read('bites/b1')?.['disputedDietaryLabels']).toEqual([
+        'gluten-free',
+      ]);
+    });
+
+    it('leaves a label below the threshold unmarked and says nothing', async () => {
+      ['d1', 'd2'].forEach((uid) =>
+        seedBiteDispute(uid, 'vegan', 'animal-product'),
+      );
+
+      await handleDietaryTallyWrite(
+        BITE_SCOPE,
+        biteTallies({ vegan: { dispute: 1 } }),
+        biteTallies({ vegan: { dispute: 2 } }),
+        NOW,
+      );
+
+      expect(db.read('bites/b1')?.['disputedDietaryLabels']).toBeUndefined();
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('marks and tells nothing twice, nor a label the creator took off', async () => {
+      ['d1', 'd2', 'd3'].forEach((uid) =>
+        seedBiteDispute(uid, 'vegan', 'animal-product'),
+      );
+      const write = (): Promise<unknown> =>
+        handleDietaryTallyWrite(
+          BITE_SCOPE,
+          biteTallies({ vegan: { dispute: 2 } }),
+          biteTallies({ vegan: { dispute: 3 } }),
+          NOW,
+        );
+
+      await write();
+      await write();
+
+      expect(db.read('bites/b1')?.['disputedDietaryLabels']).toEqual(['vegan']);
+      expect(send).toHaveBeenCalledTimes(1);
+
+      db.seed('bites/b2', { userId: 'creator', dietaryLabels: [] });
+      ['d1', 'd2', 'd3'].forEach((uid) =>
+        db.seed(`dietaryLabelVotes/bite__b2__${uid}`, {
+          uid,
+          scopeKey: 'bite__b2',
+          items: {
+            b2: {
+              vegan: {
+                vote: 'dispute',
+                reason: 'animal-product',
+                votedAt: RECENT,
+              },
+            },
+          },
+        }),
+      );
+      await handleDietaryTallyWrite(
+        'bite__b2',
+        { items: { b2: { vegan: { dispute: 2 } } } },
+        { items: { b2: { vegan: { dispute: 3 } } } },
+        NOW,
+      );
+
+      expect(db.read('bites/b2')?.['disputedDietaryLabels']).toBeUndefined();
+    });
   });
 });

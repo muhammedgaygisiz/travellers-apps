@@ -53,6 +53,8 @@ export type NotificationMessageKey =
   | 'dietaryLabelDisputed.body'
   | 'dietaryLabelRemoved.title'
   | 'dietaryLabelRemoved.body'
+  | 'biteDietaryLabelDisputed.title'
+  | 'biteDietaryLabelDisputed.body'
   | 'biteTagged.title'
   | 'biteTagged.body'
   | 'newLike.title'

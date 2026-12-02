@@ -37,6 +37,9 @@ export const id: NotificationMessages = {
   'dietaryLabelRemoved.title': 'Label diet dihapus',
   'dietaryLabelRemoved.body':
     'Label diet pada {{dish}} di {{restaurant}} dihapus setelah laporan pengunjung.',
+  'biteDietaryLabelDisputed.title': 'Pengunjung menyanggah label di Bite-mu',
+  'biteDietaryLabelDisputed.body':
+    'Pengunjung menyanggah label diet di Bite {{dish}} milikmu. Simpan atau hapus labelnya.',
   'biteTagged.title': 'Kamu ditandai di sebuah Bite',
   'biteTagged.body': '{{creator}} menandaimu di sebuah Bite: {{bite}}',
   'newLike.title': 'Suka baru untuk Bite-mu!',

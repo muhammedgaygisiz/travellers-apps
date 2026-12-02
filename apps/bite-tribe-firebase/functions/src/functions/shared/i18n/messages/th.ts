@@ -36,6 +36,9 @@ export const th: NotificationMessages = {
   'dietaryLabelRemoved.title': 'ลบป้ายอาหารแล้ว',
   'dietaryLabelRemoved.body':
     'ป้ายอาหารของ {{dish}} ที่ {{restaurant}} ถูกลบหลังจากลูกค้ารายงาน',
+  'biteDietaryLabelDisputed.title': 'ลูกค้าโต้แย้งป้ายใน Bite ของคุณ',
+  'biteDietaryLabelDisputed.body':
+    'ลูกค้าโต้แย้งป้ายอาหารใน Bite {{dish}} ของคุณ เก็บไว้หรือลบออกก็ได้',
   'biteTagged.title': 'คุณถูกแท็กใน Bite',
   'biteTagged.body': '{{creator}} แท็กคุณใน Bite: {{bite}}',
   'newLike.title': 'มีคนถูกใจ Bite ของคุณ!',

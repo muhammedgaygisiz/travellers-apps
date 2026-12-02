@@ -7,24 +7,18 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { DietaryVoteButtonsComponent } from 'bite-tribe/dietary-vote';
 import {
-  creatorLabelsBySource,
+  DietaryDisputeBadgeComponent,
+  DietaryDisputeLinkComponent,
+} from 'bite-tribe/dietary-vote';
+import {
+  creatorDietaryLabelsOf,
   dietaryLabelClass,
   dietaryLabelsOf,
   needsConfirmWithRestaurantNotice,
   type DietaryLabel,
   type DietaryLabelTallies,
-  type DietaryLabelTally,
-  type DietaryOwnVotes,
-  type DietaryVote,
 } from 'model';
-
-/** A thumb tapped on one of the creator's labels (issue #2197). */
-export interface DietaryVoteClick {
-  label: DietaryLabel;
-  vote: DietaryVote;
-}
 
 /**
  * The dietary labels on a Bite's detail page (GitHub issue #2195), one group
@@ -37,12 +31,10 @@ export interface DietaryVoteClick {
  * notice to confirm with the restaurant (`R-4`, `RD-DC-5`). The restaurant's
  * own declaration does not.
  *
- * Diners confirm or dispute the creator's labels (GitHub issue #2197). A
- * label with enough confirmations and no dispute moves out of the creator's
- * group into one reported by diners, and a high-risk one there still carries
- * the notice, whatever its count. Each of those labels is a row with a thumb
- * up and a thumb down and their counts, and a viewer offered a vote taps one
- * to cast it.
+ * Diners only dispute the creator's labels (GitHub issue #2414, `RD-DC-9`):
+ * each chip carries a warning sign and how many diners disagree, and a label
+ * diners' disputes have marked stays the creator's, struck through. A viewer
+ * who may dispute taps a chip, or `Disagree?` below them, to open the sheet.
  *
  * Renders nothing when neither source has a label (`Absent Field Contract`).
  */
@@ -50,57 +42,51 @@ export interface DietaryVoteClick {
   selector: 'bt-bite-dietary',
   templateUrl: './bite-dietary.component.html',
   styleUrl: './bite-dietary.component.scss',
-  imports: [DietaryVoteButtonsComponent, NgTemplateOutlet, TranslocoPipe],
+  imports: [
+    DietaryDisputeBadgeComponent,
+    DietaryDisputeLinkComponent,
+    NgTemplateOutlet,
+    TranslocoPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BiteDietaryComponent {
   /** The Bite's own `dietaryLabels`, as stored. */
   creatorLabels = input<unknown>();
 
+  /** The Bite's `disputedDietaryLabels`, as the backend stored them. */
+  disputedLabels = input<unknown>();
+
   /** What the restaurant declares for the linked dish. */
   restaurantLabels = input<readonly DietaryLabel[]>([]);
 
   restaurantOptions = input<readonly DietaryLabel[]>([]);
 
-  /** What diners said about the creator's labels (issue #2197). */
+  /** How many diners disputed each of the creator's labels (issue #2414). */
   tallies = input<DietaryLabelTallies>({});
 
-  /** The viewer's own votes on them. */
-  ownVotes = input<DietaryOwnVotes>({});
+  /** Whether the viewer may open the dispute sheet. */
+  canDispute = input(false);
 
-  /** Whether the viewer is offered a vote on the creator's labels. */
-  canVote = input(false);
-
-  /** The viewer tapped a thumb to confirm or dispute a label. */
-  readonly voteClick = output<DietaryVoteClick>();
+  /**
+   * The viewer opened the dispute sheet: from a chip, with its label, or from
+   * `Disagree?`, with none.
+   */
+  readonly disputeClick = output<DietaryLabel | undefined>();
 
   protected readonly restaurant = computed(() =>
     dietaryLabelsOf(this.restaurantLabels()),
   );
 
-  private readonly bySource = computed(() =>
-    creatorLabelsBySource(
-      this.creatorLabels(),
-      this.tallies(),
-      this.restaurant(),
-    ),
+  private readonly creatorDietary = computed(() =>
+    creatorDietaryLabelsOf({
+      dietaryLabels: this.creatorLabels(),
+      disputedDietaryLabels: this.disputedLabels(),
+    }),
   );
 
-  /** The creator's labels diners have reported, as reported by diners. */
-  protected readonly reported = computed(() => this.bySource().reported);
-
-  /** The creator's labels that are still only their claim. */
-  protected readonly creator = computed(() => this.bySource().creator);
-
-  /**
-   * Diners' high-risk labels the restaurant does not declare carry the
-   * notice however many diners confirm them (`R-4`).
-   */
-  protected readonly showsDinersNotice = computed(() =>
-    needsConfirmWithRestaurantNotice(
-      this.reported().filter((label) => !this.restaurant().includes(label)),
-    ),
-  );
+  /** The creator's labels, marked ones included (`R-15`). */
+  protected readonly creator = computed(() => this.creatorDietary().labels);
 
   protected readonly options = computed(() =>
     dietaryLabelsOf(this.restaurantOptions()).filter(
@@ -122,27 +108,12 @@ export class BiteDietaryComponent {
     ),
   );
 
-  /**
-   * Whether the labels get their rows: once there is a thumb to tap or a
-   * count to show. Until then they stay plain chips, as before any vote.
-   */
-  protected readonly showsVoteRows = computed(
-    () =>
-      this.canVote() ||
-      [...this.reported(), ...this.creator()].some(
-        (label) =>
-          (this.tallies()[label]?.confirm ?? 0) +
-            (this.tallies()[label]?.dispute ?? 0) >
-          0,
-      ),
-  );
-
-  protected tallyOf(label: DietaryLabel): DietaryLabelTally | undefined {
-    return this.tallies()[label];
+  protected disputesOf(label: DietaryLabel): number {
+    return this.tallies()[label]?.dispute ?? 0;
   }
 
-  protected ownVoteOf(label: DietaryLabel): DietaryVote | undefined {
-    return this.ownVotes()[label];
+  protected isDisputed(label: DietaryLabel): boolean {
+    return this.creatorDietary().disputed.includes(label);
   }
 
   protected isHighRisk(label: DietaryLabel): boolean {

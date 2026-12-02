@@ -87,6 +87,7 @@ export {
 export { getPlaceDetails } from './functions/restaurants/get-place-details';
 export { saveRestaurantDietaryStatements } from './functions/restaurants/save-restaurant-dietary-statements';
 export { voteDietaryLabel } from './functions/dietary/vote-dietary-label';
+export { migrateDietaryVotesToDisputesOnlyCallable } from './functions/dietary/migrate-dietary-votes-to-disputes-only';
 export { deleteDietaryLabelVotesOnBiteDelete } from './functions/dietary/delete-dietary-label-votes-on-bite-delete';
 export { saveMenuDietaryLabels } from './functions/dietary/save-menu-dietary-labels';
 export { removeDisputedDietaryLabels } from './functions/dietary/remove-disputed-dietary-labels';

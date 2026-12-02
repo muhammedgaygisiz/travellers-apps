@@ -29,6 +29,8 @@ export interface SearchBite {
   menuItemId?: string;
   variantId?: string;
   dietaryLabels?: string[];
+  /** The creator's labels diners disputed, which match no filter (#2414). */
+  disputedDietaryLabels?: string[];
 }
 
 export const getString = (data: DocumentData, field: string): string =>
@@ -80,6 +82,7 @@ export const toSearchBite = (doc: QueryDocumentSnapshot): SearchBite => {
   const menuItemId = getString(bite, 'menuItemId');
   const variantId = getString(bite, 'variantId');
   const dietaryLabels = getStringArray(bite, 'dietaryLabels');
+  const disputedDietaryLabels = getStringArray(bite, 'disputedDietaryLabels');
 
   return {
     id: getString(bite, 'id') || doc.id,
@@ -96,5 +99,6 @@ export const toSearchBite = (doc: QueryDocumentSnapshot): SearchBite => {
     ...(menuItemId ? { menuItemId } : {}),
     ...(variantId ? { variantId } : {}),
     ...(dietaryLabels.length > 0 ? { dietaryLabels } : {}),
+    ...(disputedDietaryLabels.length > 0 ? { disputedDietaryLabels } : {}),
   };
 };

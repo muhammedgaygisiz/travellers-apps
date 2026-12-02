@@ -44,6 +44,8 @@ import {
 } from './menu-dietary';
 
 const MENU_SCOPE_PREFIX = 'menu__';
+const BITE_SCOPE_PREFIX = 'bite__';
+const BITES_COLLECTION = 'bites';
 
 /** One label of one dish whose disputes went up in this write. */
 export interface DisputedLabel {
@@ -124,23 +126,18 @@ export const disputeEvidenceOf = (
 };
 
 /**
- * Whether diners' disputes remove a restaurant's label (`R-6`, `RD-DC-7`):
- * enough eligible disputes within the window - fewer for a high-risk label,
- * and a single "I got sick" for one - and, either way, more disputes than
- * confirmations.
+ * Whether diners' disputes remove a restaurant's label (`R-6`, `RD-DC-7`), or
+ * mark a creator's (`R-15`): enough eligible disputes within the window -
+ * fewer for a high-risk label, and a single "I got sick" for one. Nothing
+ * else weighs against them since nobody confirms a label (`RD-DC-9`).
  */
 export const reachesRemoval = (
   label: DietaryLabel,
-  tally: DietaryLabelTally,
   evidence: DisputeEvidence,
-): boolean => {
-  const enough =
-    evidence.disputes >= dietaryRemovalThreshold(label) ||
-    (isHighRiskDietaryLabel(label) &&
-      evidence.gotSick >= DIETARY_REMOVAL_GOT_SICK_THRESHOLD);
-
-  return enough && tally.dispute > tally.confirm;
-};
+): boolean =>
+  evidence.disputes >= dietaryRemovalThreshold(label) ||
+  (isHighRiskDietaryLabel(label) &&
+    evidence.gotSick >= DIETARY_REMOVAL_GOT_SICK_THRESHOLD);
 
 interface AppliedRemoval {
   menuItemId: string;
@@ -183,7 +180,7 @@ const applyRemovals = async (
     const strikes: DietaryStrike[] = [];
     const removedAt = now.toISOString();
 
-    removals.forEach(({ menuItemId, label, after, evidence }) => {
+    removals.forEach(({ menuItemId, label, evidence }) => {
       const entry = dietary[menuItemId];
 
       if (!entry || !publishedLabelsOf(entry).includes(label)) {
@@ -193,7 +190,6 @@ const applyRemovals = async (
       const removal: DietaryLabelRemoval = {
         removedAt,
         disputes: evidence.disputes,
-        confirmations: after.confirm,
         reasons: evidence.reasons,
       };
 
@@ -255,6 +251,97 @@ const dishNameOf = (
 };
 
 /**
+ * Marks a creator's labels on a Bite once diners' disputes reach the same
+ * thresholds as a restaurant's label (`R-15`, `RD-DC-9`, #2414), and tells the
+ * creator. The label stays on the Bite: it is theirs, and only they take it
+ * off. A label already marked, or one the Bite no longer carries, is left
+ * alone, so a retried event marks and tells nothing twice.
+ */
+export const markDisputedCreatorLabels = async (
+  scopeKey: string,
+  before: DocumentData | undefined,
+  after: DocumentData | undefined,
+  now: Date = new Date(),
+): Promise<DietaryLabel[]> => {
+  const biteId = scopeKey.slice(BITE_SCOPE_PREFIX.length);
+  const disputed = disputedLabelsOf(before, after).filter(
+    ({ menuItemId }) => menuItemId === biteId,
+  );
+
+  if (!disputed.length) {
+    return [];
+  }
+
+  const db = getFirestore();
+  const votes = (
+    await db
+      .collection(DIETARY_LABEL_VOTES_COLLECTION)
+      .where('scopeKey', '==', scopeKey)
+      .get()
+  ).docs.map((doc) => doc.data());
+  const reached = disputed
+    .filter(({ label }) =>
+      reachesRemoval(label, disputeEvidenceOf(votes, biteId, label, now)),
+    )
+    .map(({ label }) => label);
+
+  if (!reached.length) {
+    return [];
+  }
+
+  const biteRef = db.collection(BITES_COLLECTION).doc(biteId);
+  const { marked, bite } = await db.runTransaction(async (transaction) => {
+    const data = (await transaction.get(biteRef)).data();
+
+    if (!data) {
+      return { marked: [] as DietaryLabel[], bite: undefined };
+    }
+
+    const labels = Array.isArray(data['dietaryLabels'])
+      ? data['dietaryLabels']
+      : [];
+    const already = Array.isArray(data['disputedDietaryLabels'])
+      ? data['disputedDietaryLabels'].filter(isDietaryLabel)
+      : [];
+    const newly = reached.filter(
+      (label) => labels.includes(label) && !already.includes(label),
+    );
+
+    if (newly.length) {
+      transaction.update(biteRef, {
+        disputedDietaryLabels: [...already, ...newly],
+      });
+    }
+
+    return { marked: newly, bite: data };
+  });
+
+  logger.info('removeDisputedDietaryLabels: creator labels marked', {
+    scopeKey,
+    marked,
+  });
+
+  const creatorUid =
+    typeof bite?.['userId'] === 'string' ? bite['userId'] : undefined;
+  const dish = typeof bite?.['name'] === 'string' ? bite['name'] : '';
+
+  if (creatorUid) {
+    for (const label of marked) {
+      await sendLocalizedNotification({
+        uids: [creatorUid],
+        data: { type: 'BITE_DIETARY_LABEL_DISPUTED', biteId, label },
+        buildMessage: (translate) => ({
+          title: translate('biteDietaryLabelDisputed.title'),
+          body: translate('biteDietaryLabelDisputed.body', { dish }),
+        }),
+      });
+    }
+  }
+
+  return marked;
+};
+
+/**
  * What one write of a menu's counts does (GitHub issue #2198): removes every
  * label it pushed over the threshold, and tells the restaurant's owners about
  * a label's first dispute and about each removal. A label removed by the same
@@ -267,6 +354,12 @@ export const handleDietaryTallyWrite = async (
   now: Date = new Date(),
 ): Promise<{ removed: AppliedRemoval[]; firstDisputes: AppliedRemoval[] }> => {
   const none = { removed: [], firstDisputes: [] };
+
+  if (scopeKey.startsWith(BITE_SCOPE_PREFIX)) {
+    await markDisputedCreatorLabels(scopeKey, before, after, now);
+
+    return none;
+  }
 
   if (!scopeKey.startsWith(MENU_SCOPE_PREFIX)) {
     return none;
@@ -281,20 +374,13 @@ export const handleDietaryTallyWrite = async (
   const restaurantId = scopeKey.slice(MENU_SCOPE_PREFIX.length);
   const db = getFirestore();
 
-  // The votes are read only when a label could be removed at all: disputes
-  // must outnumber confirmations whatever the window says.
-  const candidates = disputed.filter(
-    ({ after: tally }) => tally.dispute > tally.confirm,
-  );
-  const votes = candidates.length
-    ? (
-        await db
-          .collection(DIETARY_LABEL_VOTES_COLLECTION)
-          .where('scopeKey', '==', scopeKey)
-          .get()
-      ).docs.map((doc) => doc.data())
-    : [];
-  const removals = candidates
+  const votes = (
+    await db
+      .collection(DIETARY_LABEL_VOTES_COLLECTION)
+      .where('scopeKey', '==', scopeKey)
+      .get()
+  ).docs.map((doc) => doc.data());
+  const removals = disputed
     .map((candidate) => ({
       ...candidate,
       evidence: disputeEvidenceOf(
@@ -304,9 +390,7 @@ export const handleDietaryTallyWrite = async (
         now,
       ),
     }))
-    .filter(({ label, after: tally, evidence }) =>
-      reachesRemoval(label, tally, evidence),
-    );
+    .filter(({ label, evidence }) => reachesRemoval(label, evidence));
 
   const { applied, menu: menuAfterRemoval } = removals.length
     ? await applyRemovals(db, restaurantId, removals, now)
@@ -389,8 +473,9 @@ export const handleDietaryTallyWrite = async (
 
 /**
  * Removes and locks a restaurant's label that diners dispute (GitHub issue
- * #2198, `RD-DC-4`), on every write of a menu's dietary counts. Nobody acts:
- * the vote that crosses the threshold removes the label.
+ * #2198, `RD-DC-4`), and marks a creator's (#2414), on every write of a
+ * scope's dietary counts. Nobody acts: the dispute that crosses the threshold
+ * does it.
  */
 export const removeDisputedDietaryLabels = onDocumentWritten(
   `${DIETARY_LABEL_TALLIES_COLLECTION}/{scopeKey}`,

@@ -38,6 +38,10 @@ export const fr: NotificationMessages = {
   'dietaryLabelRemoved.title': 'Étiquette alimentaire retirée',
   'dietaryLabelRemoved.body':
     'Une étiquette alimentaire sur {{dish}} chez {{restaurant}} a été retirée après des signalements de clients.',
+  'biteDietaryLabelDisputed.title':
+    'Des clients contestent une étiquette de ton Bite',
+  'biteDietaryLabelDisputed.body':
+    'Des clients contestent une étiquette alimentaire de ton Bite {{dish}}. Garde-la ou retire-la.',
   'biteTagged.title': 'Nouvelle identification dans un Bite',
   'biteTagged.body': '{{creator}} a ajouté ton nom à un Bite : {{bite}}',
   'newLike.title': 'Nouveau like sur ton Bite !',

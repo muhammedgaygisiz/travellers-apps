@@ -24,11 +24,12 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import type { SocialShareTarget } from 'social-share';
 import { Capacitor } from '@capacitor/core';
-import type { DietaryVoteClick } from '../components/bite-dietary/bite-dietary.component';
 import {
   Bite,
   BiteReportReason,
   Bucketlist,
+  creatorDietaryLabelsOf,
+  type DietaryLabel,
   LikeClick,
   PublicUser,
   RemoveBiteFromBucketlistParams,
@@ -41,7 +42,7 @@ import {
 } from '@ionic/angular/standalone';
 import { isContentRefused, PATH } from 'utils';
 import { ToastService } from 'toast';
-import { DietaryVotePromptService } from 'bite-tribe/dietary-vote';
+import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
 import {
   BiteExplanationComponent,
   type BiteExplanationState,
@@ -157,7 +158,7 @@ export class DetailsService {
   private readonly modalController = inject(ModalController);
   private readonly transloco = inject(TranslocoService);
   private readonly analytics = inject(AnalyticsService);
-  private readonly dietaryVotePrompt = inject(DietaryVotePromptService);
+  private readonly dietaryDispute = inject(DietaryDisputeService);
   private readonly explanationDataAccess = inject(
     BiteExplanationDataAccessService,
   );
@@ -474,17 +475,31 @@ export class DetailsService {
   }
 
   /**
-   * Confirms or disputes one of the creator's labels (GitHub issue #2197),
-   * as the thumb tapped says: a confirmation is sent at once, and a dispute
-   * asks why first. Sends and says what came of it, including why an ineligible
+   * Opens the sheet to dispute the creator's labels (GitHub issue #2414),
+   * with the label the viewer tapped ticked, sends one dispute per label the
+   * viewer ticked, and says what came of it, including why an ineligible
    * account was refused.
    */
-  async voteDietaryLabel({ label, vote }: DietaryVoteClick): Promise<void> {
-    await this.dietaryVotePrompt.run(
-      label,
-      this.ownDietaryVotes()[label],
-      (choice) => this.dataAccess.voteDietaryLabel({ label, ...choice }),
-      vote,
+  async disputeDietaryLabels(preselected?: DietaryLabel): Promise<void> {
+    const { labels } = creatorDietaryLabelsOf(this.biteValue());
+
+    if (!labels.length) {
+      return;
+    }
+
+    const own = this.ownDietaryVotes();
+
+    await this.dietaryDispute.run(
+      {
+        labels,
+        ownDisputes: (Object.keys(own) as DietaryLabel[]).filter(
+          (label) => own[label] === 'dispute',
+        ),
+        tallies: this.dietaryTallies(),
+        preselected,
+      },
+      (dispute) =>
+        this.dataAccess.voteDietaryLabel({ vote: 'dispute', ...dispute }),
     );
   }
 

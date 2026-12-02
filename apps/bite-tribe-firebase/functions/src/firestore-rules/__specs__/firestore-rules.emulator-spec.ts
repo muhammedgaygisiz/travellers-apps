@@ -678,14 +678,14 @@ beforeEach(async () => {
     await setDoc(doc(db, 'dietaryLabelTallies', 'bite__consumer-bite'), {
       scopeKey: 'bite__consumer-bite',
       biteId: 'consumer-bite',
-      items: { 'consumer-bite': { vegan: { confirm: 1, dispute: 0 } } },
+      items: { 'consumer-bite': { vegan: { dispute: 1 } } },
     });
     await setDoc(
       doc(db, 'dietaryLabelVotes', `bite__consumer-bite__${STRANGER}`),
       {
         uid: STRANGER,
         scopeKey: 'bite__consumer-bite',
-        items: { 'consumer-bite': { vegan: { vote: 'confirm' } } },
+        items: { 'consumer-bite': { vegan: { vote: 'dispute' } } },
       },
     );
     await setDoc(doc(db, 'biteReports', `consumer-bite_${STRANGER}`), {
@@ -3574,6 +3574,47 @@ describe('bites', () => {
   });
 
   /**
+   * The labels diners' disputes marked are the removal trigger's alone
+   * (GitHub issue #2414): the creator removes a label, never its mark.
+   */
+  it("refuses the creator setting or changing a Bite's disputed labels", async () => {
+    await assertFails(
+      setDoc(doc(asConsumer(), 'bites', 'marked-bite'), {
+        userId: CONSUMER,
+        name: 'Falafel',
+        dietaryLabels: ['vegan'],
+        disputedDietaryLabels: [],
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asConsumer(), 'bites', 'consumer-bite'), {
+        disputedDietaryLabels: ['vegan'],
+      }),
+    );
+  });
+
+  it('lets the creator edit a Bite whose disputed labels they send back unchanged', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await updateDoc(doc(context.firestore(), 'bites', 'consumer-bite'), {
+        dietaryLabels: ['vegan', 'halal'],
+        disputedDietaryLabels: ['vegan'],
+      });
+    });
+
+    await assertSucceeds(
+      updateDoc(doc(asConsumer(), 'bites', 'consumer-bite'), {
+        dietaryLabels: ['halal'],
+        disputedDietaryLabels: ['vegan'],
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asConsumer(), 'bites', 'consumer-bite'), {
+        disputedDietaryLabels: [],
+      }),
+    );
+  });
+
+  /**
    * The photo is published only by `setBiteImagePathOnUpload`, after the image
    * check (GitHub issue #2139). The client keeps the two statuses its upload
    * owns.
@@ -5249,12 +5290,12 @@ describe('backend-owned collections', () => {
     for (const db of [asConsumer(), asStranger(), asOperator()]) {
       await assertFails(
         updateDoc(doc(db, 'dietaryLabelTallies', tally), {
-          'items.consumer-bite.vegan.confirm': 99,
+          'items.consumer-bite.vegan.dispute': 99,
         }),
       );
       await assertFails(
         setDoc(doc(db, 'dietaryLabelTallies', 'bite__other-bite'), {
-          items: { 'other-bite': { vegan: { confirm: 5, dispute: 0 } } },
+          items: { 'other-bite': { vegan: { dispute: 5 } } },
         }),
       );
     }

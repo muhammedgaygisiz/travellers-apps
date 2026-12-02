@@ -636,7 +636,13 @@ describe('MenuItemComponent', () => {
         element
           .querySelector('[data-testid="menu-item-dietary-source"]')
           ?.textContent?.trim(),
-      ).toBe('dietary-declared-by-restaurant');
+      ).toBe('dietary-restaurant-says');
+      // Above the labels, as on a Bite (issue #2414).
+      expect(
+        element
+          .querySelector('[data-testid="menu-item-dietary"]')
+          ?.firstElementChild?.getAttribute('data-testid'),
+      ).toBe('menu-item-dietary-source');
     });
 
     /** Removed after diner reports (issue #2198): said so, never a label. */
@@ -707,44 +713,67 @@ describe('MenuItemComponent', () => {
       ]);
     });
 
-    describe('votes (GitHub issue #2197)', () => {
-      it('shows what diners said, and offers no vote by default', () => {
+    describe('disputes (GitHub issue #2414)', () => {
+      it("carries a label's dispute count in its chip, with no tap and no link by default", () => {
         fixture.componentRef.setInput('dietaryVotes', {
-          tallies: { d1: { vegan: { confirm: 4, dispute: 1 } } },
+          tallies: { d1: { vegan: { dispute: 2 } } },
           own: {},
           canVote: false,
         });
-        const element = render({ dietaryLabels: ['vegan'] });
+        const element = render({ dietaryLabels: ['vegan', 'halal'] });
+        const badge = (label: string): Element | null =>
+          element.querySelector(
+            `[data-testid="menu-item-dietary-label-${label}"] [data-testid="dietary-dispute-badge"]`,
+          );
 
-        expect(element.querySelector('button.dietary-label')).toBeNull();
-        expect(
-          element.querySelector('[data-testid="dietary-agreement-text"]'),
-        ).not.toBeNull();
-        expect(element.querySelector('.dietary-entry-voted')).not.toBeNull();
+        expect(badge('vegan')?.textContent).toContain('2');
+        expect(badge('halal')).toBeNull();
+        expect(element.querySelector('button')).toBeNull();
+        expect(element.querySelector('.agreement-bar')).toBeNull();
       });
 
-      it('keeps a label nobody voted on as a plain chip', () => {
-        const element = render({ dietaryLabels: ['vegan'] });
-
-        expect(element.querySelector('.dietary-entry-voted')).toBeNull();
-        expect(
-          element.querySelector('[data-testid="dietary-agreement-text"]'),
-        ).toBeNull();
-      });
-
-      it('emits the dish and the label a member taps, a variant included', () => {
-        const clicks: { item: MenuItem; label: string }[] = [];
+      it('opens the sheet on a tapped label of that dish', () => {
+        const clicks: { item: MenuItem; label?: string }[] = [];
 
         fixture.componentInstance.dietaryVoteClick.subscribe((click) =>
           clicks.push(click),
         );
         fixture.componentRef.setInput('dietaryVotes', {
-          tallies: { v1: { vegan: { confirm: 0, dispute: 1 } } },
-          own: { v1: { vegan: 'dispute' } },
+          tallies: {},
+          own: {},
+          canVote: true,
+        });
+        const element = render({ dietaryLabels: ['halal', 'vegan'] });
+
+        element
+          .querySelector<HTMLButtonElement>(
+            'button[data-testid="menu-item-dietary-label-vegan"]',
+          )
+          ?.click();
+
+        expect(clicks.map(({ item, label }) => [item.id, label])).toEqual([
+          ['d1', 'vegan'],
+        ]);
+      });
+
+      it('offers one link per dish, a variant included, and emits that dish', () => {
+        const clicks: MenuItem[] = [];
+
+        const labels: unknown[] = [];
+
+        fixture.componentInstance.dietaryVoteClick.subscribe(
+          ({ item, label }) => {
+            clicks.push(item);
+            labels.push(label);
+          },
+        );
+        fixture.componentRef.setInput('dietaryVotes', {
+          tallies: {},
+          own: {},
           canVote: true,
         });
         const element = render({
-          dietaryLabels: ['halal'],
+          dietaryLabels: ['halal', 'vegan'],
           variants: [
             {
               id: 'v1',
@@ -755,36 +784,36 @@ describe('MenuItemComponent', () => {
             },
           ],
         });
+        const links = element.querySelectorAll<HTMLButtonElement>(
+          '[data-testid="dietary-dispute-link"]',
+        );
 
-        element
-          .querySelector<HTMLButtonElement>(
-            'button[data-testid="menu-item-dietary-label-halal"]',
-          )
-          ?.click();
-        element
-          .querySelector<HTMLButtonElement>(
-            'button[data-testid="menu-item-dietary-label-vegan"]',
-          )
-          ?.click();
+        links.forEach((link) => link.click());
 
-        expect(clicks.map(({ item, label }) => [item.id, label])).toEqual([
-          ['d1', 'halal'],
-          ['v1', 'vegan'],
-        ]);
-        expect(
-          element.querySelector('[data-testid="dietary-agreement-own"]'),
-        ).not.toBeNull();
+        expect(links).toHaveLength(2);
+        expect(clicks.map((item) => item.id)).toEqual(['d1', 'v1']);
+        expect(labels).toEqual([undefined, undefined]);
       });
 
-      it('offers no vote on a row without an id', () => {
+      it('offers no link on a row without an id or without a label', () => {
         fixture.componentRef.setInput('dietaryVotes', {
           tallies: {},
           own: {},
           canVote: true,
         });
-        const element = render({ id: '', dietaryLabels: ['vegan'] });
 
-        expect(element.querySelector('button.dietary-label')).toBeNull();
+        expect(
+          render({ id: '', dietaryLabels: ['vegan'] }).querySelector(
+            '[data-testid="dietary-dispute-link"]',
+          ),
+        ).toBeNull();
+        expect(
+          render({
+            id: 'd1',
+            dietaryLabels: [],
+            dietaryOptions: ['vegan'],
+          }).querySelector('[data-testid="dietary-dispute-link"]'),
+        ).toBeNull();
       });
     });
   });

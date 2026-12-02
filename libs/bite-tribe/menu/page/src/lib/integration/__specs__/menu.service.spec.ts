@@ -2,14 +2,14 @@ jest.mock('bite-tribe/menu-data-access', () => ({
   MenuDataAccessService: jest.fn(),
 }));
 jest.mock('bite-tribe/dietary-vote', () => ({
-  DietaryVotePromptService: jest.fn(),
+  DietaryDisputeService: jest.fn(),
 }));
 
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
-import { DietaryVotePromptService } from 'bite-tribe/dietary-vote';
+import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
 import { BehaviorSubject } from 'rxjs';
 import type { Bite, Menu, MenuItem, Restaurant } from 'model';
 import { MenuService } from '../menu.service';
@@ -20,7 +20,12 @@ const RESTAURANT = {
   position: { latitude: 46.9, longitude: 7.4 },
 } as Restaurant;
 
-const ITEM = { id: 'item-1', name: 'Rösti', price: 18 } as MenuItem;
+const ITEM = {
+  id: 'item-1',
+  name: 'Rösti',
+  price: 18,
+  dietaryLabels: ['vegan', 'halal'],
+} as MenuItem;
 
 /** See GitHub issue #2129. */
 describe(MenuService.name, () => {
@@ -54,19 +59,20 @@ describe(MenuService.name, () => {
       saveMenu: jest.fn().mockResolvedValue(undefined),
       retryMenuLoad: jest.fn(),
       isAuthenticated: signal(true),
+      userId: signal('diner'),
       dietaryLabelTallies$: jest.fn(() => tallies),
       loadOwnDietaryVotes: jest
         .fn()
-        .mockResolvedValue({ 'item-1': { vegan: 'confirm' } }),
+        .mockResolvedValue({ 'item-1': { halal: 'dispute' } }),
       voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
     };
     tallies = new BehaviorSubject<Record<string, unknown>>({
-      'item-1': { vegan: { confirm: 2, dispute: 0 } },
+      'item-1': { halal: { dispute: 2 } },
     });
     prompt = {
-      run: jest.fn(async (_label, _own, send) =>
-        send({ vote: 'dispute', reason: 'animal-product' }),
-      ),
+      run: jest.fn(async (_target, send) => [
+        await send({ label: 'vegan', reason: 'animal-product' }),
+      ]),
     };
 
     TestBed.configureTestingModule({
@@ -74,7 +80,7 @@ describe(MenuService.name, () => {
         MenuService,
         { provide: MenuDataAccessService, useValue: dataAccess },
         { provide: NavController, useValue: { navigateForward, back } },
-        { provide: DietaryVotePromptService, useValue: prompt },
+        { provide: DietaryDisputeService, useValue: prompt },
       ],
     });
     service = TestBed.inject(MenuService);
@@ -184,57 +190,76 @@ describe(MenuService.name, () => {
     expect(preparedBite()).not.toHaveProperty('menuItemId');
   });
 
-  /** Diners' votes on the dishes' dietary labels (GitHub issue #2197). */
-  describe('dietary votes', () => {
-    it("carries the restaurant's counts, the own votes and the offer to vote", async () => {
+  /** Diners' disputes on the dishes' dietary labels (GitHub issue #2414). */
+  describe('dietary disputes', () => {
+    it("carries the restaurant's counts, the own disputes and the offer to dispute", async () => {
       await service.loadOwnDietaryVotes();
       TestBed.tick();
 
       expect(dataAccess['dietaryLabelTallies$']).toHaveBeenCalledWith('r-1');
       expect(service.dietaryVotes()).toEqual({
-        tallies: { 'item-1': { vegan: { confirm: 2, dispute: 0 } } },
-        own: { 'item-1': { vegan: 'confirm' } },
+        tallies: { 'item-1': { halal: { dispute: 2 } } },
+        own: { 'item-1': { halal: 'dispute' } },
         canVote: true,
       });
     });
 
-    it('sends a vote on the dish and reads the own votes again', async () => {
+    it('offers no dispute to an account holding the restaurant', () => {
+      restaurant.set({ ...RESTAURANT, ownerUserIds: ['diner'] } as Restaurant);
+
+      expect(service.dietaryVotes().canVote).toBe(false);
+    });
+
+    it("opens the sheet on the dish's labels and sends each as a dispute on the dish", async () => {
       await service.loadOwnDietaryVotes();
 
-      await service.voteDietaryLabel({ item: ITEM, label: 'vegan' });
+      TestBed.tick();
+      await service.voteDietaryLabel({ item: ITEM });
 
       expect(prompt.run).toHaveBeenCalledWith(
-        'vegan',
-        'confirm',
+        {
+          labels: ['vegan', 'halal'],
+          ownDisputes: ['halal'],
+          tallies: { halal: { dispute: 2 } },
+          preselected: undefined,
+        },
         expect.any(Function),
       );
       expect(dataAccess['voteDietaryLabel']).toHaveBeenCalledWith({
         target: { type: 'menuItem', restaurantId: 'r-1', menuItemId: 'item-1' },
-        label: 'vegan',
         vote: 'dispute',
+        label: 'vegan',
         reason: 'animal-product',
       });
       expect(dataAccess['loadOwnDietaryVotes']).toHaveBeenCalledTimes(2);
     });
 
-    it('does not read the votes again when the vote did not count', async () => {
-      prompt.run.mockResolvedValue({
-        status: 'ineligible',
-        reason: 'own-bite',
-      });
+    it('starts the sheet with the tapped label ticked', async () => {
+      await service.voteDietaryLabel({ item: ITEM, label: 'halal' });
 
-      await service.voteDietaryLabel({ item: ITEM, label: 'vegan' });
+      expect(prompt.run).toHaveBeenCalledWith(
+        expect.objectContaining({ preselected: 'halal' }),
+        expect.any(Function),
+      );
+    });
+
+    it('does not read the disputes again when none counted', async () => {
+      prompt.run.mockResolvedValue([
+        { status: 'ineligible', reason: 'account-too-new' },
+      ]);
+
+      await service.voteDietaryLabel({ item: ITEM });
 
       expect(dataAccess['loadOwnDietaryVotes']).not.toHaveBeenCalled();
     });
 
-    it('offers nothing without a restaurant or a dish id', async () => {
+    it('offers nothing without a restaurant, a dish id or a label', async () => {
       await service.voteDietaryLabel({
-        item: { name: 'No id' } as MenuItem,
-        label: 'vegan',
+        item: { name: 'No id', dietaryLabels: ['vegan'] } as MenuItem,
       });
+      await service.voteDietaryLabel({ item: { ...ITEM, dietaryLabels: [] } });
       restaurant.set(undefined);
-      await service.voteDietaryLabel({ item: ITEM, label: 'vegan' });
+      await service.voteDietaryLabel({ item: ITEM });
       await service.loadOwnDietaryVotes();
 
       expect(prompt.run).not.toHaveBeenCalled();

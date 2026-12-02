@@ -306,10 +306,11 @@ Issue [#2198] tells a restaurant's owners when diners dispute one of its dietary
 - **Where it lands.** As the follower push: the BiteTribe phone app, on the restaurant's own
   page. The key is the type, the restaurant, the dish and the label, so two labels disputed on
   one dish both stay.
-- **Intended, for a Bite's creator.** Issue [#2414] tells a Bite's creator when diners'
-  disputes mark one of the Bite's labels as disputed, naming the Bite and the label, never
-  the diner, in a type of its own that follows the Localization Contract and opens the Bite
-  (`RD-DC-9`).
+- **For a Bite's creator.** Since issue [#2414] the same trigger, when diners' disputes mark
+  one of a Bite's labels as disputed, sends `BITE_DIETARY_LABEL_DISPUTED` with `biteId` and
+  `label` to the Bite's creator, once per label, naming the Bite and the label and never the
+  diner (`RD-DC-9`). The copy is `biteDietaryLabelDisputed` and follows the Localization
+  Contract. It opens the Bite, and its key is the type, the Bite and the label.
 
 ## Installation Contract
 

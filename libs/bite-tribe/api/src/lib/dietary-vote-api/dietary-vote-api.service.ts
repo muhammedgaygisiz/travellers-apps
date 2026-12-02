@@ -21,7 +21,7 @@ export const DIETARY_LABEL_TALLIES = 'dietaryLabelTallies';
 export const DIETARY_LABEL_VOTES = 'dietaryLabelVotes';
 
 /**
- * Diners confirming or disputing a dietary label (GitHub issue #2197).
+ * Diners disputing a dietary label (GitHub issues #2197 and #2414).
  *
  * Votes go through `voteDietaryLabel`; the counts and the caller's own votes
  * are read straight from Firestore, where the rules let a member read the

@@ -391,7 +391,8 @@ describe(MenuDataAccessService.name, () => {
       const request = {
         target: { type: 'menuItem', restaurantId: 'r1', menuItemId: 'm1' },
         label: 'vegan',
-        vote: 'confirm',
+        vote: 'dispute',
+        reason: 'animal-product',
       } as const;
 
       await service.voteDietaryLabel(request);

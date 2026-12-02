@@ -167,12 +167,12 @@ describe(DetailsDataAccessService.name, () => {
             loadRestaurant: jest.fn(),
             loadMenu: jest.fn(),
             dietaryLabelTallies$: jest.fn(() =>
-              of({ 'bite-1': { vegan: { confirm: 3, dispute: 0 } } }),
+              of({ 'bite-1': { vegan: { dispute: 3 } } }),
             ),
             loadOwnDietaryVotes: jest.fn().mockResolvedValue({}),
             voteDietaryLabel: jest.fn().mockResolvedValue({
               status: 'saved',
-              tally: { confirm: 4, dispute: 0 },
+              tally: { dispute: 4 },
             }),
           },
         },
@@ -1432,7 +1432,7 @@ describe(DetailsDataAccessService.name, () => {
 
     it('refuses a vote while no Bite is on screen, and has no counts', async () => {
       await expect(
-        service.voteDietaryLabel({ label: 'vegan', vote: 'confirm' }),
+        service.voteDietaryLabel({ label: 'vegan', vote: 'dispute' }),
       ).rejects.toThrow('No Bite to vote on.');
       expect(service.biteDietaryTallies()).toEqual({});
       expect(service.ownDietaryVotes()).toEqual({});
@@ -1451,19 +1451,19 @@ describe(DetailsDataAccessService.name, () => {
         'bite__bite-1',
       );
       expect(service.biteDietaryTallies()).toEqual({
-        vegan: { confirm: 3, dispute: 0 },
+        vegan: { dispute: 3 },
       });
 
       await expect(
-        service.voteDietaryLabel({ label: 'vegan', vote: 'confirm' }),
+        service.voteDietaryLabel({ label: 'vegan', vote: 'dispute' }),
       ).resolves.toEqual({
         status: 'saved',
-        tally: { confirm: 4, dispute: 0 },
+        tally: { dispute: 4 },
       });
       expect(api()['voteDietaryLabel']).toHaveBeenCalledWith({
         target: { type: 'bite', biteId: 'bite-1' },
         label: 'vegan',
-        vote: 'confirm',
+        vote: 'dispute',
       });
     });
 
@@ -1502,7 +1502,7 @@ describe(DetailsDataAccessService.name, () => {
       await settle();
 
       await expect(
-        service.voteDietaryLabel({ label: 'vegan', vote: 'confirm' }),
+        service.voteDietaryLabel({ label: 'vegan', vote: 'dispute' }),
       ).resolves.toEqual({ status: 'ineligible', reason: 'own-bite' });
     });
   });

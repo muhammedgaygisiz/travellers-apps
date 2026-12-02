@@ -1,15 +1,16 @@
 import {
-  creatorLabelsBySource,
+  creatorDietaryLabelsOf,
+  dietaryDisputeReasonsFor,
   dietaryLabelTalliesOf,
   dietaryOwnVotesId,
   dietaryScopeOwnVotesOf,
   dietaryScopeTalliesOf,
   dietaryVoteScopeKey,
   dietaryVoteSubjectId,
-  isReportedByDiners,
+  undisputedCreatorDietaryLabelsOf,
 } from '../dietary-vote';
 
-/** See GitHub issue #2197. */
+/** See GitHub issues #2197 and #2414. */
 describe('dietary votes', () => {
   it('keeps one scope per Bite and one per restaurant menu', () => {
     const bite = { type: 'bite', biteId: 'b1' } as const;
@@ -26,18 +27,19 @@ describe('dietary votes', () => {
     expect(dietaryOwnVotesId('menu__r1', 'u1')).toBe('menu__r1__u1');
   });
 
-  it('reads stored counts as known labels with whole positive numbers', () => {
+  it('reads stored disputes as known labels with whole positive numbers', () => {
     expect(
       dietaryLabelTalliesOf({
         vegan: { confirm: 2, dispute: 1 },
-        keto: { confirm: 9, dispute: 0 },
-        halal: { confirm: -1, dispute: 'x' },
+        keto: { dispute: 9 },
+        halal: { dispute: 'x' },
         kosher: null,
-        'nut-free': { confirm: 1.7 },
+        'nut-free': { dispute: 1.7 },
+        'gluten-free': { confirm: 4 },
       }),
     ).toEqual({
-      vegan: { confirm: 2, dispute: 1 },
-      'nut-free': { confirm: 1, dispute: 0 },
+      vegan: { dispute: 1 },
+      'nut-free': { dispute: 1 },
     });
     expect(dietaryLabelTalliesOf(undefined)).toEqual({});
   });
@@ -45,63 +47,77 @@ describe('dietary votes', () => {
   it('reads a scope document by subject', () => {
     expect(
       dietaryScopeTalliesOf({
-        items: { m1: { vegan: { confirm: 1, dispute: 0 } } },
+        items: { m1: { vegan: { dispute: 1 } } },
       }),
-    ).toEqual({ m1: { vegan: { confirm: 1, dispute: 0 } } });
+    ).toEqual({ m1: { vegan: { dispute: 1 } } });
     expect(dietaryScopeTalliesOf({})).toEqual({});
     expect(dietaryScopeTalliesOf(undefined)).toEqual({});
   });
 
-  it('reads the caller own votes, dropping unknown values', () => {
+  it('reads the caller own disputes, dropping a stored confirmation', () => {
     expect(
       dietaryScopeOwnVotesOf({
         items: {
           m1: {
-            vegan: { vote: 'confirm' },
-            halal: { vote: 'maybe' },
+            vegan: { vote: 'dispute' },
+            halal: { vote: 'confirm' },
             keto: { vote: 'dispute' },
           },
           m2: null,
         },
       }),
-    ).toEqual({ m1: { vegan: 'confirm' }, m2: {} });
+    ).toEqual({ m1: { vegan: 'dispute' }, m2: {} });
     expect(dietaryScopeOwnVotesOf(undefined)).toEqual({});
   });
 
-  describe('reported by diners', () => {
-    it('needs three confirmations and no dispute', () => {
-      expect(
-        isReportedByDiners('vegan', { confirm: 3, dispute: 0 }, false),
-      ).toBe(true);
-      expect(
-        isReportedByDiners('vegan', { confirm: 2, dispute: 0 }, false),
-      ).toBe(false);
-      expect(
-        isReportedByDiners('vegan', { confirm: 9, dispute: 1 }, false),
-      ).toBe(false);
-      expect(isReportedByDiners('vegan', undefined, false)).toBe(false);
+  describe('dispute reasons', () => {
+    it('offers only what a diner can have observed for the label', () => {
+      expect(dietaryDisputeReasonsFor('vegan')).toEqual([
+        'animal-product',
+        'staff-said-not',
+        'other',
+      ]);
+      expect(dietaryDisputeReasonsFor('alcohol-free')).toEqual([
+        'alcohol',
+        'staff-said-not',
+        'other',
+      ]);
+      expect(dietaryDisputeReasonsFor('halal')).toEqual([
+        'pork-or-alcohol-served',
+        'staff-said-not',
+        'other',
+      ]);
     });
 
-    it('reports halal and kosher only where the restaurant declares them', () => {
-      const tally = { confirm: 5, dispute: 0 };
+    it('offers I got sick on the allergen labels alone', () => {
+      expect(dietaryDisputeReasonsFor('nut-free')).toContain('got-sick');
+      expect(dietaryDisputeReasonsFor('lactose-free')).toContain('got-sick');
+      expect(dietaryDisputeReasonsFor('kosher')).not.toContain('got-sick');
+      expect(dietaryDisputeReasonsFor('vegetarian')).not.toContain('got-sick');
+    });
+  });
 
-      expect(isReportedByDiners('halal', tally, false)).toBe(false);
-      expect(isReportedByDiners('kosher', tally, false)).toBe(false);
-      expect(isReportedByDiners('halal', tally, true)).toBe(true);
-      expect(isReportedByDiners('gluten-free', tally, false)).toBe(true);
+  describe('creator labels diners disputed', () => {
+    it('marks only labels the Bite still carries', () => {
+      expect(
+        creatorDietaryLabelsOf({
+          dietaryLabels: ['vegan', 'halal'],
+          disputedDietaryLabels: ['halal', 'gluten-free', 'keto'],
+        }),
+      ).toEqual({ labels: ['vegan', 'halal'], disputed: ['halal'] });
+      expect(creatorDietaryLabelsOf(undefined)).toEqual({
+        labels: [],
+        disputed: [],
+      });
     });
 
-    it('splits the creator labels by who claims them now', () => {
+    it('leaves a marked label out of what a filter may match', () => {
       expect(
-        creatorLabelsBySource(
-          ['vegan', 'halal', 'gluten-free', 'keto'],
-          {
-            vegan: { confirm: 3, dispute: 0 },
-            halal: { confirm: 4, dispute: 0 },
-          },
-          [],
-        ),
-      ).toEqual({ reported: ['vegan'], creator: ['gluten-free', 'halal'] });
+        undisputedCreatorDietaryLabelsOf({
+          dietaryLabels: ['vegan', 'halal'],
+          disputedDietaryLabels: ['halal'],
+        }),
+      ).toEqual(['vegan']);
     });
   });
 });

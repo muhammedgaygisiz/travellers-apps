@@ -37,6 +37,9 @@ export const ja: NotificationMessages = {
   'dietaryLabelRemoved.title': '食事ラベルが削除されました',
   'dietaryLabelRemoved.body':
     'お客様からの報告により、{{restaurant}}の{{dish}}の食事ラベルが削除されました。',
+  'biteDietaryLabelDisputed.title': 'あなたのBiteのラベルに異議が出ています',
+  'biteDietaryLabelDisputed.body':
+    'お客様があなたのBite「{{dish}}」の食事ラベルに異議を唱えています。そのままにするか削除してください。',
   'biteTagged.title': 'Biteでタグ付けされました',
   'biteTagged.body':
     '{{creator}}さんがBiteであなたをタグ付けしました: {{bite}}',

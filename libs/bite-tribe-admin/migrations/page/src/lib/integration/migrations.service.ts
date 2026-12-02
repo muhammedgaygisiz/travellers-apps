@@ -56,6 +56,8 @@ export class MigrationsService {
     'bite-countries': () => this.dataAccess.rebuildBiteCountries(),
     'restaurant-owner-ids': () => this.dataAccess.migrateRestaurantOwnerIds(),
     'follower-acceptance': () => this.dataAccess.backfillFollowerAcceptance(),
+    'dietary-disputes-only': () =>
+      this.dataAccess.migrateDietaryVotesToDisputesOnly(),
     'image-moderation-report': () =>
       this.dataAccess.runImageModerationBackfill('report'),
     'image-moderation-backfill': () =>

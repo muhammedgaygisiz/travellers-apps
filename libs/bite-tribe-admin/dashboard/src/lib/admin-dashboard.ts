@@ -371,6 +371,14 @@ export class AdminDashboard {
       group: 'secondary',
     },
     {
+      titleKey: 'admin-tool-dietary-disputes-only-migration',
+      descriptionKey: 'admin-tool-dietary-disputes-only-migration-description',
+      icon: 'thumbs-down-outline',
+      path: '/dietary-disputes-only-migration',
+      testId: 'admin-tool-dietary-disputes-only-migration',
+      group: 'secondary',
+    },
+    {
       titleKey: 'admin-tool-image-moderation-backfill',
       descriptionKey: 'admin-tool-image-moderation-backfill-description',
       icon: 'eye-off-outline',

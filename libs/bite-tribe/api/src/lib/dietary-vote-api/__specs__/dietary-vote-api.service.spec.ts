@@ -54,16 +54,16 @@ describe(DietaryVoteApiService.name, () => {
     const request = {
       target: { type: 'bite', biteId: 'b1' },
       label: 'vegan',
-      vote: 'confirm',
+      vote: 'dispute',
     } as const;
 
     callByName.mockResolvedValue({
-      data: { status: 'saved', tally: { confirm: 1, dispute: 0 } },
+      data: { status: 'saved', tally: { dispute: 1 } },
     });
 
     await expect(api.voteDietaryLabel(request)).resolves.toEqual({
       status: 'saved',
-      tally: { confirm: 1, dispute: 0 },
+      tally: { dispute: 1 },
     });
     expect(callByName).toHaveBeenCalledWith({
       name: 'voteDietaryLabel',
@@ -78,7 +78,7 @@ describe(DietaryVoteApiService.name, () => {
       api.voteDietaryLabel({
         target: { type: 'bite', biteId: 'b1' },
         label: 'vegan',
-        vote: 'confirm',
+        vote: 'dispute',
       }),
     ).rejects.toThrow('offline');
   });
@@ -92,7 +92,7 @@ describe(DietaryVoteApiService.name, () => {
     deliver(
       {
         snapshot: {
-          data: { items: { b1: { vegan: { confirm: 2, dispute: 1 } } } },
+          data: { items: { b1: { vegan: { dispute: 3 } } } },
         },
       },
       null,
@@ -103,7 +103,7 @@ describe(DietaryVoteApiService.name, () => {
       { reference: 'dietaryLabelTallies/bite__b1' },
       expect.any(Function),
     );
-    expect(seen).toEqual([{ b1: { vegan: { confirm: 2, dispute: 1 } } }, {}]);
+    expect(seen).toEqual([{ b1: { vegan: { dispute: 3 } } }, {}]);
     expect(handleError).toHaveBeenCalled();
 
     subscription.unsubscribe();

@@ -15,6 +15,7 @@ import {
   DIETARY_LABEL_TALLIES_COLLECTION,
   DIETARY_LABEL_VOTES_COLLECTION,
   DIETARY_VOTE_MIN_ACCOUNT_AGE_DAYS,
+  dietaryDisputeReasonsFor,
   DietaryDisputeReason,
   DietaryLabel,
   DietaryLabelTally,
@@ -92,25 +93,28 @@ const parseLabel = (value: unknown): DietaryLabel => {
   return value;
 };
 
+/**
+ * Only a dispute is cast (`RD-DC-9`, #2414). A confirmation, which an app
+ * from before #2414 still sends, is refused rather than counted.
+ */
 const parseVote = (value: unknown): DietaryVote => {
   if (!isDietaryVote(value)) {
-    throw new HttpsError('invalid-argument', 'vote is confirm or dispute.');
+    throw new HttpsError('invalid-argument', 'vote is dispute.');
   }
 
   return value;
 };
 
-/** A dispute says why, from the fixed list; a confirmation says nothing. */
+/** A dispute says why, from the reasons that fit the label (`RD-DC-9`). */
 const parseReason = (
-  vote: DietaryVote,
+  label: DietaryLabel,
   value: unknown,
-): DietaryDisputeReason | undefined => {
-  if (vote === 'confirm') {
-    return undefined;
-  }
-
-  if (!isDietaryDisputeReason(value)) {
-    throw new HttpsError('invalid-argument', 'reason is not a known reason.');
+): DietaryDisputeReason => {
+  if (
+    !isDietaryDisputeReason(value) ||
+    !dietaryDisputeReasonsFor(label).includes(value)
+  ) {
+    throw new HttpsError('invalid-argument', 'reason does not fit that label.');
   }
 
   return value;
@@ -289,9 +293,10 @@ const ineligibilityOf = async (
 };
 
 /**
- * Confirms or disputes one dietary label on a Bite or on a menu item (GitHub
- * issue #2197). One vote per account per target and label; a second call
- * replaces the first, and the counts move with it.
+ * Disputes one dietary label on a Bite or on a menu item (GitHub issues #2197
+ * and #2414). One dispute per account per target and label; a second call
+ * replaces the first, and the count stays. Nobody confirms a label
+ * (`RD-DC-9`).
  *
  * A callable rather than a client write, for three reasons: who may vote
  * needs the Bite, the restaurant, the account's age and its own Bites, which
@@ -312,7 +317,7 @@ export const voteDietaryLabelHandler = async (
   const target = parseTarget(data.target);
   const label = parseLabel(data.label);
   const vote = parseVote(data.vote);
-  const reason = parseReason(vote, data.reason);
+  const reason = parseReason(label, data.reason);
   const note = parseNote(data.note);
 
   const resolved = await resolveTarget(target);
@@ -372,7 +377,7 @@ export const voteDietaryLabelHandler = async (
     );
     const stored: StoredDietaryVote = {
       vote,
-      ...(reason ? { reason } : {}),
+      reason,
       ...(note ? { note } : {}),
       votedAt: now.toISOString(),
     };

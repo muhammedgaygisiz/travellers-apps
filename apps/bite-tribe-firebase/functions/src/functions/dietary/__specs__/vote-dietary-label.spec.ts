@@ -86,8 +86,15 @@ const eligible = (uid: string): void => {
   db.seed(`bites/own-${uid}`, { userId: uid, name: 'Own Bite' });
 };
 
-/** See GitHub issue #2197. */
+/** See GitHub issues #2197 and #2414. */
 describe('voteDietaryLabel', () => {
+  const VEGAN = { label: 'vegan', vote: 'dispute', reason: 'animal-product' };
+  const HALAL = {
+    label: 'halal',
+    vote: 'dispute',
+    reason: 'pork-or-alcohol-served',
+  };
+
   beforeEach(() => {
     db = createFakeFirestore();
     Object.keys(creationTimes).forEach((uid) => delete creationTimes[uid]);
@@ -114,96 +121,100 @@ describe('voteDietaryLabel', () => {
     [CREATOR, OWNER, DINER, DINER_2].forEach(eligible);
   });
 
-  it('counts a confirmation on a Bite label and keeps the vote', async () => {
-    await expect(
-      vote(DINER, { target: BITE, label: 'vegan', vote: 'confirm' }),
-    ).resolves.toEqual({
+  it('counts a dispute on a Bite label and keeps it with its reason', async () => {
+    await expect(vote(DINER, { target: BITE, ...VEGAN })).resolves.toEqual({
       status: 'saved',
-      tally: { confirm: 1, dispute: 0 },
+      tally: { dispute: 1 },
     });
 
     expect(db.read('dietaryLabelTallies/bite__b1')).toMatchObject({
       scopeKey: 'bite__b1',
       biteId: 'b1',
-      items: { b1: { vegan: { confirm: 1, dispute: 0 } } },
+      items: { b1: { vegan: { dispute: 1 } } },
     });
     expect(db.read(`dietaryLabelVotes/bite__b1__${DINER}`)).toEqual({
       uid: DINER,
       scopeKey: 'bite__b1',
       items: {
-        b1: { vegan: { vote: 'confirm', votedAt: NOW.toISOString() } },
+        b1: {
+          vegan: {
+            vote: 'dispute',
+            reason: 'animal-product',
+            votedAt: NOW.toISOString(),
+          },
+        },
       },
     });
   });
 
-  it('replaces a second vote on the same label and moves the counts', async () => {
-    await vote(DINER, { target: BITE, label: 'vegan', vote: 'confirm' });
-    await vote(DINER_2, { target: BITE, label: 'vegan', vote: 'confirm' });
+  it('replaces a second dispute on the same label and keeps the count', async () => {
+    await vote(DINER, { target: BITE, ...VEGAN });
+    await vote(DINER_2, { target: BITE, ...VEGAN });
 
     await expect(
       vote(DINER, {
         target: BITE,
-        label: 'vegan',
-        vote: 'dispute',
-        reason: 'animal-product',
+        ...VEGAN,
+        reason: 'staff-said-not',
         note: '  Fish sauce in the dressing. ',
       }),
-    ).resolves.toEqual({
-      status: 'saved',
-      tally: { confirm: 1, dispute: 1 },
-    });
+    ).resolves.toEqual({ status: 'saved', tally: { dispute: 2 } });
 
     expect(db.read(`dietaryLabelVotes/bite__b1__${DINER}`)?.['items']).toEqual({
       b1: {
         vegan: {
           vote: 'dispute',
-          reason: 'animal-product',
+          reason: 'staff-said-not',
           note: 'Fish sauce in the dressing.',
           votedAt: NOW.toISOString(),
         },
       },
     });
+  });
 
-    // The same vote again changes nothing in the counts.
-    await expect(
-      vote(DINER, {
-        target: BITE,
-        label: 'vegan',
-        vote: 'dispute',
-        reason: 'other',
-      }),
-    ).resolves.toEqual({
+  it('counts a dispute over a confirmation stored before #2414', async () => {
+    db.seed(`dietaryLabelVotes/bite__b1__${DINER}`, {
+      uid: DINER,
+      scopeKey: 'bite__b1',
+      items: { b1: { vegan: { vote: 'confirm', votedAt: OLD } } },
+    });
+    db.seed('dietaryLabelTallies/bite__b1', {
+      scopeKey: 'bite__b1',
+      items: { b1: { vegan: { confirm: 4, dispute: 0 } } },
+    });
+
+    await expect(vote(DINER, { target: BITE, ...VEGAN })).resolves.toEqual({
       status: 'saved',
-      tally: { confirm: 1, dispute: 1 },
+      tally: { dispute: 1 },
     });
   });
 
-  it('votes on a dish and on a variant row, in one menu scope', async () => {
-    await vote(DINER, { target: DISH, label: 'halal', vote: 'confirm' });
+  it('disputes a dish and a variant row, in one menu scope', async () => {
+    await vote(DINER, { target: DISH, ...HALAL });
     await vote(DINER, {
       target: { ...DISH, menuItemId: 'v1' },
-      label: 'vegan',
-      vote: 'dispute',
+      ...VEGAN,
       reason: 'staff-said-not',
     });
 
     expect(db.read('dietaryLabelTallies/menu__r1')).toMatchObject({
       restaurantId: 'r1',
       items: {
-        m1: { halal: { confirm: 1, dispute: 0 } },
-        v1: { vegan: { confirm: 0, dispute: 1 } },
+        m1: { halal: { dispute: 1 } },
+        v1: { vegan: { dispute: 1 } },
       },
     });
   });
 
   it.each([
-    [CREATOR, BITE, 'vegan', 'own-bite'],
-    [OWNER, BITE, 'vegan', 'restaurant-holder'],
-    [OWNER, DISH, 'halal', 'restaurant-holder'],
-  ])('refuses %s on %j and says why', async (uid, target, label, reason) => {
-    await expect(
-      vote(uid, { target, label, vote: 'confirm' }),
-    ).resolves.toEqual({ status: 'ineligible', reason });
+    [CREATOR, BITE, VEGAN, 'own-bite'],
+    [OWNER, BITE, VEGAN, 'restaurant-holder'],
+    [OWNER, DISH, HALAL, 'restaurant-holder'],
+  ])('refuses %s on %j and says why', async (uid, target, labelled, reason) => {
+    await expect(vote(uid, { target, ...labelled })).resolves.toEqual({
+      status: 'ineligible',
+      reason,
+    });
 
     expect(db.exists('dietaryLabelTallies/bite__b1')).toBe(false);
     expect(db.exists('dietaryLabelTallies/menu__r1')).toBe(false);
@@ -212,35 +223,33 @@ describe('voteDietaryLabel', () => {
   it('refuses an account younger than fourteen days', async () => {
     creationTimes[DINER] = '2026-11-20T00:00:00.000Z';
 
-    await expect(
-      vote(DINER, { target: BITE, label: 'vegan', vote: 'confirm' }),
-    ).resolves.toEqual({ status: 'ineligible', reason: 'account-too-new' });
+    await expect(vote(DINER, { target: BITE, ...VEGAN })).resolves.toEqual({
+      status: 'ineligible',
+      reason: 'account-too-new',
+    });
   });
 
   it('refuses an account with no Bite of its own', async () => {
     creationTimes['lurker'] = OLD;
 
-    await expect(
-      vote('lurker', { target: BITE, label: 'vegan', vote: 'confirm' }),
-    ).resolves.toEqual({ status: 'ineligible', reason: 'no-own-bite' });
+    await expect(vote('lurker', { target: BITE, ...VEGAN })).resolves.toEqual({
+      status: 'ineligible',
+      reason: 'no-own-bite',
+    });
   });
 
   it('refuses a signed-out caller and a table guest', async () => {
     await expect(
       voteDietaryLabelHandler(
         {
-          data: { target: BITE, label: 'vegan', vote: 'confirm' },
+          data: { target: BITE, ...VEGAN },
         } as unknown as CallableRequest<VoteDietaryLabelRequest>,
         NOW,
       ),
     ).rejects.toMatchObject({ code: 'unauthenticated' });
     await expect(
       voteDietaryLabelHandler(
-        as(
-          DINER,
-          { target: BITE, label: 'vegan', vote: 'confirm' },
-          'anonymous',
-        ),
+        as(DINER, { target: BITE, ...VEGAN }, 'anonymous'),
         NOW,
       ),
     ).rejects.toMatchObject({ code: 'permission-denied' });
@@ -248,60 +257,58 @@ describe('voteDietaryLabel', () => {
 
   it('refuses a label nobody claims on the target', async () => {
     await expect(
-      vote(DINER, { target: BITE, label: 'kosher', vote: 'confirm' }),
+      vote(DINER, { target: BITE, ...HALAL, label: 'kosher' }),
     ).rejects.toMatchObject({ code: 'failed-precondition' });
-    await expect(
-      vote(DINER, { target: DISH, label: 'vegan', vote: 'confirm' }),
-    ).rejects.toMatchObject({ code: 'failed-precondition' });
+    await expect(vote(DINER, { target: DISH, ...VEGAN })).rejects.toMatchObject(
+      { code: 'failed-precondition' },
+    );
   });
 
   it('answers a missing Bite or dish as not found', async () => {
     await expect(
-      vote(DINER, {
-        target: { type: 'bite', biteId: 'gone' },
-        label: 'vegan',
-        vote: 'confirm',
-      }),
+      vote(DINER, { target: { type: 'bite', biteId: 'gone' }, ...VEGAN }),
     ).rejects.toMatchObject({ code: 'not-found' });
     await expect(
-      vote(DINER, {
-        target: { ...DISH, menuItemId: 'gone' },
-        label: 'halal',
-        vote: 'confirm',
-      }),
+      vote(DINER, { target: { ...DISH, menuItemId: 'gone' }, ...HALAL }),
     ).rejects.toMatchObject({ code: 'not-found' });
   });
 
   it.each([
-    [{ target: { type: 'review' }, label: 'vegan', vote: 'confirm' }],
-    [
-      {
-        target: { type: 'bite', biteId: 'a/b' },
-        label: 'vegan',
-        vote: 'confirm',
-      },
-    ],
-    [{ target: BITE, label: 'keto', vote: 'confirm' }],
-    [{ target: BITE, label: 'vegan', vote: 'maybe' }],
+    [{ target: { type: 'review' }, ...VEGAN }],
+    [{ target: { type: 'bite', biteId: 'a/b' }, ...VEGAN }],
+    [{ target: BITE, ...VEGAN, label: 'keto' }],
+    // Nobody confirms a label since #2414 (`RD-DC-9`).
+    [{ target: BITE, label: 'vegan', vote: 'confirm' }],
+    [{ target: BITE, ...VEGAN, vote: 'maybe' }],
     [{ target: BITE, label: 'vegan', vote: 'dispute' }],
-    [{ target: BITE, label: 'vegan', vote: 'dispute', reason: 'meh' }],
-    [{ target: BITE, label: 'vegan', vote: 'confirm', note: 42 }],
-    [{ target: BITE, label: 'vegan', vote: 'confirm', note: 'x'.repeat(281) }],
+    [{ target: BITE, ...VEGAN, reason: 'meh' }],
+    // A reason must fit the label: nobody gets sick from a vegan label, and
+    // a gluten dispute is an allergen one now.
+    [{ target: BITE, ...VEGAN, reason: 'got-sick' }],
+    [{ target: BITE, ...VEGAN, label: 'gluten-free', reason: 'gluten' }],
+    [{ target: DISH, ...HALAL, reason: 'got-sick' }],
+    [{ target: BITE, ...VEGAN, note: 42 }],
+    [{ target: BITE, ...VEGAN, note: 'x'.repeat(281) }],
   ])('rejects malformed input %j', async (data) => {
     await expect(vote(DINER, data)).rejects.toMatchObject({
       code: 'invalid-argument',
     });
   });
 
-  it('refuses an objectionable note and records nothing', async () => {
+  it('takes the reasons that fit an allergen label', async () => {
     await expect(
       vote(DINER, {
         target: BITE,
-        label: 'vegan',
+        label: 'gluten-free',
         vote: 'dispute',
-        reason: 'other',
-        note: 'cunt',
+        reason: 'got-sick',
       }),
+    ).resolves.toEqual({ status: 'saved', tally: { dispute: 1 } });
+  });
+
+  it('refuses an objectionable note and records nothing', async () => {
+    await expect(
+      vote(DINER, { target: BITE, ...VEGAN, reason: 'other', note: 'cunt' }),
     ).resolves.toEqual({ status: 'refused', field: 'note' });
 
     expect(db.exists('dietaryLabelTallies/bite__b1')).toBe(false);
@@ -311,16 +318,16 @@ describe('voteDietaryLabel', () => {
   });
 
   describe('when an account is deleted', () => {
-    it('removes its votes and corrects the counts', async () => {
-      await vote(DINER, { target: BITE, label: 'vegan', vote: 'confirm' });
+    it('removes its disputes and corrects the counts', async () => {
+      await vote(DINER, { target: BITE, ...VEGAN });
       await vote(DINER, {
         target: BITE,
         label: 'gluten-free',
         vote: 'dispute',
-        reason: 'gluten',
+        reason: 'allergen',
       });
-      await vote(DINER_2, { target: BITE, label: 'vegan', vote: 'confirm' });
-      await vote(DINER, { target: DISH, label: 'halal', vote: 'confirm' });
+      await vote(DINER_2, { target: BITE, ...VEGAN });
+      await vote(DINER, { target: DISH, ...HALAL });
 
       await expect(
         deleteDietaryLabelVotesByUser(db as never, DINER),
@@ -329,16 +336,16 @@ describe('voteDietaryLabel', () => {
       expect(db.exists(`dietaryLabelVotes/bite__b1__${DINER}`)).toBe(false);
       expect(db.exists(`dietaryLabelVotes/menu__r1__${DINER}`)).toBe(false);
       expect(db.read('dietaryLabelTallies/bite__b1')?.['items']).toEqual({
-        b1: { vegan: { confirm: 1, dispute: 0 } },
+        b1: { vegan: { dispute: 1 } },
       });
       expect(db.read('dietaryLabelTallies/menu__r1')?.['items']).toEqual({});
     });
   });
 
   describe('when a Bite is deleted', () => {
-    it('removes its counts and every vote on it', async () => {
-      await vote(DINER, { target: BITE, label: 'vegan', vote: 'confirm' });
-      await vote(DINER, { target: DISH, label: 'halal', vote: 'confirm' });
+    it('removes its counts and every dispute on it', async () => {
+      await vote(DINER, { target: BITE, ...VEGAN });
+      await vote(DINER, { target: DISH, ...HALAL });
 
       await expect(
         deleteDietaryLabelVotesForBite(db as never, 'b1'),

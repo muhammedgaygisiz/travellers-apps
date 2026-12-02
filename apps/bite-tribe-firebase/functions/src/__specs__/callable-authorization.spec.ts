@@ -82,6 +82,7 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   backfillBiteImageStatusCallable: 'operator',
   // Stamps acceptedAt on every private profile's followers (issue #2168).
   backfillFollowerAcceptanceCallable: 'operator',
+  migrateDietaryVotesToDisputesOnlyCallable: 'operator',
   // Fills the timelines of follows made before the timeline (issue #2386).
   backfillTimelinesCallable: 'operator',
   backfillMenuItemIdsCallable: 'operator',

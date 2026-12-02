@@ -302,21 +302,25 @@ export const WithDietaryLabels: Story = {
 };
 
 /**
- * Diners' votes on the creator's labels (issue #2197): three confirmations
- * and no dispute move vegetarian under "Reported by diners", a disputed
- * gluten-free stays the creator's claim with its notice, and the viewer,
- * not the creator, is offered a vote.
+ * Diners' disputes on the creator's labels (issue #2414): no label is
+ * confirmed by anybody. Two diners disputed vegetarian, a line under the
+ * labels says so; gluten-free reached the threshold and is marked "Disputed
+ * by diners" while it stays the creator's; and the viewer, not the creator,
+ * gets the one "Something wrong with these labels?" link.
  */
-export const WithDietaryVotes: Story = {
+export const WithDietaryDisputes: Story = {
   args: {
     ...WithDietaryLabels.args,
     userId: 'viewer',
+    bite: {
+      ...(WithDietaryLabels.args?.bite as Bite),
+      disputedDietaryLabels: ['gluten-free'],
+    },
     menuItemDietary: { labels: [], options: [] },
     dietaryTallies: {
-      vegetarian: { confirm: 3, dispute: 0 },
-      'gluten-free': { confirm: 2, dispute: 1 },
+      vegetarian: { dispute: 2 },
+      'gluten-free': { dispute: 2 },
     },
-    ownDietaryVotes: { 'gluten-free': 'dispute' },
   },
 };
 

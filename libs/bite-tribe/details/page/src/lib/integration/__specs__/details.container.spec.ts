@@ -57,7 +57,6 @@ describe(DetailsContainer.name, () => {
             taggedUsers: signal([]),
             menuItemDietary: signal({ labels: [], options: [] }),
             dietaryTallies: signal({}),
-            ownDietaryVotes: signal({}),
             position: {
               value: signal(undefined),
               error: signal(undefined),

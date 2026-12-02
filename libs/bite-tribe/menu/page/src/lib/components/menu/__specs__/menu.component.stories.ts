@@ -362,21 +362,19 @@ export const WithRemovedDietaryLabel: Story = {
 };
 
 /**
- * What diners said about the labels, on the member's menu (issue #2197):
- * counts under a label, the member's own vote, and each label a button.
+ * Diners' disputes on the member's menu (issue #2414): no agreement bar, a
+ * line under the labels for each label diners disputed, and one "Something
+ * wrong with these labels?" link per dish.
  */
-export const WithDietaryVotes: Story = {
+export const WithDietaryDisputes: Story = {
   args: {
     ...WithDietaryLabels.args,
     dietaryVotes: {
       tallies: {
-        'item-vegan-shoyu': {
-          vegan: { confirm: 7, dispute: 0 },
-          halal: { confirm: 1, dispute: 3 },
-        },
-        'variant-tonkotsu-veggie': { vegetarian: { confirm: 2, dispute: 0 } },
+        'item-vegan-shoyu': { halal: { dispute: 1 } },
+        'variant-tonkotsu-veggie': { vegetarian: { dispute: 2 } },
       },
-      own: { 'item-vegan-shoyu': { vegan: 'confirm' } },
+      own: { 'item-vegan-shoyu': { halal: 'dispute' } },
       canVote: true,
     },
   },

@@ -65,7 +65,8 @@ export const DIETARY_LABEL_APPROVALS_COLLECTION = 'dietaryLabelApprovals';
 export interface DietaryLabelRemoval {
   removedAt: string;
   disputes: number;
-  confirmations: number;
+  /** Kept on removals made before #2414, which counted confirmations too. */
+  confirmations?: number;
   reasons: Partial<Record<DietaryDisputeReason, number>>;
   /** When the owner last asked for it back (issue #2199). */
   restorationRequestedAt?: string;

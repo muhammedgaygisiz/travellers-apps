@@ -19,7 +19,6 @@ import {
   Bucketlist,
   DietaryLabel,
   DietaryLabelTallies,
-  DietaryOwnVotes,
   isListableBite,
   LikeClick,
   PublicUser,
@@ -65,10 +64,7 @@ import { AppLauncher } from '@capacitor/app-launcher';
 import { StarRatingComponent } from 'common/ui/star-rating';
 import { TagsInputComponent } from 'common/ui/tags';
 import { TaggedUsersComponent } from '../tagged-users/tagged-users.component';
-import {
-  BiteDietaryComponent,
-  type DietaryVoteClick,
-} from '../bite-dietary/bite-dietary.component';
+import { BiteDietaryComponent } from '../bite-dietary/bite-dietary.component';
 import { Position } from '@capacitor/geolocation';
 import { CalcDistancePipe } from './pipes/calc-distance.pipe';
 import { ConvertToPreferredCurrencyPipe } from './pipes/convert-to-preferred-currency.pipe';
@@ -165,17 +161,15 @@ export class DetailsPage {
     options: DietaryLabel[];
   }>({ labels: [], options: [] });
 
-  /** What diners said about the creator's labels (issue #2197). */
+  /** How many diners disputed each of the creator's labels (#2414). */
   dietaryTallies = input<DietaryLabelTallies>({});
 
-  /** The viewer's own votes on them. */
-  ownDietaryVotes = input<DietaryOwnVotes>({});
-
   /**
-   * Whether the viewer is offered a vote: a signed-in member reading
-   * somebody else's Bite. The callable decides the rest of who may.
+   * Whether the viewer is offered the dispute link (issue #2414): a signed-in
+   * member reading somebody else's Bite. The callable decides the rest of who
+   * may, and says why it refused.
    */
-  protected readonly canVoteDietary = computed(() => {
+  protected readonly canDisputeDietary = computed(() => {
     const bite = this.bite();
 
     return (
@@ -242,8 +236,11 @@ export class DetailsPage {
   /** Opens the AI explanation of the Bite's dish (issue #2106). */
   readonly explainBite = output<Bite>();
 
-  /** The viewer confirms or disputes one of the creator's labels (#2197). */
-  readonly dietaryVoteClick = output<DietaryVoteClick>();
+  /**
+   * The viewer opens the sheet to dispute the creator's labels (#2414), from
+   * a label, which it names, or from `Disagree?`.
+   */
+  readonly dietaryDisputeClick = output<DietaryLabel | undefined>();
 
   private readonly formBuilder = inject(FormBuilder);
   private popoverController = inject(PopoverController);

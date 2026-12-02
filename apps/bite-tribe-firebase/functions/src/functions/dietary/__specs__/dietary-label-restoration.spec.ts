@@ -125,8 +125,8 @@ describe('dietary label restoration', () => {
       scopeKey: 'menu__r1',
       items: {
         m1: {
-          vegan: { confirm: 1, dispute: 3 },
-          halal: { confirm: 2, dispute: 0 },
+          vegan: { dispute: 2 },
+          halal: { dispute: 2 },
         },
       },
     });
@@ -149,13 +149,21 @@ describe('dietary label restoration', () => {
           reason: 'animal-product',
           votedAt: '2026-11-19T00:00:00.000Z',
         },
-        halal: { vote: 'confirm', votedAt: '2026-11-19T00:00:00.000Z' },
+        halal: {
+          vote: 'dispute',
+          reason: 'staff-said-not',
+          votedAt: '2026-11-19T00:00:00.000Z',
+        },
       }),
     );
     db.seed(
       'dietaryLabelVotes/menu__r1__c1',
       vote('c1', {
-        vegan: { vote: 'confirm', votedAt: '2026-11-17T00:00:00.000Z' },
+        halal: {
+          vote: 'dispute',
+          reason: 'other',
+          votedAt: '2026-11-17T00:00:00.000Z',
+        },
       }),
     );
   });
@@ -310,14 +318,17 @@ describe('dietary label restoration', () => {
       ]);
       expect(db.exists('dietaryLabelVotes/menu__r1__d1')).toBe(false);
       expect(db.read('dietaryLabelVotes/menu__r1__d2')?.['items']).toEqual({
-        m1: { halal: { vote: 'confirm', votedAt: '2026-11-19T00:00:00.000Z' } },
+        m1: {
+          halal: {
+            vote: 'dispute',
+            reason: 'staff-said-not',
+            votedAt: '2026-11-19T00:00:00.000Z',
+          },
+        },
       });
       expect(db.exists('dietaryLabelVotes/menu__r1__c1')).toBe(true);
       expect(db.read('dietaryLabelTallies/menu__r1')?.['items']).toEqual({
-        m1: {
-          vegan: { confirm: 1, dispute: 0 },
-          halal: { confirm: 2, dispute: 0 },
-        },
+        m1: { halal: { dispute: 2 } },
       });
       expect(db.exists(`dietaryLabelRemovals/${REMOVAL_ID}`)).toBe(false);
       expect(deleteFiles).toHaveBeenCalledWith({

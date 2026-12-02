@@ -19,6 +19,7 @@ export { notifyStaffOnNewTableOrder } from './functions/notifications/notify-sta
 export { handleSharedLinkToBite } from './functions/bites/handle-shared-link-to-bite';
 export { handleDownloadLink } from './functions/web/handle-download-link';
 export { renderCityPage } from './functions/web/render-city-page';
+export { renderBlogPage } from './functions/web/render-blog-page';
 export {
   listLandingPages,
   previewLandingPage,
@@ -37,6 +38,7 @@ export {
   publishBlogPost,
   unpublishBlogPost,
 } from './functions/blog/blog-posts';
+export { unpublishBlogPostAsOperator } from './functions/blog/blog-posts-as-operator';
 export { deleteBiteTrailRemainsOnBiteTrailDelete } from './functions/bite-trails/delete-bite-trail-remains-on-bite-trail-delete';
 export { recheckPendingImages } from './functions/shared/moderation/recheck-pending-images';
 export { imageModerationBackfillCallable } from './functions/shared/moderation/image-moderation-backfill';

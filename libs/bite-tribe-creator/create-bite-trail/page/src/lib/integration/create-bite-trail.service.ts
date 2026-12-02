@@ -23,6 +23,7 @@ export class CreateBiteTrailService {
 
   /** Read guarded: `value()` throws once the read has failed (#1232). */
   bitesValue = this.dataAccess.bitesValue;
+  tripsValue = this.dataAccess.tripsValue;
   ownerValue = this.dataAccess.ownerValue;
   editedTrailValue = this.dataAccess.editedTrailValue;
 

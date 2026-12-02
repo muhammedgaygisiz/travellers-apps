@@ -1389,7 +1389,8 @@ service cloud.firestore {
      */
     function blogPostServerFields() {
       return ['slug', 'publishedAtTimestamp', 'firstPublishedAtTimestamp',
-        'publishedVersionTimestamp', 'unpublishedAtTimestamp'];
+        'publishedVersionTimestamp', 'unpublishedAtTimestamp',
+        'unpublishedByOperatorAtTimestamp'];
     }
 
     function isValidBlogPost(data) {

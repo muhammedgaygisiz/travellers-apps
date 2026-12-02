@@ -188,4 +188,17 @@ describe(BlogDataAccessService.name, () => {
       userId: UID,
     });
   });
+
+  it("loads the account's own BiteTrails", async () => {
+    jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      snapshots: [{ id: 't1', data: { name: 'Hanoi', ownerId: UID } }],
+    } as never);
+
+    await expect(service.loadMyBiteTrails()).resolves.toEqual([
+      { id: 't1', name: 'Hanoi', ownerId: UID },
+    ]);
+    expect(FirebaseFirestore.getCollection).toHaveBeenCalledWith(
+      expect.objectContaining({ reference: 'biteTrails' }),
+    );
+  });
 });

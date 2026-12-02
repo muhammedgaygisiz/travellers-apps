@@ -78,6 +78,7 @@ export const OPERATOR_ACTIONS = [
   'setUserBlocked',
   'setUserRoles',
   'setUserSubscriptionTier',
+  'unpublishBlogPostAsOperator',
   'verifyRestaurantCandidate',
 ] as const;
 
@@ -93,6 +94,8 @@ export type OperatorAction = (typeof OPERATOR_ACTIONS)[number];
 export type OperatorTargetType =
   | 'appInstallation'
   | 'bite'
+  /** A creator's blog post (issue #2398). */
+  | 'blogPost'
   /**
    * Stored photos across Bites, profiles, restaurants and Bite Trails, walked
    * by the image moderation backfill (issue #2143).

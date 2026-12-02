@@ -85,6 +85,13 @@ export const ROUTES: Routes = withAuthRoutes(
       canActivate: [authGuard, roleGuard('admin')],
     },
     {
+      path: 'blog-posts',
+      title: 'Blog posts',
+      loadComponent: () =>
+        import('bite-tribe-admin/blog-posts').then((m) => m.BlogPostsContainer),
+      canActivate: [authGuard, roleGuard('admin')],
+    },
+    {
       path: 'restaurant-candidates',
       title: 'Restaurant candidates',
       loadComponent: () =>

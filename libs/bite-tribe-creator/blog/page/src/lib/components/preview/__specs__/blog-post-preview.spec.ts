@@ -72,7 +72,8 @@ describe(BlogPostPreviewComponent.name, () => {
     expect(element.querySelectorAll('.bite-card')).toHaveLength(1);
     expect(element.querySelector('.bite-card')?.textContent).toContain('Phở');
     expect(element.querySelector('.video')).not.toBeNull();
-    expect(element.querySelector('.trail-card')).not.toBeNull();
+    // A trail the preview was not given (deleted since) shows no card.
+    expect(element.querySelector('.trail-card')).toBeNull();
     expect(element.querySelector('.meta')?.textContent).toContain(
       'blog-trip-one-bite:1',
     );
@@ -89,5 +90,31 @@ describe(BlogPostPreviewComponent.name, () => {
     expect(element.querySelector('.meta')?.textContent).toContain(
       'blog-trip-bites:2',
     );
+  });
+
+  it('shows a linked BiteTrail as a card with Follow, and skips one that is gone', () => {
+    fixture.componentRef.setInput('biteTrails', [
+      {
+        id: 't1',
+        name: 'Hanoi in five bites',
+        biteIds: ['a'],
+        imagePath: 't.jpg',
+      },
+    ]);
+    const element = render(
+      [
+        { id: 'r', type: 'biteTrail', biteTrailId: 't1' },
+        { id: 'g', type: 'biteTrail', biteTrailId: 'gone' },
+      ],
+      [],
+    );
+
+    const cards = element.querySelectorAll(
+      '[data-testid="blog-preview-trail"]',
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0].textContent).toContain('Hanoi in five bites');
+    expect(cards[0].textContent).toContain('blog-trip-one-bite:1');
+    expect(cards[0].textContent).toContain('blog-follow-trail');
   });
 });

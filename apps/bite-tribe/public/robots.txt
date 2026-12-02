@@ -36,6 +36,10 @@ Disallow: /weekly-bites
 # list above by symmetry with the app routes. It holds the city landing pages
 # (epic #1487): server-rendered, public, and the one part of the site written
 # for search engines. Its published set is listed in the second sitemap below.
+#
+# /blog/ is public for the same reason: creators' blog posts (epic #2393),
+# server-rendered and listed in the third sitemap below.
 
 Sitemap: https://bitetribe.app/sitemap.xml
 Sitemap: https://bitetribe.app/eat/sitemap.xml
+Sitemap: https://bitetribe.app/blog/sitemap.xml

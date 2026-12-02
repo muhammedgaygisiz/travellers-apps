@@ -16,7 +16,9 @@
               ? 'success'
               : status() === 'changed'
                 ? 'warning'
-                : 'medium'
+                : status() === 'takenDown'
+                  ? 'danger'
+                  : 'medium'
           "
           >{{ 'blog-post-status-' + status() | transloco }}</ion-badge
         >
@@ -112,7 +114,31 @@
                   </div>
                 }
                 @case ('biteTrail') {
-                  <p class="sub">{{ 'bite-trail' | transloco }}</p>
+                  @if (trailsById().get(block.biteTrailId); as trail) {
+                    <div class="bite-row" data-testid="blog-trail-block">
+                      <ion-thumbnail>
+                        @if (trail.imagePath) {
+                          <img [src]="trail.imagePath" [alt]="trail.name" />
+                        }
+                      </ion-thumbnail>
+                      <div>
+                        <strong>{{ trail.name }}</strong>
+                        <div class="sub">
+                          {{ 'bite-trail' | transloco }} ·
+                          {{
+                            (trail.biteIds?.length === 1
+                              ? 'blog-trip-one-bite'
+                              : 'blog-trip-bites'
+                            ) | transloco: { count: trail.biteIds?.length ?? 0 }
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="sub" data-testid="blog-trail-gone">
+                      {{ 'blog-trail-gone' | transloco }}
+                    </p>
+                  }
                 }
               }
             </div>
@@ -199,6 +225,18 @@
             <ion-icon slot="start" name="logo-youtube" aria-hidden="true" />
             {{ 'blog-block-video' | transloco }}
           </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-trail"
+            (click)="trailSheetOpen.set(true)"
+          >
+            <ion-icon
+              slot="start"
+              name="trail-sign-outline"
+              aria-hidden="true"
+            />
+            {{ 'blog-block-trail' | transloco }}
+          </ion-button>
         </div>
       }
 
@@ -264,6 +302,21 @@
       </ng-template>
     </ion-modal>
 
+    <ion-modal
+      [isOpen]="trailSheetOpen()"
+      (didDismiss)="trailSheetOpen.set(false)"
+    >
+      <ng-template>
+        <bt-creator-trail-sheet
+          [biteTrails]="biteTrails()"
+          [tripBiteIds]="tripBiteIds()"
+          [linkedIds]="linkedTrailIds()"
+          (addTrail)="addTrail($event)"
+          (closeSheet)="trailSheetOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
     <ion-modal [isOpen]="previewOpen()" (didDismiss)="previewOpen.set(false)">
       <ng-template>
         <ion-header>
@@ -288,6 +341,7 @@
             [blocks]="blocks()"
             [bites]="tripBites()"
             [videoThumbnail]="videoThumbnail()"
+            [biteTrails]="biteTrails()"
           />
         </ion-content>
       </ng-template>

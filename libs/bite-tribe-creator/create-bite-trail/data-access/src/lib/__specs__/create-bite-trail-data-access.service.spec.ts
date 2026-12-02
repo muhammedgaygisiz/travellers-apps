@@ -8,7 +8,11 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ResourceLoaderParams, signal } from '@angular/core';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { Bite, BiteTrail, PublicUser } from 'model';
-import { awaitFolderPhotoVerdict, BiteTribeApiService } from 'bite-tribe/api';
+import {
+  awaitFolderPhotoVerdict,
+  BiteTribeApiService,
+  TripApiService,
+} from 'bite-tribe/api';
 import { of } from 'rxjs';
 
 jest.mock('@capacitor-firebase/firestore');
@@ -30,6 +34,7 @@ const snapshotMetadata = {
 describe('CreateBiteTrailDataAccessService', () => {
   let service: CreateBiteTrailDataAccessService;
   let apiMock: jest.Mocked<BiteTribeApiService>;
+  let tripApiMock: { loadMyTrips: jest.Mock; loadTripBites: jest.Mock };
 
   beforeEach(() => {
     apiMock = {
@@ -38,6 +43,8 @@ describe('CreateBiteTrailDataAccessService', () => {
       uploadBiteTrailPhoto: jest.fn().mockResolvedValue(undefined),
       biteTrailPhotoVerdict$: jest.fn(),
     } as unknown as jest.Mocked<BiteTribeApiService>;
+
+    tripApiMock = { loadMyTrips: jest.fn(), loadTripBites: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -52,10 +59,53 @@ describe('CreateBiteTrailDataAccessService', () => {
           provide: BiteTribeApiService,
           useValue: apiMock,
         },
+        { provide: TripApiService, useValue: tripApiMock },
       ],
     });
 
     service = TestBed.inject(CreateBiteTrailDataAccessService);
+  });
+
+  describe('tripsLoader (issue #2396)', () => {
+    it('lists trips with Bites, newest first, each with its Bites oldest first', async () => {
+      tripApiMock.loadMyTrips.mockResolvedValue([
+        { id: 'old', title: 'Italy', startDate: '2026-04-03' },
+        { id: 'empty', title: 'Japan', startDate: '2027-03-01' },
+        { id: 'new', title: 'Vietnam', startDate: '2026-11-02' },
+      ]);
+      tripApiMock.loadTripBites.mockImplementation(
+        async (trip: { id: string }) =>
+          trip.id === 'empty'
+            ? []
+            : [{ id: `${trip.id}-late` }, { id: `${trip.id}-early` }],
+      );
+
+      const trips = await service.tripsLoader({
+        params: { userId: 'me' },
+      } as never);
+
+      expect(trips).toEqual([
+        {
+          id: 'new',
+          title: 'Vietnam',
+          startDate: '2026-11-02',
+          biteIds: ['new-early', 'new-late'],
+        },
+        {
+          id: 'old',
+          title: 'Italy',
+          startDate: '2026-04-03',
+          biteIds: ['old-early', 'old-late'],
+        },
+      ]);
+    });
+
+    it('reads nothing signed out', async () => {
+      await expect(
+        service.tripsLoader({ params: { userId: undefined } } as never),
+      ).resolves.toEqual([]);
+      expect(tripApiMock.loadMyTrips).not.toHaveBeenCalled();
+    });
   });
 
   it('should be created', () => {

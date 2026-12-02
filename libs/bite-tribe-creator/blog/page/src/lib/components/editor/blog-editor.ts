@@ -32,11 +32,13 @@ import {
   eyeOutline,
   logoYoutube,
   mapOutline,
+  trailSignOutline,
   restaurantOutline,
   textOutline,
 } from 'ionicons/icons';
 import {
   Bite,
+  BiteTrail,
   BLOG_HEADING_MAX_LENGTH,
   BLOG_POST_MAX_BLOCKS,
   BLOG_POST_TITLE_MAX_LENGTH,
@@ -54,6 +56,7 @@ import { BlogPostEdit } from 'bite-tribe-creator/blog-data-access';
 import { BiteSheetComponent } from '../bite-sheet/bite-sheet';
 import { BlogPostPreviewComponent } from '../preview/blog-post-preview';
 import { VideoSheetComponent } from '../video-sheet/video-sheet';
+import { TrailSheetComponent } from '../trail-sheet/trail-sheet';
 import {
   EMPTY_RICH_TEXT,
   RichTextEditorComponent,
@@ -122,6 +125,7 @@ export const cleanEdit = (
     BiteSheetComponent,
     BlogPostPreviewComponent,
     VideoSheetComponent,
+    TrailSheetComponent,
   ],
   templateUrl: './blog-editor.component.html',
   styleUrl: './blog-editor.scss',
@@ -130,6 +134,8 @@ export class BlogEditorComponent {
   post = input.required<BlogPost>();
   tripTitle = input('');
   tripBites = input<Bite[]>([]);
+  /** The creator's own BiteTrails, for the Trail block (issue #2396). */
+  biteTrails = input<BiteTrail[]>([]);
   authorName = input('');
   authorPhotoUrl = input<string | undefined>();
   busy = input(false);
@@ -151,11 +157,26 @@ export class BlogEditorComponent {
 
   protected readonly biteSheetOpen = signal(false);
   protected readonly videoSheetOpen = signal(false);
+  protected readonly trailSheetOpen = signal(false);
   protected readonly previewOpen = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly bitesById = computed(
     () => new Map(this.tripBites().map((bite) => [bite.id, bite])),
+  );
+
+  protected readonly trailsById = computed(
+    () => new Map(this.biteTrails().map((trail) => [trail.id, trail])),
+  );
+
+  protected readonly tripBiteIds = computed(() =>
+    this.tripBites().map((bite) => bite.id),
+  );
+
+  protected readonly linkedTrailIds = computed(() =>
+    this.blocks().flatMap((block) =>
+      block.type === 'biteTrail' ? [block.biteTrailId] : [],
+    ),
   );
 
   protected readonly chosenBiteIds = computed(() =>
@@ -198,6 +219,7 @@ export class BlogEditorComponent {
       eyeOutline,
       logoYoutube,
       mapOutline,
+      trailSignOutline,
       restaurantOutline,
       textOutline,
     });
@@ -223,6 +245,17 @@ export class BlogEditorComponent {
   protected addVideo(videoId: string): void {
     this.append({ id: newBlockId(), type: 'youtube', videoId });
     this.videoSheetOpen.set(false);
+  }
+
+  /**
+   * Links one of the creator's BiteTrails (issue #2396). It goes at the end,
+   * where the post leads on to the trail, and can be moved like any block.
+   */
+  protected addTrail(biteTrailId: string): void {
+    if (!this.linkedTrailIds().includes(biteTrailId)) {
+      this.append({ id: newBlockId(), type: 'biteTrail', biteTrailId });
+    }
+    this.trailSheetOpen.set(false);
   }
 
   protected move(index: number, offset: -1 | 1): void {

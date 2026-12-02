@@ -12,6 +12,29 @@
       }}
     </h1>
 
+    @if (!isEdit() && trips().length) {
+      <!-- Start from a trip (issue #2396): its Bites, in the order the trip
+      went, and its title. Everything below stays editable. -->
+      <ion-select
+        class="ion-margin-bottom"
+        fill="outline"
+        mode="md"
+        interface="popover"
+        labelPlacement="stacked"
+        data-testid="bite-trail-start-from-trip"
+        [label]="'bite-trail-start-from-trip' | transloco"
+        [placeholder]="'bite-trail-start-from-trip-placeholder' | transloco"
+        [value]="startedFromTripId()"
+        (ionChange)="startFromTrip($event.detail.value)"
+      >
+        @for (trip of trips(); track trip.id) {
+          <ion-select-option [value]="trip.id">{{
+            trip.title
+          }}</ion-select-option>
+        }
+      </ion-select>
+    }
+
     <form [formGroup]="biteTrailFormGroup">
       <image-upload
         formControlName="image"

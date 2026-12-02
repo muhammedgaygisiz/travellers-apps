@@ -64,9 +64,11 @@ import {
   publishBlogPostHandler,
   unpublishBlogPostHandler,
 } from '../blog-posts';
+import { unpublishBlogPostAsOperatorHandler } from '../blog-posts-as-operator';
 
 const CREATOR = 'creator-uid';
 const STRANGER = 'stranger-uid';
+const OPERATOR = 'operator-uid';
 
 type Handler = (request: never) => Promise<unknown>;
 
@@ -594,6 +596,87 @@ describe('blog posts', () => {
           { provider: 'anonymous' },
         ),
       ).rejects.toMatchObject({ code: 'permission-denied' });
+      expect(db.read('publishedBlogPosts/pho-in-ha-noi')).toMatchObject({
+        status: 'published',
+      });
+    });
+  });
+
+  describe('unpublishBlogPostAsOperator', () => {
+    const asOperator = (postId = 'post-1'): Promise<unknown> =>
+      call(
+        unpublishBlogPostAsOperatorHandler,
+        { postId },
+        { uid: OPERATOR, roles: ['admin'] },
+      );
+
+    it("takes a creator's post offline and marks the draft", async () => {
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+
+      await expect(asOperator()).resolves.toEqual({ unpublished: true });
+
+      expect(db.read('publishedBlogPosts/pho-in-ha-noi')).toMatchObject({
+        status: 'unpublished',
+        postId: 'post-1',
+        ownerId: CREATOR,
+      });
+      const stored = db.read('blogPosts/post-1');
+      expect(stored).toMatchObject({
+        slug: 'pho-in-ha-noi',
+        title: 'Phở in Hà Nội',
+      });
+      expect(stored).not.toHaveProperty('publishedAtTimestamp');
+      expect(stored?.['unpublishedByOperatorAtTimestamp']).toEqual(
+        expect.any(Number),
+      );
+    });
+
+    it('clears the mark when the creator publishes again', async () => {
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+      await asOperator();
+
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+
+      expect(db.read('publishedBlogPosts/pho-in-ha-noi')).toMatchObject({
+        status: 'published',
+      });
+      expect(db.read('blogPosts/post-1')).not.toHaveProperty(
+        'unpublishedByOperatorAtTimestamp',
+      );
+    });
+
+    it('does nothing to a post that is not live, and refuses an unknown one', async () => {
+      await expect(asOperator()).resolves.toEqual({ unpublished: false });
+      expect(db.read('blogPosts/post-1')).not.toHaveProperty(
+        'unpublishedByOperatorAtTimestamp',
+      );
+      await expect(asOperator('missing')).rejects.toMatchObject({
+        code: 'not-found',
+      });
+    });
+
+    it('refuses a caller without the operator role, the creator included', async () => {
+      await call(publishBlogPostHandler, { postId: 'post-1' });
+
+      for (const caller of [
+        { uid: CREATOR, roles: ['creator'] },
+        { uid: STRANGER, roles: [] },
+      ]) {
+        await expect(
+          call(
+            unpublishBlogPostAsOperatorHandler,
+            { postId: 'post-1' },
+            caller,
+          ),
+        ).rejects.toMatchObject({ code: 'permission-denied' });
+      }
+      await expect(
+        call(
+          unpublishBlogPostAsOperatorHandler,
+          { postId: 'post-1' },
+          { signedIn: false },
+        ),
+      ).rejects.toMatchObject({ code: 'unauthenticated' });
       expect(db.read('publishedBlogPosts/pho-in-ha-noi')).toMatchObject({
         status: 'published',
       });

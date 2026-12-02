@@ -316,6 +316,7 @@
   "blog-post-status-draft": "Draft",
   "blog-post-status-published": "Published",
   "blog-post-status-changed": "Changes not live",
+  "blog-post-status-takenDown": "Unpublished by BiteTribe",
   "blog-post-view": "View",
   "blog-post-delete": "Delete post",
   "blog-post-delete-message": "The post and its public page are deleted for good.",
@@ -371,5 +372,14 @@
   "blog-video-not-youtube": "This isn't a link to a YouTube video. Paste the link from YouTube's Share button.",
   "blog-video-not-embeddable": "A video in this post can't be shown on other sites: its owner doesn't allow embedding. Remove it, or pick another video.",
   "blog-video-unavailable": "A video in this post can't be loaded from YouTube. It may be private or deleted. Check the link, or remove the video.",
-  "blog-post-invalid": "Something in this post can't be published. Check the title and each block, then try again."
+  "blog-post-invalid": "Something in this post can't be published. Check the title and each block, then try again.",
+  "bite-trail-start-from-trip": "Start from a trip",
+  "bite-trail-start-from-trip-placeholder": "Pick a trip to fill in its Bites",
+  "blog-block-trail": "Trail",
+  "blog-add-trail": "Link a BiteTrail",
+  "blog-trail-from-trip": "From this trip",
+  "blog-trail-linked": "In the post",
+  "blog-no-bite-trails": "You have no BiteTrails yet. Make one from this trip under BiteTrails.",
+  "blog-trail-gone": "This BiteTrail no longer exists. It is left out when you publish.",
+  "blog-follow-trail": "Follow this trail"
 }

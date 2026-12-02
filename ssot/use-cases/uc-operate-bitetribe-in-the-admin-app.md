@@ -40,7 +40,7 @@ What ships today:
 1. An operator is granted `admin` through `grant-role.mjs`, run with service-account credentials.
 2. They sign into the admin app with a normal BiteTribe account.
 3. Sign-in verifies the `admin` role before it succeeds; an account without it gets the generic login failure. `roleGuard('admin')` backs that up on the routes for a restored session or a revoked role.
-4. They land on the dashboard: the operator surfaces in two cards, the day-to-day work (account management, the report queues, Bite search, City pages, the restaurant surfaces) and, beside it, the migrations and backfills, which are run once and so are kept out of the daily list.
+4. They land on the dashboard: the operator surfaces in two cards, the day-to-day work (account management, the report queues, Bite search, City pages, Blog posts, the restaurant surfaces) and, beside it, the migrations and backfills, which are run once and so are kept out of the daily list.
 5. **User management** lists every BiteTribe account with the roles it holds, and grants or revokes them. It reads `listUsersWithRoles` and writes `setUserRoles`, both admin-only.
 
 Only the roles, the subscription tier and the account's access are editable. The identity fields are read-only rather than offering a change nothing can save.
@@ -63,6 +63,7 @@ The same card removes it. A required reason and a confirmation sit between the o
 13. **City pages** curates the public pages at `bitetribe.app/eat/<city>`, one per city, with optional alias names that redirect to it ([#1974]), ([#1490], epic [#1487]). The operator writes the details and an intro, picks three to five Bites with the same `searchBites` lookup as Bite search, orders them with up and down in the `bite-sequence` list a BiteTrail is built with too ([#2330]), previews the page as it will be served, and publishes or withdraws it. Every write goes through an admin-only callable that logs one operator action, and publishing copies the Bites into the page so a later change to a Bite cannot break it. The page itself is owned by [Implementation - Web Search And Social Metadata](../implementation/web-search-and-social-metadata.md#city-landing-pages), and what its readers do with it by [UC - Find BiteTribe Through A City Landing Page](uc-find-bitetribe-through-a-city-landing-page.md).
 14. **Dietary label approvals** is the queue of dietary labels a restaurant at the strike limit asked to publish ([#2198], epic [#2193]): once diners' disputes have removed 3 of its labels within 12 months, a new one waits here. It reads `listDietaryLabelApprovals`, one card per restaurant and one row per waiting label, and each row is approved or refused on its own through `answerDietaryLabelApproval`, both admin-only and logged as operator actions. An approved label is published on the dish; a refused one is dropped; a label the owner withdrew, or diners removed meanwhile, is answered as no longer waiting. The rule is [UC - Find Dishes That Fit A Dietary Choice](uc-find-dishes-that-fit-a-dietary-choice.md)'s `R-8`.
 15. **Removed dietary labels** is the queue of labels diners' disputes removed ([#2199], epic [#2193]), newest request or removal first. It reads `listDietaryLabelRemovals`: each label with its disputes - their reasons, notes and dates, never who - its confirmations, which issue [#2414] removes, and the owner's explanation and evidence photo once the image check passed it. The operator restores the label or confirms its removal through `answerDietaryLabelRemoval`, with a required reason the operator log keeps, whether or not the owner asked. Restoring brings the label back, discards its disputes and takes back the strike; confirming keeps both and takes the item off the queue until the owner asks again. The rules are [UC - Find Dishes That Fit A Dietary Choice](uc-find-dishes-that-fit-a-dietary-choice.md)'s `R-7` and `RD-DC-8`.
+16. **Blog posts** lists the creators' live posts at `bitetribe.app/blog/<slug>`, newest first, with title, creator, date, View and Unpublish ([#2398], epic [#2393]). It reads the public copies directly, as anyone may. Unpublish asks first, naming the post and saying that the page goes offline and the creator keeps the draft. It calls `unpublishBlogPostAsOperator`, admin-only and logged as an operator action: the public copy becomes a tombstone, so the page answers 410, and the draft is kept and marked `unpublishedByOperatorAtTimestamp`. The creator sees the post as "Unpublished by BiteTribe" in the Bite Creator app and may publish it again, which clears the mark. What a post is belongs to [Blog Post](../domain/blog-post.md).
 
 ## Why It Is Needed
 
@@ -148,9 +149,9 @@ where the queues the reports arrive in live.
 
 ## Supported Evidence
 
-- `libs/bite-tribe-admin/shell/src/lib/routes.ts` - every route behind `authGuard` and `roleGuard('admin')`: `dashboard`, `user-management`, `bite-reports`, `profile-reports`, `review-reports`, `bite-search`, `restaurant-candidates`, `restaurant-ownership`, `bite-places`, `new-restaurant`, and the six migration routes.
+- `libs/bite-tribe-admin/shell/src/lib/routes.ts` - every route behind `authGuard` and `roleGuard('admin')`: `dashboard`, `user-management`, `bite-reports`, `profile-reports`, `review-reports`, `bite-search`, `blog-posts`, `restaurant-candidates`, `restaurant-ownership`, `bite-places`, `new-restaurant`, and the six migration routes.
 - `roleGuard` in `libs/common/ta-firestore/src/lib/role.guard.ts`, the client-side backstop for a restored session or a revoked role.
-- `requireAdmin` in `apps/bite-tribe-firebase/functions/src/functions/shared/roles.ts`, the server-side gate `listUsersWithRoles`, `setUserRoles`, `setUserBlocked`, `setUserSubscriptionTier`, `assignRestaurantOwner`, `revokeRestaurantOwner`, `deleteBiteAsOperator`, `listBiteReports`, `dismissBiteReports`, `listUserReports`, `dismissUserReports`, `listReviewReports`, `dismissReviewReports` and `hideReviewAsOperator` all import.
+- `requireAdmin` in `apps/bite-tribe-firebase/functions/src/functions/shared/roles.ts`, the server-side gate `listUsersWithRoles`, `setUserRoles`, `setUserBlocked`, `setUserSubscriptionTier`, `assignRestaurantOwner`, `revokeRestaurantOwner`, `deleteBiteAsOperator`, `listBiteReports`, `dismissBiteReports`, `listUserReports`, `dismissUserReports`, `listReviewReports`, `dismissReviewReports`, `hideReviewAsOperator` and `unpublishBlogPostAsOperator` all import.
 - `apps/bite-tribe-firebase/scripts/grant-role.mjs`, the bootstrap script that grants the first `admin` role.
 - `searchBites`, the same callable the consumer app's search drives.
 - The six operational-migration routes and their callables are [UC - Run Operational Migrations](uc-run-operational-migrations.md)'s own evidence.
@@ -172,6 +173,7 @@ where the queues the reports arrive in live.
 - Issue [#2118] - an operator hides a reported review or reply from its thread, from the same queue, keeping its text for operators and its author, part of epic [#1284]
 - Issue [#1490] - curate and publish a city landing page, part of epic [#1487]
 - Issue [#1974] - let a city page answer under alias names with a redirect, part of epic [#1487]
+- Issue [#2398] - an operator unpublishes a creator's blog post, part of epic [#2393]
 - Epic [#1069] - stage 0 of epic [#735], restaurant ownership, claiming and authorization
 - Issue [#1075] - business roles as verified identity
 - Issue [#1077] - assign and revoke restaurant ownership, and the admin-app surface for it; done
@@ -184,6 +186,7 @@ where the queues the reports arrive in live.
 - [User](../domain/user.md)
 - [Restaurant](../domain/restaurant.md)
 - [Bite](../domain/bite.md)
+- [Blog Post](../domain/blog-post.md)
 
 ## Related Pages
 
@@ -233,3 +236,5 @@ where the queues the reports arrive in live.
 [#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
 [#2137]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2137
 [#2330]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2330
+[#2393]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2393
+[#2398]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2398

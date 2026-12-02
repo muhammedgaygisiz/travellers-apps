@@ -62,6 +62,7 @@ Blocks, each with an `id` of its own:
   - `firstPublishedAtTimestamp`, the date the page shows.
   - `publishedVersionTimestamp`, the draft's `updatedAtTimestamp` that went live. A different `updatedAtTimestamp` means changes that are not live yet.
   - `unpublishedAtTimestamp`, when it was last taken offline.
+  - `unpublishedByOperatorAtTimestamp`, set when an Operator took it offline, cleared by the next publish.
 
 ## Relationships
 
@@ -76,9 +77,10 @@ Blocks, each with an `id` of its own:
 - **Published** — the public copy is live at `/blog/<slug>`.
 - **Changes not live** — published, and the draft edited since.
 - **Unpublished** — taken offline by its owner. The draft and slug are kept, and it can be published again.
+- **Unpublished by BiteTribe** — taken offline by an Operator, for a post that breaks the rules. As above, and the creator app marks it in red. The creator may publish it again.
 - **Deleted** — the draft and the public copy are gone, and the slug is free.
 
-`blogPostStatusOf` in the model tells draft, published and changed apart.
+`blogPostStatusOf` in the model tells draft, published, changed and taken down (`takenDown`) apart.
 
 ## Permissions
 
@@ -89,11 +91,12 @@ Blocks, each with an `id` of its own:
 - Creator
   - Start posts about its own Trips, edit, publish, unpublish and delete them.
 - Admin
-  - No access to drafts. Unpublishing a post as an Operator is issue [#2398].
+  - Lists the live posts and takes any of them offline in the Admin App ([#2398]). No access to drafts.
 
 ## Use Cases
 
 - [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md)
+- [UC - Operate BiteTribe In The Admin App](../use-cases/uc-operate-bitetribe-in-the-admin-app.md)
 
 ## Related Epics
 
@@ -102,7 +105,7 @@ Blocks, each with an `id` of its own:
 
 ## Technical Implementation
 
-The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]) and the YouTube block in the editor and at publish ([#2395]) are built. The BiteTrail from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are not.
+The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), the YouTube block in the editor and at publish ([#2395]), the BiteTrail block with a BiteTrail started from a trip ([#2396]), the page ([#2397]) and the Operator's unpublish ([#2398]) are built. Analytics ([#2399]) is not.
 
 - **Model**: `BlogPost`, `BlogBlock`, `PublishedBlogPost` and the checks `parseBlogTitle`, `parseBlogBlocks`, `parseRichText` and `slugifyBlogTitle` in `libs/bite-tribe-common/model/src/lib/blog-post.ts`. The section between its `blog-post-shared` markers is copied verbatim to `apps/bite-tribe-firebase/functions/src/functions/shared/model/blog-post.ts`, because Functions cannot reach a library. `blog-post-parity.spec.ts` fails the build when the copies differ.
 - **Rich text**: `parseRichText` accepts the nodes `doc`, `paragraph`, `text`, `hardBreak`, `bulletList`, `orderedList` and `listItem`, and the marks `bold`, `italic` and `link`, and rebuilds the document from those alone. A link keeps only its `href`, which must be `https`. Lists nest at most 3 deep.
@@ -110,15 +113,20 @@ The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]) and
 - **Firestore, public copies**: `/publishedBlogPosts/{slug}`. Anyone reads a copy whose `status` is `published`. Nobody reads a tombstone, and no client writes either.
 - **`publishBlogPost`**: a callable that requires the `creator` role. It reads the caller's draft, checks it again with the model's checks, copies the Bites and BiteTrails, and claims the slug and writes the copy in one transaction. It refuses another account's Bite or BiteTrail, and a draft with no Bite left to show.
 - **`unpublishBlogPost`**: a callable for any member, on its own post. It replaces the copy with a tombstone and keeps the draft.
+- **`unpublishBlogPostAsOperator`**: an admin-only callable in `functions/blog/blog-posts-as-operator.ts`, on any post. It does what `unpublishBlogPost` does, sets `unpublishedByOperatorAtTimestamp` on the draft and logs an operator action on the `blogPost` target. `publishBlogPost` clears the mark.
+- **Admin App**: the Blog posts page in `libs/bite-tribe-admin/blog-posts` lists the live copies, newest first, and unpublishes one after a confirmation. See [UC - Operate BiteTribe In The Admin App](../use-cases/uc-operate-bitetribe-in-the-admin-app.md).
 - **`deletePublishedBlogPostOnDraftDelete`**: deletes the copy of a deleted draft, after checking the copy belongs to that draft.
 - **Editor**: the Blog section of the Bite Creator app, in `libs/bite-tribe-creator/blog`. Text blocks are edited with Tiptap, loaded with only the extensions the allowlist names. See [UC - Write A Blog Post From A Trip](../use-cases/uc-write-a-blog-post-from-a-trip.md).
 - **YouTube**: `parseYouTubeVideoId` in the model reads the link. `copyYouTubeThumbnails` in `functions/blog/blog-posts.ts` fetches `i.ytimg.com/vi/<id>/hqdefault.jpg` once per video and post, and stores it at `blogPosts/<postId>/youtube-<id>.jpg`, outside `images/`, so none of the upload checks touch it. Deleting a draft deletes everything under `blogPosts/<postId>/`.
+- **BiteTrail block**: the editor lists the creator's BiteTrails, those sharing a Bite with the post's trip first. A BiteTrail stores no trip, so the shared Bites are the only sign it was made from it. Publishing copies the trail's name, photo, number of Bites, price and currency, and leaves out a trail deleted since.
+- **Page**: `renderBlogPage` in `functions/web/render-blog-page.ts`, behind the `/blog` and `/blog/**` rewrites, renders the public copy with `render-blog-post.ts`, in the city pages' layout and with their header, store links and cache rules (`renderCityPage`). `/blog/<slug>` answers 200 for a live post, 410 for a tombstone and 404 otherwise; `/blog` lists the live posts, newest first; `/blog/sitemap.xml` lists them with their Bite photos and is named in `robots.txt`. The head carries the title, a description from the first text, the canonical `bitetribe.app` address, Open Graph and Twitter tags with the first Bite's photo, and `BlogPosting` structured data. A text block is rendered node by node from the allowlist, with `rel="nofollow ugc noopener"` on links. Links into the app go to the share host, `bite-tribe.web.app/s/bite/<id>` for a Bite, and on QA to the QA app.
+- **Video on the page**: our copy of the thumbnail, linking to the video on YouTube. A small inline script, the page's only one and present only on a post with a video, replaces the link with the `youtube-nocookie.com` player on click. Checked on the emulator on 1 December 2026: no request to YouTube before the click.
 - **Account deletion**: `deleteOwnAccount` deletes the account's drafts and public copies (`deletedBlogPosts` on the deletion job).
 
 ## Current Limitations
 
-- A published post has no page yet: the page at `/blog/<slug>` is issue [#2397].
-- The click-to-load player on the page comes with the page itself ([#2397]).
+- A video can pass YouTube's oEmbed check and still show YouTube's "Video unavailable" in the player: `dQw4w9WgXcQ` did on the emulator on 1 December 2026, while oEmbed answered 200 for it and another video played through the same player. The cause is not known yet (perhaps playback restricted on a `127.0.0.1` address or in an automated browser); it is to be checked on QA with the demo post ([#2397]).
+- Nothing is analysed yet: analytics is issue [#2399].
 
 ## Sources Used
 

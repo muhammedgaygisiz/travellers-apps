@@ -6,6 +6,7 @@ import { TripApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   Bite,
+  BiteTrail,
   BLOG_POSTS_COLLECTION,
   BlogBlock,
   BlogPost,
@@ -16,6 +17,7 @@ import { AuthService } from 'ta-firestore';
 
 const BITES_COLLECTION = 'bites';
 const USERS_COLLECTION = 'users';
+const BITE_TRAILS_COLLECTION = 'biteTrails';
 
 /** A trip as the new-post picker lists it. */
 export interface BlogTrip {
@@ -133,6 +135,24 @@ export class BlogDataAccessService {
         trip,
         bites: await this.loadTripBites(trip),
       })),
+    );
+  }
+
+  /** The account's own BiteTrails, for a post's Trail block (issue #2396). */
+  async loadMyBiteTrails(): Promise<BiteTrail[]> {
+    const uid = this.requireUid();
+    const result = await FirebaseFirestore.getCollection({
+      reference: BITE_TRAILS_COLLECTION,
+      compositeFilter: {
+        type: 'and',
+        queryConstraints: [
+          { type: 'where', fieldPath: 'ownerId', opStr: '==', value: uid },
+        ],
+      },
+    });
+
+    return (result?.snapshots ?? []).map(
+      (snapshot) => ({ ...snapshot.data, id: snapshot.id }) as BiteTrail,
     );
   }
 

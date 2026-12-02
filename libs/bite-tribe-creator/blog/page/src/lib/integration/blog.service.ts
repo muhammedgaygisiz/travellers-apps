@@ -7,6 +7,7 @@ import {
 } from 'bite-tribe-creator/blog-data-access';
 import {
   Bite,
+  BiteTrail,
   BlogPost,
   BlogPublishRefusalReason,
   blogPostStatusOf,
@@ -59,6 +60,7 @@ export class BlogService {
   readonly postMissing = signal(false);
   readonly trip = signal<Trip | undefined>(undefined);
   readonly tripBites = signal<Bite[]>([]);
+  readonly biteTrails = signal<BiteTrail[]>([]);
   readonly author = signal<PublicUser | undefined>(undefined);
   readonly busy = signal(false);
 
@@ -166,6 +168,7 @@ export class BlogService {
     this.postMissing.set(false);
     this.trip.set(undefined);
     this.tripBites.set([]);
+    this.biteTrails.set([]);
 
     try {
       const post = await this.dataAccess.loadPost(postId);
@@ -176,13 +179,15 @@ export class BlogService {
         return;
       }
 
-      const [trips, author] = await Promise.all([
+      const [trips, author, biteTrails] = await Promise.all([
         this.dataAccess.loadMyTrips(),
         this.dataAccess.loadOwnProfile(),
+        this.dataAccess.loadMyBiteTrails(),
       ]);
       const trip = trips.find((candidate) => candidate.id === post.tripId);
 
       this.author.set(author);
+      this.biteTrails.set(biteTrails);
       this.trip.set(trip);
       this.tripBites.set(trip ? await this.dataAccess.loadTripBites(trip) : []);
       this.post.set(post);
@@ -248,6 +253,7 @@ export class BlogService {
         firstPublishedAtTimestamp: post.firstPublishedAtTimestamp ?? now,
         publishedVersionTimestamp: updatedAtTimestamp,
         unpublishedAtTimestamp: undefined,
+        unpublishedByOperatorAtTimestamp: undefined,
       });
       await loading.dismiss();
       await this.toast.present({

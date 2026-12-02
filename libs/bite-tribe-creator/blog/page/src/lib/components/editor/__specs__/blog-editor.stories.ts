@@ -1,7 +1,12 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import { AVATAR_IMAGE, STORY_POST, TRIP_BITES } from '../../../story-fixtures';
+import {
+  AVATAR_IMAGE,
+  LOCAL_VIDEO_THUMBNAIL,
+  STORY_POST,
+  TRIP_BITES,
+} from '../../../story-fixtures';
 import { BlogEditorComponent } from '../blog-editor';
 
 addNecessaryIcons();
@@ -50,4 +55,20 @@ export const Published: Story = {
 /** A post as it starts: the title only. */
 export const NewPost: Story = {
   args: { post: { ...STORY_POST, blocks: [] } },
+};
+
+/** A YouTube video in the post (issue #2395), shown by its thumbnail. */
+export const WithVideo: Story = {
+  args: {
+    post: {
+      ...STORY_POST,
+      blocks: [
+        ...STORY_POST.blocks.slice(1),
+        { id: 'video', type: 'youtube', videoId: 'dQw4w9WgXcQ' },
+      ],
+    },
+  },
+  render: (args) => ({
+    props: { ...args, videoThumbnail: LOCAL_VIDEO_THUMBNAIL },
+  }),
 };

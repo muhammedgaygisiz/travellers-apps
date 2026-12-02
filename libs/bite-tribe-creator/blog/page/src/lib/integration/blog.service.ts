@@ -5,20 +5,33 @@ import {
   BlogDataAccessService,
   BlogPostEdit,
 } from 'bite-tribe-creator/blog-data-access';
-import { Bite, BlogPost, blogPostStatusOf, PublicUser, Trip } from 'model';
+import {
+  Bite,
+  BlogPost,
+  BlogPublishRefusalReason,
+  blogPostStatusOf,
+  PublicUser,
+  Trip,
+} from 'model';
 import { ToastService } from 'toast';
 import { linkOrigin } from 'utils';
 import { BlogPostRow, BlogTripOption, CreatorSection } from '../blog-types';
 
-/** The callable's code when the draft breaks the model or shows no Bite. */
-const FAILED_PRECONDITION = 'failed-precondition';
+/** What the creator is told for each reason `publishBlogPost` refuses. */
+const REFUSAL_MESSAGES: Record<BlogPublishRefusalReason, string> = {
+  'no-bite': 'blog-post-needs-a-bite',
+  'video-not-embeddable': 'blog-video-not-embeddable',
+  'video-unavailable': 'blog-video-unavailable',
+  'invalid-post': 'blog-post-invalid',
+};
 
-const codeOf = (error: unknown): string | undefined => {
-  const code = (error as { code?: unknown })?.code;
+/** The refusal's message key, from the callable error's `details.reason`. */
+const refusalMessageOf = (error: unknown): string => {
+  const reason = (error as { details?: { reason?: unknown } })?.details?.reason;
 
-  return typeof code === 'string'
-    ? code.replace(/^functions\//, '')
-    : undefined;
+  return typeof reason === 'string' && reason in REFUSAL_MESSAGES
+    ? REFUSAL_MESSAGES[reason as BlogPublishRefusalReason]
+    : 'something-went-wrong-please-try-again';
 };
 
 /**
@@ -244,10 +257,7 @@ export class BlogService {
     } catch (error) {
       await loading.dismiss();
       await this.toast.present({
-        messageKey:
-          codeOf(error) === FAILED_PRECONDITION
-            ? 'blog-post-needs-a-bite'
-            : 'something-went-wrong-please-try-again',
+        messageKey: refusalMessageOf(error),
         outcome: 'failure',
       });
     } finally {

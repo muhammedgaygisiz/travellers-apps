@@ -5,7 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Bite, BlogBlock } from 'model';
+import { Bite, BlogBlock, youTubeThumbnailUrl } from 'model';
 import { RichTextViewComponent } from '../rich-text/rich-text-view';
 
 /**
@@ -61,8 +61,12 @@ import { RichTextViewComponent } from '../rich-text/rich-text-view';
             }
           }
           @case ('youtube') {
-            <!-- The thumbnail comes with issue #2395, copied to our own Storage. -->
-            <div class="video">{{ 'blog-block-video' | transloco }}</div>
+            <!-- The editor's preview shows YouTube's own thumbnail; the page
+            shows the copy publishing makes (issue #2395). -->
+            <div class="video" data-testid="blog-preview-video">
+              <img [src]="videoThumbnail()(block.videoId)" alt="" />
+              <span class="play" aria-hidden="true">▶</span>
+            </div>
           }
           @case ('biteTrail') {
             <div class="trail-card">{{ 'bite-trail' | transloco }}</div>
@@ -126,9 +130,21 @@ import { RichTextViewComponent } from '../rich-text/rich-text-view';
       color: var(--ion-color-medium);
       font-size: 0.85rem;
     }
-    .trail-card,
-    .video {
+    .trail-card {
       padding: 0.75rem;
+    }
+    .video {
+      position: relative;
+    }
+    .play {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      padding: 0.25rem 1rem;
+      border-radius: 10px;
+      background: #ff0000;
+      color: #fff;
+      font-size: 1.5rem;
     }
   `,
 })
@@ -138,6 +154,8 @@ export class BlogPostPreviewComponent {
   authorPhotoUrl = input<string | undefined>();
   blocks = input<BlogBlock[]>([]);
   bites = input<Bite[]>([]);
+  /** Where a video's thumbnail is read from; Storybook passes a local image. */
+  videoThumbnail = input<(videoId: string) => string>(youTubeThumbnailUrl);
 
   protected readonly bitesById = computed(
     () => new Map(this.bites().map((bite) => [bite.id, bite])),

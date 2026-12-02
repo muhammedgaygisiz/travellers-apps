@@ -30,6 +30,7 @@ import {
   arrowUp,
   close,
   eyeOutline,
+  logoYoutube,
   mapOutline,
   restaurantOutline,
   textOutline,
@@ -47,10 +48,12 @@ import {
   parseBlogTitle,
   RichTextDoc,
   slugifyBlogTitle,
+  youTubeThumbnailUrl,
 } from 'model';
 import { BlogPostEdit } from 'bite-tribe-creator/blog-data-access';
 import { BiteSheetComponent } from '../bite-sheet/bite-sheet';
 import { BlogPostPreviewComponent } from '../preview/blog-post-preview';
+import { VideoSheetComponent } from '../video-sheet/video-sheet';
 import {
   EMPTY_RICH_TEXT,
   RichTextEditorComponent,
@@ -118,6 +121,7 @@ export const cleanEdit = (
     RichTextEditorComponent,
     BiteSheetComponent,
     BlogPostPreviewComponent,
+    VideoSheetComponent,
   ],
   templateUrl: './blog-editor.component.html',
   styleUrl: './blog-editor.scss',
@@ -129,6 +133,8 @@ export class BlogEditorComponent {
   authorName = input('');
   authorPhotoUrl = input<string | undefined>();
   busy = input(false);
+  /** Where a video's thumbnail is read from; Storybook passes a local image. */
+  videoThumbnail = input<(videoId: string) => string>(youTubeThumbnailUrl);
 
   readonly save = output<BlogPostEdit>();
   readonly publish = output<BlogPostEdit>();
@@ -144,6 +150,7 @@ export class BlogEditorComponent {
   );
 
   protected readonly biteSheetOpen = signal(false);
+  protected readonly videoSheetOpen = signal(false);
   protected readonly previewOpen = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -189,6 +196,7 @@ export class BlogEditorComponent {
       arrowUp,
       close,
       eyeOutline,
+      logoYoutube,
       mapOutline,
       restaurantOutline,
       textOutline,
@@ -209,6 +217,12 @@ export class BlogEditorComponent {
     }
 
     this.append({ id: newBlockId(), type: 'bite', biteId: bite.id });
+  }
+
+  /** Adds the pasted video (issue #2395) and closes its sheet. */
+  protected addVideo(videoId: string): void {
+    this.append({ id: newBlockId(), type: 'youtube', videoId });
+    this.videoSheetOpen.set(false);
   }
 
   protected move(index: number, offset: -1 | 1): void {

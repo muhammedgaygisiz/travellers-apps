@@ -103,9 +103,13 @@
                   }
                 }
                 @case ('youtube') {
-                  <p class="sub">
-                    {{ 'blog-block-video' | transloco }} · {{ block.videoId }}
-                  </p>
+                  <div class="video-row" data-testid="blog-video-block">
+                    <img [src]="videoThumbnail()(block.videoId)" alt="" />
+                    <div>
+                      <strong>{{ 'blog-block-video' | transloco }}</strong>
+                      <div class="sub">YouTube · {{ block.videoId }}</div>
+                    </div>
+                  </div>
                 }
                 @case ('biteTrail') {
                   <p class="sub">{{ 'bite-trail' | transloco }}</p>
@@ -187,6 +191,14 @@
             />
             {{ 'blog-block-bite' | transloco }}
           </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-video"
+            (click)="videoSheetOpen.set(true)"
+          >
+            <ion-icon slot="start" name="logo-youtube" aria-hidden="true" />
+            {{ 'blog-block-video' | transloco }}
+          </ion-button>
         </div>
       }
 
@@ -239,6 +251,19 @@
       </ng-template>
     </ion-modal>
 
+    <ion-modal
+      [isOpen]="videoSheetOpen()"
+      (didDismiss)="videoSheetOpen.set(false)"
+    >
+      <ng-template>
+        <bt-creator-video-sheet
+          [thumbnail]="videoThumbnail()"
+          (addVideo)="addVideo($event)"
+          (closeSheet)="videoSheetOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
     <ion-modal [isOpen]="previewOpen()" (didDismiss)="previewOpen.set(false)">
       <ng-template>
         <ion-header>
@@ -262,6 +287,7 @@
             [authorPhotoUrl]="authorPhotoUrl()"
             [blocks]="blocks()"
             [bites]="tripBites()"
+            [videoThumbnail]="videoThumbnail()"
           />
         </ion-content>
       </ng-template>

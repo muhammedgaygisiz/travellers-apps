@@ -112,3 +112,16 @@
   background: var(--ion-background-color, #fff);
   border-top: 1px solid var(--ion-color-light-shade);
 }
+
+.video-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  img {
+    width: 80px;
+    height: 45px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+}

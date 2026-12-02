@@ -3,6 +3,7 @@ import { provideIonicAngular } from '@ionic/angular/standalone';
 import { getIonicConfig } from 'utils';
 import {
   AVATAR_IMAGE,
+  LOCAL_VIDEO_THUMBNAIL,
   STORY_BLOCKS,
   TRIP_BITES,
 } from '../../../story-fixtures';
@@ -27,4 +28,18 @@ export const Default: Story = {
     blocks: STORY_BLOCKS,
     bites: TRIP_BITES,
   },
+};
+
+/** A video, shown by its thumbnail with a play button (issue #2395). */
+export const WithVideo: Story = {
+  args: {
+    ...Default.args,
+    blocks: [
+      { id: 'h', type: 'heading', text: 'The night market' },
+      { id: 'video', type: 'youtube', videoId: 'dQw4w9WgXcQ' },
+    ],
+  },
+  render: (args) => ({
+    props: { ...args, videoThumbnail: LOCAL_VIDEO_THUMBNAIL },
+  }),
 };

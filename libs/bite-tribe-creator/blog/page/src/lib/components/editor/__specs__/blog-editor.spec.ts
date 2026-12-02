@@ -313,4 +313,34 @@ describe(BlogEditorComponent.name, () => {
     expect(internals.biteSheetOpen()).toBe(true);
     expect(internals.previewOpen()).toBe(true);
   });
+
+  it('adds a pasted video at the end and shows its thumbnail', () => {
+    fixture.componentRef.setInput(
+      'videoThumbnail',
+      (id: string) => `thumb-${id}.jpg`,
+    );
+    const internals = component as unknown as {
+      videoSheetOpen: () => boolean;
+      addVideo: (videoId: string) => void;
+    };
+
+    byTestId('blog-add-video')[0].click();
+    expect(internals.videoSheetOpen()).toBe(true);
+
+    internals.addVideo('dQw4w9WgXcQ');
+    fixture.detectChanges();
+
+    expect(internals.videoSheetOpen()).toBe(false);
+    const row = byTestId('blog-video-block')[0];
+    expect(row.querySelector('img')?.getAttribute('src')).toBe(
+      'thumb-dQw4w9WgXcQ.jpg',
+    );
+    const saved: BlogPostEdit[] = [];
+    component.save.subscribe((edit) => saved.push(edit));
+    byTestId('blog-save')[0].click();
+    expect(saved[0].blocks[2]).toMatchObject({
+      type: 'youtube',
+      videoId: 'dQw4w9WgXcQ',
+    });
+  });
 });

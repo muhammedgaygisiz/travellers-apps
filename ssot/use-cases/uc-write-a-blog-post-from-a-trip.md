@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text and Bite blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. Not built yet: the public page at `/blog/<slug>` ([#2397]), so a published post has no page to open; the YouTube block ([#2395]); the BiteTrail block ([#2396]); an Operator's unpublish ([#2398]); and analytics ([#2399]).
+The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite and YouTube video blocks ([#2395]), Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. Not built yet: the public page at `/blog/<slug>` ([#2397]), so a published post has no page to open and no video plays; the BiteTrail block ([#2396]); an Operator's unpublish ([#2398]); and analytics ([#2399]).
 
 ## Goal
 
@@ -32,11 +32,12 @@ This page owns writing a post: choosing the trip, the editor and its blocks, sav
 1. The creator opens **Blog**, beside **BiteTrails**, at `/blog`. Each post shows the first Bite's photo, the title, the trip and a label: Draft, Published, or Changes not live. Edit opens it, View opens a live post's page, and Delete asks first.
 2. **New post** (`/blog/new`) asks "Which trip is it about?" and lists the creator's trips with their dates, number of Bites and number of posts. A trip without Bites is not offered. A creator without one is sent to the BiteTribe app, where trips are made.
 3. Picking a trip starts a draft titled after the trip, with no blocks (decided 1 December 2026), and opens the editor at `/blog/<postId>`.
-4. The editor shows the title, the trip and the address the first publish will fix, then the blocks as bordered rows, each moved up or down and removed on its row. The add bar offers Heading, Text and Bite, and a new block goes at the end.
+4. The editor shows the title, the trip and the address the first publish will fix, then the blocks as bordered rows, each moved up or down and removed on its row. The add bar offers Heading, Text, Bite and Video, and a new block goes at the end.
    - **Text** is a Tiptap editor with a toolbar for bold, italic, link and the two lists. A link must be `https`. Pasted text keeps only those formats.
+   - **Video** opens a sheet where the creator pastes a YouTube link and sees the video's thumbnail before adding it. A link that names no YouTube video is refused with a message.
    - **Bite** opens a sheet of the trip's Bites by day, oldest first, with a search by name or place. A Bite already in the post is greyed out and marked "In the post".
 5. **Preview** shows the post laid out as the public page will be, without publishing.
-6. **Save** drops empty headings and text blocks, checks the rest with the model's checks and writes the draft. **Publish** saves, then calls `publishBlogPost`. A post with no Bite with a photo is refused with a message.
+6. **Save** drops empty headings and text blocks, checks the rest with the model's checks and writes the draft. **Publish** saves, then calls `publishBlogPost`. A post with no Bite with a photo is refused with a message, and so is one whose video thumbnail cannot be fetched from YouTube; publishing copies each thumbnail into BiteTribe's own Storage.
 7. A live post shows **Unpublish**, which takes its page offline and keeps the draft and the address. Editing a live post marks it "Changes not live" until it is published again.
 
 ## Authorization

@@ -363,5 +363,12 @@
   "blog-post-needs-a-bite": "A post needs at least one Bite with a photo to go live.",
   "blog-post-not-found": "This post doesn't exist, or isn't yours.",
   "bite-trail": "BiteTrail",
-  "creator-section-bite-trails": "BiteTrails"
+  "creator-section-bite-trails": "BiteTrails",
+  "blog-add-video": "Add a video",
+  "blog-video-link": "YouTube link",
+  "blog-video-link-placeholder": "https://youtu.be/…",
+  "blog-video-not-youtube": "This isn't a link to a YouTube video. Paste the link from YouTube's Share button.",
+  "blog-video-not-embeddable": "A video in this post can't be shown on other sites: its owner doesn't allow embedding. Remove it, or pick another video.",
+  "blog-video-unavailable": "A video in this post can't be loaded from YouTube. It may be private or deleted. Check the link, or remove the video.",
+  "blog-post-invalid": "Something in this post can't be published. Check the title and each block, then try again."
 }

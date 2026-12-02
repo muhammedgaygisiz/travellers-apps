@@ -95,8 +95,13 @@ export class RestaurantDataAccessService {
   async submitCategories(
     restaurantId: string,
     categories: RestaurantCategory[],
+    mobile: boolean,
   ): Promise<void> {
-    await this.api.saveCategoriesForRestaurant(restaurantId, categories);
+    await this.api.saveCategoriesForRestaurant(
+      restaurantId,
+      categories,
+      mobile,
+    );
   }
 
   async submitDietaryStatements(

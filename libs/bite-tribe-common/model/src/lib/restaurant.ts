@@ -44,7 +44,8 @@ export interface RestaurantFacilities {
  * The kind of venue a restaurant is, as the restaurant states it (GitHub issue
  * #2131). Not its cuisine: Italian or Thai stays derived from the tags on its
  * Bites. The list is fixed and recorded on the Restaurant domain page, and the
- * order here is the order the business app offers them in.
+ * order here is the order the business app offers them in. `food-truck` joined
+ * it with the mobile flag (GitHub issue #2341).
  */
 export const RESTAURANT_CATEGORIES = [
   'restaurant',
@@ -55,6 +56,7 @@ export const RESTAURANT_CATEGORIES = [
   'bakery',
   'dessert',
   'street-food',
+  'food-truck',
   'fast-food',
   'food-hall',
 ] as const;
@@ -80,6 +82,108 @@ export const restaurantCategoriesOf = (
   [
     ...new Set((restaurant?.categories ?? []).filter(isRestaurantCategory)),
   ].slice(0, MAX_RESTAURANT_CATEGORIES);
+
+/**
+ * How a mobile vendor's current position was set (GitHub issue #2341): by hand
+ * in the business app, or tracked from the owner's phone.
+ */
+export type CurrentPositionMode = 'manual' | 'tracked';
+
+/** A tracked position is stale this long after the device last reported. */
+export const TRACKED_POSITION_STALE_AFTER_MS = 15 * 60 * 1000;
+
+/**
+ * No current position lives longer than this after it was set; the Firestore
+ * rules refuse a `staleAtTimestamp` further out (GitHub issue #2341).
+ */
+export const MAX_CURRENT_POSITION_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Where a mobile vendor is right now, on top of its fixed `position` (GitHub
+ * issue #2341). Only an account holding the restaurant writes it.
+ *
+ * The writer computes `staleAtTimestamp`, which is what puts "end of the day"
+ * in the owner's own time zone. Past it the position means "location unknown
+ * right now"; read it through `currentPositionOf`, which says so.
+ */
+export interface RestaurantCurrentPosition {
+  latitude: number;
+  longitude: number;
+  mode: CurrentPositionMode;
+  setAtTimestamp: number;
+  staleAtTimestamp: number;
+}
+
+/**
+ * When a position set by hand at `setAt` goes stale: the end of that day in the
+ * time zone of the device that sets it, which is the owner's.
+ */
+export const manualPositionStaleAt = (setAt: Date): number =>
+  new Date(
+    setAt.getFullYear(),
+    setAt.getMonth(),
+    setAt.getDate() + 1,
+  ).getTime();
+
+/** When a position tracked at `setAtTimestamp` goes stale. */
+export const trackedPositionStaleAt = (setAtTimestamp: number): number =>
+  setAtTimestamp + TRACKED_POSITION_STALE_AFTER_MS;
+
+/**
+ * A current position as it was written at `setAt`, with its stale time
+ * computed for its `mode`.
+ */
+export const currentPositionAt = (
+  position: { latitude: number; longitude: number },
+  mode: CurrentPositionMode,
+  setAt: Date,
+): RestaurantCurrentPosition => ({
+  latitude: position.latitude,
+  longitude: position.longitude,
+  mode,
+  setAtTimestamp: setAt.getTime(),
+  staleAtTimestamp:
+    mode === 'manual'
+      ? manualPositionStaleAt(setAt)
+      : trackedPositionStaleAt(setAt.getTime()),
+});
+
+const isCoordinate = (value: unknown, limit: number): value is number =>
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  Math.abs(value) <= limit;
+
+/**
+ * Where a mobile vendor is right now, as every reader should see it, or
+ * `undefined` for "location unknown right now" (GitHub issue #2341): the
+ * restaurant is not mobile, has no usable current position, or the position is
+ * past its `staleAtTimestamp`. A stale time beyond the 24-hour bound the rules
+ * set is held to that bound.
+ */
+export const currentPositionOf = (
+  restaurant: Pick<Restaurant, 'mobile' | 'currentPosition'> | undefined,
+  now: number = Date.now(),
+): RestaurantCurrentPosition | undefined => {
+  const current = restaurant?.mobile ? restaurant.currentPosition : undefined;
+
+  if (
+    !current ||
+    !isCoordinate(current.latitude, 90) ||
+    !isCoordinate(current.longitude, 180) ||
+    (current.mode !== 'manual' && current.mode !== 'tracked') ||
+    !Number.isFinite(current.setAtTimestamp) ||
+    !Number.isFinite(current.staleAtTimestamp)
+  ) {
+    return undefined;
+  }
+
+  const staleAt = Math.min(
+    current.staleAtTimestamp,
+    current.setAtTimestamp + MAX_CURRENT_POSITION_LIFETIME_MS,
+  );
+
+  return now < staleAt ? current : undefined;
+};
 
 export interface Restaurant {
   id: string;
@@ -117,6 +221,28 @@ export interface Restaurant {
    */
   geohash?: string;
   address?: Address;
+
+  /**
+   * A venue that moves, such as a food truck or a bicycle vendor (GitHub issue
+   * #2341). It keeps its fixed `position` and `address`, and says where it is
+   * now in {@link currentPosition}. Absent reads as not mobile. Written only by
+   * an account holding the restaurant.
+   */
+  mobile?: boolean;
+  /**
+   * Where a mobile vendor is right now (GitHub issue #2341). Read it through
+   * `currentPositionOf`, which reads a stale one as unknown. Written only by an
+   * account holding the restaurant.
+   */
+  currentPosition?: RestaurantCurrentPosition;
+  /**
+   * The geohash of {@link currentPosition}, kept by the `keepRestaurantGeohash`
+   * trigger beside `geohash` so nearby reads find a vendor where it is now
+   * (GitHub issue #2341). Present only while the restaurant is mobile with a
+   * usable current position; a reader still checks `currentPositionOf`, since
+   * the geohash outlives the position going stale. Never written by the apps.
+   */
+  currentGeohash?: string;
 
   menuId?: string;
   /**

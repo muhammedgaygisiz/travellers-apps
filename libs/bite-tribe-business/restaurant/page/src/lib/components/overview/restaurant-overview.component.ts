@@ -105,15 +105,15 @@ export const overviewRow = (
     case 'photo':
       return missing ? row() : row({ valueKey: 'restaurant-overview-photo' });
     case 'categories': {
-      const categories = restaurantCategoriesOf(restaurant);
+      const valueKeys = [
+        ...restaurantCategoriesOf(restaurant).map(
+          (category) => `restaurant-category-${category}`,
+        ),
+        // A mobile vendor says so beside its categories (GitHub issue #2341).
+        ...(restaurant.mobile === true ? ['restaurant-mobile'] : []),
+      ];
 
-      return categories.length
-        ? row({
-            valueKeys: categories.map(
-              (category) => `restaurant-category-${category}`,
-            ),
-          })
-        : row();
+      return valueKeys.length ? row({ valueKeys }) : row();
     }
     case 'about':
       return hasText(restaurant.description)

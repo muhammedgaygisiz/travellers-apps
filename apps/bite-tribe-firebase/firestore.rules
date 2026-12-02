@@ -251,9 +251,62 @@ service cloud.firestore {
      * The labels diners' disputes removed, counted as strikes (GitHub issue
      * #2198), are kept by `removeDisputedDietaryLabels` alone on the same
      * terms: a holder who could edit them could undo the strike limit.
+     *
+     * A mobile vendor's `currentGeohash` (GitHub issue #2341) is kept by
+     * `keepRestaurantGeohash` from its current position, so a nearby read
+     * cannot be pointed somewhere the position does not say.
      */
     function backendOwnedRestaurantFields() {
-      return ['followersCount', 'dietaryStrikes'];
+      return ['followersCount', 'dietaryStrikes', 'currentGeohash'];
+    }
+
+    /**
+     * Whether a restaurant is a mobile vendor and where it is now (GitHub
+     * issue #2341). The account holding the restaurant writes both, and
+     * nobody else does: not another business account, and not an operator,
+     * since where a vendor stands right now is a claim only its owner can
+     * make.
+     */
+    function mobileVendorFields() {
+      return ['mobile', 'currentPosition'];
+    }
+
+    /**
+     * A current position as a holder may write it: a place on the globe, how
+     * it was set, and when it goes stale - after it was set, and at most 24
+     * hours after, so no position outlives a day. `setAtTimestamp` may run at
+     * most five minutes ahead of the server's clock, or a holder could push
+     * the 24 hours as far into the future as they liked.
+     */
+    function validCurrentPosition(position) {
+      return position is map
+        && position.keys().hasAll(['latitude', 'longitude', 'mode', 'setAtTimestamp', 'staleAtTimestamp'])
+        && position.keys().hasOnly(['latitude', 'longitude', 'mode', 'setAtTimestamp', 'staleAtTimestamp'])
+        && position.latitude is number
+        && math.abs(position.latitude) <= 90
+        && position.longitude is number
+        && math.abs(position.longitude) <= 180
+        && position.mode in ['manual', 'tracked']
+        && position.setAtTimestamp is number
+        && position.staleAtTimestamp is number
+        && position.setAtTimestamp <= request.time.toMillis() + 5 * 60 * 1000
+        && position.staleAtTimestamp > position.setAtTimestamp
+        && position.staleAtTimestamp - position.setAtTimestamp <= 24 * 60 * 60 * 1000;
+    }
+
+    /**
+     * A holder's write of the mobile flag and the current position: the flag
+     * a boolean, and a new current position valid and only on a restaurant
+     * that is mobile. Removing either is always allowed.
+     */
+    function validMobileVendorWrite() {
+      let data = request.resource.data;
+
+      return data.get('mobile', false) is bool
+        && (unchangedAll(['currentPosition'])
+          || !('currentPosition' in data)
+          || (data.get('mobile', false) == true
+            && validCurrentPosition(data.currentPosition)));
     }
 
     match /restaurants/{restaurantId} {
@@ -271,17 +324,21 @@ service cloud.firestore {
       allow create: if isOperator()
         && absentAll(ownershipFields())
         && absentAll(dietaryStatementFields())
-        && absentAll(backendOwnedRestaurantFields());
+        && absentAll(backendOwnedRestaurantFields())
+        && absentAll(mobileVendorFields());
 
       /**
        * A holder edits the restaurant but never its published photo, which
        * only the image check publishes (GitHub issue #2141). The admin app's
-       * new-restaurant page is an operator write and stays open.
+       * new-restaurant page is an operator write and stays open, except for
+       * the mobile flag and the current position, which are the holder's
+       * alone (GitHub issue #2341).
        */
       allow update: if unchangedAll(ownershipFields())
         && unchangedAll(dietaryStatementFields())
         && unchangedAll(backendOwnedRestaurantFields())
-        && (isOperator() || (holds(resource.data) && keepsPublishedFolderPhoto()));
+        && ((holds(resource.data) && keepsPublishedFolderPhoto() && validMobileVendorWrite())
+          || (isOperator() && unchangedAll(mobileVendorFields())));
 
       allow delete: if isOperator();
     }

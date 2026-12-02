@@ -318,12 +318,21 @@ export class EditRestaurantService {
     }
   }
 
-  /** The kind of venue the restaurant states (GitHub issue #2131). */
-  async submitCategories(categories: RestaurantCategory[]): Promise<void> {
+  /**
+   * The kind of venue the restaurant states (GitHub issue #2131), and whether
+   * it is a mobile vendor (GitHub issue #2341).
+   */
+  async submitCategories({
+    categories,
+    mobile,
+  }: {
+    categories: RestaurantCategory[];
+    mobile: boolean;
+  }): Promise<void> {
     const restaurant = this.restaurant();
     if (restaurant) {
       await this.saveSection(restaurant.id, 'categories', () =>
-        this.dataAccess.submitCategories(restaurant.id, categories),
+        this.dataAccess.submitCategories(restaurant.id, categories, mobile),
       );
     }
   }

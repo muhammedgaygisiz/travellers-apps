@@ -66,6 +66,17 @@ const ACCOUNTS = [
     roles: [],
   },
   {
+    // The blog demo's author (epic #2393): Swiss Bites, the trip they were
+    // eaten on, a BiteTrail of them and a draft post, all seeded below.
+    key: 'CREATOR',
+    localId: 'qa-creator',
+    email: 'qa-creator@bitetribe.app',
+    name: 'QA Creator',
+    displayName: 'qacreator',
+    public: true,
+    roles: ['creator'],
+  },
+  {
     key: 'ADMIN',
     localId: 'qa-admin',
     email: 'qa-admin@bitetribe.app',
@@ -462,19 +473,20 @@ const BUCKET = `${PROJECT}.firebasestorage.app`;
 const BITE_PHOTO = resolve('apps/bite-tribe-e2e/src/fixtures/bite.jpg');
 
 /**
- * Uploads a Bite's photo where the app does, `images/bites/{biteId}/`. The
- * Storage trigger `setBiteImagePathOnUpload` then checks it and writes
- * `imagePath` and `imageStatus: uploaded`, exactly as for a real post. Without
- * that status a Bite is shown to its own author only (issue #1717), so the
- * guest would never see the friend's Bites.
+ * Uploads a photo where the app does, `images/{folder}/{id}/`: `bites` or
+ * `biteTrails`. The Storage triggers (`setBiteImagePathOnUpload`,
+ * `setBiteTrailImagePathOnUpload`) then check it and write `imagePath` and
+ * `imageStatus: uploaded`, exactly as for a real post. Without that status a
+ * Bite is shown to its own author only (issue #1717), so the guest would never
+ * see the friend's Bites, and a blog post could not be published.
  */
-const uploadBitePhoto = async (biteId) => {
+const uploadPhoto = async (folder, id, photo = BITE_PHOTO) => {
   // A download token in the metadata, as every client SDK upload carries:
   // the trigger builds the download URL from it, and without one the URL is
   // refused with a 401 and the card shows a broken image.
   const boundary = `seed-qa-${randomUUID()}`;
   const metadata = JSON.stringify({
-    name: `images/bites/${biteId}/seed.jpg`,
+    name: `images/${folder}/${id}/seed.jpg`,
     contentType: 'image/jpeg',
     metadata: { firebaseStorageDownloadTokens: randomUUID() },
   });
@@ -483,7 +495,7 @@ const uploadBitePhoto = async (biteId) => {
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n` +
         `--${boundary}\r\nContent-Type: image/jpeg\r\n\r\n`,
     ),
-    readFileSync(BITE_PHOTO),
+    readFileSync(photo),
     Buffer.from(`\r\n--${boundary}--\r\n`),
   ]);
   const response = await fetch(
@@ -501,7 +513,7 @@ const uploadBitePhoto = async (biteId) => {
 
   if (!response.ok) {
     throw new Error(
-      `upload ${biteId} ${response.status}: ${await response.text()}`,
+      `upload ${folder}/${id} ${response.status}: ${await response.text()}`,
     );
   }
 };
@@ -543,8 +555,245 @@ const seedFriendBites = async () => {
       createdAt: new Date(at).toISOString(),
       createdAtTimestamp: at,
     });
-    await uploadBitePhoto(id);
+    await uploadPhoto('bites', id);
   }
+};
+
+// --- blog demo --------------------------------------------------------------
+
+/**
+ * The blog demo (epic #2393, issue #2397): qa-creator's weekend in Bern. Five
+ * Bites with real photos (tools/seed-qa-demo, credits in its README), the trip
+ * they fall into, a BiteTrail of all five, and a draft post that uses every
+ * block type. The seed writes the draft only: publishing goes through the
+ * Bite Creator app, which is App Check gated, and checks the post as a real
+ * one would be checked.
+ */
+const CREATOR = 'qa-creator';
+const DEMO_PHOTOS = resolve('tools/seed-qa-demo');
+const DEMO_TRIP_ID = 'qa-creator-trip-bern';
+const DEMO_TRAIL_ID = 'qa-creator-trail-bern';
+const DEMO_POST_ID = 'qa-creator-post-bern';
+const DEMO_VIDEO_ID = 'JVycg6vBM9w'; // Switzerland Tourism, "How to Eat Cheese Fondue"
+const BERN = { latitude: 46.948, longitude: 7.4474 };
+
+/** [id, name, place, price, rating, description, photo, eaten at (UTC)] */
+const DEMO_BITES = [
+  [
+    'qa-creator-bite-fondue',
+    'Cheese fondue',
+    'Demo Stübli',
+    29,
+    5,
+    'Moitié-moitié, Gruyère and Vacherin, with bread cubes and a glass of white.',
+    'fondue.jpg',
+    '2026-10-16T18:30:00Z',
+  ],
+  [
+    'qa-creator-bite-zopf',
+    'Butterzopf',
+    'Demo Beck',
+    6.5,
+    4,
+    'The Sunday plaited loaf, on a Saturday. Butter and jam, nothing else.',
+    'zopf.jpg',
+    '2026-10-17T07:30:00Z',
+  ],
+  [
+    'qa-creator-bite-roesti',
+    'Rösti',
+    'Demo Beiz',
+    18.5,
+    5,
+    'Crisp outside, soft inside, fried in butter in a small pan.',
+    'roesti.jpg',
+    '2026-10-17T11:00:00Z',
+  ],
+  [
+    'qa-creator-bite-meringues',
+    'Meringues with double cream',
+    'Demo Café',
+    12,
+    4,
+    'Meringues as big as a fist, under a spoon of Gruyère double cream.',
+    'meringues.jpg',
+    '2026-10-17T14:00:00Z',
+  ],
+  [
+    'qa-creator-bite-berner-platte',
+    'Berner Platte',
+    'Demo Gasthaus',
+    34,
+    5,
+    'Smoked pork, tongue sausage, sauerkraut and potatoes on one plate.',
+    'berner-platte.jpg',
+    '2026-10-18T11:30:00Z',
+  ],
+];
+
+const paragraph = (...content) => ({ type: 'paragraph', content });
+const text = (value, ...marks) =>
+  marks.length
+    ? { type: 'text', text: value, marks }
+    : { type: 'text', text: value };
+const textBlock = (id, ...content) => ({
+  id,
+  type: 'text',
+  doc: { type: 'doc', content },
+});
+const biteBlock = (id, biteId) => ({ id, type: 'bite', biteId });
+
+const seedBlogDemo = async () => {
+  for (const [
+    id,
+    name,
+    place,
+    price,
+    rating,
+    description,
+    photo,
+    eatenAt,
+  ] of DEMO_BITES) {
+    const at = Date.parse(eatenAt);
+
+    await put(`bites/${id}`, {
+      id,
+      userId: CREATOR,
+      name,
+      description,
+      place,
+      price,
+      currency: 'CHF',
+      rating,
+      position: BERN,
+      geohash: geohashForLocation([BERN.latitude, BERN.longitude]),
+      city: 'Bern',
+      country: 'Switzerland',
+      countryCode: 'CH',
+      tags: [],
+      taggedUserIds: [],
+      createdAt: new Date(at).toISOString(),
+      createdAtTimestamp: at,
+    });
+    await uploadPhoto('bites', id, resolve(DEMO_PHOTOS, photo));
+  }
+
+  const now = Date.now();
+  const stamp = {
+    createdAt: new Date(now).toISOString(),
+    createdAtTimestamp: now,
+    updatedAt: new Date(now).toISOString(),
+    updatedAtTimestamp: now,
+  };
+
+  await put(`trips/${DEMO_TRIP_ID}`, {
+    id: DEMO_TRIP_ID,
+    userId: CREATOR,
+    title: 'A weekend in Bern',
+    startDate: '2026-10-16',
+    endDate: '2026-10-18',
+    ...stamp,
+  });
+
+  await put(`biteTrails/${DEMO_TRAIL_ID}`, {
+    id: DEMO_TRAIL_ID,
+    ownerId: CREATOR,
+    name: 'Bern in five Bites',
+    description: 'Fondue, Zopf, Rösti, meringues and a Berner Platte.',
+    location: 'Bern, Switzerland',
+    biteIds: DEMO_BITES.map(([id]) => id),
+    price: 0,
+    currency: 'CHF',
+    ownerName: 'qacreator',
+    ownerImagePath: '',
+    imagePath: '',
+    ...stamp,
+  });
+  await uploadPhoto(
+    'biteTrails',
+    DEMO_TRAIL_ID,
+    resolve(DEMO_PHOTOS, 'berner-platte.jpg'),
+  );
+
+  // Merged, not overwritten: the fields `publishBlogPost` writes (slug,
+  // publishedAtTimestamp, ...) survive a re-run, so a live post stays live.
+  // No `id` field: the rules allow a post only the fields the app writes.
+  await merge(`blogPosts/${DEMO_POST_ID}`, {
+    ownerId: CREATOR,
+    tripId: DEMO_TRIP_ID,
+    title: '48 hours of eating in Bern',
+    blocks: [
+      textBlock(
+        'intro',
+        paragraph(
+          text(
+            'Bern is small enough to walk in a day and old enough to have a dish for every hour of it. This is one weekend, eaten from Friday night to Sunday lunch.',
+          ),
+        ),
+      ),
+      { id: 'friday', type: 'heading', text: 'Friday: fondue in the old town' },
+      textBlock(
+        'friday-text',
+        paragraph(
+          text('Start where everybody starts: a '),
+          text('caquelon', { type: 'italic' }),
+          text(
+            ' of moitié-moitié. Drop your bread and you buy the next round.',
+          ),
+        ),
+      ),
+      biteBlock('friday-fondue', 'qa-creator-bite-fondue'),
+      textBlock(
+        'video-intro',
+        paragraph(text('Not sure how it works? Switzerland Tourism explains:')),
+      ),
+      { id: 'video', type: 'youtube', videoId: DEMO_VIDEO_ID },
+      { id: 'saturday', type: 'heading', text: 'Saturday: bakery to café' },
+      textBlock(
+        'saturday-text',
+        paragraph(text('Three stops, all inside the arcades:')),
+        {
+          type: 'bulletList',
+          content: [
+            {
+              type: 'listItem',
+              content: [paragraph(text('Butterzopf for breakfast'))],
+            },
+            { type: 'listItem', content: [paragraph(text('Rösti for lunch'))] },
+            {
+              type: 'listItem',
+              content: [
+                paragraph(
+                  text('Meringues with '),
+                  text('double cream', { type: 'bold' }),
+                  text(' in the afternoon'),
+                ),
+              ],
+            },
+          ],
+        },
+      ),
+      biteBlock('saturday-zopf', 'qa-creator-bite-zopf'),
+      biteBlock('saturday-roesti', 'qa-creator-bite-roesti'),
+      biteBlock('saturday-meringues', 'qa-creator-bite-meringues'),
+      { id: 'sunday', type: 'heading', text: 'Sunday: the Berner Platte' },
+      textBlock(
+        'sunday-text',
+        paragraph(
+          text(
+            'Leave room. It arrives on one plate and it is meant for one person.',
+          ),
+        ),
+      ),
+      biteBlock('sunday-platte', 'qa-creator-bite-berner-platte'),
+      textBlock(
+        'trail-intro',
+        paragraph(text('All five, in order, as a BiteTrail:')),
+      ),
+      { id: 'trail', type: 'biteTrail', biteTrailId: DEMO_TRAIL_ID },
+    ],
+    ...stamp,
+  });
 };
 
 // --- run --------------------------------------------------------------------
@@ -562,10 +811,14 @@ for (const account of ACCOUNTS) {
 
 await seedRestaurant();
 await seedFriendBites();
+await seedBlogDemo();
 
 console.log(`restaurant ${RESTAURANT_ID}, menu ${MENU_ID}, table ${TABLE_ID}`);
 console.log('Consumer menu: https://bite-tribe-qa.web.app/m/qa-trattoria');
 console.log(`Table 1:       https://bite-tribe-qa.web.app/t/${TABLE_TOKEN}`);
 console.log('Business:      https://bite-tribe-qa-business.web.app');
 console.log('Admin:         https://bite-tribe-qa-admin.web.app');
+console.log(
+  `Creator:       https://bite-tribe-qa-creator.web.app/blog/${DEMO_POST_ID} (publish it there)`,
+);
 console.log(`Passwords:     ${ACCOUNTS_FILE}`);

@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "لا توجد Bites في هذه الرحلة بعد. تظهر هنا الـBites المنشورة بين تاريخيها.",
   "trip-not-found": "هذه الرحلة غير موجودة، أو أنها ليست لك.",
   "your-tribe": "قبيلتك",
-  "your-tribe-empty": "لا توجد Bites من قبيلتك بعد. تابع أشخاصًا لترى هنا ما يأكلونه."
+  "your-tribe-empty": "لا توجد Bites من قبيلتك بعد. تابع أشخاصًا لترى هنا ما يأكلونه.",
+  "tribe-slot-new-title": "{{count}} جديدة من قبيلتك",
+  "tribe-slot-new-title-one": "{{count}} جديد من قبيلتك",
+  "tribe-slot-new": "جديد",
+  "tribe-slot-see-all": "عرض الكل",
+  "tribe-slot-find-people": "ابحث عن أشخاص لمتابعتهم",
+  "tribe-slot-someone": "شخص من قبيلتك",
+  "tribe-slot-nearby": "لدى قبيلتك {{count}} Bites ضمن {{radius}}",
+  "tribe-slot-nearby-one": "لدى قبيلتك {{count}} Bite ضمن {{radius}}",
+  "tribe-slot-far-place": "تناول {{name}} الطعام في {{place}} {{age}}",
+  "tribe-slot-far": "تناول {{name}} الطعام {{age}}"
 }

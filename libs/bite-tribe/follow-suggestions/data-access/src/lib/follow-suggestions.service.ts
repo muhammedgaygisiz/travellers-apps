@@ -113,8 +113,16 @@ export class FollowSuggestionsService {
    * people never pays for a call in the moment before their count is known.
    */
   readonly homeCardWanted = computed(
-    () =>
-      !!this.profile() && !this.followsAnyone() && !this.homeCardDismissed(),
+    () => this.homeCardAllowed() && !this.followsAnyone(),
+  );
+
+  /**
+   * Whether the home card may show at all: the profile has arrived and the
+   * card was not closed this week. The tribe slot (issue #2388) shows it
+   * whenever nobody the member follows has a Bite, following or not.
+   */
+  readonly homeCardAllowed = computed(
+    () => !!this.profile() && !this.homeCardDismissed(),
   );
 
   readonly homeCardVisible = computed(

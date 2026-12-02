@@ -323,6 +323,12 @@ describe(FollowSuggestionsService.name, () => {
       expect(service.homeCardWanted()).toBe(false);
     });
 
+    it('is still allowed to somebody who follows people, for the tribe slot (#2388)', () => {
+      profile$.next({ followingCount: 2 });
+
+      expect(service.homeCardAllowed()).toBe(true);
+    });
+
     it('goes after the first follow', async () => {
       service.request();
       await settle();
@@ -338,6 +344,7 @@ describe(FollowSuggestionsService.name, () => {
       await service.dismissHomeCard();
 
       expect(service.homeCardWanted()).toBe(false);
+      expect(service.homeCardAllowed()).toBe(false);
       expect(settingsApi.mergeSettings).toHaveBeenCalledWith({
         followSuggestionsDismissedAt: expect.any(String),
       });

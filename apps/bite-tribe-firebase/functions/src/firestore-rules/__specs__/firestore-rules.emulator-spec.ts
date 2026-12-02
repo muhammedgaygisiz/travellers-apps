@@ -4239,6 +4239,23 @@ describe('users', () => {
   });
 
   /**
+   * The home tribe slot's seen marker (GitHub issue #2388) is the member's own
+   * to write, and nobody else's.
+   */
+  it('lets an account write its own tribe seen marker, and nobody else', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asConsumer(), 'users', CONSUMER), {
+        tribeSeenAt: '2026-12-02T10:00:00.000Z',
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asStranger(), 'users', CONSUMER), {
+        tribeSeenAt: '2026-12-02T10:00:00.000Z',
+      }),
+    );
+  });
+
+  /**
    * Only `setUserPhotoUrlOnUpload` publishes a profile photo, once the image
    * check passed it (GitHub issue #2140). The device writes the statuses its
    * upload owns, and nothing else of the photo.

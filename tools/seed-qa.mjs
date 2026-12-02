@@ -244,6 +244,40 @@ const exists = async (path) => {
   return true;
 };
 
+/**
+ * Writes a document that carries a photo, then uploads the photo, unless the
+ * stored document already has a checked one. Uploading again gives the photo
+ * a new download token, and every URL handed out before - a published blog
+ * post's, a page in a CDN cache - then answers 403. So a kept photo is left
+ * alone and only the listed fields are merged, which leaves `imagePath` and
+ * `imageStatus` as the Storage trigger wrote them.
+ */
+const putWithPhoto = async (collection, folder, id, doc, photo) => {
+  const response = await fetch(
+    `${FIRESTORE}/${collection}/${id}?mask.fieldPaths=imageStatus&mask.fieldPaths=imagePath`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'x-goog-user-project': PROJECT,
+      },
+    },
+  );
+  const fields = response.ok ? ((await response.json()).fields ?? {}) : {};
+  const kept =
+    fields.imageStatus?.stringValue === 'uploaded' &&
+    !!fields.imagePath?.stringValue;
+
+  if (kept) {
+    const { imagePath: _path, ...rest } = doc;
+    await merge(`${collection}/${id}`, rest);
+
+    return;
+  }
+
+  await put(`${collection}/${id}`, doc);
+  await uploadPhoto(folder, id, photo);
+};
+
 // --- accounts ---------------------------------------------------------------
 
 const upsertAccount = async ({ localId, email, name, roles }, password) => {
@@ -1028,29 +1062,34 @@ const seedBlogDemo = async (demo) => {
   ] of demo.bites) {
     const at = Date.parse(eatenAt);
 
-    await put(`bites/${biteId(key)}`, {
-      id: biteId(key),
-      userId: CREATOR,
-      name,
-      description,
-      place,
-      price,
-      currency: demo.currency,
-      rating,
-      position: demo.position,
-      geohash: geohashForLocation([
-        demo.position.latitude,
-        demo.position.longitude,
-      ]),
-      city: demo.city,
-      country: demo.country,
-      countryCode: demo.countryCode,
-      tags: [],
-      taggedUserIds: [],
-      createdAt: new Date(at).toISOString(),
-      createdAtTimestamp: at,
-    });
-    await uploadPhoto('bites', biteId(key), resolve(DEMO_PHOTOS, `${key}.jpg`));
+    await putWithPhoto(
+      'bites',
+      'bites',
+      biteId(key),
+      {
+        id: biteId(key),
+        userId: CREATOR,
+        name,
+        description,
+        place,
+        price,
+        currency: demo.currency,
+        rating,
+        position: demo.position,
+        geohash: geohashForLocation([
+          demo.position.latitude,
+          demo.position.longitude,
+        ]),
+        city: demo.city,
+        country: demo.country,
+        countryCode: demo.countryCode,
+        tags: [],
+        taggedUserIds: [],
+        createdAt: new Date(at).toISOString(),
+        createdAtTimestamp: at,
+      },
+      resolve(DEMO_PHOTOS, `${key}.jpg`),
+    );
   }
 
   const now = Date.now();
@@ -1068,23 +1107,24 @@ const seedBlogDemo = async (demo) => {
     ...stamp,
   });
 
-  await put(`biteTrails/${trailId}`, {
-    id: trailId,
-    ownerId: CREATOR,
-    name: demo.trail.name,
-    description: demo.trail.description,
-    location: demo.trail.location,
-    biteIds: demo.bites.map(([key]) => biteId(key)),
-    price: 0,
-    currency: demo.currency,
-    ownerName: 'qacreator',
-    ownerImagePath: '',
-    imagePath: '',
-    ...stamp,
-  });
-  await uploadPhoto(
+  await putWithPhoto(
+    'biteTrails',
     'biteTrails',
     trailId,
+    {
+      id: trailId,
+      ownerId: CREATOR,
+      name: demo.trail.name,
+      description: demo.trail.description,
+      location: demo.trail.location,
+      biteIds: demo.bites.map(([key]) => biteId(key)),
+      price: 0,
+      currency: demo.currency,
+      ownerName: 'qacreator',
+      ownerImagePath: '',
+      imagePath: '',
+      ...stamp,
+    },
     resolve(DEMO_PHOTOS, `${demo.trail.photo}.jpg`),
   );
 

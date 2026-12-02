@@ -65,6 +65,17 @@ describe(DietaryDisputeSheetComponent.name, () => {
     expect(summary('nut-free')).toBe('dietary-dispute-summary-other');
   });
 
+  it('says nobody disagrees with a label no diner disputed', () => {
+    fixture.componentRef.setInput('tallies', { 'nut-free': { dispute: 3 } });
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[data-testid="dietary-dispute-summary-vegan"] dd')
+        ?.textContent?.trim(),
+    ).toBe('dietary-dispute-summary-none');
+  });
+
   it('lists only the target labels, and says which the diner disputed', () => {
     expect(testIds('dietary-dispute-label-')).toEqual([
       'dietary-dispute-label-vegan',
@@ -116,6 +127,29 @@ describe(DietaryDisputeSheetComponent.name, () => {
       },
       'confirm',
     );
+  });
+
+  it('sends nothing while a ticked label still lacks a reason', () => {
+    component.toggle('vegan', true);
+    component.send();
+
+    expect(modal.dismiss).not.toHaveBeenCalled();
+  });
+
+  it('keeps a chosen reason when its label is ticked again, and shows it chosen', () => {
+    component.toggle('vegan', true);
+    component.choose('vegan', 'animal-product');
+    component.toggle('vegan', true);
+    fixture.detectChanges();
+
+    expect(component.picked()).toEqual({ vegan: 'animal-product' });
+    expect(
+      (
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="dietary-dispute-reasons-vegan"]',
+        ) as HTMLElement & { value?: unknown }
+      ).value,
+    ).toBe('animal-product');
   });
 
   it('refuses a reason that does not fit the label', () => {

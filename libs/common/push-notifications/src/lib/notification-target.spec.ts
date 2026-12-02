@@ -38,6 +38,20 @@ describe(toNotificationTarget.name, () => {
     ).toBeUndefined();
   });
 
+  // Issue #2414: diners' disputes marked a label; the Bite is where its
+  // creator keeps or removes it.
+  it('opens the Bite whose label diners disputed, and nothing without one', () => {
+    expect(
+      toNotificationTarget(
+        { type: 'BITE_DIETARY_LABEL_DISPUTED', biteId: 'bite-1' },
+        RECIPIENT,
+      ),
+    ).toEqual({ commands: ['bite', 'bite-1'] });
+    expect(
+      toNotificationTarget({ type: 'BITE_DIETARY_LABEL_DISPUTED' }, RECIPIENT),
+    ).toBeUndefined();
+  });
+
   it('targets the thread a review reply belongs to', () => {
     // A Bite's review compartment holds many conversations, so the thread comes
     // along and the page opens on the right one (issue #1283).

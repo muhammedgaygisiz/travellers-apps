@@ -249,6 +249,25 @@ describe(MigrationsService.name, () => {
       });
     });
 
+    it('should call the dietary disputes-only migration for its own name', async () => {
+      const result = { processed: 2, migrated: 1, skipped: 1 };
+      const migrateDietaryVotesToDisputesOnly = jest
+        .fn()
+        .mockResolvedValue(result);
+      const service = configure(
+        aDataAccess({
+          migrateDietaryVotesToDisputesOnly,
+        } as Partial<MigrationsDataAccessService>),
+      );
+
+      await service.runCollectionMigration('dietary-disputes-only');
+
+      expect(migrateDietaryVotesToDisputesOnly).toHaveBeenCalledTimes(1);
+      expect(service.collectionMigrations()).toEqual({
+        'dietary-disputes-only': { status: 'done', result },
+      });
+    });
+
     it('should call the Bite image status backfill for its own name', async () => {
       const result = { inspected: 3, uploaded: 1, failed: 1, skipped: 1 };
       const backfillBiteImageStatus = jest.fn().mockResolvedValue(result);

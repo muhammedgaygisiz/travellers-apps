@@ -1,5 +1,6 @@
 import {
   computed,
+  effect,
   inject,
   Injectable,
   resource,
@@ -26,6 +27,8 @@ interface TribeSlotLoad {
   seenAt?: string;
   /** When the timeline was read; what the seen marker is set to. */
   readAt: string;
+  /** The profile's `followingCount` when the timeline was read. */
+  followingCount?: number;
 }
 
 /**
@@ -73,11 +76,14 @@ export class TribeSlotService {
         : undefined;
     },
     loader: async (): Promise<TribeSlotLoad> => {
-      const seenAt = untracked(this.profile)?.tribeSeenAt;
+      // `params` waits for the profile, so it is always there by now.
+      const { tribeSeenAt: seenAt, followingCount } = {
+        ...untracked(this.profile),
+      };
       const readAt = new Date().toISOString();
       const bites = await this.api.timelineBites();
 
-      return { bites, seenAt, readAt };
+      return { bites, seenAt, readAt, followingCount };
     },
   });
 
@@ -182,6 +188,26 @@ export class TribeSlotService {
 
   private shownStates = new Set<TribeSlotState>();
   private seenWritten = false;
+
+  /**
+   * A follow or an unfollow is a new home load for the slot (epic #2384):
+   * once the profile's `followingCount` - written by a trigger seconds after
+   * the edge - differs from the one the load read with, the timeline is read
+   * again, so an unfollowed author's Bites leave the slot without waiting for
+   * a pull to refresh. The read itself drops an author no longer followed.
+   */
+  private readonly reloadOnFollowChange = effect(() => {
+    const load = this.loaded();
+    const followingCount = this.profile()?.followingCount;
+
+    if (
+      load &&
+      followingCount !== undefined &&
+      followingCount !== load.followingCount
+    ) {
+      untracked(() => this.reload());
+    }
+  });
 
   /** Starts the first home load; later calls change nothing. */
   request(): void {

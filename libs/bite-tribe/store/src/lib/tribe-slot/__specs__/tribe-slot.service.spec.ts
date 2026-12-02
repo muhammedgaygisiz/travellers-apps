@@ -153,6 +153,29 @@ describe(TribeSlotService.name, () => {
     expect(api.timelineBites).toHaveBeenCalledTimes(2);
   });
 
+  it('reads the timeline again once the member follows or unfollows someone', async () => {
+    profile$.next({ userId: 'me', followingCount: 2 });
+    await settle();
+    expect(api.timelineBites).toHaveBeenCalledTimes(1);
+
+    api.timelineBites.mockResolvedValue([far]);
+    profile$.next({ userId: 'me', followingCount: 1 });
+    await settle();
+
+    expect(api.timelineBites).toHaveBeenCalledTimes(2);
+    expect(service.slot()).toMatchObject({ state: 'far', bite: { id: 'far' } });
+
+    // Any other profile write, such as the seen marker, reads nothing.
+    profile$.next({
+      userId: 'me',
+      followingCount: 1,
+      tribeSeenAt: '2026-12-02T00:00:00Z',
+    });
+    await settle();
+
+    expect(api.timelineBites).toHaveBeenCalledTimes(2);
+  });
+
   it('names the most recent Bite without a position', async () => {
     position$.next(undefined);
     await settle();

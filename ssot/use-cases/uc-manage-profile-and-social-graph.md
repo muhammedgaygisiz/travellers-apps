@@ -305,12 +305,13 @@ deletion flow; knowing who you are is the same question asked earlier.
 
 Issue [#1708] gives a new account somebody to follow. D1 retention was 5% when it
 was specified, and nothing in the app pointed a newcomer at anyone. What a follow
-gives the follower is a push when that person posts (`notifyFollowersOnNewBite`) and
-a populated Following list. The home feed sorts by distance or date across everyone
-and has no following filter, so a suggestion is only worth making for somebody who
-actually posts. [epic-2384][#2384] shows the followed accounts' Bites on a `Your tribe`
-page and on a tribe slot on home, both built and owned by
-[UC - Discover Bites](uc-discover-bites.md).
+gives the follower is a push when that person posts (`notifyFollowersOnNewBite`), a
+populated Following list, and, since [epic-2384][#2384], that person's Bites on the
+first screen: the tribe slot on home shows what the people a member follows ate
+nearby, and the `Your tribe` page lists all of it, both owned by
+[UC - Discover Bites](uc-discover-bites.md). The home feed itself stays everyone's. A
+suggestion is still only worth making for somebody who actually posts, because a
+follow shows nothing until they do.
 
 - **Who can be suggested.** A profile with `public == true`, a display name, a
   `biteCount` of at least 1 and a `lastSeenTimestamp` within the last 30 days, whose

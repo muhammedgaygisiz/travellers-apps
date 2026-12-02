@@ -75,6 +75,28 @@ describe('handleSharedLinkToBite', () => {
     );
   });
 
+  it('forwards the post a blog post link came from (#2399)', async () => {
+    mockGet.mockResolvedValue(snapshot({ ...bite, imageStatus: 'uploaded' }));
+
+    const { body } = await respond({ blog_post: 'hanoi-street-food' });
+
+    expect(body).toContain(
+      'content="0;url=https://bitetribe.app/bite/bite-1?blog_post=hanoi-street-food"',
+    );
+  });
+
+  it.each([
+    ['markup', '"><script>'],
+    ['uppercase', 'Hanoi'],
+    ['an overlong value', 'a'.repeat(61)],
+  ])('drops a blog_post value carrying %s', async (_case, value) => {
+    mockGet.mockResolvedValue(snapshot({ ...bite, imageStatus: 'uploaded' }));
+
+    const { body } = await respond({ blog_post: value });
+
+    expect(body).toContain('content="0;url=https://bitetribe.app/bite/bite-1"');
+  });
+
   it.each([
     ['markup', '"><script>'],
     ['uppercase', 'Berlin'],

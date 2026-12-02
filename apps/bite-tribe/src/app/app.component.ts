@@ -22,6 +22,7 @@ import {
 import {
   addNecessaryIcons,
   AppForegroundService,
+  logBlogPostArrival,
   logCityPageArrival,
 } from 'bite-tribe/shell';
 import { SplashScreen } from '@capacitor/splash-screen';
@@ -116,10 +117,13 @@ export class AppComponent implements OnInit, OnDestroy {
         // A city landing page links its Bites here so that the app opens them
         // (GitHub issue #2101), and the web start-up that records the
         // arrival never runs for a link the app handles.
-        logCityPageArrival(this.analytics, {
+        const arrival = {
           pathname: `/${PATH.BITE}/${biteId}`,
           search: url.search,
-        });
+        };
+        logCityPageArrival(this.analytics, arrival);
+        // A blog post's Bite blocks link here too (issue #2399).
+        logBlogPostArrival(this.analytics, arrival);
 
         return;
       }

@@ -230,6 +230,29 @@ describe(AppComponent.name, () => {
           { city_page: 'berlin', destination: 'bite' },
         );
       });
+
+      it('should record the blog post a blog post link came from', () => {
+        jest
+          .spyOn(component.navController, 'navigateForward')
+          .mockImplementation();
+
+        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const whereAppUrlOpen = ([event]: [string]): boolean =>
+          event === 'appUrlOpen';
+        const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
+        appUrlOpenListener({
+          url: 'https://bite-tribe.web.app/s/bite/123?blog_post=hanoi',
+        });
+
+        expect(MockAnalyticsService.logEvent).toHaveBeenCalledWith(
+          'blog_post_arrived',
+          { blog_post: 'hanoi', destination: 'bite' },
+        );
+        expect(MockAnalyticsService.logEvent).not.toHaveBeenCalledWith(
+          'city_page_arrived',
+          expect.anything(),
+        );
+      });
     });
 
     describe('given a scanned table code', () => {

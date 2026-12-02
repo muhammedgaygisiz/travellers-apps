@@ -17,6 +17,7 @@ import {
 import { provideDocumentLanguage } from './document-language';
 import { provideStartupLanguage } from './startup-language';
 import { provideCanonicalUrl } from './canonical-url';
+import { provideBlogPostAttribution } from './blog-post-attribution';
 import { provideCityPageAttribution } from './city-page-attribution';
 import { provideDocumentTitle } from './document-title';
 import { providePressFeedback } from './press-feedback';
@@ -93,6 +94,8 @@ export const appConfig = (environment: Environment): ApplicationConfig => ({
     // Records a visit that arrived from a city landing page before the auth
     // redirect drops the query string it came with (issue #1492).
     provideCityPageAttribution(),
+    // The same for a visit from a blog post (issue #2399).
+    provideBlogPostAttribution(),
     // Keeps the product name in the document title once routing replaces the
     // one `index.html` ships (issue #1454).
     provideDocumentTitle(),

@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. The public page at `/blog/<slug>` is built ([#2397]). An Operator unpublishes a post from the Admin App ([#2398]). Not built yet: analytics ([#2399]).
+The writing side is built in the Bite Creator app (issue [#2394], epic [#2393]): the Blog section, the trip picker, the editor with heading, text, Bite, YouTube video ([#2395]) and BiteTrail ([#2396]) blocks, Preview, Save, Publish and Unpublish. The data and the publish callables are issue [#2400]. The public page at `/blog/<slug>` is built ([#2397]). An Operator unpublishes a post from the Admin App ([#2398]). Analytics is built ([#2399]): `blog_post_publish` and `blog_post_unpublish` from the creator app, and `blog_post_arrived` in the consumer app for a visit that came from a post.
 
 ## Goal
 

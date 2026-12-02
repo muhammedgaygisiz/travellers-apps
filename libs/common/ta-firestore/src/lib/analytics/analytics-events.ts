@@ -91,6 +91,11 @@ export const AnalyticsEvent = {
   InstagramLinkClicked: 'instagram_link_clicked',
   // Acquisition, a visit arriving from a city landing page (issue #1492)
   CityPageArrived: 'city_page_arrived',
+  // Acquisition, a visit arriving from a blog post (issue #2399)
+  BlogPostArrived: 'blog_post_arrived',
+  // Bite Creator app, a creator's blog post going live or offline (issue #2399)
+  BlogPostPublished: 'blog_post_publish',
+  BlogPostUnpublished: 'blog_post_unpublish',
 } as const;
 
 export type AnalyticsEventName =
@@ -504,6 +509,22 @@ export interface AnalyticsEventParamMap {
     city_page: string;
     destination: 'start' | 'bite';
   };
+  // `blog_post` is the slug of the post the visitor came from, its address
+  // `/blog/<slug>`; `destination` is where its link pointed: the call to
+  // action opens the root, a Bite block its Bite, a BiteTrail block its trail.
+  // The page itself logs nothing, as the city pages (epic #2393).
+  [AnalyticsEvent.BlogPostArrived]: {
+    blog_post: string;
+    destination: 'start' | 'bite' | 'bite_trail';
+  };
+  // `first_publish` tells a post's first time live from a republish.
+  [AnalyticsEvent.BlogPostPublished]: {
+    blog_post: string;
+    first_publish: boolean;
+  };
+  [AnalyticsEvent.BlogPostUnpublished]: {
+    blog_post: string;
+  };
 }
 
 /** How a request for the AI dish explanation settled (issue #2106). */
@@ -650,7 +671,7 @@ export interface TableOperationParams {
 }
 
 /** Which app an event belongs to. */
-export type AnalyticsSurface = 'consumer' | 'business';
+export type AnalyticsSurface = 'consumer' | 'business' | 'creator';
 
 /**
  * The app each event belongs to (GitHub issue #1098).
@@ -733,6 +754,9 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.StoreLinkClicked]: 'consumer',
   [AnalyticsEvent.InstagramLinkClicked]: 'consumer',
   [AnalyticsEvent.CityPageArrived]: 'consumer',
+  [AnalyticsEvent.BlogPostArrived]: 'consumer',
+  [AnalyticsEvent.BlogPostPublished]: 'creator',
+  [AnalyticsEvent.BlogPostUnpublished]: 'creator',
 };
 
 /**

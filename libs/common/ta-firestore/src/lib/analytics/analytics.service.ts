@@ -14,11 +14,18 @@ import {
  * Read from the flag `env-var-plugin.js` compiles into the business bundle, for
  * the reason it exists: the flag identifies the bundle rather than the
  * deployment, so it is the one thing available before any injector exists. The
+ * creator bundle carries its own flag since issue #2399. The
  * admin app carries no flag of its own and therefore reads as `consumer`,
  * which is what it already was - nothing in it emits a product event.
  */
-export const currentAnalyticsSurface = (): AnalyticsSurface =>
-  process.env['NX_APP_BITE_TRIBE_IS_BUSINESS'] ? 'business' : 'consumer';
+export const currentAnalyticsSurface = (): AnalyticsSurface => {
+  if (process.env['NX_APP_BITE_TRIBE_IS_BUSINESS']) {
+    return 'business';
+  }
+
+  // The Bite Creator app's own flag (issue #2399), compiled in the same way.
+  return process.env['NX_APP_BITE_TRIBE_IS_CREATOR'] ? 'creator' : 'consumer';
+};
 
 /**
  * Typed wrapper around Firebase Analytics for the product event taxonomy.

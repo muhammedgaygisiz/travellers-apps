@@ -45,7 +45,7 @@
  * @property {string} [metric]    GA4 metric (for `activeUsers`)
  * @property {string} [dimension] GA4 dimension to group by (for `breakdown`)
  * @property {number} [limit]     rows to keep (for `breakdown`, default 5)
- * @property {'consumer'|'business'} [surface]
+ * @property {'consumer'|'business'|'creator'} [surface]
  *           Restrict the tile to sessions from one app, through the user-scoped
  *           `app_surface` dimension. Only needed where a tile counts *users*:
  *           every event-name tile already names one app's events. Absent means

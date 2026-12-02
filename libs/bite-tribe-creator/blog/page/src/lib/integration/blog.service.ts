@@ -14,6 +14,7 @@ import {
   PublicUser,
   Trip,
 } from 'model';
+import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { linkOrigin } from 'utils';
 import { BlogPostRow, BlogTripOption, CreatorSection } from '../blog-types';
@@ -47,6 +48,7 @@ export class BlogService {
   private readonly toast = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly loadingController = inject(LoadingController);
+  private readonly analytics = inject(AnalyticsService);
 
   private readonly origin = linkOrigin();
 
@@ -255,6 +257,10 @@ export class BlogService {
         unpublishedAtTimestamp: undefined,
         unpublishedByOperatorAtTimestamp: undefined,
       });
+      this.analytics.logEvent(AnalyticsEvent.BlogPostPublished, {
+        blog_post: slug,
+        first_publish: post.firstPublishedAtTimestamp === undefined,
+      });
       await loading.dismiss();
       await this.toast.present({
         messageKey: 'blog-post-published',
@@ -282,6 +288,12 @@ export class BlogService {
 
     try {
       await this.dataAccess.unpublishPost(post.id);
+
+      if (post.slug) {
+        this.analytics.logEvent(AnalyticsEvent.BlogPostUnpublished, {
+          blog_post: post.slug,
+        });
+      }
       this.post.set({
         ...post,
         publishedAtTimestamp: undefined,

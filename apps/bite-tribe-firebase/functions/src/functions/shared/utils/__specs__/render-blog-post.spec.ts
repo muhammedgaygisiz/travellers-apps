@@ -122,14 +122,23 @@ describe('renderBlogPost', () => {
     expect(noVideo).not.toContain('<script>');
   });
 
-  it('links Bites and the BiteTrail into the app, on QA into the QA app', () => {
-    expect(html).toContain('href="https://bite-tribe.web.app/s/bite/bite-1"');
-    expect(html).toContain('href="https://bitetribe.app/bite-trail/trail-1"');
+  it('links Bites and the BiteTrail into the app, on QA into the QA app, naming the post', () => {
+    expect(html).toContain(
+      'href="https://bite-tribe.web.app/s/bite/bite-1?blog_post=hanoi-street-food"',
+    );
+    expect(html).toContain(
+      'href="https://bitetribe.app/bite-trail/trail-1?blog_post=hanoi-street-food"',
+    );
+    expect(html).toContain(
+      'href="https://bitetribe.app/?blog_post=hanoi-street-food"',
+    );
 
     const qa = renderBlogPost(post(), 'qa');
-    expect(qa).toContain('href="https://bite-tribe-qa.web.app/s/bite/bite-1"');
     expect(qa).toContain(
-      'href="https://bite-tribe-qa.web.app/bite-trail/trail-1"',
+      'href="https://bite-tribe-qa.web.app/s/bite/bite-1?blog_post=hanoi-street-food"',
+    );
+    expect(qa).toContain(
+      'href="https://bite-tribe-qa.web.app/bite-trail/trail-1?blog_post=hanoi-street-food"',
     );
     expect(qa).toContain(
       '<link rel="canonical" href="https://bitetribe.app/blog/hanoi-street-food" />',

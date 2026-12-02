@@ -121,6 +121,11 @@ export interface BlogPost {
   publishedVersionTimestamp?: number;
   /** When the post was last taken offline. */
   unpublishedAtTimestamp?: number;
+  /**
+   * Set when an Operator took the post offline (issue #2398), cleared by the
+   * next publish. The creator app shows it as "Unpublished by BiteTribe".
+   */
+  unpublishedByOperatorAtTimestamp?: number;
 }
 
 /** One block of the public copy: what the page shows, copied at publish. */
@@ -177,17 +182,25 @@ export type PublishedBlogPost =
       unpublishedAtTimestamp: number;
     };
 
-/** Where a draft stands, as the creator app's list labels it. */
-export type BlogPostStatus = 'draft' | 'published' | 'changed';
+/**
+ * Where a draft stands, as the creator app's list labels it. `takenDown` is
+ * a post an Operator took offline (issue #2398).
+ */
+export type BlogPostStatus = 'draft' | 'published' | 'changed' | 'takenDown';
 
 export const blogPostStatusOf = (
   post: Pick<
     BlogPost,
-    'publishedAtTimestamp' | 'publishedVersionTimestamp' | 'updatedAtTimestamp'
+    | 'publishedAtTimestamp'
+    | 'publishedVersionTimestamp'
+    | 'updatedAtTimestamp'
+    | 'unpublishedByOperatorAtTimestamp'
   >,
 ): BlogPostStatus => {
   if (post.publishedAtTimestamp === undefined) {
-    return 'draft';
+    return post.unpublishedByOperatorAtTimestamp === undefined
+      ? 'draft'
+      : 'takenDown';
   }
 
   return post.updatedAtTimestamp === post.publishedVersionTimestamp

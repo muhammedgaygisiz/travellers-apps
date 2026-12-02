@@ -316,6 +316,7 @@
   "blog-post-status-draft": "Draft",
   "blog-post-status-published": "Published",
   "blog-post-status-changed": "Changes not live",
+  "blog-post-status-takenDown": "Unpublished by BiteTribe",
   "blog-post-view": "View",
   "blog-post-delete": "Delete post",
   "blog-post-delete-message": "The post and its public page are deleted for good.",

@@ -212,6 +212,7 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   // `creator`: like a BiteTrail, an owner may take down what it published
   // whatever role it holds now.
   unpublishBlogPost: 'member',
+  unpublishBlogPostAsOperator: 'operator',
   // The four follow-request callables (issue #2163). Each acts only on a
   // request the caller is a party to, named by the caller's own uid.
   requestFollow: 'member',

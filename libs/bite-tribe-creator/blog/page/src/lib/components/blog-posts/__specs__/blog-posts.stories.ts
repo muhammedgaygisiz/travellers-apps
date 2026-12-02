@@ -58,5 +58,25 @@ export const Default: Story = {
   },
 };
 
+/**
+ * A post an Operator took offline (issue #2398): the red mark tells the
+ * creator why it is no longer live. Publishing it again is allowed.
+ */
+export const UnpublishedByBiteTribe: Story = {
+  args: {
+    posts: [
+      {
+        id: 'hanoi',
+        title: 'Hanoi street food',
+        tripTitle: 'Southeast Asia 2026',
+        status: 'takenDown',
+        live: false,
+        slug: 'hanoi-street-food',
+        imageUrl: BITE_IMAGE,
+      },
+    ],
+  },
+};
+
 /** No post yet: the list invites the first. */
 export const Empty: Story = { args: { posts: [] } };

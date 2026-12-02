@@ -260,7 +260,8 @@ These belong to epic [#2193] and are bound by `RD-DC-*`. Each names the story it
   ratio? Settled 27 November 2026 by `RD-DC-7`, delivered by [#2198]:** the proposal as it
   stood - 3 eligible disputes within 90 days for a lifestyle label, 2 for a high-risk one,
   and one "I got sick" dispute for a high-risk one, each only while disputes outnumber
-  confirmations. A count, not a ratio; the confirmations decide only that last condition.
+  confirmations. A count, not a ratio; the confirmations decide only that last condition, which `RD-DC-9`
+  drops ([#2414]).
   Disputes are counted once per account; no check links two accounts, and the eligibility
   of `RD-DC-6` is the only bar against a ring of them.
 - **Who is eligible to vote? Settled 26 November 2026 by `RD-DC-6`, delivered by
@@ -268,10 +269,12 @@ These belong to epic [#2193] and are bound by `RD-DC-*`. Each names the story it
   creator and never an account holding the Restaurant. Having a Bite at that restaurant was
   not required, since a Bite without a restaurant could then never be voted on.
 - **How many confirmations turn a creator's label into "reported by diners"? Settled
-  26 November 2026 by `RD-DC-6`:** 3, with no dispute at all.
+  26 November 2026 by `RD-DC-6`:** 3, with no dispute at all. **Withdrawn 2 December 2026 by
+  `RD-DC-9`** ([#2414]): there is no confirmation and no "reported by diners".
 - **Are halal and kosher shown from diner reports at all? Settled 26 November 2026 by
   `RD-DC-6`:** only where the restaurant declares them too. Their votes are still counted and
-  shown, and they carry the high-risk notice either way (`RD-DC-5`).
+  shown, and they carry the high-risk notice either way (`RD-DC-5`). **Withdrawn 2 December
+  2026 by `RD-DC-9`**: no label is shown from diner reports.
 - **How many confirmed removals, over what period, cost a restaurant self-declaration?
   Settled 27 November 2026 by `RD-DC-7`, delivered by [#2198]:** 3 in 12 months. Every
   removal counts as a strike when it happens, and an Operator's restoration takes it back
@@ -345,6 +348,7 @@ These belong to epic [#2193] and are bound by `RD-DC-*`. Each names the story it
 [#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193
 [#2195]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2195
 [#2197]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2197
+[#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
 [#2198]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2198
 [#2199]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2199
 [#2201]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2201

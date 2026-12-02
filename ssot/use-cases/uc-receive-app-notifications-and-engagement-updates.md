@@ -306,6 +306,10 @@ Issue [#2198] tells a restaurant's owners when diners dispute one of its dietary
 - **Where it lands.** As the follower push: the BiteTribe phone app, on the restaurant's own
   page. The key is the type, the restaurant, the dish and the label, so two labels disputed on
   one dish both stay.
+- **Intended, for a Bite's creator.** Issue [#2414] tells a Bite's creator when diners'
+  disputes mark one of the Bite's labels as disputed, naming the Bite and the label, never
+  the diner, in a type of its own that follows the Localization Contract and opens the Bite
+  (`RD-DC-9`).
 
 ## Installation Contract
 
@@ -437,4 +441,5 @@ Relevant.
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
 [#2318]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2318
 [#2198]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2198
+[#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
 [#2320]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2320

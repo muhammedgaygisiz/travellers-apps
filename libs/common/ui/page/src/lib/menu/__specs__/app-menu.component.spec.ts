@@ -224,6 +224,31 @@ describe('AppMenuComponent', () => {
     });
   });
 
+  describe('Your tribe entry', () => {
+    const entry = (): DebugElement | null =>
+      fixture.debugElement.query(By.css('[data-testid="menu-your-tribe"]'));
+
+    beforeEach(() => {
+      componentRef.setInput('isAuthenticated', true);
+    });
+
+    it('is hidden unless the page offers it', () => {
+      fixture.detectChanges();
+
+      expect(entry()).toBeNull();
+    });
+
+    it('opens the Your tribe page', () => {
+      componentRef.setInput('showYourTribe', true);
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.menuNavigate, 'emit');
+
+      entry()?.nativeElement.click();
+
+      expect(emitSpy).toHaveBeenCalledWith('your-tribe');
+    });
+  });
+
   it('should not show auth/logout button when hideAuthButton is true', () => {
     componentRef.setInput('hideAuthButton', true);
 

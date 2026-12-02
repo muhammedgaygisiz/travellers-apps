@@ -1137,5 +1137,7 @@
   "trip-save-failed": "Impossibile salvare il viaggio. Riprova.",
   "trip-delete-failed": "Impossibile eliminare il viaggio. Riprova.",
   "no-bites-in-this-trip": "Ancora nessun Bite in questo viaggio. I Bite che pubblichi tra le sue date compaiono qui.",
-  "trip-not-found": "Questo viaggio non esiste, oppure non è tuo."
+  "trip-not-found": "Questo viaggio non esiste, oppure non è tuo.",
+  "your-tribe": "La tua tribù",
+  "your-tribe-empty": "Ancora nessun Bite dalla tua tribù. Segui delle persone per vedere qui cosa mangiano."
 }

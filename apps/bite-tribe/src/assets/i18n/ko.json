@@ -1137,5 +1137,7 @@
   "trip-save-failed": "여행을 저장하지 못했어요. 다시 시도해 주세요.",
   "trip-delete-failed": "여행을 삭제하지 못했어요. 다시 시도해 주세요.",
   "no-bites-in-this-trip": "이 여행에는 아직 Bite가 없어요. 여행 기간에 올린 Bite가 여기에 표시돼요.",
-  "trip-not-found": "이 여행이 없거나 내 여행이 아니에요."
+  "trip-not-found": "이 여행이 없거나 내 여행이 아니에요.",
+  "your-tribe": "내 트라이브",
+  "your-tribe-empty": "아직 트라이브의 Bite가 없어요. 사람들을 팔로우하면 그들이 먹은 음식이 여기에 표시돼요."
 }

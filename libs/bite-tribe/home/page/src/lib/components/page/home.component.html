@@ -12,6 +12,7 @@
     myBites: true,
     myBucketlists: true,
     myTrips: true,
+    yourTribe: true,
     myProfile: true,
     marketPlace: true,
     gallery: true,
@@ -157,7 +158,7 @@
         [suggestions]="followSuggestions()"
         [pendingIds]="followSuggestionsPending()"
         [loading]="followSuggestionsLoading()"
-        [dismissible]="true"
+        [dismissible]="followSuggestionsDismissible()"
         [linkable]="true"
         (follow)="followSuggestion.emit($event)"
         (shown)="followSuggestionsShown.emit($event)"

@@ -47,6 +47,7 @@ export default {
     showMyBites: true,
     showMyBucketlists: true,
     showMyTrips: true,
+    showYourTribe: true,
     showMarketPlaceButton: true,
     showGalleryButton: true,
     showLeaderboardButton: true,

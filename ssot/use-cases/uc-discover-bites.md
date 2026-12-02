@@ -5,16 +5,16 @@
 **Level:** L1
 Supported today. The feed, its map view, search and filter, and the location-bounded
 loading with its timeouts and error separation all ship. The Pro widening of the radius is
-specified but not built, [epic-1122][#1122]. The tribe slot on home and the `Your tribe`
-page, which show the Bites of the people a member follows, are specified under
-[epic-2384][#2384] and not built.
+specified but not built, [epic-1122][#1122]. Of [epic-2384][#2384], which shows the Bites
+of the people a member follows, the `Your tribe` page ships and the tribe slot on home is
+specified and not built.
 
 ## Goal
 
 Any account can discover real dishes nearby or in a broader feed before deciding what to
 eat. This page owns the home feed, its map view, and the location-based loading behind
-them, and, once [epic-2384][#2384] lands, the tribe slot above the feed and the
-`Your tribe` page.
+them, and the `Your tribe` page of [epic-2384][#2384], with the tribe slot above the feed
+once that lands.
 
 ## Actors
 
@@ -40,10 +40,10 @@ them, and, once [epic-2384][#2384] lands, the tribe slot above the feed and the
 - A position read that lands under the movement threshold ends the initial load itself, because it deliberately skips the refetch and no later event would clear the loading state.
 - The skeleton stands in only for a feed that is not there yet. Once bites are on screen, a resynchronization reports itself through the header progress bar and leaves them readable and navigable.
 - A feed synchronization that fails or runs out of time raises its own error, separate from the location error, and offers a retry. The two are kept apart so a stalled feed is never reported as a location problem, and a location error never outlives the read that produced it.
-- Intended, not built ([epic-2384][#2384]): the Bites of the people a member follows reach them without changing the home feed. The home title, its Search, Bitemap and sort chips, and its feed of everyone stay as they are.
+- The Bites of the people a member follows reach them without changing the home feed ([epic-2384][#2384]). The home title, its Search, Bitemap and sort chips, and its feed of everyone stay as they are.
   - **Who counts.** Every account the member follows, and a private one only where its owner accepted the follow, minus every pair blocked in either direction: the rule the new-Bite push already applies, per [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md). Only new, listable Bites count; likes, saves and ratings do not.
-  - **Tribe slot.** In the place of today's follow suggestions card, a slot that is always present and changes density rather than appearing and disappearing with each post. With a Bite by a followed account within 10 km, posted since the member last saw the rail, it shows a rail headed with the number of new Bites, nearest first, at most ten, the new ones marked. With such Bites but none new, one line counting them. With such Bites only further away, or no position, one line naming the most recent one's author, place and age. With none at all, the follow suggestions card as today. The 10 km radius is the follow suggestions' own, and the slot never asks for location.
-  - **`Your tribe` page.** A page of its own, reached from the slot's `See all` and from the side menu, listing every such Bite with the home feed's sort, distance first, and its own Bitemap. See issues [#2387] and [#2388].
+  - **Tribe slot.** Intended, not built ([#2388]). In the place of today's follow suggestions card, a slot that is always present and changes density rather than appearing and disappearing with each post. With a Bite by a followed account within 10 km, posted since the member last saw the rail, it shows a rail headed with the number of new Bites, nearest first, at most ten, the new ones marked. With such Bites but none new, one line counting them. With such Bites only further away, or no position, one line naming the most recent one's author, place and age. With none at all, the follow suggestions card as today. The 10 km radius is the follow suggestions' own, and the slot never asks for location.
+  - **`Your tribe` page.** Built ([#2387]). A page of its own, reached from the side menu's `Your tribe` entry and, once the slot lands, from its `See all`. It is titled `Your tribe` with the count of its Bites and a back button, and lists every visible Bite of the member's timeline with the home feed's sort chip, distance first, and a Bitemap chip whose map shows the page's Bites and no others. It has no filters. A Bite whose timeline entry outlives its listability, or whose author the member has just unfollowed, is left out at read time rather than waiting for the trigger that removes the entry, so an unfollow shows on the next visit; the page reads the timeline again on every visit. A member whose tribe has no Bites sees the follow suggestions, without the home card's close button, under a line inviting them to follow people, instead of an empty list. A read the rules refuse shows the feed's load error, never an empty tribe.
 - Regaining connectivity while the app is in the foreground resynchronizes the feed once. Nothing else covers that transition: the app-state hooks only run on a background round trip, so a user who saved a Bite offline and switched the radio back on stayed on what the offline session had produced.
 
 ## MVP Classification
@@ -57,7 +57,7 @@ connectivity. All of it ships today.
 15 km. Specified as a Pro capability under [epic-1122][#1122] and not built. See
 [Monetization](../product/monetization.md).
 
-**[Secondary]** — the tribe slot and the `Your tribe` page, specified under
+**[Secondary]** — the `Your tribe` page, which ships, and the tribe slot, specified under
 [epic-2384][#2384] and not built.
 
 ## App Store Review Area
@@ -74,6 +74,8 @@ reads and ask for no permission of their own.
 
 - `home`
 - `home/map-view`
+- `your-tribe`, `your-tribe/map-view`, `YourTribeService` in `bite-tribe/store`
+- `loadTimelineBites`
 - `loadBitesByLocation`
 - Bite API loading by location.
 - Shared `bt-map` marker update behavior.
@@ -88,7 +90,7 @@ reads and ask for no permission of their own.
 - Issue [#1717] lists only Bites with an uploaded photo to anybody but their poster.
 - Issue [#2022] draws the map dark in dark mode, from the same OpenStreetMap tiles so every restaurant, café and bar icon stays on it.
 - Issue [#2200] filters the feed and the home map by the member's dietary choices. Part of epic [#2193].
-- Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, built in the backend with nothing on screen yet, and [#2386] fills it once for follows made before it, from the admin app. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home. Those three are not built.
+- Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, built in the backend, and [#2386] fills it once for follows made before it, from the admin app. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home, which is not built.
 
 ## Related Domains
 

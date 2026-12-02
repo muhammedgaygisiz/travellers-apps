@@ -57,7 +57,7 @@ export const appOrigin = (
 ): string => (stage === 'qa' ? QA_ORIGIN : APP_LINK_ORIGIN);
 
 const BLOG_STYLE = `
-  .post { max-width:680px; }
+  .post { max-width:680px; margin:0 auto; }
   .post h1 { margin-top:4px; }
   .author { display:flex; align-items:center; gap:12px; margin:0 0 24px; }
   .author img { width:40px; height:40px; border-radius:50%; object-fit:cover; background:var(--card); }

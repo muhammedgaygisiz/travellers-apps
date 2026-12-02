@@ -125,7 +125,7 @@ The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), th
 
 ## Current Limitations
 
-- A video can pass YouTube's oEmbed check and still show YouTube's "Video unavailable" in the player: `dQw4w9WgXcQ` did on the emulator on 1 December 2026, while oEmbed answered 200 for it and another video played through the same player. The cause is not known yet (perhaps playback restricted on a `127.0.0.1` address or in an automated browser); it is to be checked on QA with the demo post ([#2397]).
+- A video can pass YouTube's oEmbed check and still show YouTube's "Video unavailable" in the player when the page is served from `127.0.0.1`: `dQw4w9WgXcQ` did on the emulator on 1 December 2026. On QA, from `bite-tribe-qa.web.app`, the same video played through the same player on 2 December 2026, as did the demo post's `JVycg6vBM9w` ([#2397]). It is a local-address restriction of YouTube's, not a fault of the page; check videos on QA, not on the emulator.
 - The page itself is not measured: like the city pages it carries no analytics, cookie or storage. Visits it sends into the app are `blog_post_arrived`, and publishing is `blog_post_publish` / `blog_post_unpublish` ([#2399], [Implementation - Analytics Events](../implementation/analytics-events.md)). Page reads are Search Console's; video plays are not counted.
 
 ## Sources Used

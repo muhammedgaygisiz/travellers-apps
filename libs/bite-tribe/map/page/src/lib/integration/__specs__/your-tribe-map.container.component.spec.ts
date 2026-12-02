@@ -1,6 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { YourTribeService } from 'bite-tribe/store';
 import type { Bite } from 'model';
 import { MapService } from '../map.service';
@@ -52,5 +53,10 @@ describe(YourTribeMapContainerComponent.name, () => {
 
     map.biteClick.emit(tribeBites[0]);
     expect(biteClicked).toHaveBeenCalledWith(tribeBites[0]);
+
+    fixture.componentInstance.ionViewDidEnter();
+    expect(FirebaseAnalytics.setCurrentScreen).toHaveBeenCalledWith({
+      screenName: 'Your Tribe Map',
+    });
   });
 });

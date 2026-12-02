@@ -99,6 +99,14 @@ describe(YourTribeService.name, () => {
     expect(api.loadLikesForBites).toHaveBeenCalledWith([far, near], 'me');
   });
 
+  it('still lists the Bites when their likes cannot be read', async () => {
+    api.loadLikesForBites.mockRejectedValue(new Error('offline'));
+    await settle();
+
+    expect(service.bites().map(({ id }) => id)).toEqual(['near', 'far']);
+    expect(store['notifyLikesLoaded']).not.toHaveBeenCalled();
+  });
+
   it('is empty once a readable timeline holds nothing', async () => {
     api.timelineBites.mockResolvedValue([]);
     await settle();

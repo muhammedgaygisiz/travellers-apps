@@ -96,6 +96,7 @@ class BiteApiMock {
   saveEditedBite = jest.fn();
   deleteBite = jest.fn();
   loadBitesByBucketlist = jest.fn();
+  loadTimelineBites = jest.fn().mockResolvedValue([]);
   startlatestBitesListener = jest.fn();
   getTotalNumberOfBites = jest.fn();
   uploadImage = jest.fn();
@@ -256,6 +257,15 @@ describe(BiteTribeApiService.name, () => {
       },
     ));
   });
+
+  it('reads the timeline Bites through BiteApiService', inject(
+    [BiteTribeApiService, BiteApiService],
+    async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
+      await service.timelineBites();
+
+      expect(biteApiService.loadTimelineBites).toHaveBeenCalled();
+    },
+  ));
 
   describe('the photo position', () => {
     const position = { latitude: 36.74, longitude: -5.16 };

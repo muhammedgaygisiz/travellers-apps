@@ -2,6 +2,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { YourTribeService } from 'bite-tribe/store';
@@ -140,6 +141,23 @@ describe(YourTribeContainer.name, () => {
 
     expect(service.followSuggestion).toHaveBeenCalledWith(ana, 'your-tribe');
     expect(tribe.reload).toHaveBeenCalled();
+  });
+
+  it('reads nothing again when the follow did not go through', async () => {
+    service.followSuggestion.mockResolvedValueOnce(false);
+
+    home().followSuggestion.emit(ana);
+    await fixture.whenStable();
+
+    expect(tribe.reload).not.toHaveBeenCalled();
+  });
+
+  it('names its screen for analytics', () => {
+    fixture.componentInstance.ionViewDidEnter();
+
+    expect(FirebaseAnalytics.setCurrentScreen).toHaveBeenCalledWith({
+      screenName: 'Your Tribe',
+    });
   });
 
   it('counts the suggestions shown as the Your tribe surface', () => {

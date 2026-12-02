@@ -109,6 +109,21 @@ describe('loadTimelineBites', () => {
     expect(loadBiteById).not.toHaveBeenCalledWith('b2');
   });
 
+  it('takes the followed uid from the edge id when the edge names none', async () => {
+    collections(
+      [
+        { id: 'b1', data: { authorUid: 'ana' } },
+        { id: 'b2', data: null },
+      ],
+      [{ id: 'ana', data: null }],
+    );
+    bites({ b1: listable('ana'), b2: listable('ana') });
+
+    const result = await loadTimelineBites('me');
+
+    expect(result.map(({ id }) => id)).toEqual(['b1']);
+  });
+
   it('fails rather than answering empty when a read is refused', async () => {
     jest
       .spyOn(FirebaseFirestore, 'getCollection')

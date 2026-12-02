@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "Aún no hay Bites en este viaje. Los Bites que publiques entre sus fechas aparecerán aquí.",
   "trip-not-found": "Este viaje no existe o no es tuyo.",
   "your-tribe": "Tu tribu",
-  "your-tribe-empty": "Aún no hay Bites de tu tribu. Sigue a personas para ver aquí lo que comen."
+  "your-tribe-empty": "Aún no hay Bites de tu tribu. Sigue a personas para ver aquí lo que comen.",
+  "tribe-slot-new-title": "{{count}} nuevos de tu tribu",
+  "tribe-slot-new-title-one": "{{count}} nuevo de tu tribu",
+  "tribe-slot-new": "Nuevo",
+  "tribe-slot-see-all": "Ver todo",
+  "tribe-slot-find-people": "Encontrar gente a quien seguir",
+  "tribe-slot-someone": "Alguien de tu tribu",
+  "tribe-slot-nearby": "Tu tribu tiene {{count}} Bites a menos de {{radius}}",
+  "tribe-slot-nearby-one": "Tu tribu tiene {{count}} Bite a menos de {{radius}}",
+  "tribe-slot-far-place": "{{name}} comió en {{place}} {{age}}",
+  "tribe-slot-far": "{{name}} comió {{age}}"
 }

@@ -55,6 +55,9 @@ export const AnalyticsEvent = {
   FollowSuggestionsShown: 'follow_suggestions_shown',
   FollowSuggestionFollowed: 'follow_suggestion_followed',
   UserFollowed: 'user_followed',
+  // The tribe slot on home (issue #2388)
+  TribeSlotShown: 'tribe_slot_shown',
+  TribeSlotSeeAll: 'tribe_slot_see_all',
   // Table operations, business app (epic #1071, issue #1098)
   TableSeated: 'table_seated',
   TableFreed: 'table_freed',
@@ -283,6 +286,16 @@ export interface AnalyticsEventParamMap {
    * reading retention.
    */
   [AnalyticsEvent.UserFollowed]: { entry_point: 'suggestion' | 'profile' };
+  /**
+   * The tribe slot on home (GitHub issue #2388). `state` repeats
+   * `TribeSlotState` from `model`, inlined for the reason the onboarding
+   * unions above are. Shown once per state a home load settles on.
+   */
+  [AnalyticsEvent.TribeSlotShown]: {
+    state: 'rail' | 'nearby' | 'far' | 'empty';
+  };
+  /** `See all` was tapped, from the state the slot was in. */
+  [AnalyticsEvent.TribeSlotSeeAll]: { state: 'rail' | 'nearby' | 'far' };
   [AnalyticsEvent.TableSeated]: TableOperationParams & {
     from_status: TableOperationStatus;
     /**
@@ -690,6 +703,8 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.FollowSuggestionsShown]: 'consumer',
   [AnalyticsEvent.FollowSuggestionFollowed]: 'consumer',
   [AnalyticsEvent.UserFollowed]: 'consumer',
+  [AnalyticsEvent.TribeSlotShown]: 'consumer',
+  [AnalyticsEvent.TribeSlotSeeAll]: 'consumer',
   [AnalyticsEvent.TableSeated]: 'business',
   [AnalyticsEvent.TableFreed]: 'business',
   [AnalyticsEvent.TableReserved]: 'business',

@@ -10,11 +10,22 @@ import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
 import { signal } from '@angular/core';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
-import type { FollowSuggestion } from 'model';
+import type { FollowSuggestion, TribeSlot } from 'model';
+import { TribeSlotService } from 'bite-tribe/store';
+
+const tribeSlotMock = {
+  slot: signal<TribeSlot | undefined>(undefined),
+  request: jest.fn(),
+  reload: jest.fn(),
+  trackShown: jest.fn(),
+  trackSeeAll: jest.fn(),
+  markRailSeen: jest.fn().mockResolvedValue(undefined),
+};
 
 const followSuggestionsMock = {
   homeCardVisible: signal(false),
   homeCardWanted: signal(false),
+  homeCardAllowed: signal(true),
   suggestions: signal<FollowSuggestion[]>([]),
   isLoading: signal(false),
   pendingIds: signal<ReadonlySet<string>>(new Set()),
@@ -95,6 +106,7 @@ describe('HomeService', () => {
         { provide: BiteDataAccessService, useValue: biteDataAccessMock },
         { provide: LocalImagePickerService, useValue: localImagePickerMock },
         { provide: FollowSuggestionsService, useValue: followSuggestionsMock },
+        { provide: TribeSlotService, useValue: tribeSlotMock },
       ],
     }).compileComponents();
     homeDataAccessService = TestBed.inject(HomeDataAccessService);
@@ -892,11 +904,11 @@ describe('HomeService', () => {
     });
 
     it('asks for suggestions only when the card is wanted', () => {
-      service.requestFollowSuggestionsIfWanted();
+      service.requestHomeSuggestionsIfWanted();
       expect(followSuggestionsMock.request).not.toHaveBeenCalled();
 
       followSuggestionsMock.homeCardWanted.set(true);
-      service.requestFollowSuggestionsIfWanted();
+      service.requestHomeSuggestionsIfWanted();
       expect(followSuggestionsMock.request).toHaveBeenCalled();
     });
 
@@ -938,6 +950,140 @@ describe('HomeService', () => {
       service.requestFollowSuggestions();
 
       expect(followSuggestionsMock.request).toHaveBeenCalled();
+    });
+  });
+
+  describe('tribe slot (issue #2388)', () => {
+    const ana: FollowSuggestion = {
+      userId: 'ana',
+      displayName: 'Ana',
+      biteCount: 3,
+      reason: 'nearby',
+    };
+    const far: TribeSlot = {
+      state: 'far',
+      bite: { id: 'b' } as Bite,
+      author: { userId: 'tom' },
+    };
+    let service: HomeService;
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      tribeSlotMock.slot.set(undefined);
+      followSuggestionsMock.homeCardVisible.set(true);
+      followSuggestionsMock.homeCardWanted.set(true);
+      followSuggestionsMock.suggestions.set([ana]);
+      followSuggestionsMock.isLoading.set(false);
+      service = TestBed.inject(HomeService);
+    });
+
+    it('shows the suggestions card as before while the slot is undecided', () => {
+      followSuggestionsMock.isLoading.set(true);
+
+      expect(service.homeSuggestions()).toEqual([ana]);
+      expect(service.homeSuggestionsLoading()).toBe(true);
+
+      service.requestHomeSuggestionsIfWanted();
+      expect(followSuggestionsMock.request).toHaveBeenCalled();
+    });
+
+    it('shows the card under an empty timeline even to a member who follows people', () => {
+      followSuggestionsMock.homeCardVisible.set(false);
+      followSuggestionsMock.homeCardWanted.set(false);
+      followSuggestionsMock.isLoading.set(true);
+      tribeSlotMock.slot.set({ state: 'empty' });
+
+      expect(service.homeSuggestions()).toEqual([ana]);
+      expect(service.homeSuggestionsLoading()).toBe(true);
+
+      service.requestHomeSuggestionsIfWanted();
+      expect(followSuggestionsMock.request).toHaveBeenCalled();
+    });
+
+    it('keeps a card closed this week closed under an empty timeline', () => {
+      followSuggestionsMock.homeCardAllowed.set(false);
+      tribeSlotMock.slot.set({ state: 'empty' });
+
+      expect(service.homeSuggestions()).toEqual([]);
+
+      service.requestHomeSuggestionsIfWanted();
+      expect(followSuggestionsMock.request).not.toHaveBeenCalled();
+      followSuggestionsMock.homeCardAllowed.set(true);
+    });
+
+    it('shows no suggestions under the other states until the rail asks for them', () => {
+      tribeSlotMock.slot.set(far);
+      followSuggestionsMock.homeCardVisible.set(false);
+      followSuggestionsMock.isLoading.set(true);
+
+      expect(service.homeSuggestions()).toEqual([]);
+      expect(service.homeSuggestionsLoading()).toBe(false);
+      service.requestHomeSuggestionsIfWanted();
+      expect(followSuggestionsMock.request).not.toHaveBeenCalled();
+
+      service.openTribeSuggestions();
+
+      expect(followSuggestionsMock.request).toHaveBeenCalled();
+      expect(service.homeSuggestions()).toEqual([ana]);
+      expect(service.homeSuggestionsLoading()).toBe(true);
+    });
+
+    it('closes the opened suggestions without dismissing the card for a week', async () => {
+      tribeSlotMock.slot.set(far);
+      service.openTribeSuggestions();
+
+      await service.dismissHomeSuggestions();
+
+      expect(service.homeSuggestions()).toEqual([]);
+      expect(followSuggestionsMock.dismissHomeCard).not.toHaveBeenCalled();
+    });
+
+    it('dismisses the card under an empty timeline as before', async () => {
+      tribeSlotMock.slot.set({ state: 'empty' });
+
+      await service.dismissHomeSuggestions();
+
+      expect(followSuggestionsMock.dismissHomeCard).toHaveBeenCalled();
+    });
+
+    it('opens the Your tribe page from See all and counts it with the state', () => {
+      const navigateForward = jest
+        .spyOn(TestBed.inject(NavController), 'navigateForward')
+        .mockImplementation();
+      tribeSlotMock.slot.set(far);
+
+      service.onTribeSeeAll();
+
+      expect(tribeSlotMock.trackSeeAll).toHaveBeenCalledWith('far');
+      expect(navigateForward).toHaveBeenCalledWith([PATH.YOUR_TRIBE]);
+    });
+
+    it('counts no See all without a state to name', () => {
+      jest
+        .spyOn(TestBed.inject(NavController), 'navigateForward')
+        .mockImplementation();
+
+      service.onTribeSeeAll();
+
+      expect(tribeSlotMock.trackSeeAll).not.toHaveBeenCalled();
+    });
+
+    it('passes the read, the reload, the count and the seen marker through', () => {
+      const reloadGPSPosition = jest.spyOn(
+        homeDataAccessService,
+        'reloadGPSPosition',
+      );
+
+      service.requestTribeSlot();
+      service.refreshHome();
+      service.trackTribeSlotShown('nearby');
+      service.markTribeRailSeen();
+
+      expect(tribeSlotMock.request).toHaveBeenCalled();
+      expect(tribeSlotMock.reload).toHaveBeenCalled();
+      expect(reloadGPSPosition).toHaveBeenCalled();
+      expect(tribeSlotMock.trackShown).toHaveBeenCalledWith('nearby');
+      expect(tribeSlotMock.markRailSeen).toHaveBeenCalled();
     });
   });
 });

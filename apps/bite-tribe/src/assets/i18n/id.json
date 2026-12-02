@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "Belum ada Bites di perjalanan ini. Bites yang kamu posting di antara tanggalnya akan muncul di sini.",
   "trip-not-found": "Perjalanan ini tidak ada, atau bukan milikmu.",
   "your-tribe": "Tribe-mu",
-  "your-tribe-empty": "Belum ada Bites dari tribe-mu. Ikuti orang untuk melihat apa yang mereka makan di sini."
+  "your-tribe-empty": "Belum ada Bites dari tribe-mu. Ikuti orang untuk melihat apa yang mereka makan di sini.",
+  "tribe-slot-new-title": "{{count}} baru dari Tribe-mu",
+  "tribe-slot-new-title-one": "{{count}} baru dari Tribe-mu",
+  "tribe-slot-new": "Baru",
+  "tribe-slot-see-all": "Lihat semua",
+  "tribe-slot-find-people": "Cari orang untuk diikuti",
+  "tribe-slot-someone": "Seseorang dari Tribe-mu",
+  "tribe-slot-nearby": "Tribe-mu punya {{count}} Bites dalam radius {{radius}}",
+  "tribe-slot-nearby-one": "Tribe-mu punya {{count}} Bite dalam radius {{radius}}",
+  "tribe-slot-far-place": "{{name}} makan di {{place}} {{age}}",
+  "tribe-slot-far": "{{name}} makan {{age}}"
 }

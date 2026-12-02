@@ -1,0 +1,179 @@
+@let current = slot();
+
+@switch (current.state) {
+  @case ('rail') {
+    <section
+      class="tribe-slot"
+      data-testid="tribe-slot"
+      data-state="rail"
+      [attr.aria-label]="'your-tribe' | transloco"
+    >
+      <header class="tribe-slot__header">
+        <h2 class="tribe-slot__title">
+          {{
+            countKey('tribe-slot-new-title', current.newCount)
+              | transloco: { count: current.newCount }
+          }}
+        </h2>
+        <ion-button
+          fill="clear"
+          size="small"
+          data-testid="tribe-slot-see-all"
+          (click)="seeAll.emit()"
+        >
+          {{ 'tribe-slot-see-all' | transloco }}
+        </ion-button>
+      </header>
+
+      <ul #rail class="tribe-slot__rail" data-testid="tribe-slot-rail">
+        @for (item of current.bites; track item.bite.id) {
+          <li class="tribe-slot__card">
+            <button
+              type="button"
+              class="tribe-slot__bite"
+              data-testid="tribe-slot-bite"
+              [attr.data-bite-id]="item.bite.id"
+              (click)="biteClick.emit(item.bite)"
+            >
+              <span class="tribe-slot__image">
+                @if (item.bite.image && !erroredImages().has(item.bite.id)) {
+                  <img
+                    [src]="item.bite.image"
+                    alt=""
+                    loading="lazy"
+                    (error)="onImageError(item.bite.id)"
+                  />
+                } @else {
+                  <ion-icon name="restaurant-outline" />
+                }
+                @if (item.isNew) {
+                  <ion-badge
+                    class="tribe-slot__new"
+                    color="primary"
+                    data-testid="tribe-slot-new"
+                  >
+                    {{ 'tribe-slot-new' | transloco }}
+                  </ion-badge>
+                }
+              </span>
+              <span class="tribe-slot__dish">{{ item.bite.name }}</span>
+              <span class="tribe-slot__meta">
+                {{
+                  item.author.displayName || ('tribe-slot-someone' | transloco)
+                }}
+              </span>
+              <span class="tribe-slot__meta">
+                {{ distance(item.distanceInM) }}
+              </span>
+            </button>
+          </li>
+        }
+        @if (current.bites.length < fewBites) {
+          <li class="tribe-slot__card">
+            <button
+              type="button"
+              class="tribe-slot__more"
+              data-testid="tribe-slot-find-people"
+              (click)="findPeople.emit()"
+            >
+              <ion-icon name="person-add-outline" />
+              <span>{{ 'tribe-slot-find-people' | transloco }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @case ('nearby') {
+    <section class="tribe-slot" data-testid="tribe-slot" data-state="nearby">
+      <div class="tribe-slot__line">
+        <span class="tribe-slot__avatars" aria-hidden="true">
+          @for (author of current.authors; track author.userId) {
+            <span class="tribe-slot__avatar">
+              @if (author.photoUrl && !erroredImages().has(author.userId)) {
+                <img
+                  [src]="author.photoUrl"
+                  alt=""
+                  (error)="onImageError(author.userId)"
+                />
+              } @else {
+                <ion-icon name="person-circle-outline" />
+              }
+            </span>
+          }
+        </span>
+        <p class="tribe-slot__text" data-testid="tribe-slot-text">
+          {{
+            countKey('tribe-slot-nearby', current.count)
+              | transloco: { count: current.count, radius: radius() }
+          }}
+        </p>
+        <ion-button
+          fill="clear"
+          size="small"
+          data-testid="tribe-slot-see-all"
+          (click)="seeAll.emit()"
+        >
+          {{ 'tribe-slot-see-all' | transloco }}
+        </ion-button>
+      </div>
+    </section>
+  }
+  @case ('far') {
+    @let place = current.bite.city || current.bite.country;
+    <section class="tribe-slot" data-testid="tribe-slot" data-state="far">
+      <div class="tribe-slot__line">
+        <span class="tribe-slot__avatars" aria-hidden="true">
+          <span class="tribe-slot__avatar">
+            @if (
+              current.author.photoUrl &&
+              !erroredImages().has(current.author.userId)
+            ) {
+              <img
+                [src]="current.author.photoUrl"
+                alt=""
+                (error)="onImageError(current.author.userId)"
+              />
+            } @else {
+              <ion-icon name="person-circle-outline" />
+            }
+          </span>
+        </span>
+        <p class="tribe-slot__text" data-testid="tribe-slot-text">
+          {{
+            (place ? 'tribe-slot-far-place' : 'tribe-slot-far')
+              | transloco
+                : {
+                    name:
+                      current.author.displayName ||
+                      ('tribe-slot-someone' | transloco),
+                    place: place,
+                    age: age(current.bite),
+                  }
+          }}
+        </p>
+        <ion-button
+          fill="clear"
+          size="small"
+          data-testid="tribe-slot-see-all"
+          (click)="seeAll.emit()"
+        >
+          {{ 'tribe-slot-see-all' | transloco }}
+        </ion-button>
+      </div>
+    </section>
+  }
+}
+
+<bt-follow-suggestions
+  data-testid="home-follow-suggestions"
+  [suggestions]="suggestions()"
+  [pendingIds]="suggestionsPending()"
+  [loading]="suggestionsLoading()"
+  [dismissible]="suggestionsDismissible()"
+  [linkable]="true"
+  (follow)="follow.emit($event)"
+  (shown)="suggestionsShown.emit($event)"
+  (dismiss)="suggestionsDismiss.emit()"
+  (openProfile)="openProfile.emit($event)"
+/>

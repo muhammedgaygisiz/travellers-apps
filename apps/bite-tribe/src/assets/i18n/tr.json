@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "Bu seyahatte henüz Bite yok. Tarihleri arasında paylaştığın Bite'ler burada görünür.",
   "trip-not-found": "Bu seyahat yok ya da sana ait değil.",
   "your-tribe": "Kabilen",
-  "your-tribe-empty": "Kabilenden henüz Bite yok. Ne yediklerini burada görmek için insanları takip et."
+  "your-tribe-empty": "Kabilenden henüz Bite yok. Ne yediklerini burada görmek için insanları takip et.",
+  "tribe-slot-new-title": "Kabilenden {{count}} yeni",
+  "tribe-slot-new-title-one": "Kabilenden {{count}} yeni",
+  "tribe-slot-new": "Yeni",
+  "tribe-slot-see-all": "Tümünü gör",
+  "tribe-slot-find-people": "Takip edecek kişiler bul",
+  "tribe-slot-someone": "Kabilenden biri",
+  "tribe-slot-nearby": "Kabilenin {{radius}} içinde {{count}} Bite'ı var",
+  "tribe-slot-nearby-one": "Kabilenin {{radius}} içinde {{count}} Bite'ı var",
+  "tribe-slot-far-place": "{{name}}, {{age}} şurada yedi: {{place}}",
+  "tribe-slot-far": "{{name}}, {{age}} yemek yedi"
 }

@@ -4,6 +4,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { CoachMarkComponent } from 'bite-tribe/coach-mark';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
@@ -53,18 +54,22 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       (sortingChange)="service.sortingChange($event)"
       (filtersChanged)="service.filtersChanged($event)"
       (filterCleared)="service.filtersCleared()"
-      (refresh)="service.refresh()"
+      (refresh)="service.refreshHome()"
       (closeGpsError)="service.closeGpsError()"
       (enableLocation)="service.enableLocation()"
       (rateNowClick)="service.rateNowClicked($event)"
       (resendEmailVerification)="service.resendEmailVerification('home')"
-      [followSuggestions]="service.followSuggestionsCard()"
+      [followSuggestions]="service.homeSuggestions()"
       [followSuggestionsPending]="service.followSuggestionsPending()"
-      [followSuggestionsLoading]="service.followSuggestionsCardLoading()"
+      [followSuggestionsLoading]="service.homeSuggestionsLoading()"
       (followSuggestion)="service.followSuggestion($event)"
       (followSuggestionsShown)="service.trackFollowSuggestionsShown($event)"
-      (followSuggestionsDismiss)="service.dismissFollowSuggestions()"
+      (followSuggestionsDismiss)="service.dismissHomeSuggestions()"
       (suggestionClick)="service.openSuggestedProfile($event)"
+      [tribeSlot]="service.tribeSlot()"
+      (tribeSeeAll)="service.onTribeSeeAll()"
+      (tribeFindPeople)="service.openTribeSuggestions()"
+      (tribeRailSeen)="service.markTribeRailSeen()"
     />
 
     <bt-coach-mark
@@ -122,7 +127,21 @@ export class HomeContainer {
    * and must not trigger the call (issue #1708).
    */
   private readonly followSuggestionsEffect = effect(() => {
-    this.service.requestFollowSuggestionsIfWanted();
+    this.service.requestHomeSuggestionsIfWanted();
+  });
+
+  /**
+   * The tribe slot is the main feed's alone (issue #2388), so this page is
+   * the one that starts its read, and counts each state it settles on.
+   */
+  private readonly tribeSlotEffect = effect(() => {
+    this.service.requestTribeSlot();
+
+    const slot = this.service.tribeSlot();
+
+    if (slot) {
+      untracked(() => this.service.trackTribeSlotShown(slot.state));
+    }
   });
 
   private readonly trackPromptEffect = effect(() => {

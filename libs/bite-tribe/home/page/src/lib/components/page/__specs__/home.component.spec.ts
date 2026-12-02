@@ -23,6 +23,7 @@ const MockTranslocoService = {
     reRenderOnLangChange: jest.fn(),
   },
   langChanges$: of(),
+  getActiveLang: (): string => 'en',
 };
 
 const createBite = (overrides: Partial<Bite> = {}): Bite => ({
@@ -258,6 +259,50 @@ describe('BiteTribeHomeComponent', () => {
       expect(
         fixture.nativeElement.querySelector('[data-testid="page-loading-bar"]'),
       ).toBeTruthy();
+    });
+  });
+
+  describe('tribe slot (issue #2388)', () => {
+    const query = (selector: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(selector);
+
+    it('shows the follow suggestions card while there is no slot, as on every other page', () => {
+      fixture.detectChanges();
+
+      expect(query('bt-tribe-slot')).toBeNull();
+      expect(query('bt-follow-suggestions')).not.toBeNull();
+    });
+
+    it("puts the slot in the card's place and passes its actions on", () => {
+      const seeAll = jest.spyOn(component.tribeSeeAll, 'emit');
+      const findPeople = jest.spyOn(component.tribeFindPeople, 'emit');
+      const biteClick = jest.spyOn(component.biteClick, 'emit');
+      componentRef.setInput('tribeSlot', {
+        state: 'rail',
+        newCount: 1,
+        bites: [
+          {
+            bite: createBite({ id: 'near' }),
+            author: { userId: 'ana', displayName: 'Ana' },
+            distanceInM: 300,
+            isNew: true,
+          },
+        ],
+      });
+      fixture.detectChanges();
+
+      expect(query('bt-tribe-slot')).not.toBeNull();
+      expect(query('[data-testid="home-feed-controls"]')).not.toBeNull();
+
+      query('[data-testid="tribe-slot-see-all"]')?.click();
+      query('[data-testid="tribe-slot-find-people"]')?.click();
+      query('[data-testid="tribe-slot-bite"]')?.click();
+
+      expect(seeAll).toHaveBeenCalled();
+      expect(findPeople).toHaveBeenCalled();
+      expect(biteClick).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'near' }),
+      );
     });
   });
 

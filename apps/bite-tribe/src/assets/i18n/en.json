@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "No Bites in this trip yet. Bites you post between its dates show up here.",
   "trip-not-found": "This trip doesn't exist, or it isn't yours.",
   "your-tribe": "Your tribe",
-  "your-tribe-empty": "No Bites from your tribe yet. Follow people to see what they eat here."
+  "your-tribe-empty": "No Bites from your tribe yet. Follow people to see what they eat here.",
+  "tribe-slot-new-title": "{{count}} new from your tribe",
+  "tribe-slot-new-title-one": "{{count}} new from your tribe",
+  "tribe-slot-new": "New",
+  "tribe-slot-see-all": "See all",
+  "tribe-slot-find-people": "Find people to follow",
+  "tribe-slot-someone": "Someone from your tribe",
+  "tribe-slot-nearby": "Your tribe has {{count}} Bites within {{radius}}",
+  "tribe-slot-nearby-one": "Your tribe has {{count}} Bite within {{radius}}",
+  "tribe-slot-far-place": "{{name}} ate in {{place}} {{age}}",
+  "tribe-slot-far": "{{name}} ate {{age}}"
 }

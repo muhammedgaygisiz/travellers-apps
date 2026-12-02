@@ -1139,5 +1139,15 @@
   "no-bites-in-this-trip": "このトリップにはまだBiteがありません。期間中に投稿したBiteがここに表示されます。",
   "trip-not-found": "このトリップは存在しないか、あなたのものではありません。",
   "your-tribe": "あなたのTribe",
-  "your-tribe-empty": "TribeのBiteはまだありません。人をフォローすると、その人が食べたものがここに表示されます。"
+  "your-tribe-empty": "TribeのBiteはまだありません。人をフォローすると、その人が食べたものがここに表示されます。",
+  "tribe-slot-new-title": "あなたのTribeから{{count}}件の新着",
+  "tribe-slot-new-title-one": "あなたのTribeから{{count}}件の新着",
+  "tribe-slot-new": "新着",
+  "tribe-slot-see-all": "すべて見る",
+  "tribe-slot-find-people": "フォローする人を探す",
+  "tribe-slot-someone": "あなたのTribeの誰か",
+  "tribe-slot-nearby": "あなたのTribeには{{radius}}以内に{{count}}件のBitesがあります",
+  "tribe-slot-nearby-one": "あなたのTribeには{{radius}}以内に{{count}}件のBiteがあります",
+  "tribe-slot-far-place": "{{name}}さんが{{age}}に{{place}}で食べました",
+  "tribe-slot-far": "{{name}}さんが{{age}}に食べました"
 }

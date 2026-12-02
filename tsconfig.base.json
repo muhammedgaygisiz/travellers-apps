@@ -145,6 +145,9 @@
       "bite-tribe/follow-suggestions-ui": [
         "./libs/bite-tribe/follow-suggestions/ui/src/index.ts"
       ],
+      "bite-tribe/tribe-slot-ui": [
+        "./libs/bite-tribe/tribe-slot/ui/src/index.ts"
+      ],
       "bite-tribe/leaderboard": [
         "./libs/bite-tribe/leaderboard/page/src/index.ts"
       ],

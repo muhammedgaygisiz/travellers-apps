@@ -1,0 +1,8 @@
+{
+  "name": "bite-tribe/tribe-slot-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/bite-tribe/tribe-slot/ui/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:bite-tribe", "type:ui"]
+}

@@ -309,7 +309,7 @@ gives the follower is a push when that person posts (`notifyFollowersOnNewBite`)
 a populated Following list. The home feed sorts by distance or date across everyone
 and has no following filter, so a suggestion is only worth making for somebody who
 actually posts. [epic-2384][#2384] shows the followed accounts' Bites on a `Your tribe`
-page, built, and on a tribe slot on home, not built, both owned by
+page and on a tribe slot on home, both built and owned by
 [UC - Discover Bites](uc-discover-bites.md).
 
 - **Who can be suggested.** A profile with `public == true`, a display name, a
@@ -336,11 +336,12 @@ page, built, and on a tribe slot on home, not built, both owned by
     few people is no reason to stop being offered more, and nobody already followed is
     ever suggested. Under an empty list the row is centred with the empty message;
     under a filled one it starts in line with the rows;
-  - a card above the home feed while the user follows nobody. It can be closed, which
-    hides it for seven days on every device (`settings.followSuggestionsDismissedAt`),
-    and it goes once the user follows anybody. Intended, not built: under
-    [epic-2384][#2384] the card becomes the last state of the tribe slot, shown while
-    nobody the user follows has a Bite to show rather than while they follow nobody;
+  - a card above the home feed, the last state of the tribe slot ([#2388]): shown while
+    nobody the user follows has a Bite to show, and, until the slot has read the
+    timeline, while the user follows nobody. It can be closed, which hides it for seven
+    days on every device (`settings.followSuggestionsDismissedAt`). The slot's rail also
+    opens the same suggestions beneath it from its closing card, where closing them
+    only folds them away again;
   - the `Your tribe` page while nobody the user follows has a Bite to show ([#2387]),
     in place of an empty list. It cannot be closed there, because it is the page's
     empty state rather than a card above something else.
@@ -671,7 +672,7 @@ It changes no declaration: the data collected and its purpose are the same.
 - Issue [#1610] is the `Profile Text Check` above.
 - Issue [#1863] is the `Profile Visibility Contract` above, part of epic [#1823].
 - Epic [#2144] turns a follow of a private profile into a request its owner accepts or declines. Its backend story [#2163] stores the request and writes the follow only on acceptance. Its requester's story [#2164] turns the follow button on a private profile into a request and stops a client writing a follow edge onto one. Its owner's story [#2165] lists the pending requests and answers each with Accept or Decline. Its push story [#2166] tells the owner of a new request and the requester of an accepted one. Its story [#2167] sends a private author's new-Bite push to the followers they accepted. Its story [#2168] keeps the followers when a profile turns private and accepts the pending requests when it turns public. Together they are the `Follow Request Contract` above. The epic's questions are settled under `Follow Request Questions` in [Current State - Open Questions](../current-state/open-questions.md).
-- [epic-2384][#2384] shows the Bites of the people a member follows, on a tribe slot on home and a `Your tribe` page owned by [UC - Discover Bites](uc-discover-bites.md). Its story [#2385] keeps a timeline per member that every follow, unfollow and block on this page writes to, under the new-Bite push's rule for who receives a Bite; it is built. [#2386] fills it for follows made before it, with the `timeline-backfill` migration in [UC - Run Operational Migrations](uc-run-operational-migrations.md). [#2387] shows it on the `Your tribe` page. The tribe slot on home, [#2388], is not built.
+- [epic-2384][#2384] shows the Bites of the people a member follows, on a tribe slot on home and a `Your tribe` page owned by [UC - Discover Bites](uc-discover-bites.md). Its story [#2385] keeps a timeline per member that every follow, unfollow and block on this page writes to, under the new-Bite push's rule for who receives a Bite; it is built. [#2386] fills it for follows made before it, with the `timeline-backfill` migration in [UC - Run Operational Migrations](uc-run-operational-migrations.md). [#2387] shows it on the `Your tribe` page, and [#2388] on the tribe slot on home.
 - Issue [#1953] is the `Profile Photo Upload Contract` above.
 - Issue [#2140] checks the profile photo before it is published, including the identity-provider avatar, part of epic [#2137].
 - Issue [#2142] checks again a profile photo whose check could not run, part of epic [#2137].

@@ -4,12 +4,12 @@ import { BiteActions } from './actions';
 import {
   catchError,
   debounceTime,
+  EMPTY,
   filter,
   from,
   map,
   of,
   switchMap,
-  take,
   tap,
   timeout,
 } from 'rxjs';
@@ -43,13 +43,28 @@ export class BiteEffects {
 
   biteCreatorId = toSignal(this.store.select(userId));
 
+  /**
+   * Keeps the newest Bites live for the signed-in session.
+   *
+   * The listener is registered again on every sign-in and on
+   * `Restart latest listener`, which the app dispatches when it returns from
+   * a long background, and removed on sign-out. It used to start on the first
+   * sign-in only, so a listener Firestore had ended stayed dead until the app
+   * was killed (issue #2076).
+   */
   listenToLatest20Bites$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(fromAuth.AuthActions.loginSucceeded),
+      ofType(
+        fromAuth.AuthActions.loginSucceeded,
+        fromAuth.AuthActions.logoutSucceeded,
+        BiteActions.restartLatestListener,
+      ),
       debounceTime(200),
-      take(1),
-      switchMap(() => this.api.latestBites$(20)),
-      debounceTime(200),
+      switchMap((action) =>
+        action.type === fromAuth.AuthActions.logoutSucceeded.type
+          ? EMPTY
+          : this.api.latestBites$(20).pipe(debounceTime(200)),
+      ),
       map((bites) => BiteActions.loadedLatestFromAPI({ bites })),
     );
   });

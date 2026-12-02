@@ -805,9 +805,7 @@ export class BiteTribeApiService {
   }
 
   latestBites$(number: number): Observable<Bite[]> {
-    void this.biteApiService.startlatestBitesListener(number);
-
-    return this.biteApiService.latestBites$;
+    return this.biteApiService.latestBites$(number);
   }
 
   async fetchFollowMetadata(userId: string): Promise<{

@@ -251,6 +251,52 @@ describe(AppForegroundService.name, () => {
   });
 
   /**
+   * Firestore can end the latest-Bites listener while the app is away, and
+   * nothing else would bring it back (issue #2076).
+   */
+  describe('latest-Bites listener on significant foreground', () => {
+    const setAuthenticated = (value: boolean): void => {
+      store.overrideSelector(fromAuth.selectIsAuthenticated, value);
+      store.refreshState();
+    };
+
+    const returnAfter = (inactiveMs: number): jest.SpyInstance => {
+      jest.spyOn(storeService, 'reloadGPSPosition').mockImplementation();
+      const restart = jest
+        .spyOn(storeService, 'restartLatestBitesListener')
+        .mockImplementation();
+      service['lastBackgroundTimestamp'] = Date.now() - inactiveMs;
+      service.handleAppStateChange(true);
+
+      return restart;
+    };
+
+    it('restarts the listener when signed in', () => {
+      setAuthenticated(true);
+
+      const restart = returnAfter(FOREGROUND_REFRESH_THRESHOLD_MS + 1_000);
+
+      expect(restart).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not restart it when signed out', () => {
+      setAuthenticated(false);
+
+      const restart = returnAfter(FOREGROUND_REFRESH_THRESHOLD_MS + 1_000);
+
+      expect(restart).not.toHaveBeenCalled();
+    });
+
+    it('does not restart it below the inactivity threshold', () => {
+      setAuthenticated(true);
+
+      const restart = returnAfter(1_000);
+
+      expect(restart).not.toHaveBeenCalled();
+    });
+  });
+
+  /**
    * The settings page is the only way back from a denied location permission,
    * and that round trip is far shorter than the inactivity threshold. Before
    * issue #1183 the restored grant went unnoticed until a manual refresh.

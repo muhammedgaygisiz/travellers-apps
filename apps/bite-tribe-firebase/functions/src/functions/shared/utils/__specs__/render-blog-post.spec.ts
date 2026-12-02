@@ -4,6 +4,7 @@ import {
   blogDescription,
   blogPostJsonLd,
   plainTextOf,
+  renderBlogIndex,
   renderBlogPost,
   renderRichText,
 } from '../render-blog-post';
@@ -143,6 +144,10 @@ describe('renderBlogPost', () => {
     expect(qa).toContain(
       '<link rel="canonical" href="https://bitetribe.app/blog/hanoi-street-food" />',
     );
+    expect(qa).toContain(
+      '<a href="https://bite-tribe-qa.web.app/blog">Blog</a>',
+    );
+    expect(html).toContain('<a href="https://bitetribe.app/blog">Blog</a>');
     expect(appOrigin('production')).toBe('https://bite-tribe.web.app');
   });
 
@@ -172,6 +177,24 @@ describe('renderBlogPost', () => {
     expect(hostile).not.toContain('</figure><script>');
     expect(hostile).not.toContain('" onerror="');
     expect(hostile).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+  });
+});
+
+describe('renderBlogIndex', () => {
+  it('links each post on the stage it is served from, canonical on production', () => {
+    const production = renderBlogIndex([post()], 'production');
+    const qa = renderBlogIndex([post()], 'qa');
+
+    expect(production).toContain(
+      'class="entry" href="https://bitetribe.app/blog/hanoi-street-food"',
+    );
+    expect(qa).toContain(
+      'class="entry" href="https://bite-tribe-qa.web.app/blog/hanoi-street-food"',
+    );
+    expect(qa).not.toContain('href="https://bitetribe.app/blog/hanoi');
+    expect(qa).toContain(
+      '<link rel="canonical" href="https://bitetribe.app/blog" />',
+    );
   });
 });
 

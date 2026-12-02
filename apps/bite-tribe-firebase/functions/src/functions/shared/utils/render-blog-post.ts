@@ -48,6 +48,14 @@ export const blogPostUrl = (post: Pick<Published, 'slug'>): string =>
   `${BITE_TRIBE_ORIGIN}/blog/${encodeURIComponent(post.slug)}`;
 
 /**
+ * The blog's own pages as a reader follows them: on QA the QA site, so the
+ * index and the footer never send a QA reader into production. Canonical
+ * URLs, the sitemap and structured data keep {@link blogPostUrl}.
+ */
+const siteOrigin = (stage: DeploymentStage): string =>
+  stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN;
+
+/**
  * Where links into the app point. On QA the QA app, so a demo there never
  * sends a reader into production. Elsewhere the share host, the one an
  * installed app is handed links from, as on the city pages.
@@ -57,7 +65,7 @@ export const appOrigin = (
 ): string => (stage === 'qa' ? QA_ORIGIN : APP_LINK_ORIGIN);
 
 const BLOG_STYLE = `
-  .post { max-width:680px; }
+  .post { max-width:680px; margin:0 auto; }
   .post h1 { margin-top:4px; }
   .author { display:flex; align-items:center; gap:12px; margin:0 0 24px; }
   .author img { width:40px; height:40px; border-radius:50%; object-fit:cover; background:var(--card); }
@@ -93,8 +101,8 @@ const BLOG_STYLE = `
 `;
 
 /** The footer of the blog pages: the city pages' links, with the blog. */
-const BLOG_FOOTER = `<footer>
-    <a href="${BLOG_INDEX_URL}">Blog</a>
+const blogFooter = (stage: DeploymentStage): string => `<footer>
+    <a href="${siteOrigin(stage)}/blog">Blog</a>
     <a href="${BITE_TRIBE_ORIGIN}/eat">All cities</a>
     <a href="${BITE_TRIBE_ORIGIN}/support">Support</a>
     <a href="${BITE_TRIBE_ORIGIN}/privacy">Privacy</a>
@@ -306,7 +314,7 @@ const renderBlock =
       }
       case 'biteTrail': {
         const href = fromBlogPost(
-          `${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/bite-trail/${encodeURIComponent(block.biteTrailId)}`,
+          `${siteOrigin(stage)}/bite-trail/${encodeURIComponent(block.biteTrailId)}`,
           slug,
         );
         const picture = block.imageUrl
@@ -350,6 +358,7 @@ const renderDocument = (
   head: string,
   body: string,
   withVideoScript: boolean,
+  stage: DeploymentStage,
 ): string => `<!doctype html>
 <html lang="en">
 <head>
@@ -362,7 +371,7 @@ const renderDocument = (
 <body>
   ${PAGE_HEADER}
   ${body}
-  ${BLOG_FOOTER}${withVideoScript ? `\n  <script>${VIDEO_SCRIPT}</script>` : ''}
+  ${blogFooter(stage)}${withVideoScript ? `\n  <script>${VIDEO_SCRIPT}</script>` : ''}
 </body>
 </html>`;
 
@@ -397,20 +406,24 @@ export const renderBlogPost = (
       <div class="author">${avatar}<span><span class="name">${escapeHtml(post.authorName)}</span><span class="meta">${escapeHtml(meta)}</span></span></div>
       ${post.blocks.map(renderBlock(stage, post.slug)).join('\n      ')}
     </article>
-    ${renderCallToActionTo(fromBlogPost(`${stage === 'qa' ? QA_ORIGIN : BITE_TRIBE_ORIGIN}/`, post.slug))}
+    ${renderCallToActionTo(fromBlogPost(`${siteOrigin(stage)}/`, post.slug))}
   </main>`,
     hasVideo,
+    stage,
   );
 };
 
 /** `/blog`: every published post, newest first. */
-export const renderBlogIndex = (posts: Published[]): string => {
+export const renderBlogIndex = (
+  posts: Published[],
+  stage: DeploymentStage = resolveDeploymentStage(),
+): string => {
   const entries = posts
     .map((post) => {
       const cover = coverImage(post);
 
       return `<li>
-        <a class="entry" href="${escapeHtml(blogPostUrl(post))}">
+        <a class="entry" href="${escapeHtml(`${siteOrigin(stage)}/blog/${encodeURIComponent(post.slug)}`)}">
           ${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" width="800" height="600" />` : ''}
           <h2>${escapeHtml(post.title)}</h2>
           <p class="loc">${escapeHtml([post.authorName, formatDate(post.firstPublishedAtTimestamp)].filter(Boolean).join(' · '))}</p>
@@ -434,6 +447,7 @@ export const renderBlogIndex = (posts: Published[]): string => {
     <ul class="posts-list">${entries}</ul>
   </main>`,
     false,
+    stage,
   );
 };
 

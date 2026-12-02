@@ -39,19 +39,30 @@ const findAddressComponent = (
     types.some((type) => component.types?.includes(type)),
   );
 
+/**
+ * Countries whose addresses name the city at `administrative_area_level_1`.
+ * In Türkiye that level is the province, which is the city (İstanbul,
+ * Ankara), and Google returns no `locality`: the next level down is the
+ * district (Fatih, Kadıköy), which would make every Istanbul Bite's city a
+ * district.
+ */
+const CITY_IS_FIRST_LEVEL = new Set(['TR']);
+
 export const extractBiteAddress = (
   result: GoogleGeocodingResult,
 ): BiteAddress => {
   const components = result.address_components || [];
-  const city = findAddressComponent(components, [
-    'locality',
-    'postal_town',
-    'administrative_area_level_2',
-  ]);
   const region = findAddressComponent(components, [
     'administrative_area_level_1',
   ]);
   const country = findAddressComponent(components, ['country']);
+  const city = CITY_IS_FIRST_LEVEL.has(country?.short_name ?? '')
+    ? findAddressComponent(components, ['administrative_area_level_1'])
+    : findAddressComponent(components, [
+        'locality',
+        'postal_town',
+        'administrative_area_level_2',
+      ]);
 
   return {
     ...(city?.long_name ? { city: city.long_name } : {}),

@@ -627,12 +627,6 @@
       />
       }
 
-      <div class="map ion-margin-bottom">
-        @if (biteData?.position) {
-        <bt-map [geopoints]="[biteData.position]" readonly />
-        }
-      </div>
-
       <!-- A Bite with no tags has nothing for the list to show and, read-only,
       no way to add any. Rendering it anyway left a "Tags" heading over an empty
       row, announcing an absent optional field as though it had failed to load.
@@ -659,6 +653,14 @@
         />
       </div>
       }
+
+      <!-- The map follows every label, so the dietary labels and the tags read
+      as one group rather than being split by it. -->
+      <div class="map ion-margin-vertical">
+        @if (biteData?.position) {
+        <bt-map [geopoints]="[biteData.position]" readonly />
+        }
+      </div>
 
       <ion-list lines="full">
         <ion-list-header lines="none">

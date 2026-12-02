@@ -139,6 +139,62 @@ describe('CreateBiteTrailComponent', () => {
     });
   });
 
+  describe('starting from a trip (issue #2396)', () => {
+    const trips = [
+      {
+        id: 'sea',
+        title: 'Southeast Asia',
+        startDate: '2026-01-02',
+        biteIds: ['b1', 'b2'],
+      },
+      { id: 'italy', title: 'Italy', startDate: '2026-04-03', biteIds: ['b3'] },
+    ];
+    const select = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector(
+        '[data-testid="bite-trail-start-from-trip"]',
+      );
+
+    beforeEach(() => {
+      compRef.setInput('trips', trips);
+      fixture.detectChanges();
+    });
+
+    it('offers the trips on a new trail only', () => {
+      expect(select()).not.toBeNull();
+
+      compRef.setInput('biteTrail', {
+        id: 't',
+        name: 'x',
+        biteIds: [],
+      } as never);
+      fixture.detectChanges();
+
+      expect(select()).toBeNull();
+    });
+
+    it("chooses the trip's Bites in its order and names the trail after it", () => {
+      component.startFromTrip('sea');
+
+      expect(component.localSelectedBiteIds()).toEqual(['b1', 'b2']);
+      expect(component.biteTrailFormGroup.controls.name.value).toBe(
+        'Southeast Asia',
+      );
+      expect(component.startedFromTripId()).toBe('sea');
+    });
+
+    it('keeps a typed name, replaces the Bites, and ignores an unknown trip', () => {
+      component.biteTrailFormGroup.patchValue({ name: 'My own name' });
+      component.startFromTrip('sea');
+      component.startFromTrip('italy');
+      component.startFromTrip('nope');
+
+      expect(component.localSelectedBiteIds()).toEqual(['b3']);
+      expect(component.biteTrailFormGroup.controls.name.value).toBe(
+        'My own name',
+      );
+    });
+  });
+
   describe('isInvalid', () => {
     it('should stay invalid while no Bite is selected', () => {
       component.biteTrailFormGroup.patchValue({ name: 'My Trail' });

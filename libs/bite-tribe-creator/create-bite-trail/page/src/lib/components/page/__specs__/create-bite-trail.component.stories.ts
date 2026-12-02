@@ -135,3 +135,20 @@ export const EditMode: Story = {
     },
   },
 };
+
+/**
+ * A new trail with trips to start from (issue #2396): picking one fills in
+ * its Bites in the order the trip went and its title.
+ */
+export const WithTrips: Story = {
+  args: {
+    trips: [
+      {
+        id: 'trip-naples',
+        title: 'Naples weekend',
+        startDate: '2026-05-01',
+        biteIds: ['bite-margherita', 'bite-sfogliatella'],
+      },
+    ],
+  },
+};

@@ -52,6 +52,10 @@ Once a BiteTrail has been created:
   account's BiteTrails.
 - The account sees the BiteTrails it owns, each with where its photo stands, and opens Create
   BiteTrail.
+- On a new trail it may **start from a trip** (issue [#2396]): picking one of its trips that
+  has Bites chooses the trip's Bites in the order the trip went, oldest first, and names the
+  trail after the trip unless a name is already typed. Everything stays editable, and the trail
+  is created like any other. A trail does not store the trip it was started from.
 - It names the trail, optionally adds a description, a location and a photo, picks from its
   own Bites, and publishes the trail. A trail with no Bite cannot be published. The Bites are
   chosen the way a city landing page's are in the admin app, through the shared `bite-sequence`
@@ -206,3 +210,4 @@ it displays.
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373
 [#2372]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2372
 [#2330]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2330
+[#2396]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2396

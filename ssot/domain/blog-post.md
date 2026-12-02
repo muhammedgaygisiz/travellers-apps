@@ -105,7 +105,7 @@ Blocks, each with an `id` of its own:
 
 ## Technical Implementation
 
-The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), the YouTube block in the editor and at publish ([#2395]), the BiteTrail block with a BiteTrail started from a trip ([#2396]), the page ([#2397]) and the Operator's unpublish ([#2398]) are built. Analytics ([#2399]) is not.
+The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), the YouTube block in the editor and at publish ([#2395]), the BiteTrail block with a BiteTrail started from a trip ([#2396]), the page ([#2397]), the Operator's unpublish ([#2398]) and analytics ([#2399]) are built.
 
 - **Model**: `BlogPost`, `BlogBlock`, `PublishedBlogPost` and the checks `parseBlogTitle`, `parseBlogBlocks`, `parseRichText` and `slugifyBlogTitle` in `libs/bite-tribe-common/model/src/lib/blog-post.ts`. The section between its `blog-post-shared` markers is copied verbatim to `apps/bite-tribe-firebase/functions/src/functions/shared/model/blog-post.ts`, because Functions cannot reach a library. `blog-post-parity.spec.ts` fails the build when the copies differ.
 - **Rich text**: `parseRichText` accepts the nodes `doc`, `paragraph`, `text`, `hardBreak`, `bulletList`, `orderedList` and `listItem`, and the marks `bold`, `italic` and `link`, and rebuilds the document from those alone. A link keeps only its `href`, which must be `https`. Lists nest at most 3 deep.
@@ -126,7 +126,7 @@ The data layer (issue [#2400]), the editor in the Bite Creator app ([#2394]), th
 ## Current Limitations
 
 - A video can pass YouTube's oEmbed check and still show YouTube's "Video unavailable" in the player: `dQw4w9WgXcQ` did on the emulator on 1 December 2026, while oEmbed answered 200 for it and another video played through the same player. The cause is not known yet (perhaps playback restricted on a `127.0.0.1` address or in an automated browser); it is to be checked on QA with the demo post ([#2397]).
-- Nothing is analysed yet: analytics is issue [#2399].
+- The page itself is not measured: like the city pages it carries no analytics, cookie or storage. Visits it sends into the app are `blog_post_arrived`, and publishing is `blog_post_publish` / `blog_post_unpublish` ([#2399], [Implementation - Analytics Events](../implementation/analytics-events.md)). Page reads are Search Console's; video plays are not counted.
 
 ## Sources Used
 

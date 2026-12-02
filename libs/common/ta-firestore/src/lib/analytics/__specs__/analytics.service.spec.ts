@@ -74,6 +74,31 @@ describe('AnalyticsService', (): void => {
     expect(logEventMock).not.toHaveBeenCalled();
   });
 
+  it('forwards a creator event in the creator app only (#2399)', async () => {
+    service.logEvent(AnalyticsEvent.BlogPostUnpublished, {
+      blog_post: 'hanoi',
+    });
+    await flush();
+    expect(logEventMock).not.toHaveBeenCalled();
+
+    process.env['NX_APP_BITE_TRIBE_IS_CREATOR'] = 'true';
+    const creator = createService();
+    creator.logEvent(AnalyticsEvent.SignUp, { method: 'password' });
+    creator.logEvent(AnalyticsEvent.BlogPostUnpublished, {
+      blog_post: 'hanoi',
+    });
+    await flush();
+    delete process.env['NX_APP_BITE_TRIBE_IS_CREATOR'];
+
+    expect(logEventMock).toHaveBeenCalledTimes(1);
+    expect(logEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'blog_post_unpublish',
+        params: { blog_post: 'hanoi' },
+      }),
+    );
+  });
+
   it('drops a business event in the consumer app', () => {
     service.logEvent(AnalyticsEvent.TableSeated, {
       restaurant_id: 'restaurant-1',

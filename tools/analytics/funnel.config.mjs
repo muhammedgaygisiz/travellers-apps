@@ -43,7 +43,7 @@
  * @property {string} id
  * @property {string} title
  * @property {string} event            the analytics event the step counts
- * @property {'consumer'|'business'} surface  which app emits it
+ * @property {'consumer'|'business'|'creator'} surface  which app emits it
  * @property {'event'|'visit'} unit    what one row of the step is: an event, or
  *                                     a distinct `visit_id`
  * @property {string} note             what the step means, and what it does not

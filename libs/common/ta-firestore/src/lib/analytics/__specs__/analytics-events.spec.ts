@@ -382,8 +382,18 @@ describe('analytics taxonomy', () => {
 
   it('assigns every event to a surface the apps know', () => {
     for (const name of names) {
-      expect(['consumer', 'business']).toContain(ANALYTICS_EVENT_SURFACE[name]);
+      expect(['consumer', 'business', 'creator']).toContain(
+        ANALYTICS_EVENT_SURFACE[name],
+      );
     }
+  });
+
+  // The Bite Creator app owns the publishing of blog posts and nothing else
+  // (issue #2399).
+  it('gives the creator app the blog publishing alone', () => {
+    expect(
+      names.filter((name) => ANALYTICS_EVENT_SURFACE[name] === 'creator'),
+    ).toEqual(['blog_post_publish', 'blog_post_unpublish']);
   });
 
   /**

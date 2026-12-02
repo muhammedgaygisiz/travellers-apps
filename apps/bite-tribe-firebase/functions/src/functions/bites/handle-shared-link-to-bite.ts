@@ -7,6 +7,8 @@ import {
   linkOrigin,
 } from '../shared/utils/bite-tribe-origin';
 import { isListableBite } from '../shared/utils/bite-listability';
+import { BLOG_SLUG_PATTERN } from '../shared/model/blog-post';
+import { BLOG_POST_PARAM } from '../shared/utils/render-blog-post';
 import {
   CITY_PAGE_PARAM,
   isCityPageValue,
@@ -23,6 +25,18 @@ const db = getFirestore();
  */
 const cityPageQuery = (value: unknown): string =>
   isCityPageValue(value) ? `?${CITY_PAGE_PARAM}=${value}` : '';
+
+/**
+ * The same for a blog post's Bite blocks (issue #2399): the post's slug goes
+ * with the reader so the app can record `blog_post_arrived`. Only a slug a
+ * post could have is forwarded.
+ */
+const blogPostQuery = (value: unknown): string =>
+  typeof value === 'string' &&
+  value.length <= 60 &&
+  BLOG_SLUG_PATTERN.test(value)
+    ? `?${BLOG_POST_PARAM}=${value}`
+    : '';
 
 export const handleSharedLinkToBite = onRequest(async (req, res) => {
   try {
@@ -78,7 +92,7 @@ export const handleSharedLinkToBite = onRequest(async (req, res) => {
     const canonicalUrl = `${BITE_TRIBE_ORIGIN}/s/bite/${encodeURIComponent(biteId)}`;
     // The canonical URL stays production so QA is never indexed; the reader
     // is sent on to the site they are on, QA on QA (issue #2304).
-    const redirectUrl = `${linkOrigin()}/bite/${encodeURIComponent(biteId)}${cityPageQuery(req.query?.[CITY_PAGE_PARAM])}`;
+    const redirectUrl = `${linkOrigin()}/bite/${encodeURIComponent(biteId)}${cityPageQuery(req.query?.[CITY_PAGE_PARAM]) || blogPostQuery(req.query?.[BLOG_POST_PARAM])}`;
 
     res.status(200).send(
       renderShareStub({

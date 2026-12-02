@@ -346,6 +346,7 @@
   "restaurant-category-bakery": "面包店",
   "restaurant-category-dessert": "甜品与冰淇淋",
   "restaurant-category-street-food": "街头小吃",
+  "restaurant-category-food-truck": "餐车",
   "restaurant-category-fast-food": "快餐",
   "restaurant-category-food-hall": "美食广场",
   "dietary-label-vegan": "纯素",
@@ -1137,5 +1138,17 @@
   "trip-save-failed": "无法保存你的旅行，请重试。",
   "trip-delete-failed": "无法删除你的旅行，请重试。",
   "no-bites-in-this-trip": "这次旅行还没有Bite。你在旅行日期内发布的Bite会显示在这里。",
-  "trip-not-found": "这次旅行不存在，或者不属于你。"
+  "trip-not-found": "这次旅行不存在，或者不属于你。",
+  "your-tribe": "你的Tribe",
+  "your-tribe-empty": "你的Tribe还没有Bite。关注一些人，就能在这里看到大家吃了什么。",
+  "tribe-slot-new-title": "来自你的Tribe的{{count}}条新动态",
+  "tribe-slot-new-title-one": "来自你的Tribe的{{count}}条新动态",
+  "tribe-slot-new": "新",
+  "tribe-slot-see-all": "查看全部",
+  "tribe-slot-find-people": "寻找可关注的人",
+  "tribe-slot-someone": "你的Tribe中的某人",
+  "tribe-slot-nearby": "你的Tribe在{{radius}}内有{{count}}个Bites",
+  "tribe-slot-nearby-one": "你的Tribe在{{radius}}内有{{count}}个Bite",
+  "tribe-slot-far-place": "{{name}}{{age}}在{{place}}吃了",
+  "tribe-slot-far": "{{name}}{{age}}吃了"
 }

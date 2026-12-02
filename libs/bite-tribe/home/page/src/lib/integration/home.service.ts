@@ -6,12 +6,15 @@ import type {
   Bite,
   DietaryFilterSource,
   FollowSuggestion,
+  FollowSuggestionSurface,
   LikeClick,
+  TribeSlotState,
 } from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
 import { NavController } from '@ionic/angular/standalone';
 import type { PageMenuTarget } from 'common/ui/page';
 import { PATH } from 'utils';
+import { TribeSlotService } from 'bite-tribe/store';
 import {
   EmailVerificationService,
   type EmailVerificationSurface,
@@ -27,6 +30,7 @@ export class HomeService {
   private readonly navController = inject(NavController);
   private readonly emailVerification = inject(EmailVerificationService);
   private readonly followSuggestions = inject(FollowSuggestionsService);
+  private readonly tribeSlotService = inject(TribeSlotService);
 
   sortedHomeBites = this.dataAccess.sortedHomeBites;
   sorting = this.dataAccess.sorting;
@@ -133,6 +137,10 @@ export class HomeService {
     void this.navController.navigateForward(['my-bucketlists']);
   }
 
+  onGotoYourTribe(): void {
+    void this.navController.navigateForward([PATH.YOUR_TRIBE]);
+  }
+
   onGotoMyTrips(): void {
     void this.navController.navigateForward([PATH.MY_TRIPS]);
   }
@@ -177,6 +185,9 @@ export class HomeService {
         break;
       case 'my-trips':
         this.onGotoMyTrips();
+        break;
+      case 'your-tribe':
+        this.onGotoYourTribe();
         break;
       case 'about':
         this.onGotoAboutClick();
@@ -337,7 +348,8 @@ export class HomeService {
 
   /**
    * The home card of people to follow (issue #1708): only for somebody who
-   * follows nobody and has not closed it this week.
+   * follows nobody and has not closed it this week. What home shows until the
+   * tribe slot has read the timeline; see {@link homeSuggestions}.
    */
   readonly followSuggestionsCard = computed<FollowSuggestion[]>(() =>
     this.followSuggestions.homeCardVisible()
@@ -353,19 +365,29 @@ export class HomeService {
 
   readonly followSuggestionsPending = this.followSuggestions.pendingIds;
 
-  /** Asks for the card's people when, and only when, the card is wanted. */
-  requestFollowSuggestionsIfWanted(): void {
-    if (this.followSuggestions.homeCardWanted()) {
-      this.followSuggestions.request();
-    }
+  /**
+   * The suggestions themselves, for a surface that decides on its own when to
+   * show them: the empty Your tribe page (issue #2387).
+   */
+  readonly followSuggestionsList = this.followSuggestions.suggestions;
+  readonly followSuggestionsLoading = this.followSuggestions.isLoading;
+
+  requestFollowSuggestions(): void {
+    this.followSuggestions.request();
   }
 
-  followSuggestion(suggestion: FollowSuggestion): Promise<boolean> {
-    return this.followSuggestions.follow(suggestion, 'home');
+  followSuggestion(
+    suggestion: FollowSuggestion,
+    surface: FollowSuggestionSurface = 'home',
+  ): Promise<boolean> {
+    return this.followSuggestions.follow(suggestion, surface);
   }
 
-  trackFollowSuggestionsShown(count: number): void {
-    this.followSuggestions.trackShown('home', count);
+  trackFollowSuggestionsShown(
+    count: number,
+    surface: FollowSuggestionSurface = 'home',
+  ): void {
+    this.followSuggestions.trackShown(surface, count);
   }
 
   dismissFollowSuggestions(): Promise<void> {
@@ -374,5 +396,118 @@ export class HomeService {
 
   openSuggestedProfile(userId: string): void {
     this.navController.navigateForward([PATH.PROFILE, userId]);
+  }
+
+  /**
+   * The tribe slot in the follow suggestions' place on the main feed
+   * (issue #2388), undefined until it is decided.
+   */
+  readonly tribeSlot = this.tribeSlotService.slot;
+
+  /** Whether the rail's closing card has opened the suggestions. */
+  private readonly tribeSuggestionsOpen = signal(false);
+
+  /**
+   * The suggestions the main feed shows: the card exactly as before while the
+   * slot is undecided or the timeline is empty, and under the other states
+   * only once the member asked for them from the rail.
+   */
+  readonly homeSuggestions = computed<FollowSuggestion[]>(() => {
+    const slot = this.tribeSlot();
+
+    if (!slot) {
+      return this.followSuggestionsCard();
+    }
+
+    return this.tribeSuggestionsWanted() ? this.followSuggestionsList() : [];
+  });
+
+  readonly homeSuggestionsLoading = computed(() => {
+    const slot = this.tribeSlot();
+
+    if (!slot) {
+      return this.followSuggestionsCardLoading();
+    }
+
+    return this.tribeSuggestionsWanted() && this.followSuggestionsLoading();
+  });
+
+  /**
+   * Under the slot, the suggestions are wanted as the empty state's card -
+   * while nobody the member follows has a Bite, whether or not they follow
+   * anyone, and not closed this week - or once the rail asked for them.
+   */
+  private readonly tribeSuggestionsWanted = computed(() => {
+    const slot = this.tribeSlot();
+
+    if (slot?.state === 'empty') {
+      return this.followSuggestions.homeCardAllowed();
+    }
+
+    return !!slot && this.tribeSuggestionsOpen();
+  });
+
+  /** Starts the slot's first read; the main feed alone asks. */
+  requestTribeSlot(): void {
+    this.tribeSlotService.request();
+  }
+
+  /**
+   * Asks for the suggestions whenever home shows them: the card before the
+   * slot is decided, as before, and the slot's own once it is.
+   */
+  requestHomeSuggestionsIfWanted(): void {
+    const wanted = this.tribeSlot()
+      ? this.tribeSuggestionsWanted()
+      : this.followSuggestions.homeCardWanted();
+
+    if (wanted) {
+      this.followSuggestions.request();
+    }
+  }
+
+  /** A pull to refresh on the main feed is a new home load for the slot too. */
+  refreshHome(): void {
+    this.refresh();
+    this.tribeSlotService.reload();
+  }
+
+  trackTribeSlotShown(state: TribeSlotState): void {
+    this.tribeSlotService.trackShown(state);
+  }
+
+  markTribeRailSeen(): void {
+    void this.tribeSlotService.markRailSeen();
+  }
+
+  onTribeSeeAll(): void {
+    const state = this.tribeSlot()?.state;
+
+    if (state && state !== 'empty') {
+      this.tribeSlotService.trackSeeAll(state);
+    }
+
+    this.onGotoYourTribe();
+  }
+
+  openTribeSuggestions(): void {
+    this.tribeSuggestionsOpen.set(true);
+    this.followSuggestions.request();
+  }
+
+  /**
+   * Closing the suggestions: the card under an empty timeline goes away for a
+   * week as before, while the list the rail opened just closes again.
+   */
+  dismissHomeSuggestions(): Promise<void> {
+    const slot = this.tribeSlot();
+
+    if (slot && slot.state !== 'empty') {
+      this.tribeSuggestionsOpen.set(false);
+
+      return Promise.resolve();
+    }
+
+    return this.dismissFollowSuggestions();
   }
 }

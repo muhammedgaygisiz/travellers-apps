@@ -89,6 +89,15 @@
           <ng-container>{{ 'my-trips' | transloco }}</ng-container>
         </ion-item>
       }
+      @if (showYourTribe()) {
+        <ion-item
+          data-testid="menu-your-tribe"
+          (click)="menuNavigate.emit('your-tribe')"
+        >
+          <ion-icon name="people-outline" slot="start" />
+          <ng-container>{{ 'your-tribe' | transloco }}</ng-container>
+        </ion-item>
+      }
       @if (showMarketPlaceButton()) {
         <ion-item
           data-testid="menu-market-place"

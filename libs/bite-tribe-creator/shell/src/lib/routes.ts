@@ -56,6 +56,29 @@ export const ROUTES: Routes = withAuthRoutes(
         ),
       canActivate: [authGuard, CREATOR],
     },
+    // The creator's blog posts (epic #2393, issue #2394). `blog/new` is
+    // listed before `blog/:postId`, or the router would read "new" as a post.
+    {
+      path: 'blog',
+      title: 'Blog',
+      loadComponent: () =>
+        import('bite-tribe-creator/blog').then((m) => m.BlogPostsContainer),
+      canActivate: [authGuard, CREATOR],
+    },
+    {
+      path: 'blog/new',
+      title: 'New post',
+      loadComponent: () =>
+        import('bite-tribe-creator/blog').then((m) => m.NewBlogPostContainer),
+      canActivate: [authGuard, CREATOR],
+    },
+    {
+      path: 'blog/:postId',
+      title: 'Edit post',
+      loadComponent: () =>
+        import('bite-tribe-creator/blog').then((m) => m.BlogEditorContainer),
+      canActivate: [authGuard, CREATOR],
+    },
     {
       path: '',
       redirectTo: 'bite-trails',

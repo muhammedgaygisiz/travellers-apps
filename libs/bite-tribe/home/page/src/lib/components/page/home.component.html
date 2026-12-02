@@ -12,6 +12,7 @@
     myBites: true,
     myBucketlists: true,
     myTrips: true,
+    yourTribe: true,
     myProfile: true,
     marketPlace: true,
     gallery: true,
@@ -152,18 +153,36 @@
         </ion-card>
       }
 
-      <bt-follow-suggestions
-        data-testid="home-follow-suggestions"
-        [suggestions]="followSuggestions()"
-        [pendingIds]="followSuggestionsPending()"
-        [loading]="followSuggestionsLoading()"
-        [dismissible]="true"
-        [linkable]="true"
-        (follow)="followSuggestion.emit($event)"
-        (shown)="followSuggestionsShown.emit($event)"
-        (dismiss)="followSuggestionsDismiss.emit()"
-        (openProfile)="suggestionClick.emit($event)"
-      />
+      @if (tribeSlot(); as slot) {
+        <bt-tribe-slot
+          [slot]="slot"
+          [suggestions]="followSuggestions()"
+          [suggestionsPending]="followSuggestionsPending()"
+          [suggestionsLoading]="followSuggestionsLoading()"
+          [suggestionsDismissible]="followSuggestionsDismissible()"
+          (seeAll)="tribeSeeAll.emit()"
+          (biteClick)="biteClick.emit($event)"
+          (findPeople)="tribeFindPeople.emit()"
+          (railSeen)="tribeRailSeen.emit()"
+          (follow)="followSuggestion.emit($event)"
+          (suggestionsShown)="followSuggestionsShown.emit($event)"
+          (suggestionsDismiss)="followSuggestionsDismiss.emit()"
+          (openProfile)="suggestionClick.emit($event)"
+        />
+      } @else {
+        <bt-follow-suggestions
+          data-testid="home-follow-suggestions"
+          [suggestions]="followSuggestions()"
+          [pendingIds]="followSuggestionsPending()"
+          [loading]="followSuggestionsLoading()"
+          [dismissible]="followSuggestionsDismissible()"
+          [linkable]="true"
+          (follow)="followSuggestion.emit($event)"
+          (shown)="followSuggestionsShown.emit($event)"
+          (dismiss)="followSuggestionsDismiss.emit()"
+          (openProfile)="suggestionClick.emit($event)"
+        />
+      }
 
       @if (isSearchVisible()) {
         <ion-searchbar

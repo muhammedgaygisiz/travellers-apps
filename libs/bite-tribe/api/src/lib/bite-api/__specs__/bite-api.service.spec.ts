@@ -17,6 +17,7 @@ import { deleteFileInFirebaseStorage } from '../utils/delete-file-in-firebasesto
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { ErrorHandler } from '@angular/core';
 import { loadBitesByBucketlist } from '../utils/load-bites-by-bucketlist';
+import { loadTimelineBites } from '../utils/load-timeline-bites';
 import { BITE_COLLECTION } from '../../utils/constants';
 import { uploadBase64ToFirebaseStorage } from '../../utils/upload-base64-to-firebase-storage';
 import {
@@ -59,6 +60,10 @@ jest.mock('../utils/delete-file-in-firebasestorage', () => ({
 
 jest.mock('@capacitor-firebase/firestore');
 
+jest.mock('../utils/load-timeline-bites', () => ({
+  loadTimelineBites: jest.fn(),
+}));
+
 jest.mock('../utils/load-bites-by-bucketlist', () => ({
   loadBitesByBucketlist: jest.fn(),
 }));
@@ -95,6 +100,39 @@ describe(BiteApiService.name, () => {
     });
 
     service = TestBed.inject(BiteApiService);
+  });
+
+  /** The Your tribe page's read (GitHub issue #2387). */
+  describe('loadTimelineBites', () => {
+    afterEach(() => {
+      signedInUser = mockedUser;
+    });
+
+    it("reads the signed-in member's own timeline", async () => {
+      const bites = [{ id: 'b1' }];
+      (loadTimelineBites as jest.Mock).mockResolvedValue(bites);
+
+      await expect(service.loadTimelineBites()).resolves.toBe(bites);
+      expect(loadTimelineBites).toHaveBeenCalledWith('123');
+    });
+
+    it('reads nothing for nobody signed in', async () => {
+      signedInUser = null;
+      (loadTimelineBites as jest.Mock).mockClear();
+
+      await expect(service.loadTimelineBites()).resolves.toEqual([]);
+      expect(loadTimelineBites).not.toHaveBeenCalled();
+    });
+
+    it('lets a refused read fail rather than answer empty', async () => {
+      (loadTimelineBites as jest.Mock).mockRejectedValue(
+        new Error('permission-denied'),
+      );
+
+      await expect(service.loadTimelineBites()).rejects.toThrow(
+        'permission-denied',
+      );
+    });
   });
 
   /** The author-only photo position (GitHub issue #1290). */

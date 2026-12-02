@@ -317,6 +317,67 @@ describe(MigrationsService.name, () => {
       ).toEqual({ status: 'done', result });
     });
 
+    // The timeline back-fill spans several calls (issue #2386): the counts
+    // after each page are kept as the running state, so the page shows
+    // progress before the run ends.
+    it('should keep the progress of the timeline back-fill while it runs', async () => {
+      let reportProgress:
+        ((progress: Record<string, number>) => void) | undefined;
+      let finish: (() => void) | undefined;
+      const final = { users: 30, follows: 6, entries: 42 };
+      const backfillTimelines = jest.fn(
+        (_dryRun: boolean, onProgress: typeof reportProgress) =>
+          new Promise((resolve) => {
+            reportProgress = onProgress;
+            finish = (): void => resolve(final);
+          }),
+      );
+      const service = configure(
+        aDataAccess({
+          backfillTimelines,
+        } as unknown as Partial<MigrationsDataAccessService>),
+      );
+
+      const pending = service.runCollectionMigration(
+        'timeline-backfill-dry-run',
+      );
+
+      reportProgress?.({ users: 25, follows: 4, entries: 30 });
+
+      expect(
+        service.collectionMigrationState('timeline-backfill-dry-run'),
+      ).toEqual({
+        status: 'running',
+        result: { users: 25, follows: 4, entries: 30 },
+      });
+
+      finish?.();
+      await pending;
+
+      expect(backfillTimelines.mock.calls[0][0]).toBe(true);
+      expect(
+        service.collectionMigrationState('timeline-backfill-dry-run'),
+      ).toEqual({ status: 'done', result: final });
+      expect(
+        service.collectionMigrationState('timeline-backfill'),
+      ).toBeUndefined();
+    });
+
+    it('should run the timeline back-fill for real under its own name', async () => {
+      const backfillTimelines = jest
+        .fn()
+        .mockResolvedValue({ users: 1, follows: 1, entries: 1 });
+      const service = configure(
+        aDataAccess({
+          backfillTimelines,
+        } as Partial<MigrationsDataAccessService>),
+      );
+
+      await service.runCollectionMigration('timeline-backfill');
+
+      expect(backfillTimelines.mock.calls[0][0]).toBe(false);
+    });
+
     it('should call the Bite countries rebuild for its own name', async () => {
       const result = { countries: 12 };
       const rebuildBiteCountries = jest.fn().mockResolvedValue(result);

@@ -455,12 +455,6 @@ export class RestaurantApiService {
   }
 
   /**
-   * The kind of venue the restaurant states (GitHub issue #2131).
-   *
-   * **An empty list removes the field**, so a restaurant that takes its answer
-   * back reads as "not stated" again rather than as a stored empty answer.
-   */
-  /**
    * What the restaurant says about its whole kitchen (GitHub issue #2194),
    * through `saveRestaurantDietaryStatements`, which checks the note before
    * another account can read it. A refused note throws a
@@ -489,14 +483,30 @@ export class RestaurantApiService {
     }
   }
 
+  /**
+   * The kind of venue the restaurant states (GitHub issue #2131), and whether
+   * it is a mobile vendor (GitHub issue #2341), in one write.
+   *
+   * **An empty list removes the field**, so a restaurant that takes its answer
+   * back reads as "not stated" again rather than as a stored empty answer.
+   * A restaurant that is not mobile stores no flag and no current position:
+   * turning the flag off takes the position with it.
+   */
   async saveCategoriesForRestaurant(
     restaurantId: string,
     categories: RestaurantCategory[],
+    mobile: boolean,
   ): Promise<void> {
     await FirebaseFirestore.updateDocument({
       reference: `${RESTAURANT_COLLECTION}/${restaurantId}`,
       data: {
         categories: categories.length ? categories : FieldValue.delete(),
+        ...(mobile
+          ? { mobile: true }
+          : {
+              mobile: FieldValue.delete(),
+              currentPosition: FieldValue.delete(),
+            }),
         updatedAt: new Date().toISOString(),
         updatedAtTimestamp: Date.now(),
       },

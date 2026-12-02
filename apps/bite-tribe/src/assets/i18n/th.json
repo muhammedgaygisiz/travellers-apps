@@ -345,6 +345,7 @@
   "restaurant-category-bakery": "เบเกอรี่",
   "restaurant-category-dessert": "ของหวานและไอศกรีม",
   "restaurant-category-street-food": "สตรีทฟู้ด",
+  "restaurant-category-food-truck": "ฟู้ดทรัค",
   "restaurant-category-fast-food": "ฟาสต์ฟู้ด",
   "restaurant-category-food-hall": "ศูนย์อาหาร",
   "dietary-label-vegan": "วีแกน",
@@ -1137,5 +1138,17 @@
   "trip-save-failed": "บันทึกทริปไม่สำเร็จ ลองอีกครั้ง",
   "trip-delete-failed": "ลบทริปไม่สำเร็จ ลองอีกครั้ง",
   "no-bites-in-this-trip": "ยังไม่มี Bites ในทริปนี้ Bites ที่คุณโพสต์ระหว่างวันที่ของทริปจะแสดงที่นี่",
-  "trip-not-found": "ไม่มีทริปนี้ หรือทริปนี้ไม่ใช่ของคุณ"
+  "trip-not-found": "ไม่มีทริปนี้ หรือทริปนี้ไม่ใช่ของคุณ",
+  "your-tribe": "เผ่าของคุณ",
+  "your-tribe-empty": "ยังไม่มี Bites จากเผ่าของคุณ ติดตามผู้คนเพื่อดูว่าพวกเขากินอะไรที่นี่",
+  "tribe-slot-new-title": "{{count}} รายการใหม่จากเผ่าของคุณ",
+  "tribe-slot-new-title-one": "{{count}} รายการใหม่จากเผ่าของคุณ",
+  "tribe-slot-new": "ใหม่",
+  "tribe-slot-see-all": "ดูทั้งหมด",
+  "tribe-slot-find-people": "ค้นหาคนที่จะติดตาม",
+  "tribe-slot-someone": "ใครบางคนจากเผ่าของคุณ",
+  "tribe-slot-nearby": "เผ่าของคุณมี {{count}} Bites ในระยะ {{radius}}",
+  "tribe-slot-nearby-one": "เผ่าของคุณมี {{count}} Bite ในระยะ {{radius}}",
+  "tribe-slot-far-place": "{{name}} กินที่ {{place}} เมื่อ{{age}}",
+  "tribe-slot-far": "{{name}} กินเมื่อ{{age}}"
 }

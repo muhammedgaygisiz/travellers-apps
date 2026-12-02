@@ -97,6 +97,7 @@ class BiteApiMock {
   deleteBite = jest.fn();
   loadBitesByBucketlist = jest.fn();
   latestBites$ = jest.fn();
+  loadTimelineBites = jest.fn().mockResolvedValue([]);
   getTotalNumberOfBites = jest.fn();
   uploadImage = jest.fn();
   setImageStatus = jest.fn();
@@ -256,6 +257,15 @@ describe(BiteTribeApiService.name, () => {
       },
     ));
   });
+
+  it('reads the timeline Bites through BiteApiService', inject(
+    [BiteTribeApiService, BiteApiService],
+    async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
+      await service.timelineBites();
+
+      expect(biteApiService.loadTimelineBites).toHaveBeenCalled();
+    },
+  ));
 
   describe('the photo position', () => {
     const position = { latitude: 36.74, longitude: -5.16 };
@@ -487,15 +497,15 @@ describe(BiteTribeApiService.name, () => {
   });
 
   describe('saveCategoriesForRestaurant', () => {
-    it('passes the categories on to RestaurantApiService', () => {
+    it('passes the categories and the mobile flag on to RestaurantApiService', () => {
       const service = TestBed.inject(BiteTribeApiService);
       const restaurantApiService = TestBed.inject(RestaurantApiService);
 
-      service.saveCategoriesForRestaurant('restaurant-id', ['bar']);
+      service.saveCategoriesForRestaurant('restaurant-id', ['bar'], true);
 
       expect(
         restaurantApiService.saveCategoriesForRestaurant,
-      ).toHaveBeenCalledWith('restaurant-id', ['bar']);
+      ).toHaveBeenCalledWith('restaurant-id', ['bar'], true);
     });
   });
 

@@ -172,12 +172,26 @@ class FakeDocumentReference {
   }
 }
 
+/**
+ * The field `FieldPath.documentId()` stands for. A spec that pages by document
+ * id mocks `documentId` to return it.
+ */
+export const DOCUMENT_ID_FIELD = '__name__';
+
+interface IdPaging {
+  /** Results sorted by document id, as `orderBy(FieldPath.documentId())`. */
+  byId: boolean;
+  /** Only documents whose id sorts after this, as `startAfter(id)`. */
+  afterId?: string;
+}
+
 class FakeQuery {
   constructor(
     private readonly store: Map<string, DocData>,
     private readonly matchesPath: (path: string) => boolean,
     private readonly filters: Filter[] = [],
     private readonly limitCount?: number,
+    private readonly paging: IdPaging = { byId: false },
   ) {}
 
   where(field: string, operator: string, value: unknown): FakeQuery {
@@ -186,16 +200,45 @@ class FakeQuery {
       this.matchesPath,
       [...this.filters, { field, operator, value }],
       this.limitCount,
+      this.paging,
     );
   }
 
   limit(count: number): FakeQuery {
-    return new FakeQuery(this.store, this.matchesPath, this.filters, count);
+    return new FakeQuery(
+      this.store,
+      this.matchesPath,
+      this.filters,
+      count,
+      this.paging,
+    );
   }
 
-  /** Accepted for the query shape; results keep insertion order. */
-  orderBy(): FakeQuery {
-    return this;
+  /**
+   * Ordering by document id sorts by id; any other field is accepted for the
+   * query shape and keeps insertion order.
+   */
+  orderBy(field?: unknown): FakeQuery {
+    return field === DOCUMENT_ID_FIELD
+      ? new FakeQuery(
+          this.store,
+          this.matchesPath,
+          this.filters,
+          this.limitCount,
+          { ...this.paging, byId: true },
+        )
+      : this;
+  }
+
+  /** Supported after `orderBy` by document id only, with an id as cursor. */
+  startAfter(id: string): FakeQuery {
+    return new FakeQuery(
+      this.store,
+      this.matchesPath,
+      this.filters,
+      this.limitCount,
+      { ...this.paging, afterId: id },
+    );
   }
 
   async get(): Promise<{
@@ -216,7 +259,14 @@ class FakeQuery {
         id: path.split('/').pop() as string,
         ref: new FakeDocumentReference(this.store, path),
         data: (): DocData => ({ ...data }),
-      }));
+      }))
+      .sort((a, b) =>
+        this.paging.byId ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : 0,
+      )
+      .filter(
+        (doc) =>
+          this.paging.afterId === undefined || doc.id > this.paging.afterId,
+      );
 
     const docs =
       this.limitCount === undefined

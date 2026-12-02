@@ -32,8 +32,10 @@ import {
   type DietaryLabel,
   type FollowSuggestion,
   type LikeClick,
+  type TribeSlot,
 } from 'model';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
+import { TribeSlotComponent } from 'bite-tribe/tribe-slot-ui';
 import { RefresherCustomEvent } from '@ionic/angular';
 import { getSimilarityScore, normalize } from 'utils';
 import { ConnectionStatus } from '@capacitor/network';
@@ -73,6 +75,7 @@ const MIN_SKELETON_VISIBLE_MS = 2000;
     BiteListComponent,
     TranslocoPipe,
     FollowSuggestionsComponent,
+    TribeSlotComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -123,6 +126,14 @@ export class BiteTribeHomeComponent {
   followSuggestions = input<FollowSuggestion[]>([]);
   followSuggestionsPending = input<ReadonlySet<string>>(new Set());
   followSuggestionsLoading = input(false);
+  /** Off where the suggestions are the page's empty state (issue #2387). */
+  followSuggestionsDismissible = input(true);
+  /**
+   * The tribe slot, in the follow suggestions' place (issue #2388). Only the
+   * main feed passes one, and only once it is decided; until then, and on
+   * every other page, the suggestions card shows as before.
+   */
+  tribeSlot = input<TribeSlot | undefined>();
   emailVerificationResendRunning = input(false, {
     transform: booleanAttribute,
   });
@@ -168,6 +179,9 @@ export class BiteTribeHomeComponent {
   readonly followSuggestionsDismiss = output<void>();
   readonly suggestionClick = output<string>();
   readonly retryImageUpload = output<Bite>();
+  readonly tribeSeeAll = output<void>();
+  readonly tribeFindPeople = output<void>();
+  readonly tribeRailSeen = output<void>();
 
   ionContent = viewChild(IonContent);
 

@@ -345,6 +345,7 @@
   "restaurant-category-bakery": "ዳቦ ቤት",
   "restaurant-category-dessert": "ጣፋጭ ምግቦችና አይስክሬም",
   "restaurant-category-street-food": "የመንገድ ምግብ",
+  "restaurant-category-food-truck": "የምግብ መኪና",
   "restaurant-category-fast-food": "ፈጣን ምግብ",
   "restaurant-category-food-hall": "የምግብ አዳራሽ",
   "dietary-label-vegan": "ቪጋን",
@@ -1137,5 +1138,17 @@
   "trip-save-failed": "ጉዞዎን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
   "trip-delete-failed": "ጉዞዎን መሰረዝ አልተቻለም። እንደገና ይሞክሩ።",
   "no-bites-in-this-trip": "በዚህ ጉዞ ውስጥ እስካሁን Bites የሉም። በቀኖቹ መካከል የሚለጥፏቸው Bites እዚህ ይታያሉ።",
-  "trip-not-found": "ይህ ጉዞ የለም፣ ወይም የእርስዎ አይደለም።"
+  "trip-not-found": "ይህ ጉዞ የለም፣ ወይም የእርስዎ አይደለም።",
+  "your-tribe": "የእርስዎ ጎሳ",
+  "your-tribe-empty": "ከጎሳዎ እስካሁን Bites የሉም። የሚበሉትን እዚህ ለማየት ሰዎችን ይከተሉ።",
+  "tribe-slot-new-title": "ከጎሳዎ {{count}} አዲስ",
+  "tribe-slot-new-title-one": "ከጎሳዎ {{count}} አዲስ",
+  "tribe-slot-new": "አዲስ",
+  "tribe-slot-see-all": "ሁሉንም ይመልከቱ",
+  "tribe-slot-find-people": "የሚከተሏቸውን ሰዎች ያግኙ",
+  "tribe-slot-someone": "ከጎሳዎ አንድ ሰው",
+  "tribe-slot-nearby": "ጎሳዎ በ{{radius}} ውስጥ {{count}} Bites አለው",
+  "tribe-slot-nearby-one": "ጎሳዎ በ{{radius}} ውስጥ {{count}} Bite አለው",
+  "tribe-slot-far-place": "{{name}} {{age}} በ{{place}} በልቷል",
+  "tribe-slot-far": "{{name}} {{age}} በልቷል"
 }

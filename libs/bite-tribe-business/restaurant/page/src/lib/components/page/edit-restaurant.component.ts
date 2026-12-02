@@ -235,8 +235,14 @@ export class EditRestaurantComponent {
   readonly submitPosition = output<Geopoint>();
 
   readonly submitTableOrderingSettings = output<TableOrderingSettings>();
-  /** An empty list is "not stated", which removes the field (issue #2131). */
-  readonly submitCategories = output<RestaurantCategory[]>();
+  /**
+   * The kind of venue (issue #2131) and whether it moves (issue #2341). An
+   * empty list is "not stated", which removes the field.
+   */
+  readonly submitCategories = output<{
+    categories: RestaurantCategory[];
+    mobile: boolean;
+  }>();
   /**
    * The restaurant's dietary statements and cross-contamination note
    * (issue #2194). Empty removes each field.
@@ -395,8 +401,9 @@ export class EditRestaurantComponent {
 
   /**
    * What kind of venue the restaurant is (issue #2131): up to
-   * `MAX_RESTAURANT_CATEGORIES` of a fixed list. Its own Save, like every
-   * other field group on the page.
+   * `MAX_RESTAURANT_CATEGORIES` of a fixed list, and beside it whether it is a
+   * mobile vendor (issue #2341). Its own Save, like every other field group on
+   * the page.
    */
   readonly categoryOptions = RESTAURANT_CATEGORIES;
   readonly maxCategories = MAX_RESTAURANT_CATEGORIES;
@@ -406,13 +413,18 @@ export class EditRestaurantComponent {
       [] as RestaurantCategory[],
       Validators.maxLength(MAX_RESTAURANT_CATEGORIES),
     ],
+    mobile: [false],
   });
 
   initCategories = effect(() => {
-    const categories = restaurantCategoriesOf(this.restaurant());
+    const restaurant = this.restaurant();
+    const categories = restaurantCategoriesOf(restaurant);
 
     if (!this.categoriesForm.dirty) {
-      this.categoriesForm.patchValue({ categories });
+      this.categoriesForm.patchValue({
+        categories,
+        mobile: restaurant?.mobile === true,
+      });
     }
   });
 
@@ -421,7 +433,9 @@ export class EditRestaurantComponent {
       return;
     }
 
-    this.submitCategories.emit(this.categoriesForm.getRawValue().categories);
+    const { categories, mobile } = this.categoriesForm.getRawValue();
+
+    this.submitCategories.emit({ categories, mobile: !!mobile });
   }
 
   /**
@@ -613,10 +627,11 @@ export class EditRestaurantComponent {
     );
 
     return {
-      categories: sameSet(
-        this.categoriesValue().categories,
-        restaurantCategoriesOf(restaurant),
-      ),
+      categories:
+        sameSet(
+          this.categoriesValue().categories,
+          restaurantCategoriesOf(restaurant),
+        ) && !!this.categoriesValue().mobile === (restaurant?.mobile === true),
       about:
         (this.descriptionValue().description ?? '') ===
         (restaurant?.description ?? ''),

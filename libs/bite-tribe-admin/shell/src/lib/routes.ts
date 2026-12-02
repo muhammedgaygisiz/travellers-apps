@@ -85,6 +85,13 @@ export const ROUTES: Routes = withAuthRoutes(
       canActivate: [authGuard, roleGuard('admin')],
     },
     {
+      path: 'blog-posts',
+      title: 'Blog posts',
+      loadComponent: () =>
+        import('bite-tribe-admin/blog-posts').then((m) => m.BlogPostsContainer),
+      canActivate: [authGuard, roleGuard('admin')],
+    },
+    {
       path: 'restaurant-candidates',
       title: 'Restaurant candidates',
       loadComponent: () =>
@@ -225,6 +232,15 @@ export const ROUTES: Routes = withAuthRoutes(
       loadComponent: () =>
         import('bite-tribe-admin/migrations').then(
           (m) => m.ImageModerationBackfillContainer,
+        ),
+      canActivate: [authGuard, roleGuard('admin')],
+    },
+    {
+      path: 'timeline-backfill',
+      title: 'Timeline backfill',
+      loadComponent: () =>
+        import('bite-tribe-admin/migrations').then(
+          (m) => m.TimelineBackfillContainer,
         ),
       canActivate: [authGuard, roleGuard('admin')],
     },

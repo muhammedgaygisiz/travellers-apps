@@ -12,12 +12,14 @@ export { migrateRestaurantOwnerIdsCallable } from './functions/restaurants/migra
 export { backfillBiteImageStatusCallable } from './functions/bites/backfill-bite-image-status';
 export { rebuildBiteCountriesCallable } from './functions/bites/rebuild-bite-countries';
 export { backfillFollowerAcceptanceCallable } from './functions/users/backfill-follower-acceptance';
+export { backfillTimelinesCallable } from './functions/users/backfill-timelines';
 export { notifyUserOnNewFollower } from './functions/notifications/notify-user-on-new-follower';
 export { notifyOwnerOnFollowRequest } from './functions/notifications/notify-on-follow-request';
 export { notifyStaffOnNewTableOrder } from './functions/notifications/notify-staff-on-new-table-order';
 export { handleSharedLinkToBite } from './functions/bites/handle-shared-link-to-bite';
 export { handleDownloadLink } from './functions/web/handle-download-link';
 export { renderCityPage } from './functions/web/render-city-page';
+export { renderBlogPage } from './functions/web/render-blog-page';
 export {
   listLandingPages,
   previewLandingPage,
@@ -31,6 +33,12 @@ export { setUserPhotoUrlOnUpload } from './functions/users/set-user-photo-url-on
 export { mirrorIdentityAvatarOnCreate } from './functions/users/mirror-identity-avatar';
 export { setRestaurantImagePathOnUpload } from './functions/restaurants/set-restaurant-image-path-on-upload';
 export { setBiteTrailImagePathOnUpload } from './functions/bite-trails/set-bite-trail-image-path-on-upload';
+export {
+  deletePublishedBlogPostOnDraftDelete,
+  publishBlogPost,
+  unpublishBlogPost,
+} from './functions/blog/blog-posts';
+export { unpublishBlogPostAsOperator } from './functions/blog/blog-posts-as-operator';
 export { deleteBiteTrailRemainsOnBiteTrailDelete } from './functions/bite-trails/delete-bite-trail-remains-on-bite-trail-delete';
 export { recheckPendingImages } from './functions/shared/moderation/recheck-pending-images';
 export { imageModerationBackfillCallable } from './functions/shared/moderation/image-moderation-backfill';
@@ -200,3 +208,8 @@ export {
   incrementFollowingCountOnFollowingCreate,
 } from './functions/users/update-follow-counts-on-follow-write';
 export { resyncFollowCounts } from './functions/users/resync-follow-counts';
+export {
+  backfillTimelineOnFollow,
+  keepTimelinesOnBiteWrite,
+  pruneTimelineOnUnfollow,
+} from './functions/users/keep-timelines';

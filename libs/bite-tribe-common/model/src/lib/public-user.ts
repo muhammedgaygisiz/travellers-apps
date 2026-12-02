@@ -88,6 +88,13 @@ export interface PublicUser {
 
   /** The coach mark surfaces this account has dismissed (issue #1851). */
   coachMarksSeen?: string[];
+
+  /**
+   * When the home tribe slot's rail of new Bites was last on screen
+   * (GitHub issue #2388), ISO 8601. A timeline Bite created after it is
+   * marked `New`. Written by the client alone, read once per home load.
+   */
+  tribeSeenAt?: string;
 }
 
 /** A weekly list a badge is won on (issue #2031). */

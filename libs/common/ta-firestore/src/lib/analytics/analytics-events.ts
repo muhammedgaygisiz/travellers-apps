@@ -55,6 +55,9 @@ export const AnalyticsEvent = {
   FollowSuggestionsShown: 'follow_suggestions_shown',
   FollowSuggestionFollowed: 'follow_suggestion_followed',
   UserFollowed: 'user_followed',
+  // The tribe slot on home (issue #2388)
+  TribeSlotShown: 'tribe_slot_shown',
+  TribeSlotSeeAll: 'tribe_slot_see_all',
   // Table operations, business app (epic #1071, issue #1098)
   TableSeated: 'table_seated',
   TableFreed: 'table_freed',
@@ -88,6 +91,11 @@ export const AnalyticsEvent = {
   InstagramLinkClicked: 'instagram_link_clicked',
   // Acquisition, a visit arriving from a city landing page (issue #1492)
   CityPageArrived: 'city_page_arrived',
+  // Acquisition, a visit arriving from a blog post (issue #2399)
+  BlogPostArrived: 'blog_post_arrived',
+  // Bite Creator app, a creator's blog post going live or offline (issue #2399)
+  BlogPostPublished: 'blog_post_publish',
+  BlogPostUnpublished: 'blog_post_unpublish',
 } as const;
 
 export type AnalyticsEventName =
@@ -268,11 +276,11 @@ export interface AnalyticsEventParamMap {
    * the ranking needs, and a uid would be personal data in a product event.
    */
   [AnalyticsEvent.FollowSuggestionsShown]: {
-    surface: 'onboarding' | 'following' | 'home';
+    surface: 'onboarding' | 'following' | 'home' | 'your-tribe';
     count: number;
   };
   [AnalyticsEvent.FollowSuggestionFollowed]: {
-    surface: 'onboarding' | 'following' | 'home';
+    surface: 'onboarding' | 'following' | 'home' | 'your-tribe';
     /** One-based place in the list at the moment it was tapped. */
     position: number;
     reason: 'nearby' | 'curated' | 'active';
@@ -283,6 +291,16 @@ export interface AnalyticsEventParamMap {
    * reading retention.
    */
   [AnalyticsEvent.UserFollowed]: { entry_point: 'suggestion' | 'profile' };
+  /**
+   * The tribe slot on home (GitHub issue #2388). `state` repeats
+   * `TribeSlotState` from `model`, inlined for the reason the onboarding
+   * unions above are. Shown once per state a home load settles on.
+   */
+  [AnalyticsEvent.TribeSlotShown]: {
+    state: 'rail' | 'nearby' | 'far' | 'empty';
+  };
+  /** `See all` was tapped, from the state the slot was in. */
+  [AnalyticsEvent.TribeSlotSeeAll]: { state: 'rail' | 'nearby' | 'far' };
   [AnalyticsEvent.TableSeated]: TableOperationParams & {
     from_status: TableOperationStatus;
     /**
@@ -491,6 +509,22 @@ export interface AnalyticsEventParamMap {
     city_page: string;
     destination: 'start' | 'bite';
   };
+  // `blog_post` is the slug of the post the visitor came from, its address
+  // `/blog/<slug>`; `destination` is where its link pointed: the call to
+  // action opens the root, a Bite block its Bite, a BiteTrail block its trail.
+  // The page itself logs nothing, as the city pages (epic #2393).
+  [AnalyticsEvent.BlogPostArrived]: {
+    blog_post: string;
+    destination: 'start' | 'bite' | 'bite_trail';
+  };
+  // `first_publish` tells a post's first time live from a republish.
+  [AnalyticsEvent.BlogPostPublished]: {
+    blog_post: string;
+    first_publish: boolean;
+  };
+  [AnalyticsEvent.BlogPostUnpublished]: {
+    blog_post: string;
+  };
 }
 
 /** How a request for the AI dish explanation settled (issue #2106). */
@@ -637,7 +671,7 @@ export interface TableOperationParams {
 }
 
 /** Which app an event belongs to. */
-export type AnalyticsSurface = 'consumer' | 'business';
+export type AnalyticsSurface = 'consumer' | 'business' | 'creator';
 
 /**
  * The app each event belongs to (GitHub issue #1098).
@@ -690,6 +724,8 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.FollowSuggestionsShown]: 'consumer',
   [AnalyticsEvent.FollowSuggestionFollowed]: 'consumer',
   [AnalyticsEvent.UserFollowed]: 'consumer',
+  [AnalyticsEvent.TribeSlotShown]: 'consumer',
+  [AnalyticsEvent.TribeSlotSeeAll]: 'consumer',
   [AnalyticsEvent.TableSeated]: 'business',
   [AnalyticsEvent.TableFreed]: 'business',
   [AnalyticsEvent.TableReserved]: 'business',
@@ -718,6 +754,9 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.StoreLinkClicked]: 'consumer',
   [AnalyticsEvent.InstagramLinkClicked]: 'consumer',
   [AnalyticsEvent.CityPageArrived]: 'consumer',
+  [AnalyticsEvent.BlogPostArrived]: 'consumer',
+  [AnalyticsEvent.BlogPostPublished]: 'creator',
+  [AnalyticsEvent.BlogPostUnpublished]: 'creator',
 };
 
 /**

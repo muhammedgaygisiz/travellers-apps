@@ -211,6 +211,20 @@ const APP_ROUTES: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: PATH.YOUR_TRIBE,
+    loadComponent: () =>
+      import('bite-tribe/home').then((m) => m.YourTribeContainer),
+    title: 'Your tribe',
+    canActivate: [authGuard],
+  },
+  {
+    path: `${PATH.YOUR_TRIBE}/map-view`,
+    loadComponent: () =>
+      import('bite-tribe/map').then((m) => m.YourTribeMapContainerComponent),
+    title: 'Your tribe',
+    canActivate: [authGuard],
+  },
+  {
     path: PATH.MY_BUCKETLISTS,
     loadComponent: () =>
       import('bite-tribe/bucketlist').then(

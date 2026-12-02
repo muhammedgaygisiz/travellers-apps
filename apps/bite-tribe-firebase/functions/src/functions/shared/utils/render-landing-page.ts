@@ -187,10 +187,17 @@ const renderItem =
  * each. A phone gets a bar pinned to the bottom with the button alone: it
  * cannot scan its own screen.
  */
-export const renderCallToAction = (city: string): string => `
+export const renderCallToAction = (city: string): string =>
+  renderCallToActionTo(appLink('/', city));
+
+/**
+ * The call to action with its button pointing at `href`, for a page that is
+ * not a city page, such as a blog post (issue #2397).
+ */
+export const renderCallToActionTo = (href: string): string => `
     <section class="get" aria-label="BiteTribe">
       <p class="get-lead">See every dish, price and photo on BiteTribe</p>
-      <a class="cta" data-cta="primary" href="${escapeHtml(appLink('/', city))}">Open BiteTribe</a>
+      <a class="cta" data-cta="primary" href="${escapeHtml(href)}">Open BiteTribe</a>
       <div class="stores">
         <a class="store" href="${APP_STORE_URL}" rel="noopener" aria-label="Download on the App Store">
           <img class="qr" src="${STORE_ASSETS}/app-store-qr.svg" alt="" loading="lazy" />

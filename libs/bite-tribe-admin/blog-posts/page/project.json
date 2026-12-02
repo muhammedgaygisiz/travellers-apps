@@ -1,0 +1,8 @@
+{
+  "name": "bt-admin-blog-posts",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/bite-tribe-admin/blog-posts/page/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:bite-tribe-admin", "framework:ionic"]
+}

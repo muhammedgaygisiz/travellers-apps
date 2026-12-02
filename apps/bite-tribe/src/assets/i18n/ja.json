@@ -346,6 +346,7 @@
   "restaurant-category-bakery": "ベーカリー",
   "restaurant-category-dessert": "デザート・アイス",
   "restaurant-category-street-food": "屋台料理",
+  "restaurant-category-food-truck": "キッチンカー",
   "restaurant-category-fast-food": "ファストフード",
   "restaurant-category-food-hall": "フードホール",
   "dietary-label-vegan": "ヴィーガン",
@@ -1137,5 +1138,17 @@
   "trip-save-failed": "トリップを保存できませんでした。もう一度お試しください。",
   "trip-delete-failed": "トリップを削除できませんでした。もう一度お試しください。",
   "no-bites-in-this-trip": "このトリップにはまだBiteがありません。期間中に投稿したBiteがここに表示されます。",
-  "trip-not-found": "このトリップは存在しないか、あなたのものではありません。"
+  "trip-not-found": "このトリップは存在しないか、あなたのものではありません。",
+  "your-tribe": "あなたのTribe",
+  "your-tribe-empty": "TribeのBiteはまだありません。人をフォローすると、その人が食べたものがここに表示されます。",
+  "tribe-slot-new-title": "あなたのTribeから{{count}}件の新着",
+  "tribe-slot-new-title-one": "あなたのTribeから{{count}}件の新着",
+  "tribe-slot-new": "新着",
+  "tribe-slot-see-all": "すべて見る",
+  "tribe-slot-find-people": "フォローする人を探す",
+  "tribe-slot-someone": "あなたのTribeの誰か",
+  "tribe-slot-nearby": "あなたのTribeには{{radius}}以内に{{count}}件のBitesがあります",
+  "tribe-slot-nearby-one": "あなたのTribeには{{radius}}以内に{{count}}件のBiteがあります",
+  "tribe-slot-far-place": "{{name}}さんが{{age}}に{{place}}で食べました",
+  "tribe-slot-far": "{{name}}さんが{{age}}に食べました"
 }

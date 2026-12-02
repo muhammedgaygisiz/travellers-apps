@@ -62,6 +62,7 @@ export class AppMenuComponent {
 
   showMyBucketlists = input<boolean | null>(false);
   showMyTrips = input<boolean | null>(false);
+  showYourTribe = input<boolean | null>(false);
 
   showMyProfile = input<boolean | null>(false);
 

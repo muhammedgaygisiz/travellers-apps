@@ -232,10 +232,12 @@ export class BiteTribeApiService {
   saveCategoriesForRestaurant(
     restaurantId: string,
     categories: RestaurantCategory[],
+    mobile: boolean,
   ): Promise<void> {
     return this.restaurantApiService.saveCategoriesForRestaurant(
       restaurantId,
       categories,
+      mobile,
     );
   }
 
@@ -753,6 +755,11 @@ export class BiteTribeApiService {
 
   async bitesByBucketlist(bucketlist: Bucketlist): Promise<Bite[]> {
     return this.biteApiService.loadBitesByBucketlist(bucketlist);
+  }
+
+  /** The Bites of the people the member follows (GitHub issue #2387). */
+  async timelineBites(): Promise<Bite[]> {
+    return this.biteApiService.loadTimelineBites();
   }
 
   async deleteBite(bite: Bite): Promise<Bite> {

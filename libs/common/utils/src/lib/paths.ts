@@ -18,6 +18,8 @@ export const PATH = {
   MY_BUCKETLISTS: 'my-bucketlists',
   /** The signed-in user's own trips (GitHub issue #2353). */
   MY_TRIPS: 'my-trips',
+  /** The Bites of the people the signed-in user follows (GitHub issue #2387). */
+  YOUR_TRIBE: 'your-tribe',
   /**
    * The meals this account has finished (GitHub issue #1111).
    *

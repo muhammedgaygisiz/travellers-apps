@@ -19,7 +19,7 @@ Firebase provides backend persistence, authentication integration, storage, func
 ```text
 bites               bites/{id}/likes
 users               users/{id}/followers, users/{id}/following, users/{id}/pushTokens,
-                    users/{id}/followedRestaurants
+                    users/{id}/followedRestaurants, users/{id}/timeline
 restaurants         restaurants/{id}/rooms, restaurants/{id}/tables,
                     restaurants/{id}/tableStates,
                     restaurants/{id}/tableStateTransitions,
@@ -35,6 +35,8 @@ scanRateLimits
 menus
 bucketlists
 biteTrails          biteTrails/{id}/sells, biteTrails/{id}/ratings
+blogPosts
+publishedBlogPosts
 reviews
 settings
 restaurantCandidates
@@ -81,7 +83,9 @@ now scopes every write by ownership. Three rules of thumb carry the file:
   every member; an operator and the item's own author read it, and no client writes it
   ([#2118]). `followRequests` holds a request to follow a private profile; its owner and
   its requester read it, and only the follow-request callables, `blockUser` and
-  `deleteOwnAccount` write it ([#2163]). `/users/{uid}` is the one collection whose reads were
+  `deleteOwnAccount` write it ([#2163]). `/users/{uid}/timeline` is a read model
+  of the Bites of the accounts a member follows; the member alone reads it, and
+  only its triggers, `blockUser` and `deleteOwnAccount` write it ([#2385]). `/users/{uid}` is the one collection whose reads were
   narrowed: another member reads a profile only while it is public, because a
   read returns the whole document and a private profile's fields are the thing
   being protected ([#1863]). See the `Profile Visibility Contract` in
@@ -328,6 +332,17 @@ is `public`, App-Check enforced, writes nothing, and refuses on four grounds
 that are all about there being nothing to read - never about ordering, because
 a restaurant that takes no orders is the case it exists for.
 
+### Blog Posts Publish Through A Callable
+
+A blog post's draft at `/blogPosts/{postId}` is a client write, private to its
+owner, and the rules check only its shape: they cannot walk a list of rich-text
+blocks. What reaches the public goes through `publishBlogPost`, which checks
+the content again with the model's checks and writes the copy at
+`/publishedBlogPosts/{slug}` that no client may write. The checks are copied
+from `libs/bite-tribe-common/model` into Functions, and
+`blog-post-parity.spec.ts` keeps the two identical. See
+[Blog Post](../domain/blog-post.md).
+
 ### Testing And Deploying The Rules
 
 `apps/bite-tribe-firebase/functions/src/firestore-rules/__specs__/firestore-rules.emulator-spec.ts`
@@ -404,6 +419,9 @@ setRestaurantImagePathOnUpload
 setBiteTrailImagePathOnUpload
 recheckPendingImages
 notifyFollowersOnNewBite
+keepTimelinesOnBiteWrite
+backfillTimelineOnFollow
+pruneTimelineOnUnfollow
 notifyBiteCreatorOnLike
 notifyBiteCreatorOnReview
 notifyUserOnNewFollower
@@ -711,3 +729,4 @@ libs/bite-tribe/api
 [#2118]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2118
 [#2163]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2163
 [#2164]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2164
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385

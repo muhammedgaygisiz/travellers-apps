@@ -1,0 +1,188 @@
+// `--tribe-slot-inset` is the page gutter the slot lines up with, the same
+// one the follow suggestions card below it uses.
+:host {
+  display: block;
+  min-width: 0;
+  text-align: start;
+}
+
+.tribe-slot {
+  padding: 12px 0;
+}
+
+.tribe-slot__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 var(--tribe-slot-inset, 16px);
+}
+
+.tribe-slot__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.tribe-slot ion-button {
+  flex: none;
+  margin: 0;
+}
+
+// The rail scrolls edge to edge while its first card stays on the gutter, as
+// the follow suggestions row does.
+.tribe-slot__rail {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0 var(--tribe-slot-inset, 16px) 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--tribe-slot-inset, 16px);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tribe-slot__card {
+  display: flex;
+  flex: 0 0 136px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 136px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.tribe-slot__bite,
+.tribe-slot__more {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tribe-slot__image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ion-color-step-100, rgba(0, 0, 0, 0.06));
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ion-icon {
+    width: 40%;
+    height: 40%;
+    color: var(--ion-color-medium);
+  }
+}
+
+.tribe-slot__new {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 6px;
+}
+
+.tribe-slot__dish,
+.tribe-slot__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tribe-slot__dish {
+  font-weight: 600;
+}
+
+.tribe-slot__meta {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+// The closing card is the size of a Bite's photo, so the rail keeps its line.
+.tribe-slot__more {
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px dashed var(--ion-color-step-300, rgba(0, 0, 0, 0.24));
+  border-radius: 12px;
+  color: var(--ion-color-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+
+  ion-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.tribe-slot__line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--tribe-slot-inset, 16px);
+}
+
+.tribe-slot__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+// Overlapping faces, the first one on top.
+.tribe-slot__avatars {
+  display: flex;
+  flex: none;
+}
+
+.tribe-slot__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ion-background-color, #fff);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ion-background-color, #fff);
+
+  & + & {
+    margin-inline-start: -10px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ion-icon {
+    width: 100%;
+    height: 100%;
+    color: var(--ion-color-medium);
+  }
+}

@@ -9,7 +9,7 @@ import { loadBiteById } from './load-bite-by-id';
  * a deleted Bite through as a blank card. `name` is required on every stored
  * Bite, which makes it the field to check.
  */
-const isStoredBite = (bite: Bite | undefined): bite is Bite =>
+export const isStoredBite = (bite: Bite | undefined): bite is Bite =>
   !!bite && typeof bite.name === 'string';
 
 /**

@@ -119,6 +119,17 @@ describe('overviewRow', () => {
     });
   });
 
+  /** See GitHub issue #2341. */
+  it('says a mobile vendor is one beside its categories', () => {
+    expect(
+      rowOf({ ...BARE, categories: ['food-truck'], mobile: true }, 'categories')
+        .valueKeys,
+    ).toEqual(['restaurant-category-food-truck', 'restaurant-mobile']);
+    expect(rowOf({ ...BARE, mobile: true }, 'categories').valueKeys).toEqual([
+      'restaurant-mobile',
+    ]);
+  });
+
   it('says table ordering is off when it was never set', () => {
     expect(rowOf(BARE, 'table-ordering').valueKey).toBe(
       'restaurant-overview-ordering-off',

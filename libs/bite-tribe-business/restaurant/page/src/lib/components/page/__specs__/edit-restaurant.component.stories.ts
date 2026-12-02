@@ -90,6 +90,14 @@ export const Photo: Story = { args: { section: 'photo' } };
 
 export const KindOfPlace: Story = { args: { section: 'categories' } };
 
+/** A food truck, marked mobile beside its category (GitHub issue #2341). */
+export const MobileVendor: Story = {
+  args: {
+    section: 'categories',
+    restaurant: { ...trattoria, categories: ['food-truck'], mobile: true },
+  },
+};
+
 export const Links: Story = { args: { section: 'links' } };
 
 export const Address: Story = { args: { section: 'address' } };

@@ -1,0 +1,350 @@
+<ta-page
+  [chrome]="{
+    enableBackButton: true,
+    showHeaderMenu: false,
+    showFooter: false,
+    fullWidth: true,
+  }"
+>
+  <ion-content class="ion-padding">
+    <div class="editor-column">
+      <div class="editor-head">
+        <ion-badge
+          data-testid="blog-editor-status"
+          [color]="
+            status() === 'published'
+              ? 'success'
+              : status() === 'changed'
+                ? 'warning'
+                : status() === 'takenDown'
+                  ? 'danger'
+                  : 'medium'
+          "
+          >{{ 'blog-post-status-' + status() | transloco }}</ion-badge
+        >
+        <ion-button
+          size="small"
+          fill="clear"
+          data-testid="blog-preview"
+          (click)="previewOpen.set(true)"
+        >
+          <ion-icon slot="start" name="eye-outline" aria-hidden="true" />
+          {{ 'blog-preview' | transloco }}
+        </ion-button>
+      </div>
+
+      <ion-input
+        class="title-input"
+        fill="outline"
+        data-testid="blog-title"
+        labelPlacement="stacked"
+        [label]="'blog-title' | transloco"
+        [maxlength]="titleMaxLength"
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event ?? '')"
+      />
+      <p class="meta" data-testid="blog-editor-meta">
+        <ion-icon name="map-outline" aria-hidden="true" />
+        {{ tripTitle() }} ·
+        <span data-testid="blog-address">{{ address() }}</span>
+        @if (!post().slug) {
+          <span class="note">
+            · {{ 'blog-address-fixed-note' | transloco }}</span
+          >
+        }
+      </p>
+
+      <div class="blocks" data-testid="blog-blocks">
+        @for (
+          block of blocks();
+          track block.id;
+          let i = $index;
+          let last = $last
+        ) {
+          <div
+            class="block"
+            data-testid="blog-block"
+            [attr.data-type]="block.type"
+          >
+            <div class="block__body">
+              @switch (block.type) {
+                @case ('heading') {
+                  <ion-input
+                    data-testid="blog-heading-input"
+                    [placeholder]="'blog-heading-placeholder' | transloco"
+                    [attr.aria-label]="'blog-block-heading' | transloco"
+                    [maxlength]="headingMaxLength"
+                    [ngModel]="block.text"
+                    (ngModelChange)="setHeading(i, $event ?? '')"
+                  />
+                }
+                @case ('text') {
+                  <bt-rich-text-editor
+                    [doc]="block.doc"
+                    [placeholder]="'blog-text-placeholder' | transloco"
+                    (docChange)="setText(i, $event)"
+                  />
+                }
+                @case ('bite') {
+                  @if (bitesById().get(block.biteId); as bite) {
+                    <div class="bite-row">
+                      <ion-thumbnail>
+                        @if (bite.imagePath) {
+                          <img [src]="bite.imagePath" [alt]="bite.name" />
+                        }
+                      </ion-thumbnail>
+                      <div>
+                        <strong>{{ bite.name }}</strong>
+                        <div class="sub">{{ bite.place }}</div>
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="sub" data-testid="blog-bite-outside-trip">
+                      {{ 'blog-bite-not-in-trip' | transloco }}
+                    </p>
+                  }
+                }
+                @case ('youtube') {
+                  <div class="video-row" data-testid="blog-video-block">
+                    <img [src]="videoThumbnail()(block.videoId)" alt="" />
+                    <div>
+                      <strong>{{ 'blog-block-video' | transloco }}</strong>
+                      <div class="sub">YouTube · {{ block.videoId }}</div>
+                    </div>
+                  </div>
+                }
+                @case ('biteTrail') {
+                  @if (trailsById().get(block.biteTrailId); as trail) {
+                    <div class="bite-row" data-testid="blog-trail-block">
+                      <ion-thumbnail>
+                        @if (trail.imagePath) {
+                          <img [src]="trail.imagePath" [alt]="trail.name" />
+                        }
+                      </ion-thumbnail>
+                      <div>
+                        <strong>{{ trail.name }}</strong>
+                        <div class="sub">
+                          {{ 'bite-trail' | transloco }} ·
+                          {{
+                            (trail.biteIds?.length === 1
+                              ? 'blog-trip-one-bite'
+                              : 'blog-trip-bites'
+                            ) | transloco: { count: trail.biteIds?.length ?? 0 }
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="sub" data-testid="blog-trail-gone">
+                      {{ 'blog-trail-gone' | transloco }}
+                    </p>
+                  }
+                }
+              }
+            </div>
+            <div class="block__controls">
+              <ion-button
+                size="small"
+                fill="clear"
+                data-testid="blog-block-up"
+                [attr.aria-label]="'bite-sequence-move-up' | transloco"
+                [disabled]="i === 0"
+                (click)="move(i, -1)"
+                ><ion-icon slot="icon-only" name="arrow-up" aria-hidden="true"
+              /></ion-button>
+              <ion-button
+                size="small"
+                fill="clear"
+                data-testid="blog-block-down"
+                [attr.aria-label]="'bite-sequence-move-down' | transloco"
+                [disabled]="last"
+                (click)="move(i, 1)"
+                ><ion-icon
+                  slot="icon-only"
+                  name="arrow-down"
+                  aria-hidden="true"
+              /></ion-button>
+              <ion-button
+                size="small"
+                fill="clear"
+                color="danger"
+                data-testid="blog-block-remove"
+                [attr.aria-label]="'bite-sequence-remove' | transloco"
+                (click)="remove(i)"
+                ><ion-icon slot="icon-only" name="close" aria-hidden="true"
+              /></ion-button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty" data-testid="blog-blocks-empty">
+            {{ 'blog-blocks-empty' | transloco }}
+          </p>
+        }
+      </div>
+
+      @if (!full()) {
+        <p class="add-label">{{ 'blog-add' | transloco }}</p>
+        <div class="add-bar" data-testid="blog-add-bar">
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-heading"
+            (click)="addHeading()"
+          >
+            <ion-icon slot="start" name="text-outline" aria-hidden="true" />
+            {{ 'blog-block-heading' | transloco }}
+          </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-text"
+            (click)="addText()"
+          >
+            <ion-icon
+              slot="start"
+              name="document-text-outline"
+              aria-hidden="true"
+            />
+            {{ 'blog-block-text' | transloco }}
+          </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-bite"
+            (click)="biteSheetOpen.set(true)"
+          >
+            <ion-icon
+              slot="start"
+              name="restaurant-outline"
+              aria-hidden="true"
+            />
+            {{ 'blog-block-bite' | transloco }}
+          </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-video"
+            (click)="videoSheetOpen.set(true)"
+          >
+            <ion-icon slot="start" name="logo-youtube" aria-hidden="true" />
+            {{ 'blog-block-video' | transloco }}
+          </ion-button>
+          <ion-button
+            fill="outline"
+            data-testid="blog-add-trail"
+            (click)="trailSheetOpen.set(true)"
+          >
+            <ion-icon
+              slot="start"
+              name="trail-sign-outline"
+              aria-hidden="true"
+            />
+            {{ 'blog-block-trail' | transloco }}
+          </ion-button>
+        </div>
+      }
+
+      @if (error(); as message) {
+        <p class="error" data-testid="blog-editor-error">
+          {{ 'blog-post-cannot-be-saved' | transloco }} {{ message }}
+        </p>
+      }
+
+      <!-- Save and Publish stay at the bottom of the screen (screen 2 of
+      epic #2393): a bar that sticks while the blocks scroll. -->
+      <div class="actions" data-testid="blog-actions">
+        @if (live()) {
+          <ion-button
+            fill="clear"
+            color="danger"
+            data-testid="blog-unpublish"
+            [disabled]="busy()"
+            (click)="unpublish.emit()"
+            >{{ 'blog-unpublish' | transloco }}</ion-button
+          >
+        }
+        <ion-button
+          fill="outline"
+          data-testid="blog-save"
+          [disabled]="busy()"
+          (click)="onSave()"
+          >{{ 'save' | transloco }}</ion-button
+        >
+        <ion-button
+          data-testid="blog-publish"
+          [disabled]="busy()"
+          (click)="onPublish()"
+          >{{ 'blog-publish' | transloco }}</ion-button
+        >
+      </div>
+    </div>
+
+    <ion-modal
+      [isOpen]="biteSheetOpen()"
+      (didDismiss)="biteSheetOpen.set(false)"
+    >
+      <ng-template>
+        <bt-creator-bite-sheet
+          [bites]="tripBites()"
+          [chosenIds]="chosenBiteIds()"
+          (addBite)="addBite($event)"
+          (closeSheet)="biteSheetOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
+    <ion-modal
+      [isOpen]="videoSheetOpen()"
+      (didDismiss)="videoSheetOpen.set(false)"
+    >
+      <ng-template>
+        <bt-creator-video-sheet
+          [thumbnail]="videoThumbnail()"
+          (addVideo)="addVideo($event)"
+          (closeSheet)="videoSheetOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
+    <ion-modal
+      [isOpen]="trailSheetOpen()"
+      (didDismiss)="trailSheetOpen.set(false)"
+    >
+      <ng-template>
+        <bt-creator-trail-sheet
+          [biteTrails]="biteTrails()"
+          [tripBiteIds]="tripBiteIds()"
+          [linkedIds]="linkedTrailIds()"
+          (addTrail)="addTrail($event)"
+          (closeSheet)="trailSheetOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
+    <ion-modal [isOpen]="previewOpen()" (didDismiss)="previewOpen.set(false)">
+      <ng-template>
+        <ion-header>
+          <ion-toolbar>
+            <ion-title>{{ 'blog-preview' | transloco }}</ion-title>
+            <ion-buttons slot="end">
+              <ion-button
+                data-testid="blog-preview-close"
+                [attr.aria-label]="'close' | transloco"
+                (click)="previewOpen.set(false)"
+              >
+                <ion-icon slot="icon-only" name="close" aria-hidden="true" />
+              </ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content>
+          <bt-creator-blog-post-preview
+            [title]="title()"
+            [authorName]="authorName()"
+            [authorPhotoUrl]="authorPhotoUrl()"
+            [blocks]="blocks()"
+            [bites]="tripBites()"
+            [videoThumbnail]="videoThumbnail()"
+            [biteTrails]="biteTrails()"
+          />
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+  </ion-content>
+</ta-page>

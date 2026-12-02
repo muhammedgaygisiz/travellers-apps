@@ -6,6 +6,7 @@ import {
   CoachMarkComponent,
   CoachMarkStateService,
 } from 'bite-tribe/coach-mark';
+import type { TribeSlot } from 'model';
 import { of } from 'rxjs';
 import { BiteTribeHomeComponent } from '../../components/page/home.component';
 import { HomeContainer } from '../home.container';
@@ -41,10 +42,20 @@ const MockHomeService = {
   followSuggestionsCard: signal([]),
   followSuggestionsCardLoading: signal(false),
   followSuggestionsPending: signal(new Set<string>()),
-  requestFollowSuggestionsIfWanted: jest.fn(),
+  requestHomeSuggestionsIfWanted: jest.fn(),
   followSuggestion: jest.fn(),
   trackFollowSuggestionsShown: jest.fn(),
   dismissFollowSuggestions: jest.fn(),
+  homeSuggestions: signal([]),
+  homeSuggestionsLoading: signal(false),
+  dismissHomeSuggestions: jest.fn(),
+  tribeSlot: signal<TribeSlot | undefined>(undefined),
+  requestTribeSlot: jest.fn(),
+  trackTribeSlotShown: jest.fn(),
+  onTribeSeeAll: jest.fn(),
+  openTribeSuggestions: jest.fn(),
+  markTribeRailSeen: jest.fn(),
+  refreshHome: jest.fn(),
   openSuggestedProfile: jest.fn(),
   logout: jest.fn(),
   likeButtonClicked: jest.fn(),
@@ -125,5 +136,16 @@ describe(HomeContainer.name, () => {
     fixture.detectChanges();
 
     expect(marks[3].enabled()).toBe(true);
+  });
+
+  it('starts the tribe slot read and counts each state it shows', () => {
+    expect(MockHomeService.requestTribeSlot).toHaveBeenCalled();
+    expect(MockHomeService.trackTribeSlotShown).not.toHaveBeenCalled();
+
+    MockHomeService.tribeSlot.set({ state: 'empty' });
+    fixture.detectChanges();
+
+    expect(MockHomeService.trackTribeSlotShown).toHaveBeenCalledWith('empty');
+    MockHomeService.tribeSlot.set(undefined);
   });
 });

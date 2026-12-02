@@ -24,6 +24,11 @@ export class BiteTrailsService {
     void this.navController.navigateForward(['create-bite-trail']);
   }
 
+  /** The Blog section (epic #2393), a root page like this one. */
+  blogClicked(): void {
+    void this.navController.navigateRoot(['blog']);
+  }
+
   /** Opens a trail's form in edit mode (issue #2372). */
   editBiteTrailClicked(biteTrailId: string): void {
     void this.navController.navigateForward(['edit-bite-trail', biteTrailId]);

@@ -1,0 +1,85 @@
+<ta-page
+  [chrome]="{ showFooter: false, fullWidth: true, enableBackButton: true }"
+  [isAuthenticated]="true"
+  (logoutClick)="logoutClick.emit()"
+>
+  <ion-content class="ion-padding">
+    <div class="blog-posts">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ 'admin-blog-title' | transloco }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (loading()) {
+            <div class="blog-posts__loading">
+              <ion-spinner name="crescent" />
+            </div>
+          } @else if (loadFailed()) {
+            <p data-testid="admin-blog-load-failed">
+              {{ 'admin-blog-load-failed' | transloco }}
+            </p>
+            <ion-button
+              fill="outline"
+              data-testid="admin-blog-reload"
+              (click)="reload.emit()"
+              >{{ 'admin-blog-reload' | transloco }}</ion-button
+            >
+          } @else {
+            <ion-list lines="full" data-testid="admin-blog-list">
+              @for (post of posts(); track post.postId) {
+                <ion-item data-testid="admin-blog-post">
+                  <ion-thumbnail slot="start">
+                    @if (post.imageUrl) {
+                      <img [src]="post.imageUrl" alt="" />
+                    }
+                  </ion-thumbnail>
+                  <ion-label>
+                    <h3 data-testid="admin-blog-post-title">
+                      {{ post.title }}
+                    </h3>
+                    <p>
+                      {{
+                        post.authorName || ('admin-blog-no-name' | transloco)
+                      }}
+                      · {{ post.publishedAtTimestamp | date: 'mediumDate' }}
+                    </p>
+                    <p class="blog-posts__slug">/blog/{{ post.slug }}</p>
+                  </ion-label>
+                  <div slot="end" class="blog-posts__actions">
+                    <ion-button
+                      fill="clear"
+                      size="small"
+                      target="_blank"
+                      rel="noopener"
+                      data-testid="admin-blog-view"
+                      [href]="pageUrl()(post.slug)"
+                      >{{ 'admin-blog-view' | transloco }}</ion-button
+                    >
+                    <ion-button
+                      fill="outline"
+                      size="small"
+                      color="danger"
+                      data-testid="admin-blog-unpublish"
+                      [disabled]="!!unpublishing()"
+                      (click)="confirmUnpublish(post)"
+                    >
+                      @if (unpublishing() === post.postId) {
+                        <ion-spinner name="crescent" />
+                      } @else {
+                        {{ 'admin-blog-unpublish' | transloco }}
+                      }
+                    </ion-button>
+                  </div>
+                </ion-item>
+              } @empty {
+                <p data-testid="admin-blog-empty">
+                  {{ 'admin-blog-empty' | transloco }}
+                </p>
+              }
+            </ion-list>
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </ion-content>
+</ta-page>

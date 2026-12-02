@@ -21,6 +21,12 @@
       "bite-tribe-admin/bites-data-access": [
         "./libs/bite-tribe-admin/bites/data-access/src/index.ts"
       ],
+      "bite-tribe-admin/blog-posts": [
+        "./libs/bite-tribe-admin/blog-posts/page/src/index.ts"
+      ],
+      "bite-tribe-admin/blog-posts-data-access": [
+        "./libs/bite-tribe-admin/blog-posts/data-access/src/index.ts"
+      ],
       "bite-tribe-admin/landing-pages": [
         "./libs/bite-tribe-admin/landing-pages/page/src/index.ts"
       ],
@@ -145,6 +151,9 @@
       "bite-tribe/follow-suggestions-ui": [
         "./libs/bite-tribe/follow-suggestions/ui/src/index.ts"
       ],
+      "bite-tribe/tribe-slot-ui": [
+        "./libs/bite-tribe/tribe-slot/ui/src/index.ts"
+      ],
       "bite-tribe/leaderboard": [
         "./libs/bite-tribe/leaderboard/page/src/index.ts"
       ],
@@ -256,6 +265,12 @@
         "./libs/bite-tribe/delete-account/src/index.ts"
       ],
       "bite-trail": ["./libs/bite-tribe-common/bite-trail/src/index.ts"],
+      "bite-tribe-creator/blog": [
+        "./libs/bite-tribe-creator/blog/page/src/index.ts"
+      ],
+      "bite-tribe-creator/blog-data-access": [
+        "./libs/bite-tribe-creator/blog/data-access/src/index.ts"
+      ],
       "bite-tribe-creator/bite-trails": [
         "./libs/bite-tribe-creator/bite-trails/page/src/index.ts"
       ],

@@ -993,6 +993,175 @@ describe('restaurants', () => {
       );
     });
   });
+
+  /**
+   * A mobile vendor (issue #2341): the holder marks it mobile and says where it
+   * is now, and nobody else does. `currentGeohash` is the backend's.
+   */
+  describe('the mobile vendor (issue #2341)', () => {
+    const HOUR = 60 * 60 * 1000;
+    const position = (
+      fields: Record<string, unknown> = {},
+    ): Record<string, unknown> => {
+      const setAtTimestamp = Date.now();
+
+      return {
+        latitude: 48.135,
+        longitude: 11.576,
+        mode: 'manual',
+        setAtTimestamp,
+        staleAtTimestamp: setAtTimestamp + 8 * HOUR,
+        ...fields,
+      };
+    };
+
+    it('lets the owner mark the restaurant mobile and a food truck', async () => {
+      await assertSucceeds(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          categories: ['food-truck'],
+        }),
+      );
+    });
+
+    it('refuses a mobile flag that is not a boolean', async () => {
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: 'yes',
+        }),
+      );
+    });
+
+    it('lets the owner write the current position of a mobile restaurant', async () => {
+      for (const mode of ['manual', 'tracked']) {
+        await assertSucceeds(
+          updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+            mobile: true,
+            currentPosition: position({ mode }),
+          }),
+        );
+      }
+    });
+
+    it('lets the owner remove the current position and the flag', async () => {
+      await updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+        mobile: true,
+        currentPosition: position(),
+      });
+
+      await assertSucceeds(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: deleteField(),
+          currentPosition: deleteField(),
+        }),
+      );
+    });
+
+    it('refuses a current position on a restaurant that is not mobile', async () => {
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          currentPosition: position(),
+        }),
+      );
+    });
+
+    it('refuses a current position that goes stale more than 24 hours after it was set', async () => {
+      const setAtTimestamp = Date.now();
+
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          currentPosition: position({
+            setAtTimestamp,
+            staleAtTimestamp: setAtTimestamp + 24 * HOUR + 1,
+          }),
+        }),
+      );
+    });
+
+    it('refuses a current position set in the future to outlive the day', async () => {
+      const setAtTimestamp = Date.now() + 30 * 24 * HOUR;
+
+      await assertFails(
+        updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+          mobile: true,
+          currentPosition: position({
+            setAtTimestamp,
+            staleAtTimestamp: setAtTimestamp + HOUR,
+          }),
+        }),
+      );
+    });
+
+    it('refuses a malformed current position', async () => {
+      for (const fields of [
+        { staleAtTimestamp: Date.now() - HOUR },
+        { latitude: 91 },
+        { longitude: '11.5' },
+        { mode: 'guessed' },
+        { extra: true },
+      ]) {
+        await assertFails(
+          updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+            mobile: true,
+            currentPosition: position(fields),
+          }),
+        );
+      }
+    });
+
+    it.each([
+      ['an operator', (): Firestore => asOperator()],
+      [
+        'a business account that does not hold it',
+        (): Firestore => asOtherBusiness(),
+      ],
+      ['a consumer', (): Firestore => asConsumer()],
+      ['a staff account', (): Firestore => asStaff()],
+    ])('refuses %s writing either', async (_who, as) => {
+      for (const fields of [
+        { mobile: true },
+        { currentPosition: position() },
+      ]) {
+        await assertFails(
+          updateDoc(doc(as(), 'restaurants', OWNED_RESTAURANT), fields),
+        );
+      }
+    });
+
+    it('leaves an operator editing the rest of a mobile restaurant', async () => {
+      await updateDoc(doc(asOwner(), 'restaurants', OWNED_RESTAURANT), {
+        mobile: true,
+        currentPosition: position(),
+      });
+
+      await assertSucceeds(
+        updateDoc(doc(asOperator(), 'restaurants', OWNED_RESTAURANT), {
+          description: 'Corrected by an operator',
+        }),
+      );
+    });
+
+    it('refuses an operator creating a restaurant that is already mobile', async () => {
+      await assertFails(
+        setDoc(doc(asOperator(), 'restaurants', 'new-mobile-restaurant'), {
+          name: 'New',
+          mobile: true,
+        }),
+      );
+    });
+
+    it.each([
+      ['the owner', (): Firestore => asOwner()],
+      ['an operator', (): Firestore => asOperator()],
+    ])('refuses %s writing the current geohash', async (_who, as) => {
+      await assertFails(
+        updateDoc(doc(as(), 'restaurants', OWNED_RESTAURANT), {
+          currentGeohash: 'u281z',
+        }),
+      );
+    });
+  });
 });
 
 /**
@@ -3838,6 +4007,185 @@ describe('trips (issue #2352)', () => {
   });
 });
 
+describe('blog posts (issue #2400)', () => {
+  const postDoc = (db: Firestore): DocumentReference =>
+    doc(db, 'blogPosts', 'consumer-post');
+
+  const newPost = (
+    over: Record<string, unknown> = {},
+  ): Record<string, unknown> => ({
+    ownerId: CONSUMER,
+    tripId: 'consumer-trip',
+    title: 'Hanoi street food',
+    blocks: [],
+    createdAtTimestamp: 1795867200000,
+    updatedAtTimestamp: 1795867200000,
+    ...over,
+  });
+
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+
+      await setDoc(doc(db, 'blogPosts', 'consumer-post'), {
+        ...newPost(),
+        slug: 'hanoi-street-food',
+        publishedAtTimestamp: 1795867300000,
+      });
+      await setDoc(doc(db, 'trips', 'stranger-trip'), {
+        userId: STRANGER,
+        title: 'Peru',
+        startDate: '2026-12-01',
+      });
+      await setDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food'), {
+        status: 'published',
+        slug: 'hanoi-street-food',
+        postId: 'consumer-post',
+        ownerId: CONSUMER,
+        title: 'Hanoi street food',
+      });
+      await setDoc(doc(db, 'publishedBlogPosts', 'taken-down'), {
+        status: 'unpublished',
+        slug: 'taken-down',
+        postId: 'old-post',
+        ownerId: CONSUMER,
+      });
+    });
+  });
+
+  it('lets a creator start a post about its own trip', async () => {
+    await assertSucceeds(
+      addDoc(collection(asCreator(), 'blogPosts'), newPost()),
+    );
+  });
+
+  it('refuses a post from an account without the creator role', async () => {
+    await assertFails(addDoc(collection(asConsumer(), 'blogPosts'), newPost()));
+  });
+
+  it("refuses a post about another account's trip, or a missing one", async () => {
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ tripId: 'stranger-trip' }),
+      ),
+    );
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ tripId: 'no-such-trip' }),
+      ),
+    );
+  });
+
+  it('refuses a post for another account', async () => {
+    await assertFails(
+      addDoc(
+        collection(asCreator(), 'blogPosts'),
+        newPost({ ownerId: STRANGER }),
+      ),
+    );
+  });
+
+  it.each([
+    ['a slug', { slug: 'mine' }],
+    ['a publish time', { publishedAtTimestamp: 1 }],
+    ['an empty title', { title: '' }],
+    ['a title over 120 characters', { title: 'x'.repeat(121) }],
+    ['blocks that are not a list', { blocks: 'html' }],
+    [
+      'more than 100 blocks',
+      { blocks: Array.from({ length: 101 }, () => ({})) },
+    ],
+    ['an unknown field', { html: '<script>' }],
+  ])('refuses starting a post with %s', async (_, change) => {
+    await assertFails(
+      addDoc(collection(asCreator(), 'blogPosts'), newPost(change)),
+    );
+  });
+
+  it('lets the owner read, edit and delete its post, role or not', async () => {
+    await assertSucceeds(getDoc(postDoc(asConsumer())));
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(asConsumer(), 'blogPosts'),
+          where('ownerId', '==', CONSUMER),
+        ),
+      ),
+    );
+    await assertSucceeds(
+      updateDoc(postDoc(asConsumer()), {
+        title: 'Hanoi, again',
+        blocks: [{ id: 'h1', type: 'heading', text: 'Day 1' }],
+        updatedAtTimestamp: 1795867400000,
+      }),
+    );
+    await assertSucceeds(deleteDoc(postDoc(asConsumer())));
+  });
+
+  it.each([
+    ['its slug', { slug: 'better' }],
+    ['its publish time', { publishedAtTimestamp: 1 }],
+    ['its version', { publishedVersionTimestamp: 1 }],
+    ['the Operator mark (#2398)', { unpublishedByOperatorAtTimestamp: 1 }],
+    ['its trip', { tripId: 'stranger-trip' }],
+    ['its owner', { ownerId: STRANGER }],
+  ])('refuses the owner changing %s', async (_, change) => {
+    await assertFails(updateDoc(postDoc(asCreator()), change));
+  });
+
+  it('keeps every other account out of a draft, operators included', async () => {
+    for (const db of [asStranger(), asOperator()]) {
+      await assertFails(getDoc(postDoc(db)));
+      await assertFails(updateDoc(postDoc(db), { title: 'Mine now' }));
+      await assertFails(deleteDoc(postDoc(db)));
+    }
+    await assertFails(getDoc(postDoc(signedOut())));
+    await assertFails(getDoc(postDoc(asTableGuest())));
+    await assertFails(getDocs(collection(asStranger(), 'blogPosts')));
+  });
+
+  it('lets anyone read a live public copy, and nobody a tombstone', async () => {
+    for (const db of [signedOut(), asStranger(), asConsumer()]) {
+      await assertSucceeds(
+        getDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food')),
+      );
+      await assertFails(getDoc(doc(db, 'publishedBlogPosts', 'taken-down')));
+    }
+  });
+
+  // The Admin App's Blog posts page lists the live copies this way (#2398).
+  it('lets an Operator list the live copies, and nobody list the tombstones', async () => {
+    const copies = collection(asOperator(), 'publishedBlogPosts');
+
+    await assertSucceeds(
+      getDocs(query(copies, where('status', '==', 'published'))),
+    );
+    await assertFails(getDocs(copies));
+  });
+
+  it('refuses every client write to a public copy, the owner and operators included', async () => {
+    for (const db of [asCreator(), asOperator()]) {
+      await assertFails(
+        updateDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food'), {
+          title: 'Edited live',
+        }),
+      );
+      await assertFails(
+        setDoc(doc(db, 'publishedBlogPosts', 'new-slug'), {
+          status: 'published',
+          postId: 'consumer-post',
+          ownerId: CONSUMER,
+        }),
+      );
+      await assertFails(
+        deleteDoc(doc(db, 'publishedBlogPosts', 'hanoi-street-food')),
+      );
+    }
+  });
+});
+
 describe('bite trails', () => {
   it('lets a creator create its own trail, and edit it', async () => {
     await assertSucceeds(
@@ -4066,6 +4414,23 @@ describe('users', () => {
       updateDoc(doc(asConsumer(), 'users', CONSUMER), {
         public: true,
         photoUrl: '',
+      }),
+    );
+  });
+
+  /**
+   * The home tribe slot's seen marker (GitHub issue #2388) is the member's own
+   * to write, and nobody else's.
+   */
+  it('lets an account write its own tribe seen marker, and nobody else', async () => {
+    await assertSucceeds(
+      updateDoc(doc(asConsumer(), 'users', CONSUMER), {
+        tribeSeenAt: '2026-12-02T10:00:00.000Z',
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asStranger(), 'users', CONSUMER), {
+        tribeSeenAt: '2026-12-02T10:00:00.000Z',
       }),
     );
   });
@@ -4601,6 +4966,60 @@ describe('users', () => {
       );
       await assertFails(
         deleteDoc(doc(asStranger(), 'users', STRANGER, 'blockedBy', CONSUMER)),
+      );
+    });
+  });
+
+  /**
+   * A timeline is read by its member alone and written by the backend alone
+   * (issue #2385): it says whom the member follows, and an entry a client
+   * could write would put any Bite in front of them.
+   */
+  describe('timelines', () => {
+    const entry = { biteId: 'bite-1', authorUid: STRANGER };
+
+    beforeEach(async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await setDoc(
+          doc(context.firestore(), 'users', CONSUMER, 'timeline', 'bite-1'),
+          entry,
+        );
+      });
+    });
+
+    it('lets a member read their own timeline', async () => {
+      await assertSucceeds(
+        getDocs(collection(asConsumer(), 'users', CONSUMER, 'timeline')),
+      );
+      await assertSucceeds(
+        getDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+    });
+
+    it("refuses reading somebody else's timeline", async () => {
+      await assertFails(
+        getDocs(collection(asStranger(), 'users', CONSUMER, 'timeline')),
+      );
+      await assertFails(
+        getDoc(doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+    });
+
+    it('refuses writing a timeline entry from a client', async () => {
+      await assertFails(
+        setDoc(
+          doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-2'),
+          entry,
+        ),
+      );
+      await assertFails(
+        deleteDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1')),
+      );
+      await assertFails(
+        setDoc(
+          doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-2'),
+          entry,
+        ),
       );
     });
   });

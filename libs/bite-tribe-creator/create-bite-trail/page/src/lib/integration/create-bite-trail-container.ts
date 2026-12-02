@@ -9,6 +9,7 @@ import { CreateBiteTrailComponent } from '../components/page/create-bite-trail.c
       class="ion-page"
       [bites]="service.bitesValue()"
       [owner]="service.ownerValue()"
+      [trips]="service.tripsValue()"
       (submitTrail)="service.submitBiteTrail($event)"
     />
   `,

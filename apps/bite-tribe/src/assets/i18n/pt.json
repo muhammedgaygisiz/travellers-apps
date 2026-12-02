@@ -346,6 +346,7 @@
   "restaurant-category-bakery": "Padaria",
   "restaurant-category-dessert": "Sobremesas e sorvetes",
   "restaurant-category-street-food": "Comida de rua",
+  "restaurant-category-food-truck": "Food truck",
   "restaurant-category-fast-food": "Fast food",
   "restaurant-category-food-hall": "Praça de alimentação",
   "dietary-label-vegan": "Vegano",
@@ -1137,5 +1138,17 @@
   "trip-save-failed": "Não foi possível salvar sua viagem. Tente de novo.",
   "trip-delete-failed": "Não foi possível excluir sua viagem. Tente de novo.",
   "no-bites-in-this-trip": "Ainda não há Bites nesta viagem. Os Bites que você publicar entre as datas dela aparecem aqui.",
-  "trip-not-found": "Esta viagem não existe ou não é sua."
+  "trip-not-found": "Esta viagem não existe ou não é sua.",
+  "your-tribe": "Sua tribo",
+  "your-tribe-empty": "Ainda não há Bites da sua tribo. Siga pessoas para ver aqui o que elas comem.",
+  "tribe-slot-new-title": "{{count}} novos da sua tribo",
+  "tribe-slot-new-title-one": "{{count}} novo da sua tribo",
+  "tribe-slot-new": "Novo",
+  "tribe-slot-see-all": "Ver tudo",
+  "tribe-slot-find-people": "Encontrar pessoas para seguir",
+  "tribe-slot-someone": "Alguém da sua tribo",
+  "tribe-slot-nearby": "Sua tribo tem {{count}} Bites a menos de {{radius}}",
+  "tribe-slot-nearby-one": "Sua tribo tem {{count}} Bite a menos de {{radius}}",
+  "tribe-slot-far-place": "{{name}} comeu em {{place}} {{age}}",
+  "tribe-slot-far": "{{name}} comeu {{age}}"
 }

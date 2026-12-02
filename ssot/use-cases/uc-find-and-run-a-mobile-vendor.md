@@ -4,9 +4,11 @@
 
 **Level:** L0
 
-Specified, not built. Issue [#2134] answered what a venue that moves is in BiteTribe on
+Specified, partly built. Issue [#2134] answered what a venue that moves is in BiteTribe on
 2026-11-28; the implementation is epic [#2340], issues [#2341] to [#2347], at P4 and P5.
-Nothing on this page exists in the apps yet.
+Only the model exists ([#2341]): the owner marks a held Restaurant mobile and `food-truck`
+in the business app, the stored current position, its stale time and `currentGeohash`, and
+the rules that keep it the holder's. Nothing sets the position or shows it to guests yet.
 
 ## Goal
 

@@ -47,6 +47,8 @@ export type * from './lib/remove-bite-from-bucketlist-params';
 export type * from './lib/bucketlist';
 /** A value export: the trip's date rules are read by the API and the trip pages (#2352). */
 export * from './lib/trip';
+/** A value export: the blog post rules are read by the creator app and copied to Functions (#2400). */
+export * from './lib/blog-post';
 export type * from './lib/bite-trail';
 export type * from './lib/folder-photo-verdict';
 export type * from './lib/public-user';
@@ -145,6 +147,8 @@ export * from './lib/review-report';
  * reads the state of its follow button (issue #2163).
  */
 export * from './lib/follow-request';
+export * from './lib/timeline';
+export * from './lib/tribe-slot';
 /**
  * A value export: the length limit and the trim rule are applied by the edit
  * form and by the profile write alike (issue #1826).

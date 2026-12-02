@@ -45,7 +45,9 @@ export class MigrationsService {
    */
   private readonly migrationRunners: Record<
     CollectionMigrationName,
-    () => Promise<CollectionMigrationResult>
+    (
+      onProgress: (progress: CollectionMigrationResult) => void,
+    ) => Promise<CollectionMigrationResult>
   > = {
     'review-timestamps': () => this.dataAccess.backfillReviewTimestamps(),
     'menu-item-ids': () => this.dataAccess.backfillMenuItemIds(),
@@ -58,6 +60,10 @@ export class MigrationsService {
       this.dataAccess.runImageModerationBackfill('report'),
     'image-moderation-backfill': () =>
       this.dataAccess.runImageModerationBackfill('apply'),
+    'timeline-backfill-dry-run': (onProgress) =>
+      this.dataAccess.backfillTimelines(true, onProgress),
+    'timeline-backfill': (onProgress) =>
+      this.dataAccess.backfillTimelines(false, onProgress),
   };
 
   /** What the last run of one migration did, or nothing if it never ran here. */
@@ -68,7 +74,9 @@ export class MigrationsService {
   }
 
   /**
-   * Runs one collection-wide migration and keeps what it reported.
+   * Runs one collection-wide migration and keeps what it reported. A
+   * migration that spans several calls reports its counts after each one, and
+   * they are kept as the running state's result, so the page shows progress.
    *
    * A failure is kept as state rather than rethrown, for the same reason as the
    * release announcement: this app is the only place these are triggered from,
@@ -79,7 +87,12 @@ export class MigrationsService {
     this.setCollectionMigrationState(name, { status: 'running' });
 
     try {
-      const result = await this.migrationRunners[name]();
+      const result = await this.migrationRunners[name]((progress) =>
+        this.setCollectionMigrationState(name, {
+          status: 'running',
+          result: progress,
+        }),
+      );
 
       this.setCollectionMigrationState(name, { status: 'done', result });
     } catch (error) {

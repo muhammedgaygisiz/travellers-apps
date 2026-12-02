@@ -84,6 +84,7 @@ describe('PageComponent', () => {
         myBites: true,
         myBucketlists: true,
         myTrips: true,
+        yourTribe: true,
         myProfile: true,
         marketPlace: true,
         gallery: true,
@@ -107,6 +108,7 @@ describe('PageComponent', () => {
       expect(props['showMyBites']()).toBe(true);
       expect(props['showMyBucketlists']()).toBe(true);
       expect(props['showMyTrips']()).toBe(true);
+      expect(props['showYourTribe']()).toBe(true);
       expect(props['showMyProfile']()).toBe(true);
       expect(props['showMarketPlaceButton']()).toBe(true);
       expect(props['showGalleryButton']()).toBe(true);

@@ -54,6 +54,7 @@ to find the pages it touches; `AGENTS.md` routes every other kind of task.
 - [Bucket List](domain/bucket-list.md)
 - [Bite Trail](domain/bite-trail.md)
 - [Trip](domain/trip.md)
+- [Blog Post](domain/blog-post.md)
 - [Market Place](domain/market-place.md)
 - [Floor Plan](domain/floor-plan.md)
 - [Table](domain/table.md)

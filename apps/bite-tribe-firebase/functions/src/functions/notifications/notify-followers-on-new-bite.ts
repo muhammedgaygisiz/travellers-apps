@@ -6,31 +6,9 @@ import { Bite } from '../shared/model/bite';
 import { Translate } from '../shared/i18n/translate';
 import { sendLocalizedNotification } from '../shared/utils/send-localized-notification';
 import { judgeBiteContent } from '../bites/bite-content';
-import { loadBlockedEitherWayUids } from '../shared/utils/user-blocks';
+import { loadBiteReceiverUids } from '../users/bite-receivers';
 
 const db = getFirestore();
-
-/**
- * The followers a new Bite is pushed to (issue #2167).
- *
- * Every follower of a public author. A private author's followers only when
- * the edge carries `acceptedAt`, which `acceptFollowRequest` writes, the
- * switch to private writes on every follower (issue #2168), and a client never
- * does: an edge without it was never approved by the owner. Either way an account that blocks the
- * author, or that the author blocks, is left out.
- */
-const getRecipientUids = (
-  followersSnap: FirebaseFirestore.QuerySnapshot<
-    FirebaseFirestore.DocumentData,
-    FirebaseFirestore.DocumentData
-  >,
-  isAuthorPublic: boolean,
-  blockedUids: ReadonlySet<string>,
-): string[] =>
-  followersSnap.docs
-    .filter((d) => isAuthorPublic || d.data().acceptedAt !== undefined)
-    .map((d) => d.id)
-    .filter((uid) => !blockedUids.has(uid));
 
 const buildNotificationBody = (
   translate: Translate,
@@ -85,21 +63,8 @@ export const notifyFollowersOnNewBite = onDocumentCreated(
       return;
     }
 
-    const followersSnap = await db
-      .collection(`users/${authorUid}/followers`)
-      .get();
-
-    logger.info(`--- Number of followers: ${followersSnap.size}`);
-    if (followersSnap.empty) {
-      logger.warn('--- No followers found, aborting notification');
-      return;
-    }
-
-    const followerUids = getRecipientUids(
-      followersSnap,
-      authorData.public === true,
-      await loadBlockedEitherWayUids(db, authorUid),
-    );
+    // Who receives the Bite is the rule the timeline reads too (issue #2385).
+    const followerUids = await loadBiteReceiverUids(db, authorUid, authorData);
 
     logger.info(`--- Number of recipients: ${followerUids.length}`);
     if (followerUids.length === 0) {

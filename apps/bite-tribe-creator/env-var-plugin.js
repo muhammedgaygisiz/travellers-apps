@@ -18,4 +18,7 @@ module.exports = createEnvVarPlugin({
     // no-Bites hint open QA; unset, they name bitetribe.app (#2330).
     'NX_APP_BITE_TRIBE_LINK_ORIGIN',
   ],
+  // Names the bundle for analytics, as the business app's flag does: the
+  // creator app owns `blog_post_publish` and `blog_post_unpublish` (#2399).
+  staticValues: { NX_APP_BITE_TRIBE_IS_CREATOR: 'true' },
 });

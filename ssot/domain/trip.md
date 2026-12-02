@@ -81,6 +81,7 @@ Model fields:
 
 - Epic [#2351] — trips, their Bites and their route. Planned.
 - Epic [#2357] — a vlog built on a trip. Not specified yet.
+- Epic [#2393] — blog posts about a trip, see [Blog Post](blog-post.md).
 - Epic [#2358] — a BiteTrail packaged from a trip. Not specified yet.
 
 ## Technical Implementation
@@ -123,3 +124,4 @@ The data layer (issue [#2352]), "My Trips" (issue [#2353]), the trip page (issue
 [#2356]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2356
 [#2357]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2357
 [#2358]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2358
+[#2393]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2393

@@ -341,6 +341,16 @@ the follower reaches the owner but the fact that somebody followed. FCM delivers
 it as a processor, so `Data shared` stays none. The permission prompt is
 unchanged. Neither the Apple nutrition labels nor Play's Data safety form change.
 
+### The Follow Timeline Changes No Declaration
+
+The timeline (issue [#2385]) is a copy, kept by triggers, of data already
+declared: each entry names a Bite and its author, and carries the Bite's own
+position and city, which are declared as Precise Location under App
+Functionality. Who receives an entry follows from the follow graph, an app
+interaction. Only the member reads their timeline, and it is deleted with the
+account. Nothing leaves Firebase, so `Data shared` stays none, and neither the
+Apple nutrition labels nor Play's Data safety form change.
+
 ### Dietary Choices Change Two Declarations
 
 Since [#2196] a member can store dietary choices on their private `settings/{uid}`
@@ -450,3 +460,4 @@ Apple's guidance says to consult a legal advisor where the status is uncertain.
 [#2196]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2196
 [#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
 [#2201]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2201
+[#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385

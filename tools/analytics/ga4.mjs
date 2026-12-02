@@ -82,7 +82,9 @@ const SURFACE_DIMENSION = 'customUser:app_surface';
  * is TypeScript behind an Nx path mapping. Two values that change when an app
  * is added, which is the same day somebody is editing this list anyway.
  */
-const ANALYTICS_SURFACES = ['consumer', 'business'];
+// `creator` since issue #2399: the Bite Creator app's sessions stay out of the
+// consumer tiles.
+const ANALYTICS_SURFACES = ['consumer', 'business', 'creator'];
 
 /** GA4 dimension filter restricting a request to a tile's event names. */
 function eventNameFilter(events) {

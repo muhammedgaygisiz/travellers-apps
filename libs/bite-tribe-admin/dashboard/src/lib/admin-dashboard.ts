@@ -248,6 +248,15 @@ export class AdminDashboard {
       group: 'primary',
     },
     {
+      // Creators' published posts, and taking one offline (issue #2398).
+      titleKey: 'admin-tool-blog-posts',
+      descriptionKey: 'admin-tool-blog-posts-description',
+      icon: 'newspaper-outline',
+      path: '/blog-posts',
+      testId: 'admin-tool-blog-posts',
+      group: 'primary',
+    },
+    {
       titleKey: 'admin-tool-restaurant-candidates',
       descriptionKey: 'admin-tool-restaurant-candidates-description',
       icon: 'shield-checkmark-outline',
@@ -367,6 +376,14 @@ export class AdminDashboard {
       icon: 'eye-off-outline',
       path: '/image-moderation-backfill',
       testId: 'admin-tool-image-moderation-backfill',
+      group: 'secondary',
+    },
+    {
+      titleKey: 'admin-tool-timeline-backfill',
+      descriptionKey: 'admin-tool-timeline-backfill-description',
+      icon: 'list-outline',
+      path: '/timeline-backfill',
+      testId: 'admin-tool-timeline-backfill',
       group: 'secondary',
     },
     {

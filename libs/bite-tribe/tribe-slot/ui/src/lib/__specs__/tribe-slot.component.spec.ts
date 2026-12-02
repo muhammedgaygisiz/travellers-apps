@@ -1,0 +1,301 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { Bite, TribeSlot, TribeSlotBite } from 'model';
+import { TribeSlotComponent } from '../tribe-slot.component';
+
+/**
+ * The strings these tests read, really translated: a missing key renders as
+ * the key itself, which would pass an assertion that proves nothing. The
+ * `-one` forms differ from the others here so a test can tell which was used.
+ */
+const EN = {
+  'your-tribe': 'Your tribe',
+  'tribe-slot-new-title': '{{count}} new from your tribe',
+  'tribe-slot-new-title-one': 'One new from your tribe',
+  'tribe-slot-new': 'New',
+  'tribe-slot-see-all': 'See all',
+  'tribe-slot-find-people': 'Find people to follow',
+  'tribe-slot-someone': 'Someone from your tribe',
+  'tribe-slot-nearby': 'Your tribe has {{count}} Bites within {{radius}}',
+  'tribe-slot-nearby-one': 'Your tribe has {{count}} Bite within {{radius}}',
+  'tribe-slot-far-place': '{{name}} ate in {{place}} {{age}}',
+  'tribe-slot-far': '{{name}} ate {{age}}',
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const railBite = (id: string, isNew = false): TribeSlotBite => ({
+  bite: { id, name: `Dish ${id}`, image: '' } as Bite,
+  author: { userId: `u-${id}`, displayName: `Author ${id}` },
+  distanceInM: 1234,
+  isNew,
+});
+
+describe(TribeSlotComponent.name, () => {
+  let fixture: ComponentFixture<TribeSlotComponent>;
+
+  const root = (): HTMLElement =>
+    fixture.debugElement.nativeElement as HTMLElement;
+  const all = (testId: string): HTMLElement[] => [
+    ...root().querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`),
+  ];
+  const one = (testId: string): HTMLElement | undefined => all(testId)[0];
+
+  const render = async (
+    slot: TribeSlot,
+    inputs: Partial<Record<keyof TribeSlotComponent, unknown>> = {},
+  ): Promise<void> => {
+    fixture.componentRef.setInput('slot', slot);
+    Object.entries(inputs).forEach(([name, value]) =>
+      fixture.componentRef.setInput(name, value),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TribeSlotComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: EN },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+          preloadLangs: true,
+        }),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TribeSlotComponent);
+  });
+
+  describe('the rail', () => {
+    it('is headed with the new count and marks only the new Bites', async () => {
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true), railBite('b'), railBite('c')],
+      });
+
+      expect(one('tribe-slot')?.dataset['state']).toBe('rail');
+      expect(root().textContent).toContain('One new from your tribe');
+      expect(all('tribe-slot-bite').map((el) => el.dataset['biteId'])).toEqual([
+        'a',
+        'b',
+        'c',
+      ]);
+      expect(all('tribe-slot-new')).toHaveLength(1);
+      expect(root().textContent).toContain('Author a');
+      expect(root().textContent).toContain('1.2 km');
+      expect(one('tribe-slot-find-people')).toBeUndefined();
+    });
+
+    it('uses the plural heading for more than one new Bite', async () => {
+      await render({
+        state: 'rail',
+        newCount: 4,
+        bites: [railBite('a', true)],
+      });
+
+      expect(root().textContent).toContain('4 new from your tribe');
+    });
+
+    it('ends with a card offering people to follow under three Bites', async () => {
+      const findPeople = jest.fn();
+      fixture.componentInstance.findPeople.subscribe(findPeople);
+
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true)],
+      });
+      one('tribe-slot-find-people')?.click();
+
+      expect(findPeople).toHaveBeenCalled();
+    });
+
+    it('names someone from the tribe when the author cannot be read', async () => {
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [{ ...railBite('a', true), author: { userId: 'x' } }],
+      });
+
+      expect(root().textContent).toContain('Someone from your tribe');
+    });
+
+    it('opens a Bite and See all', async () => {
+      const biteClick = jest.fn();
+      const seeAll = jest.fn();
+      fixture.componentInstance.biteClick.subscribe(biteClick);
+      fixture.componentInstance.seeAll.subscribe(seeAll);
+
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true)],
+      });
+      one('tribe-slot-bite')?.click();
+      one('tribe-slot-see-all')?.click();
+
+      expect(biteClick).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'a' }),
+      );
+      expect(seeAll).toHaveBeenCalled();
+    });
+
+    it('falls back to an icon when a photo does not load', async () => {
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [
+          { ...railBite('a', true), bite: { id: 'a', image: 'x.jpg' } as Bite },
+        ],
+      });
+
+      root().querySelector('img')?.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+
+      expect(root().querySelector('img')).toBeNull();
+    });
+  });
+
+  describe('the rail seen marker', () => {
+    let callback: IntersectionObserverCallback;
+    const disconnect = jest.fn();
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver =
+        jest.fn((cb: IntersectionObserverCallback) => {
+          callback = cb;
+          return { observe: jest.fn(), disconnect };
+        });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      delete (globalThis as { IntersectionObserver?: unknown })
+        .IntersectionObserver;
+    });
+
+    const intersect = (ratio: number): void =>
+      callback(
+        [
+          {
+            isIntersecting: ratio > 0,
+            intersectionRatio: ratio,
+          } as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver,
+      );
+
+    it('fires after the rail has been half on screen for a second', async () => {
+      const railSeen = jest.fn();
+      fixture.componentInstance.railSeen.subscribe(railSeen);
+      fixture.componentRef.setInput('slot', {
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true)],
+      });
+      fixture.detectChanges();
+
+      intersect(0.6);
+      jest.advanceTimersByTime(999);
+      expect(railSeen).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(1);
+      expect(railSeen).toHaveBeenCalledTimes(1);
+      expect(disconnect).toHaveBeenCalled();
+    });
+
+    it('starts over when the rail leaves the screen too soon', async () => {
+      const railSeen = jest.fn();
+      fixture.componentInstance.railSeen.subscribe(railSeen);
+      fixture.componentRef.setInput('slot', {
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true)],
+      });
+      fixture.detectChanges();
+
+      intersect(0.6);
+      jest.advanceTimersByTime(500);
+      intersect(0.2);
+      jest.advanceTimersByTime(1000);
+
+      expect(railSeen).not.toHaveBeenCalled();
+    });
+  });
+
+  it('shows the nearby count with the faces and the radius', async () => {
+    await render({
+      state: 'nearby',
+      count: 1,
+      authors: [{ userId: 'ana', photoUrl: 'ana.jpg' }, { userId: 'ben' }],
+    });
+
+    expect(one('tribe-slot')?.dataset['state']).toBe('nearby');
+    expect(one('tribe-slot-text')?.textContent).toContain(
+      'Your tribe has 1 Bite within 10 km',
+    );
+    expect(root().querySelectorAll('.tribe-slot__avatar')).toHaveLength(2);
+  });
+
+  describe('far away', () => {
+    const farBite = (extra: Partial<Bite>): Bite =>
+      ({
+        id: 'f',
+        name: 'Schnitzel',
+        createdAt: new Date(Date.now() - 3 * DAY_MS).toISOString(),
+        ...extra,
+      }) as Bite;
+
+    it('names the author, the city and the age', async () => {
+      await render({
+        state: 'far',
+        bite: farBite({ city: 'Vienna', country: 'Austria' }),
+        author: { userId: 'tom', displayName: 'Tom' },
+      });
+
+      expect(one('tribe-slot-text')?.textContent).toContain(
+        'Tom ate in Vienna 3 days ago',
+      );
+    });
+
+    it('falls back to the country, then to no place', async () => {
+      await render({
+        state: 'far',
+        bite: farBite({ country: 'Austria' }),
+        author: { userId: 'tom', displayName: 'Tom' },
+      });
+      expect(one('tribe-slot-text')?.textContent).toContain(
+        'Tom ate in Austria 3 days ago',
+      );
+
+      await render({
+        state: 'far',
+        bite: farBite({ createdAt: undefined }),
+        author: { userId: 'tom' },
+      });
+      expect(one('tribe-slot-text')?.textContent).toContain(
+        'Someone from your tribe ate',
+      );
+    });
+  });
+
+  it('shows only the follow suggestions when the timeline is empty', async () => {
+    await render(
+      { state: 'empty' },
+      {
+        suggestions: [
+          { userId: 'ana', displayName: 'Ana', biteCount: 1, reason: 'nearby' },
+        ],
+      },
+    );
+
+    expect(one('tribe-slot')).toBeUndefined();
+    expect(all('follow-suggestion')).toHaveLength(1);
+    expect(one('follow-suggestions-dismiss')).toBeDefined();
+  });
+});

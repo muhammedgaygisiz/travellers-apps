@@ -19,6 +19,7 @@ export { notifyStaffOnNewTableOrder } from './functions/notifications/notify-sta
 export { handleSharedLinkToBite } from './functions/bites/handle-shared-link-to-bite';
 export { handleDownloadLink } from './functions/web/handle-download-link';
 export { renderCityPage } from './functions/web/render-city-page';
+export { renderBlogPage } from './functions/web/render-blog-page';
 export {
   listLandingPages,
   previewLandingPage,

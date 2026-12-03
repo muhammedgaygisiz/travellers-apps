@@ -11,6 +11,7 @@ import type {
   Restaurant,
   TableOrderingSettings,
   RestaurantCategory,
+  RestaurantCurrentPosition,
   RestaurantDietaryStatement,
 } from 'model';
 import { MENU_COLLECTION } from '../menu-api/menu-api.service';
@@ -521,6 +522,24 @@ export class RestaurantApiService {
       reference: `${RESTAURANT_COLLECTION}/${restaurantId}`,
       data: {
         address,
+        updatedAt: new Date().toISOString(),
+        updatedAtTimestamp: Date.now(),
+      },
+    });
+  }
+
+  /**
+   * Where a mobile vendor is right now (GitHub issue #2342), replacing any
+   * earlier one; `undefined` removes it, which reads as "location unknown".
+   */
+  async saveCurrentPositionForRestaurant(
+    restaurantId: string,
+    currentPosition: RestaurantCurrentPosition | undefined,
+  ): Promise<void> {
+    await FirebaseFirestore.updateDocument({
+      reference: `${RESTAURANT_COLLECTION}/${restaurantId}`,
+      data: {
+        currentPosition: currentPosition ?? FieldValue.delete(),
         updatedAt: new Date().toISOString(),
         updatedAtTimestamp: Date.now(),
       },

@@ -15,6 +15,31 @@
     gap: 0.5rem;
     margin-top: 1rem;
   }
+
+  /* Whether guests see the vendor now, above its map (#2342). */
+  .current-location-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+
+    &.live {
+      background: rgba(var(--ion-color-success-rgb), 0.12);
+      color: var(--ion-color-success-shade);
+    }
+
+    &.unknown {
+      background: rgba(var(--ion-color-warning-rgb), 0.16);
+      color: var(--ion-color-warning-contrast);
+    }
+
+    ion-icon {
+      flex: none;
+      font-size: 1.25rem;
+    }
+  }
 }
 
 /**

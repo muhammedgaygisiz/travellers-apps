@@ -98,6 +98,39 @@ export const MobileVendor: Story = {
   },
 };
 
+/**
+ * A food truck's position right now (GitHub issue #2342). The page reads it at
+ * a fixed noon, so the set time and "until midnight" stay the same in Loki.
+ */
+const NOON = Date.UTC(2026, 11, 3, 12);
+const foodTruck: Restaurant = {
+  ...trattoria,
+  name: 'Taco Rodante',
+  categories: ['food-truck'],
+  mobile: true,
+  currentPosition: {
+    latitude: 40.8522,
+    longitude: 14.2675,
+    mode: 'manual',
+    setAtTimestamp: Date.UTC(2026, 11, 3, 9, 20),
+    staleAtTimestamp: Date.UTC(2026, 11, 4),
+  },
+};
+
+/** Set this morning: guests see it until midnight, and it can be cleared. */
+export const CurrentLocation: Story = {
+  args: { section: 'current-location', restaurant: foodTruck, now: NOON },
+};
+
+/** Past midnight, or cleared: the vendor's location is unknown right now. */
+export const CurrentLocationUnknown: Story = {
+  args: {
+    section: 'current-location',
+    restaurant: { ...foodTruck, currentPosition: undefined },
+    now: NOON,
+  },
+};
+
 export const Links: Story = { args: { section: 'links' } };
 
 export const Address: Story = { args: { section: 'address' } };

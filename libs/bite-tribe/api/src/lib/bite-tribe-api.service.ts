@@ -32,6 +32,7 @@ import {
   RequestFollowResult,
   Restaurant,
   RestaurantCategory,
+  RestaurantCurrentPosition,
   RestaurantDietaryStatement,
   Review,
   SaveToBucketListParams,
@@ -261,6 +262,17 @@ export class BiteTribeApiService {
     return this.restaurantApiService.saveAddressForRestaurant(
       restaurantId,
       address,
+    );
+  }
+
+  /** A mobile vendor's current position, or none (GitHub issue #2342). */
+  saveCurrentPositionForRestaurant(
+    restaurantId: string,
+    currentPosition: RestaurantCurrentPosition | undefined,
+  ): Promise<void> {
+    return this.restaurantApiService.saveCurrentPositionForRestaurant(
+      restaurantId,
+      currentPosition,
     );
   }
 

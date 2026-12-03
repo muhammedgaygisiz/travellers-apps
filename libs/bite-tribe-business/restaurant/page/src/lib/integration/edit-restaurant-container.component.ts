@@ -28,6 +28,7 @@ import { EditRestaurantService } from './edit-restaurant.service';
       [restaurant]="service.restaurant()"
       [photoStatus]="service.photoStatus()"
       [gpsPosition]="service.gpsPosition()"
+      [locatedPosition]="service.locatedPosition()"
       [pendingPhoto]="service.pendingPhoto()"
       [uploadedImagePath]="service.uploadedImagePath()"
       [canRetryPhoto]="service.canRetryPhoto()"
@@ -48,6 +49,9 @@ import { EditRestaurantService } from './edit-restaurant.service';
       (submitDietaryStatements)="service.submitDietaryStatements($event)"
       (submitAddress)="service.submitAddress($event)"
       (submitPosition)="service.submitPosition($event)"
+      (submitCurrentPosition)="service.submitCurrentPosition($event)"
+      (clearCurrentPosition)="service.clearCurrentPosition()"
+      (useDeviceLocation)="service.useDeviceLocation()"
     />
   `,
   imports: [EditRestaurantComponent],

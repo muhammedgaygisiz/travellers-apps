@@ -50,6 +50,8 @@ describe('EditRestaurantService', () => {
       submitDietaryStatements: jest.fn(),
       submitAddress: jest.fn(),
       submitPosition: jest.fn(),
+      submitCurrentPosition: jest.fn(),
+      locateDevice: jest.fn(),
       submitTableOrderingSettings: jest.fn(),
     } as unknown as jest.Mocked<RestaurantDataAccessService>;
 
@@ -678,6 +680,103 @@ describe('EditRestaurantService', () => {
         messageKey: 'restaurant-section-position-not-saved',
         outcome: 'failure',
       });
+    });
+  });
+
+  /** A mobile vendor's position right now, set by hand (GitHub issue #2342). */
+  describe('current position', () => {
+    const restaurant = { id: 'rest1', name: 'Taco Rodante' } as Restaurant;
+
+    beforeEach(() => {
+      (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
+      dataAccessMock.submitCurrentPosition.mockResolvedValue(undefined);
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    it('sets it by hand, stale at the end of the local day', async () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 3, 9, 30) });
+
+      await service.submitCurrentPosition({ latitude: 47.37, longitude: 8.54 });
+
+      expect(dataAccessMock.submitCurrentPosition).toHaveBeenCalledWith(
+        'rest1',
+        {
+          latitude: 47.37,
+          longitude: 8.54,
+          mode: 'manual',
+          setAtTimestamp: new Date(2026, 11, 3, 9, 30).getTime(),
+          staleAtTimestamp: new Date(2026, 11, 4).getTime(),
+        },
+      );
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'restaurant-section-current-location-saved',
+        outcome: 'success',
+      });
+      expect(navControllerMock.navigateBack).toHaveBeenCalledWith([
+        'restaurant',
+        'rest1',
+      ]);
+    });
+
+    it('clears it and says so', async () => {
+      await service.clearCurrentPosition();
+
+      expect(dataAccessMock.submitCurrentPosition).toHaveBeenCalledWith(
+        'rest1',
+        undefined,
+      );
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'restaurant-section-current-location-cleared',
+        outcome: 'success',
+      });
+    });
+
+    it('keeps the section open when the save is refused', async () => {
+      dataAccessMock.submitCurrentPosition.mockRejectedValue(new Error('no'));
+
+      await service.submitCurrentPosition({ latitude: 1, longitude: 2 });
+
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'restaurant-section-current-location-not-saved',
+        outcome: 'failure',
+      });
+      expect(navControllerMock.navigateBack).not.toHaveBeenCalled();
+    });
+
+    it("moves the pin to the browser's location, saving nothing", async () => {
+      dataAccessMock.locateDevice.mockResolvedValue({
+        latitude: 10.77,
+        longitude: 106.7,
+      });
+
+      await service.useDeviceLocation();
+
+      expect(service.locatedPosition()).toEqual({
+        latitude: 10.77,
+        longitude: 106.7,
+      });
+      expect(dataAccessMock.submitCurrentPosition).not.toHaveBeenCalled();
+    });
+
+    it('says so when the browser cannot locate the owner', async () => {
+      dataAccessMock.locateDevice.mockRejectedValue(new Error('denied'));
+
+      await service.useDeviceLocation();
+
+      expect(service.locatedPosition()).toBeUndefined();
+      expect(toastMock.present).toHaveBeenCalledWith({
+        messageKey: 'restaurant-current-location-not-found',
+        outcome: 'failure',
+      });
+    });
+
+    it('forgets an old reading when a section opens', () => {
+      service.locatedPosition.set({ latitude: 1, longitude: 2 });
+
+      service.gotoSection('current-location');
+
+      expect(service.locatedPosition()).toBeUndefined();
     });
   });
 

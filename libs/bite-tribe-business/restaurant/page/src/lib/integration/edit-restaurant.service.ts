@@ -1,10 +1,11 @@
-import { computed, inject, Injectable, resource } from '@angular/core';
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import {
   RestaurantDataAccessService,
   RestaurantImageUploadService,
 } from 'bite-tribe-business/restaurant-data-access';
 import {
   Address,
+  currentPositionAt,
   DaySchedule,
   Geopoint,
   Link,
@@ -59,6 +60,10 @@ export const SECTION_TOASTS: Readonly<
     saved: 'restaurant-section-position-saved',
     notSaved: 'restaurant-section-position-not-saved',
   },
+  'current-location': {
+    saved: 'restaurant-section-current-location-saved',
+    notSaved: 'restaurant-section-current-location-not-saved',
+  },
   'opening-hours': {
     saved: 'restaurant-section-opening-hours-saved',
     notSaved: 'restaurant-section-opening-hours-not-saved',
@@ -91,6 +96,14 @@ export class EditRestaurantService {
 
   restaurant = this.dataAccess.restaurant;
   gpsPosition = this.dataAccess.gpsPosition;
+  /**
+   * Where the browser says the owner is, read when they ask for it on the
+   * current location (GitHub issue #2342). The page moves its pin there.
+   * Cleared on every navigation, so a section opened later starts from what
+   * is stored rather than from an old reading.
+   */
+  readonly locatedPosition = signal<Geopoint | undefined>(undefined);
+
   /** Ordering at the table is offered, or shown as "Coming soon" (#2307). */
   readonly tableOrderingAvailable = inject(TABLE_ORDERING_AVAILABLE);
 
@@ -157,12 +170,14 @@ export class EditRestaurantService {
    * the value just saved.
    */
   backToOverview(restaurantId: string): void {
+    this.locatedPosition.set(undefined);
     void this.navController.navigateBack(['restaurant', restaurantId]);
   }
 
   /** Opens one section of the restaurant (GitHub issue #2183). */
   gotoSection(section: RestaurantSection): void {
     const restaurant = this.restaurant();
+    this.locatedPosition.set(undefined);
 
     if (restaurant) {
       void this.navController.navigateForward([
@@ -387,6 +402,56 @@ export class EditRestaurantService {
   }
 
   /**
+   * Sets a mobile vendor's current position by hand (GitHub issue #2342),
+   * replacing any earlier one. It is stale at the end of today on this
+   * device, which is the owner's local time.
+   */
+  async submitCurrentPosition(position: Geopoint): Promise<void> {
+    const restaurant = this.restaurant();
+    if (restaurant) {
+      await this.saveSection(restaurant.id, 'current-location', () =>
+        this.dataAccess.submitCurrentPosition(
+          restaurant.id,
+          currentPositionAt(position, 'manual', new Date()),
+        ),
+      );
+    }
+  }
+
+  /**
+   * Ends the day early (GitHub issue #2342): the vendor reads as location
+   * unknown until a position is set again.
+   */
+  async clearCurrentPosition(): Promise<void> {
+    const restaurant = this.restaurant();
+    if (restaurant) {
+      await this.saveSection(
+        restaurant.id,
+        'current-location',
+        () => this.dataAccess.submitCurrentPosition(restaurant.id, undefined),
+        undefined,
+        'restaurant-section-current-location-cleared',
+      );
+    }
+  }
+
+  /**
+   * Reads where the browser says the owner is, for the current location's pin
+   * (GitHub issue #2342). Nothing is saved until the owner sets it. A refused
+   * or failed read says so, and the map still takes a tap.
+   */
+  async useDeviceLocation(): Promise<void> {
+    try {
+      this.locatedPosition.set(await this.dataAccess.locateDevice());
+    } catch {
+      await this.toast.present({
+        messageKey: 'restaurant-current-location-not-found',
+        outcome: 'failure',
+      });
+    }
+  }
+
+  /**
    * Saves one section (GitHub issue #2225): under the same overlay as the
    * menu editor's save (#1377), which tells the owner the write is under way
    * and covers the page, so Save cannot be pressed twice. A press that still
@@ -398,6 +463,7 @@ export class EditRestaurantService {
     section: SavedSection,
     write: () => Promise<unknown>,
     failureKey?: (error: unknown) => string | undefined,
+    savedKey?: string,
   ): Promise<void> {
     if (this.saving) {
       return;
@@ -426,7 +492,7 @@ export class EditRestaurantService {
     await loading.dismiss();
     this.saving = false;
     await this.toast.present({
-      messageKey: SECTION_TOASTS[section].saved,
+      messageKey: savedKey ?? SECTION_TOASTS[section].saved,
       outcome: 'success',
     });
     this.backToOverview(restaurantId);

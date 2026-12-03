@@ -107,3 +107,26 @@ export const NewRestaurant: Story = {
 export const GuestBitesToLink: Story = {
   args: { guestBitesToLink: 4 },
 };
+
+/**
+ * A food truck (GitHub issue #2342): its current location has a row after the
+ * position on the map, saying until when guests see it. Read at a fixed noon.
+ */
+export const MobileVendor: Story = {
+  args: {
+    now: Date.UTC(2026, 11, 3, 12),
+    restaurant: {
+      ...trattoria,
+      name: 'Taco Rodante',
+      categories: ['food-truck'],
+      mobile: true,
+      currentPosition: {
+        latitude: 40.8522,
+        longitude: 14.2675,
+        mode: 'manual',
+        setAtTimestamp: Date.UTC(2026, 11, 3, 9, 20),
+        staleAtTimestamp: Date.UTC(2026, 11, 4),
+      },
+    } as Restaurant,
+  },
+};

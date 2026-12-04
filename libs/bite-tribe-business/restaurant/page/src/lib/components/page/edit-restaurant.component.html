@@ -251,6 +251,91 @@
           </ion-button>
         </div>
       }
+      @case ('current-location') {
+        <!--
+          Where a mobile vendor is right now (issue #2342). Set by hand, it is
+          stale at midnight; setting it again replaces it, and Clear ends the
+          day early.
+        -->
+        @if (restaurantData?.mobile) {
+          @let live = liveCurrentPosition();
+          <div [formGroup]="currentLocationForm">
+            @if (live) {
+              <p
+                class="current-location-status live"
+                data-testid="current-location-status"
+                data-state="live"
+              >
+                <ion-icon name="location-outline" aria-hidden="true" />
+                @if (live.mode === 'manual') {
+                  {{
+                    'restaurant-current-location-live-manual'
+                      | transloco
+                        : { time: live.setAtTimestamp | date: 'shortTime' }
+                  }}
+                } @else {
+                  {{
+                    'restaurant-current-location-live-tracked'
+                      | transloco
+                        : { time: live.setAtTimestamp | date: 'shortTime' }
+                  }}
+                }
+              </p>
+            } @else {
+              <p
+                class="current-location-status unknown"
+                data-testid="current-location-status"
+                data-state="unknown"
+              >
+                <ion-icon name="alert-circle-outline" aria-hidden="true" />
+                {{ 'restaurant-current-location-unknown' | transloco }}
+              </p>
+            }
+            <position
+              formControlName="position"
+              [gpsPosition]="currentLocationMapStart()"
+            />
+            <ion-text color="medium">
+              <p class="note" data-testid="current-location-hint">
+                {{ 'restaurant-current-location-hint' | transloco }}
+              </p>
+            </ion-text>
+            <ion-button
+              fill="outline"
+              data-testid="use-device-location"
+              (click)="useDeviceLocation.emit()"
+            >
+              <ion-icon slot="start" name="locate-outline" aria-hidden="true" />
+              {{ 'restaurant-current-location-use-device' | transloco }}
+            </ion-button>
+            <div class="section-actions">
+              <ion-button
+                data-testid="save-current-location"
+                [disabled]="unchanged().currentLocation"
+                (click)="saveCurrentLocation()"
+              >
+                {{ 'restaurant-current-location-set' | transloco }}
+              </ion-button>
+              @if (live) {
+                <ion-button
+                  fill="outline"
+                  color="danger"
+                  data-testid="clear-current-location"
+                  (click)="clearCurrentPosition.emit()"
+                >
+                  {{ 'restaurant-current-location-clear' | transloco }}
+                </ion-button>
+              }
+            </div>
+          </div>
+        } @else {
+          <ion-text color="medium">
+            <p class="note" data-testid="current-location-not-mobile">
+              {{ 'restaurant-current-location-not-mobile' | transloco }}
+            </p>
+          </ion-text>
+        }
+      }
       @case ('opening-hours') {
         <div class="ion-margin-top">
           <bt-opening-hours

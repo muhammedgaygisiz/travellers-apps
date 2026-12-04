@@ -6,9 +6,10 @@
 
 Specified, partly built. Issue [#2134] answered what a venue that moves is in BiteTribe on
 2026-11-28; the implementation is epic [#2340], issues [#2341] to [#2347], at P4 and P5.
-Only the model exists ([#2341]): the owner marks a held Restaurant mobile and `food-truck`
-in the business app, the stored current position, its stale time and `currentGeohash`, and
-the rules that keep it the holder's. Nothing sets the position or shows it to guests yet.
+The model ([#2341]) and the hand-set position ([#2342]) are built: the owner marks a held
+Restaurant mobile and `food-truck` in the business app and sets, replaces and clears its
+current position there; the stored position, its stale time and `currentGeohash`, and the
+rules that keep it the holder's. Nothing shows the position to guests yet.
 
 ## Goal
 
@@ -30,7 +31,8 @@ BiteTribe where it is.
   may state any category. The rule is on the [Restaurant](../domain/restaurant.md) domain page.
 - **The current position.** On top of the fixed one, set by its owner in one of two ways:
   - by hand in the business app ([#2342]), for heavy trucks that move about once or twice a
-    day. It is stale at the end of the day in the owner's local time;
+    day: a tap on the map or the browser's location. It is stale at the end of the day in
+    the owner's local time; setting it again replaces it, and clearing it ends the day early;
   - by tracking from the BiteTribe phone app ([#2345]), for vendors on the move most of the
     time, such as bicycle vendors in Vietnam. It reports about once a minute while the app is
     open and is stale 15 minutes after the last report.

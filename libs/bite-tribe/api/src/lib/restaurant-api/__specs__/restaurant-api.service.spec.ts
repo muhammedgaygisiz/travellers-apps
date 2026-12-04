@@ -802,6 +802,53 @@ describe(RestaurantApiService.name, () => {
     });
   });
 
+  /** See GitHub issue #2342. */
+  describe('saveCurrentPositionForRestaurant', () => {
+    it('writes the whole current position, replacing an earlier one', async () => {
+      const updateDocumentSpy = jest
+        .spyOn(FirebaseFirestore, 'updateDocument')
+        .mockResolvedValue({} as any);
+      const currentPosition = {
+        latitude: 47.37,
+        longitude: 8.54,
+        mode: 'manual' as const,
+        setAtTimestamp: 1710504000000,
+        staleAtTimestamp: 1710547200000,
+      };
+
+      await service.saveCurrentPositionForRestaurant(
+        'resto-123',
+        currentPosition,
+      );
+
+      expect(updateDocumentSpy).toHaveBeenCalledWith({
+        reference: 'restaurants/resto-123',
+        data: {
+          currentPosition,
+          updatedAt: '2024-03-15T12:00:00.000Z',
+          updatedAtTimestamp: 1710504000000,
+        },
+      });
+    });
+
+    it('removes the field when the owner clears it', async () => {
+      const updateDocumentSpy = jest
+        .spyOn(FirebaseFirestore, 'updateDocument')
+        .mockResolvedValue({} as any);
+
+      await service.saveCurrentPositionForRestaurant('resto-123', undefined);
+
+      expect(updateDocumentSpy).toHaveBeenCalledWith({
+        reference: 'restaurants/resto-123',
+        data: {
+          currentPosition: { __type__: 'delete' },
+          updatedAt: '2024-03-15T12:00:00.000Z',
+          updatedAtTimestamp: 1710504000000,
+        },
+      });
+    });
+  });
+
   describe('saveGenderNeutralRestroomForRestaurant', () => {
     it.each([true, false])(
       'writes %s through the field path, leaving other facilities alone',

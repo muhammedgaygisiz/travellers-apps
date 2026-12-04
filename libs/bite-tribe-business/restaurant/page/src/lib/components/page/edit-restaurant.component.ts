@@ -9,6 +9,7 @@ import {
   Signal,
   signal,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import tzlookup from '@photostructure/tz-lookup';
 import { PageComponent } from 'common/ui/page';
 import {
@@ -33,6 +34,7 @@ import {
 } from '@ionic/angular/standalone';
 import {
   Address,
+  currentPositionOf,
   DaySchedule,
   Geopoint,
   Link,
@@ -196,6 +198,7 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
     OpeningHoursComponent,
     PositionComponent,
     MenuQrComponent,
+    DatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -220,6 +223,16 @@ export class EditRestaurantComponent {
    * that has none yet (GitHub issue #2226).
    */
   gpsPosition = input<Geopoint | null | undefined>();
+  /**
+   * Where the browser said the owner is, after they asked (GitHub issue
+   * #2342). The current location's pin moves there, unsaved.
+   */
+  locatedPosition = input<Geopoint | undefined>();
+  /**
+   * The time the current location is read at. Left unset it is the time the
+   * page reads the restaurant; a story fixes it.
+   */
+  now = input<number | undefined>();
 
   readonly savePhoto = output<string>();
   readonly retryPhoto = output<void>();
@@ -233,6 +246,13 @@ export class EditRestaurantComponent {
   readonly submitAddress = output<Address>();
 
   readonly submitPosition = output<Geopoint>();
+
+  /** A mobile vendor's current position, set by hand (issue #2342). */
+  readonly submitCurrentPosition = output<Geopoint>();
+  /** Ends the day early: the vendor reads as location unknown (#2342). */
+  readonly clearCurrentPosition = output<void>();
+  /** Asks the browser where the owner is (#2342). */
+  readonly useDeviceLocation = output<void>();
 
   readonly submitTableOrderingSettings = output<TableOrderingSettings>();
   /**
@@ -272,6 +292,62 @@ export class EditRestaurantComponent {
   readonly positionForm = this.formBuilder.group({
     position: [null as Geopoint | null],
   });
+
+  /**
+   * Where a mobile vendor is right now (GitHub issue #2342): the pin the
+   * owner places, by a tap or from the browser's location.
+   */
+  readonly currentLocationForm = this.formBuilder.group({
+    position: [null as Geopoint | null],
+  });
+
+  /** The stored current position, or `undefined` while it is unknown. */
+  readonly liveCurrentPosition = computed(() =>
+    currentPositionOf(this.restaurant(), this.now() ?? Date.now()),
+  );
+
+  /**
+   * Where the map opens with no pin yet: the device, else the vendor's fixed
+   * position, which is usually where the truck starts its day.
+   */
+  readonly currentLocationMapStart = computed(() => {
+    const fixed = this.restaurant()?.position;
+
+    return (
+      this.gpsPosition() ??
+      (fixed && (fixed.latitude || fixed.longitude) ? fixed : undefined)
+    );
+  });
+
+  initCurrentLocation = effect(() => {
+    const live = this.liveCurrentPosition();
+
+    if (!this.currentLocationForm.dirty) {
+      this.currentLocationForm.patchValue({
+        position: live
+          ? { latitude: live.latitude, longitude: live.longitude }
+          : null,
+      });
+    }
+  });
+
+  /** The browser's answer moves the pin, as the owner's tap would. */
+  applyLocatedPosition = effect(() => {
+    const located = this.locatedPosition();
+
+    if (located) {
+      this.currentLocationForm.patchValue({ position: located });
+      this.currentLocationForm.markAsDirty();
+    }
+  });
+
+  saveCurrentLocation(): void {
+    const position = this.currentLocationForm.value.position;
+
+    if (position) {
+      this.submitCurrentPosition.emit(position);
+    }
+  }
 
   /**
    * How this restaurant uses its QR codes (GitHub issue #1102).
@@ -606,6 +682,7 @@ export class EditRestaurantComponent {
   private readonly socialMediaValue = valueOf(this.socialMediaForm);
   private readonly addressValue = valueOf(this.addressForm);
   private readonly positionValue = valueOf(this.positionForm);
+  private readonly currentLocationValue = valueOf(this.currentLocationForm);
   private readonly facilitiesValue = valueOf(this.facilitiesForm);
   private readonly tableOrderingValue = valueOf(this.tableOrderingForm);
   private readonly dietaryValue = valueOf(this.dietaryForm);
@@ -649,6 +726,14 @@ export class EditRestaurantComponent {
       position:
         position?.latitude === restaurant?.position?.latitude &&
         position?.longitude === restaurant?.position?.longitude,
+      // A pin on the stored, live position is nothing to set; with none
+      // stored, any pin is (GitHub issue #2342).
+      currentLocation:
+        !this.currentLocationValue().position ||
+        (this.currentLocationValue().position?.latitude ===
+          this.liveCurrentPosition()?.latitude &&
+          this.currentLocationValue().position?.longitude ===
+            this.liveCurrentPosition()?.longitude),
       facilities:
         this.facilitiesValue().genderNeutralRestroom ===
         toFacilityAnswer(restaurant?.facilities?.genderNeutralRestroom),

@@ -4,12 +4,16 @@ jest.mock('bite-tribe/store', () => ({
 jest.mock('bite-tribe/api', () => ({
   BiteTribeApiService: jest.fn(),
 }));
+jest.mock('geolocation', () => ({
+  getCurrentPosition: jest.fn(),
+}));
 
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { RestaurantDataAccessService } from '../restaurant-data-access.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { getCurrentPosition } from 'geolocation';
 
 describe('RestaurantDataAccessService', () => {
   let service: RestaurantDataAccessService;
@@ -44,6 +48,7 @@ describe('RestaurantDataAccessService', () => {
         .mockResolvedValue(undefined),
       saveAddressForRestaurant: jest.fn().mockResolvedValue(undefined),
       savePositionForRestaurant: jest.fn().mockResolvedValue(undefined),
+      saveCurrentPositionForRestaurant: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<BiteTribeApiService>;
 
     TestBed.configureTestingModule({
@@ -162,6 +167,54 @@ describe('RestaurantDataAccessService', () => {
         'rest-1',
         position,
       );
+    });
+  });
+
+  /** A mobile vendor's position right now (GitHub issue #2342). */
+  describe('current position', () => {
+    it('saves and clears it through the API', async () => {
+      const currentPosition = {
+        latitude: 47.37,
+        longitude: 8.54,
+        mode: 'manual' as const,
+        setAtTimestamp: 1,
+        staleAtTimestamp: 2,
+      };
+
+      await service.submitCurrentPosition('rest-1', currentPosition);
+      await service.submitCurrentPosition('rest-1', undefined);
+
+      expect(apiMock.saveCurrentPositionForRestaurant).toHaveBeenNthCalledWith(
+        1,
+        'rest-1',
+        currentPosition,
+      );
+      expect(apiMock.saveCurrentPositionForRestaurant).toHaveBeenNthCalledWith(
+        2,
+        'rest-1',
+        undefined,
+      );
+    });
+
+    it('reads the device position fresh', async () => {
+      jest.mocked(getCurrentPosition).mockReturnValue(
+        of({
+          coords: { latitude: 10.77, longitude: 106.7 },
+        } as never),
+      );
+
+      await expect(service.locateDevice()).resolves.toEqual({
+        latitude: 10.77,
+        longitude: 106.7,
+      });
+    });
+
+    it('rejects when the browser cannot say where it is', async () => {
+      jest
+        .mocked(getCurrentPosition)
+        .mockReturnValue(throwError(() => new Error('denied')));
+
+      await expect(service.locateDevice()).rejects.toThrow('denied');
     });
   });
 

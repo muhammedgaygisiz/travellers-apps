@@ -30,6 +30,7 @@ class RestaurantApiMock {
   saveSocialMediaLinksForRestaurant = jest.fn();
   saveGenderNeutralRestroomForRestaurant = jest.fn();
   saveCategoriesForRestaurant = jest.fn();
+  saveCurrentPositionForRestaurant = jest.fn();
   saveDietaryStatementsForRestaurant = jest.fn();
   photoVerdict$ = jest.fn();
 }
@@ -507,6 +508,30 @@ describe(BiteTribeApiService.name, () => {
       expect(
         restaurantApiService.saveCategoriesForRestaurant,
       ).toHaveBeenCalledWith('restaurant-id', ['bar'], true);
+    });
+  });
+
+  /** See GitHub issue #2342. */
+  describe('saveCurrentPositionForRestaurant', () => {
+    it('passes the current position on to RestaurantApiService', () => {
+      const service = TestBed.inject(BiteTribeApiService);
+      const restaurantApiService = TestBed.inject(RestaurantApiService);
+      const currentPosition = {
+        latitude: 47.37,
+        longitude: 8.54,
+        mode: 'manual' as const,
+        setAtTimestamp: 1,
+        staleAtTimestamp: 2,
+      };
+
+      service.saveCurrentPositionForRestaurant(
+        'restaurant-id',
+        currentPosition,
+      );
+
+      expect(
+        restaurantApiService.saveCurrentPositionForRestaurant,
+      ).toHaveBeenCalledWith('restaurant-id', currentPosition);
     });
   });
 

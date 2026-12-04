@@ -14,6 +14,8 @@ export type SetupItemKey =
  * The parts of a restaurant the business app edits one at a time, each in a
  * view of its own under `restaurant/:restaurantId/edit/:section` (GitHub issue
  * #2183). The order is the order the overview lists them in.
+ * `current-location` is a mobile vendor's position right now (GitHub issue
+ * #2342); the overview lists it only for a mobile restaurant.
  */
 export const RESTAURANT_SECTIONS = [
   'photo',
@@ -22,6 +24,7 @@ export const RESTAURANT_SECTIONS = [
   'links',
   'address',
   'position',
+  'current-location',
   'opening-hours',
   'facilities',
   'dietary',

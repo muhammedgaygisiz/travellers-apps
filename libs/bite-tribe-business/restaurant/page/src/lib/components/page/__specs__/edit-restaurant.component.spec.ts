@@ -619,6 +619,7 @@ describe('EditRestaurantComponent', () => {
         links: true,
         address: true,
         position: true,
+        currentLocation: true,
         facilities: true,
         tableOrdering: true,
         dietary: true,
@@ -980,6 +981,205 @@ describe('EditRestaurantComponent', () => {
         latitude: 48.137,
         longitude: 11.575,
       });
+    });
+  });
+
+  /** A mobile vendor's position right now (GitHub issue #2342). */
+  describe('current location section', () => {
+    @Component({
+      selector: 'position',
+      template: '',
+      providers: [
+        {
+          provide: NG_VALUE_ACCESSOR,
+          useExisting: forwardRef(() => CurrentPositionStubComponent),
+          multi: true,
+        },
+      ],
+    })
+    class CurrentPositionStubComponent implements ControlValueAccessor {
+      readonly gpsPosition = input<Geopoint | null | undefined>();
+      writeValue(): void {
+        return;
+      }
+      registerOnChange(): void {
+        return;
+      }
+      registerOnTouched(): void {
+        return;
+      }
+    }
+
+    // 2026-12-03 12:00 local time; a manual position set at 09:00 is stale
+    // at the next midnight.
+    const noon = new Date(2026, 11, 3, 12).getTime();
+    const setAt = new Date(2026, 11, 3, 9).getTime();
+    const midnight = new Date(2026, 11, 4).getTime();
+    const live = {
+      latitude: 47.37,
+      longitude: 8.54,
+      mode: 'manual' as const,
+      setAtTimestamp: setAt,
+      staleAtTimestamp: midnight,
+    };
+
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideIonicAngular(getIonicConfig()),
+          { provide: TranslocoService, useValue: MockTranslocoService },
+        ],
+      });
+      TestBed.overrideComponent(EditRestaurantComponent, {
+        remove: { imports: [PositionComponent] },
+        add: { imports: [CurrentPositionStubComponent] },
+      });
+      fixture = TestBed.createComponent(EditRestaurantComponent);
+      component = fixture.componentInstance;
+      componentRef = fixture.componentRef;
+    });
+
+    const open = (
+      restaurant: Partial<Restaurant>,
+      now: number = noon,
+    ): HTMLElement => {
+      componentRef.setInput('restaurant', {
+        id: '1',
+        name: 'Taco Rodante',
+        position: { latitude: 47.36, longitude: 8.53 },
+        ...restaurant,
+      } as Restaurant);
+      componentRef.setInput('section', 'current-location');
+      componentRef.setInput('now', now);
+      fixture.detectChanges();
+
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    const byTestId = (el: HTMLElement, id: string): HTMLElement | null =>
+      el.querySelector(`[data-testid="${id}"]`);
+
+    it('shows a live position with Clear', () => {
+      const el = open({ mobile: true, currentPosition: live });
+
+      expect(
+        byTestId(el, 'current-location-status')?.getAttribute('data-state'),
+      ).toBe('live');
+      expect(component.currentLocationForm.value.position).toEqual({
+        latitude: 47.37,
+        longitude: 8.54,
+      });
+      expect(byTestId(el, 'clear-current-location')).toBeTruthy();
+    });
+
+    it('reads a position as unknown after local midnight', () => {
+      const el = open({ mobile: true, currentPosition: live }, midnight);
+
+      expect(
+        byTestId(el, 'current-location-status')?.getAttribute('data-state'),
+      ).toBe('unknown');
+      expect(component.currentLocationForm.value.position).toBeNull();
+      expect(byTestId(el, 'clear-current-location')).toBeNull();
+    });
+
+    it('opens the map on the fixed position without a device position', () => {
+      open({ mobile: true });
+
+      expect(component.currentLocationMapStart()).toEqual({
+        latitude: 47.36,
+        longitude: 8.53,
+      });
+    });
+
+    it('opens the map on the device position when there is one', () => {
+      componentRef.setInput('gpsPosition', { latitude: 1, longitude: 2 });
+      open({ mobile: true });
+
+      expect(component.currentLocationMapStart()).toEqual({
+        latitude: 1,
+        longitude: 2,
+      });
+    });
+
+    it('opens the map nowhere in particular without either position', () => {
+      open({ mobile: true, position: { latitude: 0, longitude: 0 } });
+
+      expect(component.currentLocationMapStart()).toBeUndefined();
+    });
+
+    it('reads the position at the time the page reads the restaurant', () => {
+      const soon = Date.now();
+      componentRef.setInput('restaurant', {
+        id: '1',
+        name: 'Taco Rodante',
+        mobile: true,
+        currentPosition: {
+          ...live,
+          setAtTimestamp: soon,
+          staleAtTimestamp: soon + 60 * 60 * 1000,
+        },
+      } as Restaurant);
+      componentRef.setInput('section', 'current-location');
+      fixture.detectChanges();
+
+      expect(component.liveCurrentPosition()).toBeDefined();
+    });
+
+    it('offers nothing to set before a pin is placed', () => {
+      open({ mobile: true });
+
+      expect(component.unchanged().currentLocation).toBe(true);
+    });
+
+    it('sets the pin the owner placed', () => {
+      open({ mobile: true });
+      component.currentLocationForm.patchValue({
+        position: { latitude: 47.4, longitude: 8.5 },
+      });
+
+      const emitted = jest.fn();
+      component.submitCurrentPosition.subscribe(emitted);
+      component.saveCurrentLocation();
+
+      expect(component.unchanged().currentLocation).toBe(false);
+      expect(emitted).toHaveBeenCalledWith({ latitude: 47.4, longitude: 8.5 });
+    });
+
+    it('moves the pin to where the browser says the owner is', () => {
+      open({ mobile: true, currentPosition: live });
+      componentRef.setInput('locatedPosition', {
+        latitude: 47.5,
+        longitude: 8.6,
+      });
+      fixture.detectChanges();
+
+      expect(component.currentLocationForm.value.position).toEqual({
+        latitude: 47.5,
+        longitude: 8.6,
+      });
+      expect(component.unchanged().currentLocation).toBe(false);
+    });
+
+    it('asks the browser and clears through outputs', () => {
+      const el = open({ mobile: true, currentPosition: live });
+      const located = jest.fn();
+      const cleared = jest.fn();
+      component.useDeviceLocation.subscribe(located);
+      component.clearCurrentPosition.subscribe(cleared);
+
+      byTestId(el, 'use-device-location')?.click();
+      byTestId(el, 'clear-current-location')?.click();
+
+      expect(located).toHaveBeenCalled();
+      expect(cleared).toHaveBeenCalled();
+    });
+
+    it('sends a restaurant that is not mobile to Kind of place', () => {
+      const el = open({ mobile: false });
+
+      expect(byTestId(el, 'current-location-not-mobile')).toBeTruthy();
+      expect(byTestId(el, 'save-current-location')).toBeNull();
     });
   });
 

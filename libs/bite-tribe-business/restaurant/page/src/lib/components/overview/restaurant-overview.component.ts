@@ -16,6 +16,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import {
+  currentPositionOf,
   isOpenDay,
   linkNetworkName,
   Restaurant,
@@ -77,6 +78,7 @@ const ROW_SECTIONS: readonly RestaurantSection[] = [
   'links',
   'address',
   'position',
+  'current-location',
   'opening-hours',
   'facilities',
   'dietary',
@@ -93,6 +95,7 @@ export const overviewRow = (
   restaurant: Restaurant,
   section: RestaurantSection,
   checklist: readonly SetupItem[],
+  now: number = Date.now(),
 ): OverviewRow => {
   const items = checklist.filter((item) => item.target === section);
   const counted = items.length > 0;
@@ -141,6 +144,13 @@ export const overviewRow = (
         ? row({ valueKey: 'restaurant-overview-position' })
         : row();
     }
+    case 'current-location':
+      // Read as guests read it: past its stale time it is unknown (#2342).
+      return row({
+        valueKey: currentPositionOf(restaurant, now)
+          ? 'restaurant-overview-current-location-live'
+          : 'restaurant-overview-current-location-unknown',
+      });
     case 'opening-hours': {
       // The days guests are shown as open, and no others (#2227).
       const openDays = (restaurant.openingHours ?? []).filter(isOpenDay).length;
@@ -238,6 +248,11 @@ export class RestaurantOverviewComponent {
   readonly menuBuiltFromBites = input(false);
   /** Ordering at the table is offered; otherwise "Coming soon" (#2307). */
   readonly tableOrderingAvailable = input(true);
+  /**
+   * The time the current location is read at (GitHub issue #2342). Left
+   * unset it is the time the page reads the restaurant; a story fixes it.
+   */
+  readonly now = input<number | undefined>();
 
   readonly openSection = output<RestaurantSection>();
   readonly createMenu = output<void>();
@@ -261,15 +276,21 @@ export class RestaurantOverviewComponent {
     const restaurant = this.restaurant();
     const checklist = this.checklist();
 
+    const now = this.now() ?? Date.now();
+
     return restaurant
-      ? ROW_SECTIONS.map((section) =>
+      ? ROW_SECTIONS.filter(
+          // Only a mobile vendor has a position right now (#2342).
+          (section) =>
+            section !== 'current-location' || restaurant.mobile === true,
+        ).map((section) =>
           section === 'table-ordering' && !this.tableOrderingAvailable()
             ? {
-                ...overviewRow(restaurant, section, checklist),
+                ...overviewRow(restaurant, section, checklist, now),
                 valueKey: 'table-ordering-coming-soon',
                 comingSoon: true,
               }
-            : overviewRow(restaurant, section, checklist),
+            : overviewRow(restaurant, section, checklist, now),
         )
       : [];
   });

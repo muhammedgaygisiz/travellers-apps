@@ -130,6 +130,44 @@ describe('overviewRow', () => {
     ]);
   });
 
+  /** See GitHub issue #2342. */
+  describe('current location', () => {
+    const setAt = new Date(2026, 11, 3, 9).getTime();
+    const vendor = {
+      ...BARE,
+      mobile: true,
+      currentPosition: {
+        latitude: 47.37,
+        longitude: 8.54,
+        mode: 'manual',
+        setAtTimestamp: setAt,
+        staleAtTimestamp: new Date(2026, 11, 4).getTime(),
+      },
+    } as Restaurant;
+    const at = (now: Date): OverviewRow =>
+      overviewRow(
+        vendor,
+        'current-location',
+        restaurantSetupChecklist(vendor),
+        now.getTime(),
+      );
+
+    it('says until when guests see it, uncounted', () => {
+      expect(at(new Date(2026, 11, 3, 23, 59))).toEqual({
+        section: 'current-location',
+        counted: false,
+        missing: false,
+        valueKey: 'restaurant-overview-current-location-live',
+      });
+    });
+
+    it('reads it as unknown from local midnight', () => {
+      expect(at(new Date(2026, 11, 4)).valueKey).toBe(
+        'restaurant-overview-current-location-unknown',
+      );
+    });
+  });
+
   it('says table ordering is off when it was never set', () => {
     expect(rowOf(BARE, 'table-ordering').valueKey).toBe(
       'restaurant-overview-ordering-off',
@@ -301,6 +339,20 @@ describe(RestaurantOverviewComponent.name, () => {
       expect(status('done') + status('missing')).toBe(items.length);
     },
   );
+
+  /** Only a mobile vendor has a position right now (GitHub issue #2342). */
+  it('lists the current location for a mobile vendor, after its position', () => {
+    fixture.componentRef.setInput('now', Date.UTC(2026, 11, 3, 12));
+    show({ ...COMPLETE, mobile: true });
+
+    const rows = [...el().querySelectorAll('ion-item')].map((item) =>
+      item.getAttribute('data-testid'),
+    );
+
+    expect(rows.indexOf('restaurant-section-current-location')).toBe(
+      rows.indexOf('restaurant-section-position') + 1,
+    );
+  });
 
   it('shows no status on the rows the progress does not count', () => {
     show(BARE);

@@ -7,11 +7,14 @@ import {
   Geopoint,
   Link,
   RestaurantCategory,
+  RestaurantCurrentPosition,
   RestaurantDietaryStatement,
   TableOrderingSettings,
 } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { awaitsMenuLink } from 'model';
+import { getCurrentPosition } from 'geolocation';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -125,5 +128,31 @@ export class RestaurantDataAccessService {
     position: Geopoint,
   ): Promise<void> {
     await this.api.savePositionForRestaurant(restaurantId, position);
+  }
+
+  /**
+   * A mobile vendor's current position (GitHub issue #2342), replacing any
+   * earlier one; `undefined` clears it.
+   */
+  async submitCurrentPosition(
+    restaurantId: string,
+    currentPosition: RestaurantCurrentPosition | undefined,
+  ): Promise<void> {
+    await this.api.saveCurrentPositionForRestaurant(
+      restaurantId,
+      currentPosition,
+    );
+  }
+
+  /**
+   * The device's position, read fresh when the owner asks for it (GitHub
+   * issue #2342) rather than the one the store last kept: a truck that moved
+   * since the page opened must not be placed where it was. Rejects when the
+   * browser refuses or has no fix.
+   */
+  async locateDevice(): Promise<Geopoint> {
+    const { coords } = await lastValueFrom(getCurrentPosition());
+
+    return { latitude: coords.latitude, longitude: coords.longitude };
   }
 }

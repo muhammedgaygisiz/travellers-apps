@@ -694,6 +694,15 @@ describe('EditRestaurantService', () => {
 
     afterEach(() => jest.useRealTimers());
 
+    it('writes nothing without a restaurant', async () => {
+      (dataAccessMock.restaurant as ReturnType<typeof signal>).set(undefined);
+
+      await service.submitCurrentPosition({ latitude: 1, longitude: 2 });
+      await service.clearCurrentPosition();
+
+      expect(dataAccessMock.submitCurrentPosition).not.toHaveBeenCalled();
+    });
+
     it('sets it by hand, stale at the end of the local day', async () => {
       jest.useFakeTimers({ now: new Date(2026, 11, 3, 9, 30) });
 

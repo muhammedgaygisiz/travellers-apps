@@ -342,6 +342,7 @@ describe(RestaurantOverviewComponent.name, () => {
 
   /** Only a mobile vendor has a position right now (GitHub issue #2342). */
   it('lists the current location for a mobile vendor, after its position', () => {
+    fixture.componentRef.setInput('now', Date.UTC(2026, 11, 3, 12));
     show({ ...COMPLETE, mobile: true });
 
     const rows = [...el().querySelectorAll('ion-item')].map((item) =>

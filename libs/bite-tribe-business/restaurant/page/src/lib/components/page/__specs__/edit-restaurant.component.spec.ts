@@ -1092,6 +1092,40 @@ describe('EditRestaurantComponent', () => {
       });
     });
 
+    it('opens the map on the device position when there is one', () => {
+      componentRef.setInput('gpsPosition', { latitude: 1, longitude: 2 });
+      open({ mobile: true });
+
+      expect(component.currentLocationMapStart()).toEqual({
+        latitude: 1,
+        longitude: 2,
+      });
+    });
+
+    it('opens the map nowhere in particular without either position', () => {
+      open({ mobile: true, position: { latitude: 0, longitude: 0 } });
+
+      expect(component.currentLocationMapStart()).toBeUndefined();
+    });
+
+    it('reads the position at the time the page reads the restaurant', () => {
+      const soon = Date.now();
+      componentRef.setInput('restaurant', {
+        id: '1',
+        name: 'Taco Rodante',
+        mobile: true,
+        currentPosition: {
+          ...live,
+          setAtTimestamp: soon,
+          staleAtTimestamp: soon + 60 * 60 * 1000,
+        },
+      } as Restaurant);
+      componentRef.setInput('section', 'current-location');
+      fixture.detectChanges();
+
+      expect(component.liveCurrentPosition()).toBeDefined();
+    });
+
     it('offers nothing to set before a pin is placed', () => {
       open({ mobile: true });
 

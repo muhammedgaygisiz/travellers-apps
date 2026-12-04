@@ -481,4 +481,42 @@ describe('RestaurantService', () => {
       );
     });
   });
+
+  /** GitHub issue #2343. */
+  describe('currentPosition', () => {
+    it('reads where a mobile vendor stands now', () => {
+      const current = {
+        latitude: 50.94,
+        longitude: 6.96,
+        mode: 'manual' as const,
+        setAtTimestamp: Date.now() - 60_000,
+        staleAtTimestamp: Date.now() + 60_000,
+      };
+      mockDataAccessService.restaurant.set({
+        ...mockRestaurant,
+        mobile: true,
+        currentPosition: current,
+      });
+
+      expect(service.currentPosition()).toEqual(current);
+    });
+
+    it('is unknown for a stale position and a restaurant that is not mobile', () => {
+      mockDataAccessService.restaurant.set({
+        ...mockRestaurant,
+        mobile: true,
+        currentPosition: {
+          latitude: 50.94,
+          longitude: 6.96,
+          mode: 'tracked',
+          setAtTimestamp: Date.now() - 20 * 60_000,
+          staleAtTimestamp: Date.now() - 60_000,
+        },
+      });
+      expect(service.currentPosition()).toBeUndefined();
+
+      mockDataAccessService.restaurant.set(mockRestaurant);
+      expect(service.currentPosition()).toBeUndefined();
+    });
+  });
 });

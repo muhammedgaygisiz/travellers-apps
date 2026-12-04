@@ -1,7 +1,13 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
 import { RestaurantDataAccessService } from 'bite-tribe/restaurant-data-access';
-import { Bite, DietaryFilterSource, LikeClick, Restaurant } from 'model';
+import {
+  Bite,
+  currentPositionOf,
+  DietaryFilterSource,
+  LikeClick,
+  Restaurant,
+} from 'model';
 import { NavController } from '@ionic/angular/standalone';
 import { PATH } from 'utils';
 import { ToastService } from 'toast';
@@ -22,6 +28,12 @@ export class RestaurantService {
   userId = this.dataAccess.userId;
   restaurant = this.dataAccess.restaurant;
   restaurantNotFound = this.dataAccess.restaurantNotFound;
+  /**
+   * Where a mobile vendor stands now, or nothing while that is unknown
+   * (GitHub issue #2343). Read when the restaurant arrives; the page does not
+   * follow the position live.
+   */
+  currentPosition = computed(() => currentPositionOf(this.restaurant()));
   following = this.dataAccess.following;
   followPending = this.dataAccess.followPending;
   dietaryLabels = this.dataAccess.dietaryLabels;

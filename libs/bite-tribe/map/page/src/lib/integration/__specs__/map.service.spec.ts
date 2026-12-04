@@ -4,7 +4,7 @@ import { AlertController, NavController } from '@ionic/angular/standalone';
 import { TranslocoService } from '@jsverse/transloco';
 import { MapDataAccessService } from 'bite-tribe/map-data-access';
 import { MapService } from '../map.service';
-import type { Bite, Bucketlist, Geopoint, LikeClick } from 'model';
+import type { Bite, Bucketlist, Geopoint, LikeClick, Restaurant } from 'model';
 import { BiteTrailDataAccessService } from 'bite-tribe/bite-trail-data-access';
 
 describe(MapService.name, () => {
@@ -59,6 +59,9 @@ describe(MapService.name, () => {
       getLocationPermissionState: jest.fn().mockResolvedValue('granted'),
       requestLocationPermission: jest.fn().mockResolvedValue('granted'),
       openLocationSettings: jest.fn().mockResolvedValue(true),
+      foodTrucksLayer: signal(false),
+      vendors: signal([]),
+      setFoodTrucksLayer: jest.fn(),
     };
 
     const biteTrailDataAccessMock = {
@@ -257,6 +260,26 @@ describe(MapService.name, () => {
         'bite',
         'bite1',
       ]);
+    });
+  });
+
+  /** GitHub issue #2343. */
+  describe('food trucks layer', () => {
+    it("opens a vendor's page from its marker", () => {
+      service.vendorClicked({ id: 'taco', name: 'Taco Rueda' } as Restaurant);
+
+      expect(mockNavController.navigateForward).toHaveBeenCalledWith([
+        'restaurant',
+        'taco',
+      ]);
+    });
+
+    it('hands the switch to the data access', () => {
+      service.setFoodTrucksLayer(true);
+
+      expect(
+        TestBed.inject(MapDataAccessService).setFoodTrucksLayer,
+      ).toHaveBeenCalledWith(true);
     });
   });
 });

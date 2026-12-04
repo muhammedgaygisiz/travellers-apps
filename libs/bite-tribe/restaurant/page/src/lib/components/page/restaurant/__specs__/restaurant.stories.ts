@@ -282,3 +282,51 @@ export const Followed: Story = {
     following: true,
   },
 };
+
+// 11:20 UTC on 4 December 2026. Loki renders in UTC, so the time shown is fixed.
+const VENDOR_SET_AT = Date.UTC(2026, 11, 4, 11, 20);
+
+const mobileVendor = {
+  ...verifiedRestaurant,
+  name: 'Taco Rueda',
+  mobile: true,
+  categories: ['food-truck'],
+  address: {
+    street: 'Marktplatz 3',
+    postcode: '50667',
+    city: 'Köln',
+    country: 'Germany',
+  },
+  distance: '0.4',
+} as Restaurant;
+
+/**
+ * A mobile vendor whose current position is known (GitHub issue #2343): it
+ * says it is here now and since when, measures its distance to where it
+ * stands, pins that place on the map, and shows its fixed address apart.
+ */
+export const MobileVendorHereNow: Story = {
+  args: {
+    bites: [...verifiedBites],
+    restaurant: mobileVendor,
+    currentPosition: {
+      latitude: 50.9385,
+      longitude: 6.9599,
+      mode: 'manual',
+      setAtTimestamp: VENDOR_SET_AT,
+      staleAtTimestamp: Date.UTC(2026, 11, 5),
+    },
+  },
+};
+
+/**
+ * A mobile vendor whose position is unknown right now: no distance and no
+ * pin, because its fixed address can be anywhere.
+ */
+export const MobileVendorLocationUnknown: Story = {
+  args: {
+    bites: [...verifiedBites],
+    restaurant: { ...mobileVendor, distance: undefined },
+    currentPosition: undefined,
+  },
+};

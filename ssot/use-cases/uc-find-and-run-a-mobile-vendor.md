@@ -9,7 +9,9 @@ Specified, partly built. Issue [#2134] answered what a venue that moves is in Bi
 The model ([#2341]) and the hand-set position ([#2342]) are built: the owner marks a held
 Restaurant mobile and `food-truck` in the business app and sets, replaces and clears its
 current position there; the stored position, its stale time and `currentGeohash`, and the
-rules that keep it the holder's. Nothing shows the position to guests yet.
+rules that keep it the holder's. The map and the page ([#2343]) are built: the home feed's
+map view has the "Food trucks" layer, and a vendor's page says where it is now, or that this
+is unknown, measuring its distance only to its current position.
 
 ## Goal
 

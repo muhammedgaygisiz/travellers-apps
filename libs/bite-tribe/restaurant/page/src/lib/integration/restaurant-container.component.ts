@@ -13,6 +13,7 @@ import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
       [bites]="service.bites()"
       [userId]="service.userId()"
       [restaurant]="service.restaurant()"
+      [currentPosition]="service.currentPosition()"
       [bitesLoading]="service.bitesLoading()"
       [notFound]="service.restaurantNotFound()"
       [following]="service.following()"

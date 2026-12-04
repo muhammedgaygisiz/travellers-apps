@@ -224,6 +224,55 @@ describe('restaurant Selectors', () => {
 
       expect(result?.distance).toBeUndefined();
     });
+
+    /** GitHub issue #2343. */
+    describe('a mobile vendor', () => {
+      const gps = { latitude: 50.94, longitude: 6.96 };
+      const vendor = (currentPosition?: object): Restaurant =>
+        ({
+          id: 'taco',
+          name: 'Taco Rueda',
+          mobile: true,
+          // Berlin, hundreds of kilometres from the device in Köln.
+          position: { latitude: 52.52, longitude: 13.405 },
+          currentPosition,
+        }) as Restaurant;
+
+      it('is measured to where it stands now', () => {
+        const result = restaurant.projector(
+          'taco',
+          [
+            vendor({
+              latitude: 50.9401,
+              longitude: 6.9601,
+              mode: 'manual',
+              setAtTimestamp: Date.now() - 60_000,
+              staleAtTimestamp: Date.now() + 60_000,
+            }),
+          ],
+          gps,
+        );
+
+        expect(Number(result?.distance)).toBeLessThan(1);
+      });
+
+      it('has no distance while its position is unknown', () => {
+        const stale = vendor({
+          latitude: 50.9401,
+          longitude: 6.9601,
+          mode: 'tracked',
+          setAtTimestamp: Date.now() - 20 * 60_000,
+          staleAtTimestamp: Date.now() - 60_000,
+        });
+
+        expect(
+          restaurant.projector('taco', [stale], gps)?.distance,
+        ).toBeUndefined();
+        expect(
+          restaurant.projector('taco', [vendor()], gps)?.distance,
+        ).toBeUndefined();
+      });
+    });
   });
 
   describe('restaurantToCreate', () => {

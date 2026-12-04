@@ -187,7 +187,11 @@
         >
           <h1>{{ placeName() }}</h1>
 
-          <bt-distance [distance]="placeDistance()" />
+          <!-- A mobile vendor whose position is unknown has no distance at
+          all, not a placeholder (issue #2343). -->
+          @if (!isMobile() || currentPosition()) {
+            <bt-distance [distance]="placeDistance()" />
+          }
         </div>
 
         @if (categories().length) {
@@ -197,6 +201,49 @@
               }}{{ last ? '' : ' · ' }}
             }
           </p>
+        }
+
+        <!-- Where a mobile vendor stands now, and since when, or that this is
+        unknown (issue #2343). Its fixed address stays apart, further down. -->
+        @if (isMobile()) {
+          @if (currentPosition()) {
+            <div
+              class="here-now ion-display-flex ion-align-items-center"
+              data-testid="restaurant-here-now"
+            >
+              <ion-icon
+                name="location-outline"
+                color="primary"
+                class="here-now-icon"
+                aria-hidden="true"
+              />
+              <div>
+                <p class="ion-no-margin here-now-title">
+                  {{ 'vendor-here-now' | transloco }}
+                </p>
+                <p
+                  class="ion-no-margin text-small text-secondary"
+                  data-testid="restaurant-here-since"
+                >
+                  {{ 'vendor-here-since' | transloco: { time: hereSince() } }}
+                </p>
+              </div>
+            </div>
+          } @else {
+            <div
+              class="here-now ion-display-flex ion-align-items-center"
+              data-testid="restaurant-location-unknown"
+            >
+              <ion-icon
+                name="location-outline"
+                class="here-now-icon text-secondary"
+                aria-hidden="true"
+              />
+              <p class="ion-no-margin text-secondary">
+                {{ 'vendor-location-unknown' | transloco }}
+              </p>
+            </div>
+          }
         }
 
         <!--
@@ -499,7 +546,15 @@
         }
 
         @if (restaurantData?.address; as address) {
-          <div class="ion-margin-top">
+          <div class="ion-margin-top" data-testid="restaurant-address">
+            @if (isMobile()) {
+              <p
+                class="ion-no-margin text-small text-secondary"
+                data-testid="restaurant-regular-address"
+              >
+                {{ 'restaurant-regular-address' | transloco }}
+              </p>
+            }
             @if (address.street) {
               <p class="ion-no-margin">{{ address.street }}</p>
             }
@@ -517,9 +572,15 @@
           </div>
         }
 
-        <div class="ion-margin-top ion-padding-bottom safe-padding-bottom">
-          <bt-map [geopoints]="positionData ? [positionData] : []" readonly />
-        </div>
+        <!-- A mobile vendor whose position is unknown has no pin to show:
+        its fixed address would send guests to the wrong place (issue #2343). -->
+        @if (positionData || !isMobile()) {
+          <div class="ion-margin-top ion-padding-bottom safe-padding-bottom">
+            <bt-map [geopoints]="positionData ? [positionData] : []" readonly />
+          </div>
+        } @else {
+          <div class="ion-padding-bottom safe-padding-bottom"></div>
+        }
       </div>
     }
   </ion-content>

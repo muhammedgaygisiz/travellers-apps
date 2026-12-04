@@ -8,10 +8,12 @@ import {
 } from '@angular/core';
 import { PageComponent } from 'common/ui/page';
 import {
+  IonChip,
   IonContent,
   IonFab,
   IonFabButton,
   IonIcon,
+  IonText,
 } from '@ionic/angular/standalone';
 import { MapComponent, MapSelectionComponent } from 'bite-tribe-common/map';
 import {
@@ -22,6 +24,8 @@ import {
   type DietaryLabel,
   type Geopoint,
   type LikeClick,
+  type Restaurant,
+  currentPositionOf,
 } from 'model';
 import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { BiteComponent } from 'bite-tribe-common/bite';
@@ -35,7 +39,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [
     DietaryFilterComponent,
     PageComponent,
+    IonChip,
     IonContent,
+    IonText,
     IonFab,
     IonFabButton,
     IonIcon,
@@ -66,12 +72,27 @@ export class MapPageComponent {
     DEFAULT_DIETARY_FILTER_SETTINGS,
   );
 
+  /**
+   * Offers the "Food trucks" layer (GitHub issue #2343). Only the home feed's
+   * map view passes it; every other map has no layer.
+   */
+  showFoodTrucksLayer = input(false);
+  /** Whether the layer is on. Off by default. */
+  foodTrucksLayer = input(false);
+  /**
+   * The mobile vendors the layer draws, at their current position. One whose
+   * position is unknown right now is not drawn.
+   */
+  vendors = input<Restaurant[]>([]);
+
   readonly logoutClick = output();
   readonly likeButtonClick = output<LikeClick>();
   readonly biteClick = output<Bite>();
   readonly myPositionClick = output();
   readonly dietaryEnabledChange = output<boolean>();
   readonly dietarySourceChange = output<DietaryFilterSource>();
+  readonly foodTrucksLayerChange = output<boolean>();
+  readonly vendorClick = output<Restaurant>();
 
   private readonly map = viewChild(MapComponent);
 
@@ -118,6 +139,35 @@ export class MapPageComponent {
         }) as Geopoint,
     );
   });
+
+  /** Where each vendor stands now; nothing while the layer is off. */
+  vendorPositions = computed((): Geopoint[] => {
+    if (!this.showFoodTrucksLayer() || !this.foodTrucksLayer()) {
+      return [];
+    }
+
+    return this.vendors().flatMap((vendor) => {
+      const current = currentPositionOf(vendor);
+
+      return current
+        ? [
+            {
+              latitude: current.latitude,
+              longitude: current.longitude,
+              id: vendor.id,
+            },
+          ]
+        : [];
+    });
+  });
+
+  onVendorSelection(geopoint: Geopoint): void {
+    const vendor = this.vendors().find(({ id }) => id === geopoint.id);
+
+    if (vendor) {
+      this.vendorClick.emit(vendor);
+    }
+  }
 
   onGeopointSelection(geopoint: Geopoint | undefined): void {
     if (!geopoint) {

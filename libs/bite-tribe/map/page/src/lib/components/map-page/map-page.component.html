@@ -18,17 +18,40 @@
         [showRoute]="showRoute()"
         [clusterMarkers]="clusterMarkers()"
         [gpsPosition]="gpsPosition()"
+        [vendors]="vendorPositions()"
         (clickOnMarker)="onGeopointSelection($event)"
+        (clickOnVendor)="onVendorSelection($event)"
         (touchstart)="keepTouchOnMap($event)"
       />
-      @if (dietaryLabels().length) {
-        <div class="dietary-filter" data-testid="map-dietary-filter">
-          <bt-dietary-filter
-            [labels]="dietaryLabels()"
-            [settings]="dietarySettings()"
-            (enabledChange)="dietaryEnabledChange.emit($event)"
-            (sourceChange)="dietarySourceChange.emit($event)"
-          />
+      @if (dietaryLabels().length || showFoodTrucksLayer()) {
+        <div class="map-filters">
+          @if (dietaryLabels().length) {
+            <div class="dietary-filter" data-testid="map-dietary-filter">
+              <bt-dietary-filter
+                [labels]="dietaryLabels()"
+                [settings]="dietarySettings()"
+                (enabledChange)="dietaryEnabledChange.emit($event)"
+                (sourceChange)="dietarySourceChange.emit($event)"
+              />
+            </div>
+          }
+          <!-- The "Food trucks" layer, off by default (issue #2343). It
+          shows mobile vendors only; the dietary filter does not apply to it. -->
+          @if (showFoodTrucksLayer()) {
+            <div class="food-trucks-layer">
+              <ion-chip
+                data-testid="map-food-trucks-chip"
+                [outline]="!foodTrucksLayer()"
+                [attr.aria-pressed]="foodTrucksLayer()"
+                (click)="foodTrucksLayerChange.emit(!foodTrucksLayer())"
+              >
+                <ion-icon name="fast-food-outline" aria-hidden="true" />
+                <ion-text color="secondary">
+                  {{ 'map-food-trucks-layer' | transloco }}
+                </ion-text>
+              </ion-chip>
+            </div>
+          }
         </div>
       }
       @if (showMyPositionButton()) {

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { key } from './key';
-import type { Bite, Restaurant } from 'model';
+import { currentPositionOf, type Bite, type Restaurant } from 'model';
 import { restaurantId } from '../router/selectors';
 import { adapter, RestaurantState } from './adapter';
 import { gpsPosition } from '../app/selectors';
@@ -92,15 +92,23 @@ export const restaurant = createSelector(
       return undefined;
     }
 
+    // A mobile vendor is measured to where it stands now, and has no distance
+    // while that is unknown: its fixed address can be anywhere (issue #2343).
+    const measuredFrom = foundRestaurantById.mobile
+      ? currentPositionOf(foundRestaurantById)
+      : foundRestaurantById.position;
+
     return {
       ...foundRestaurantById,
-      distance: haversineDistance(
-        foundRestaurantById.position?.latitude,
-        foundRestaurantById.position?.longitude,
-        gpsPosition?.latitude,
-        gpsPosition?.longitude,
-        'km',
-      ),
+      distance: measuredFrom
+        ? haversineDistance(
+            measuredFrom.latitude,
+            measuredFrom.longitude,
+            gpsPosition?.latitude,
+            gpsPosition?.longitude,
+            'km',
+          )
+        : undefined,
     };
   },
 );

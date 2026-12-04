@@ -30,6 +30,7 @@ them, and the `Your tribe` page and the tribe slot above the feed of
 - Tapping a marker previews what it stands for without leaving the map, and both maps that open a marker do it the same way: the home map and the search map. A phone shows the preview in a drawer dragged up from the bottom; a screen 768px and wider shows it in a panel at the left of the map, with a close button. Tapping the map background closes it, and tapping the preview opens the Bite or result. The search preview is read-only: a Bite, City or Country result shows its Bite card, a Restaurant result its list row. Both maps render the shared `bt-map-selection`. See issues [#1789] and [#2078].
 - User can filter or search within the feed.
 - A member with a label among their dietary choices sees the feed and the home map filtered by them, and can switch the filter off or limit it to what restaurants declare from a chip above the feed and over the map ([#2200]). The rule of what fits is [UC - Find Dishes That Fit A Dietary Choice](uc-find-dishes-that-fit-a-dietary-choice.md)'s.
+- The home map offers a "Food trucks" layer, off by default and remembered on the device, that adds mobile vendors at their current position; the feed's list never shows them ([#2343]). What the layer shows is [UC - Find And Run A Mobile Vendor](uc-find-and-run-a-mobile-vendor.md)'s.
 - An empty feed and an empty search result are two different states and never share their copy. `No bites found. Be the first one.` invites a first Bite and is only correct when there is nothing to show; a search that excluded everything names the term instead and offers to clear it, because the Bites are still there and the next action is to change the search, not to create. See issue [#1331].
 - On a desktop browser (1024px and wider), a search whose results are Bites (Bite, City or Country) shows them as the feed's cards in the same two- or three-column grid; phones, and User and Restaurant results, keep the list. See issue [#1791].
 - Nearby Bites can be loaded through backend-assisted location loading.
@@ -91,6 +92,7 @@ reads and ask for no permission of their own.
 - Issue [#1717] lists only Bites with an uploaded photo to anybody but their poster.
 - Issue [#2022] draws the map dark in dark mode, from the same OpenStreetMap tiles so every restaurant, café and bar icon stays on it.
 - Issue [#2200] filters the feed and the home map by the member's dietary choices. Part of epic [#2193].
+- Issue [#2343] adds the "Food trucks" layer to the home map. Part of epic [#2340].
 - Part of [epic-2384][#2384], which shows the Bites of the people a member follows without changing the home feed. Its story [#2385] keeps a timeline of those Bites per member, built in the backend, and [#2386] fills it once for follows made before it, from the admin app. Its story [#2387] is the `Your tribe` page and its side-menu entry, and [#2388] is the tribe slot on home. Both are built.
 
 ## Related Domains
@@ -106,6 +108,7 @@ reads and ask for no permission of their own.
 - [epic-1122][#1122]
 - [Implementation - Store Declarations](../implementation/store-declarations.md)
 - [UC - Guide New Users After Registration](uc-guide-new-users-after-registration.md)
+- [UC - Find And Run A Mobile Vendor](uc-find-and-run-a-mobile-vendor.md) — owns what the home map's "Food trucks" layer shows
 - [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md) — owns the follow relation and the follow suggestions the tribe slot reads
 
 [#1122]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1122
@@ -118,6 +121,8 @@ reads and ask for no permission of their own.
 [#2022]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2022
 [#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
 [#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193
+[#2340]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2340
+[#2343]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2343
 [#2384]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2384
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
 [#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386

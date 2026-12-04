@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PageComponent } from 'common/ui/page';
 import {
   IonButton,
@@ -29,6 +31,7 @@ import {
   Menu,
   MenuItem,
   Restaurant,
+  RestaurantCurrentPosition,
   restaurantCategoriesOf,
   restaurantDietaryStatementsOf,
 } from 'model';
@@ -41,7 +44,7 @@ import { getDistance } from '../../../utils/get-distance';
 import { DistanceComponent } from 'common/distance';
 import { uniqueBitesByName } from '../../../utils/unique-bites-by-name';
 import { uniqueTagsFromBites } from '../../../utils/unique-tags-from-bites';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { averageRatingOf, ratedBitesOf } from 'utils';
 import { TagsInputComponent } from 'common/ui/tags';
 
@@ -78,6 +81,12 @@ export class RestaurantComponent {
   bites = input<Bite[]>();
   userId = input<string>();
   restaurant = input<Restaurant>();
+  /**
+   * Where a mobile vendor stands now, as `currentPositionOf` reads it, or
+   * nothing while that is unknown (GitHub issue #2343). Ignored for a
+   * restaurant that is not mobile.
+   */
+  currentPosition = input<RestaurantCurrentPosition>();
   menu = input<Menu>();
   /** The route's Bites have not arrived yet (first load only). */
   bitesLoading = input(false);
@@ -155,15 +164,56 @@ export class RestaurantComponent {
     return restaurant?.name || bite?.place;
   });
 
+  private readonly transloco = inject(TranslocoService);
+
+  private readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang?.() || 'en',
+  });
+
+  /** A food truck or another vendor that moves (GitHub issue #2343). */
+  isMobile = computed(() => !!this.restaurant()?.mobile);
+
+  /** The time of day a mobile vendor's current position was set. */
+  hereSince = computed(() => {
+    const current = this.currentPosition();
+
+    return current
+      ? new Intl.DateTimeFormat(this.activeLang(), {
+          hour: 'numeric',
+          minute: '2-digit',
+        }).format(current.setAtTimestamp)
+      : '';
+  });
+
+  /**
+   * A mobile vendor is measured to where it stands now, and shows no
+   * distance while that is unknown: neither its fixed address nor the Bite
+   * that led here says where it is (issue #2343).
+   */
   placeDistance = computed(() => {
     const bite = this.bite();
     const restaurant = this.restaurant();
+
+    if (this.isMobile()) {
+      return this.currentPosition() ? restaurant?.distance : undefined;
+    }
+
     return getDistance(restaurant, bite);
   });
 
+  /** The map's pin: a mobile vendor's current position, or none. */
   position = computed(() => {
     const bite = this.bite();
     const restaurant = this.restaurant();
+
+    if (this.isMobile()) {
+      const current = this.currentPosition();
+
+      return current
+        ? { latitude: current.latitude, longitude: current.longitude }
+        : null;
+    }
+
     return getPosition(restaurant, bite);
   });
 

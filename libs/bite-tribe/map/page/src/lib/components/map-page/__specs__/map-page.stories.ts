@@ -2,7 +2,7 @@ import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { MapPageComponent } from '../map-page.component';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import type { Bite, Like } from 'model';
+import type { Bite, Like, Restaurant } from 'model';
 
 addNecessaryIcons();
 
@@ -123,5 +123,53 @@ export const WithDietaryFilter: Story = {
   args: {
     ...WithBites.args,
     dietaryLabels: ['vegan'],
+  },
+};
+
+const vendor = (
+  id: string,
+  name: string,
+  latitude: number,
+  longitude: number,
+): Restaurant =>
+  ({
+    id,
+    name,
+    mobile: true,
+    categories: ['food-truck'],
+    position: { latitude: 46.95, longitude: 7.44 },
+    currentPosition: {
+      latitude,
+      longitude,
+      mode: 'manual',
+      // Relative to now, so the vendor reads as standing there whenever the
+      // story renders; no time is shown on the map.
+      setAtTimestamp: Date.now() - 60 * 60 * 1000,
+      staleAtTimestamp: Date.now() + 60 * 60 * 1000,
+    },
+  }) as Restaurant;
+
+/**
+ * The home feed's map view with its "Food trucks" layer off, the default
+ * (GitHub issue #2343): the map is as it was, beside the dietary filter.
+ */
+export const WithFoodTrucksLayerOff: Story = {
+  args: {
+    ...WithDietaryFilter.args,
+    showFoodTrucksLayer: true,
+    foodTrucksLayer: false,
+    vendors: [],
+  },
+};
+
+/** The layer on: each mobile vendor at its current position, in its own marker. */
+export const WithFoodTrucksLayerOn: Story = {
+  args: {
+    ...WithFoodTrucksLayerOff.args,
+    foodTrucksLayer: true,
+    vendors: [
+      vendor('taco-rueda', 'Taco Rueda', 46.9445, 7.4555),
+      vendor('banh-mi-bike', 'Bánh Mì Bike', 46.9468, 7.4499),
+    ],
   },
 };

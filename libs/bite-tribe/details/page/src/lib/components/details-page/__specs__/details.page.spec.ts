@@ -509,7 +509,10 @@ describe('DetailsPage', () => {
   describe('Desktop layout', () => {
     const originalMatchMedia = window.matchMedia;
 
-    const renderAt = (matches: boolean): ComponentFixture<DetailsPage> => {
+    const renderAt = (
+      matches: boolean,
+      loaded = true,
+    ): ComponentFixture<DetailsPage> => {
       window.matchMedia = jest.fn().mockReturnValue({
         matches,
         addEventListener: jest.fn(),
@@ -519,12 +522,17 @@ describe('DetailsPage', () => {
       const desktopFixture = TestBed.createComponent(DetailsPage);
       desktopFixture.componentRef.setInput('isAuthenticated', true);
       desktopFixture.componentRef.setInput('userId', 'viewer');
-      desktopFixture.componentRef.setInput('bite', {
-        id: 'bite-1',
-        name: 'Som Tam',
-        userId: 'creator',
-        imageStatus: 'uploaded',
-      } as Bite);
+      desktopFixture.componentRef.setInput(
+        'bite',
+        loaded
+          ? ({
+              id: 'bite-1',
+              name: 'Som Tam',
+              userId: 'creator',
+              imageStatus: 'uploaded',
+            } as Bite)
+          : undefined,
+      );
       desktopFixture.detectChanges();
 
       return desktopFixture;
@@ -558,6 +566,28 @@ describe('DetailsPage', () => {
 
     it('keeps the phone layout below the breakpoint', () => {
       expect(desktopLayout(renderAt(false))).toBeNull();
+    });
+
+    const desktopSkeleton = (
+      f: ComponentFixture<DetailsPage>,
+    ): Element | null =>
+      f.nativeElement.querySelector(
+        '[data-testid="bite-details-desktop-skeleton"]',
+      );
+
+    it('shows the loading skeleton in the two-column shape from the breakpoint', () => {
+      const fixture = renderAt(true, false);
+
+      expect(desktopSkeleton(fixture)).toBeTruthy();
+      expect(desktopLayout(fixture)).toBeNull();
+    });
+
+    it('keeps the phone skeleton below the breakpoint', () => {
+      expect(desktopSkeleton(renderAt(false, false))).toBeNull();
+    });
+
+    it('drops the skeleton once the Bite has loaded', () => {
+      expect(desktopSkeleton(renderAt(true))).toBeNull();
     });
   });
 

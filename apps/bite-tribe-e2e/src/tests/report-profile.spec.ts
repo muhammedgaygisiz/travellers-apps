@@ -90,6 +90,10 @@ test.describe('Report a profile', () => {
     const profile = new ProfilePage(page);
     await expect(profile.displayName).toBeVisible();
 
-    await expect(profile.actionsMenu).toHaveCount(0);
+    // The own profile has the menu for Search alone (#2424): no Report, no Block.
+    await profile.actionsMenu.click();
+    await expect(profile.searchBites).toBeVisible();
+    await expect(profile.report).toHaveCount(0);
+    await expect(profile.block).toHaveCount(0);
   });
 });

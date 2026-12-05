@@ -12,6 +12,7 @@ export class ProfilePage {
   readonly actionsMenu: Locator;
   readonly block: Locator;
   readonly report: Locator;
+  readonly searchBites: Locator;
   readonly unblock: Locator;
   readonly blockedMessage: Locator;
 
@@ -42,6 +43,9 @@ export class ProfilePage {
     // The popover renders at the root of the app, outside the profile page.
     this.block = page.locator('ion-popover [data-testid="profile-block"]');
     this.report = page.locator('ion-popover [data-testid="profile-report"]');
+    this.searchBites = page.locator(
+      'ion-popover [data-testid="profile-search-bites"]',
+    );
     this.unblock = page.locator(
       'profile-page:visible [data-testid="profile-unblock"]',
     );

@@ -13,8 +13,8 @@
   <ion-content>
     <!-- From the desktop breakpoint a loaded Bite gets two columns: the photo
     and the map on the left, the facts and the reviews on the right (issue
-    #2113). Below it, and while the Bite loads, the phone layout in the else
-    branch renders unchanged. -->
+    #2113). While it loads, a skeleton of those columns stands in; below the
+    breakpoint the phone layout in the else branch renders unchanged. -->
     @if (isDesktop() && biteData) { @let desktopIsOwnBite =
     biteCreatorData?.userId && biteCreatorData?.userId === userId(); @let
     desktopPosition = position(); @let desktopDistance = desktopPosition &&
@@ -314,6 +314,91 @@
           {{ 'report-bite' | transloco }}
         </ion-button>
         }
+      </section>
+    </div>
+    } @else if (isDesktop()) {
+    <!-- The loading desktop page: the same two columns and cards as above, so
+    the page does not jump from the phone shape to the desktop one when the
+    Bite arrives. -->
+    <div class="desktop-layout" data-testid="bite-details-desktop-skeleton">
+      <section class="desktop-media">
+        <ion-skeleton-text class="desktop-photo-skeleton" [animated]="true" />
+        <div class="desktop-card desktop-map-card">
+          <ion-skeleton-text class="desktop-map-skeleton" [animated]="true" />
+          <div class="desktop-map-footer">
+            <ion-skeleton-text
+              [animated]="true"
+              style="height: 16px; width: 140px"
+            />
+            <ion-skeleton-text
+              [animated]="true"
+              style="height: 36px; width: 130px"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="desktop-info">
+        <div class="desktop-card desktop-facts">
+          <div class="desktop-byline">
+            <ion-skeleton-text class="avatar-skeleton" [animated]="true" />
+            <ion-skeleton-text
+              [animated]="true"
+              style="height: 16px; width: 120px"
+            />
+            <ion-skeleton-text
+              class="desktop-age"
+              [animated]="true"
+              style="height: 14px; width: 70px"
+            />
+          </div>
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 38px; width: 70%"
+          />
+          <div class="desktop-rating-price">
+            <ion-skeleton-text
+              [animated]="true"
+              style="height: 24px; width: 140px"
+            />
+            <ion-skeleton-text
+              [animated]="true"
+              style="height: 28px; width: 80px"
+            />
+          </div>
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 16px; width: 60%"
+          />
+          <div class="desktop-actions">
+            @for (width of [150, 90, 100, 110]; track $index) {
+            <ion-skeleton-text
+              [animated]="true"
+              [style.width.px]="width"
+              style="height: 36px"
+            />
+            }
+          </div>
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 72px; width: 100%"
+          />
+        </div>
+
+        <div class="desktop-card desktop-reviews">
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 20px; width: 85px"
+          />
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 16px; width: 220px"
+          />
+          <ion-skeleton-text
+            [animated]="true"
+            style="height: 104px; width: 100%"
+          />
+        </div>
       </section>
     </div>
     } @else { @if (!biteData) {

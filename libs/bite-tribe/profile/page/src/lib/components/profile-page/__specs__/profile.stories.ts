@@ -547,3 +547,18 @@ export const BiteSearchWithoutMatches: Story = {
   },
   play: ({ canvasElement }) => searchFromMenu(canvasElement, 'ramen'),
 };
+
+/**
+ * The own profile's header menu, holding Search alone: Edit profile stays the
+ * visible action on the page (issue #2424).
+ */
+export const OwnProfileActionsMenuOpen: Story = {
+  args: {
+    ...OwnProfile.args,
+  },
+  play: async ({ canvasElement }) => {
+    canvasElement
+      .querySelector<HTMLElement>('[data-testid="profile-actions-menu"]')
+      ?.click();
+  },
+};

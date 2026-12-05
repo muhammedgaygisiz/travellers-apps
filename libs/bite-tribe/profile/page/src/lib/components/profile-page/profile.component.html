@@ -12,10 +12,11 @@
   (logoutClick)="logoutClick.emit()"
   (menuNavigate)="menuNavigate.emit($event)"
 >
-  <!-- The secondary actions on somebody else's profile. Follow stays the one
-  prominent action on the page, so Search, Block and Report live behind this menu
-  rather than beside it. Block leaves it once the account is blocked: Unblock
-  then takes Follow's place. See GitHub issues #1609 and #1829. -->
+  <!-- The secondary actions. On somebody else's profile Follow stays the one
+  prominent action, so Search, Block and Report live behind this menu rather
+  than beside it; Block leaves it once the account is blocked, as Unblock then
+  takes Follow's place. On the own profile Edit profile stays visible and the
+  menu holds Search alone. See GitHub issues #1609, #1829 and #2424. -->
   @if (showProfileActionsMenu()) {
     <ion-buttons header-end slot="end">
       <ion-button
@@ -374,7 +375,7 @@ popover has gone, so two overlays never animate over each other. -->
             }}</ion-label>
           </ion-item>
         }
-        @if (!isBlocked()) {
+        @if (canBlock()) {
           <ion-item
             button
             detail="false"

@@ -129,11 +129,12 @@ describe(`${ProfileComponent.name} block`, () => {
       expect(component.isBlockConfirmationOpen()).toBe(false);
     });
 
-    it('does not offer the menu on the signed-in user’s own profile', () => {
+    // The own profile has the menu for Search alone (#2424).
+    it('does not offer Block on the signed-in user’s own profile', () => {
       componentRef.setInput('userId', OTHER_USER.userId);
       fixture.detectChanges();
 
-      expect(byTestId('profile-actions-menu')).toBeNull();
+      expect(component.canBlock()).toBe(false);
     });
 
     it('asks before blocking, naming the account', () => {

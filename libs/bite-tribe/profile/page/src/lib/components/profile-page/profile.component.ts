@@ -438,23 +438,30 @@ export class ProfileComponent {
   });
 
   /**
-   * The header menu belongs to somebody else's profile. Block leaves it once
-   * the account is blocked, because Unblock then takes Follow's place; Report
-   * stays.
+   * The header menu. On somebody else's profile it holds Search, Report and
+   * Block: Block leaves it once the account is blocked, because Unblock then
+   * takes Follow's place; Report stays. On the own profile it holds Search
+   * alone, and Edit profile stays the visible action (issue #2424).
    */
   showProfileActionsMenu = computed((): boolean => {
-    return this.isUnfollowedUser() && (!this.isBlocked() || this.canReport());
+    return (
+      this.canSearchBites() ||
+      (this.isUnfollowedUser() && (!this.isBlocked() || this.canReport()))
+    );
+  });
+
+  /** Block is offered on somebody else's profile until it is blocked. */
+  canBlock = computed((): boolean => {
+    return this.isUnfollowedUser() && !this.isBlocked();
   });
 
   /**
-   * Somebody else's Bites can be searched from the header menu (issue #2424):
-   * only while they are shown, so never on a blocked or a private profile. The
-   * own Bites are searched on My Bites.
+   * The Bites can be searched from the header menu (issue #2424), on the own
+   * profile and on anybody else's, but only while they are shown: never on a
+   * blocked or a private profile.
    */
   canSearchBites = computed((): boolean => {
-    return (
-      this.isUnfollowedUser() && !this.isBlocked() && this.showsProfileContent()
-    );
+    return !this.isBlocked() && this.showsProfileContent();
   });
 
   openProfileActionsMenu(event: Event): void {

@@ -107,11 +107,22 @@ describe(`${ProfileComponent.name} Bite search`, () => {
     expect(component.canSearchBites()).toBe(true);
   });
 
-  it('does not offer it on the signed-in user’s own profile', () => {
+  it('offers it on the signed-in user’s own profile, as the menu’s only item', () => {
     componentRef.setInput('userId', OTHER_USER.userId);
     fixture.detectChanges();
 
-    expect(component.canSearchBites()).toBe(false);
+    expect(component.canSearchBites()).toBe(true);
+    expect(component.showProfileActionsMenu()).toBe(true);
+    expect(component.canReport()).toBe(false);
+    expect(component.canBlock()).toBe(false);
+  });
+
+  it('offers it on the own profile while it is private', () => {
+    componentRef.setInput('user', { ...OTHER_USER, public: false });
+    componentRef.setInput('userId', OTHER_USER.userId);
+    fixture.detectChanges();
+
+    expect(component.canSearchBites()).toBe(true);
   });
 
   it('does not offer it on a blocked profile', () => {

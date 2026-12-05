@@ -177,6 +177,43 @@ $GOLD: #ffd700;
     margin-top: 1.5rem;
   }
 
+  /* Sticks to the top of the scroll area, right under the page header, while
+   * the filtered Bites scroll beneath it (issue #2424). */
+  .bites-search {
+    /* The scroll area keeps ion-content's top padding, and a bar stuck at
+     * `top: 0` would let the Bites show through that strip. It sticks one
+     * padding higher and fills the strip itself; the negative margin keeps its
+     * resting place where the heading was. */
+    --sticky-gap: var(--padding-top, 16px);
+    position: sticky;
+    top: calc(-1 * var(--sticky-gap));
+    margin-top: calc(-1 * var(--sticky-gap));
+    padding-top: var(--sticky-gap);
+    z-index: 2;
+    background: var(--ion-background-color, #fff);
+  }
+
+  .bites-search-row {
+    display: flex;
+    align-items: center;
+
+    ion-searchbar {
+      flex: 1;
+      padding-inline: 0;
+    }
+  }
+
+  .bites-search-count {
+    margin: 0;
+    padding-bottom: 0.5rem;
+    color: var(--ion-color-medium);
+    font-size: 0.875rem;
+  }
+
+  .bites-search-empty {
+    padding-top: 1rem;
+  }
+
   .about-section h2,
   .bites-section h2 {
     font-size: 1.1rem;

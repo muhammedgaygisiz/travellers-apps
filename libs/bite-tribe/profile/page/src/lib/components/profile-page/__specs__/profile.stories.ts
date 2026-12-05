@@ -448,3 +448,102 @@ export const BlockedAccountActionsMenuOpen: Story = {
       ?.click();
   },
 };
+
+const searchableBites: Bite[] = [
+  bite,
+  {
+    ...bite,
+    id: 'bite2',
+    name: 'Pizza margherita',
+    place: 'Da Michele',
+  },
+  { ...bite, id: 'bite3', name: 'Diavola', place: 'Pizzeria Bern' },
+  { ...bite, id: 'bite4', name: 'Rösti', place: 'Café Fédéral' },
+];
+
+/** Resolves once `find` returns an element, or after ~2 s of frames. */
+const waitFor = async <T>(find: () => T | null | undefined): Promise<T> => {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const found = find();
+
+    if (found) {
+      return found;
+    }
+
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  throw new Error('waitFor: nothing found');
+};
+
+/**
+ * Opens the Bite search from the header menu the way a user does, then types
+ * the term (issue #2424). The popover lives outside the canvas once presented.
+ */
+const searchFromMenu = async (
+  canvasElement: HTMLElement,
+  term: string,
+): Promise<void> => {
+  canvasElement
+    .querySelector<HTMLElement>('[data-testid="profile-actions-menu"]')
+    ?.click();
+
+  (
+    await waitFor(() =>
+      document.querySelector<HTMLElement>(
+        '[data-testid="profile-search-bites"]',
+      ),
+    )
+  ).click();
+
+  const searchbar = await waitFor(() =>
+    canvasElement.querySelector<HTMLIonSearchbarElement>(
+      '[data-testid="profile-search-input"]',
+    ),
+  );
+
+  searchbar.value = term;
+  searchbar.dispatchEvent(new CustomEvent('ionInput'));
+
+  // The popover animates away; capture once Ionic has hidden it.
+  await waitFor(
+    () => !document.querySelector('ion-popover:not(.overlay-hidden)'),
+  );
+
+  // The Bites section scrolls up smoothly; capture once it has come to rest.
+  const scroller = await canvasElement
+    .querySelector<HTMLIonContentElement>('ion-content')
+    ?.getScrollElement();
+  let last = -1;
+  let still = 0;
+
+  await waitFor(() => {
+    const top = scroller?.scrollTop ?? 0;
+    still = top === last ? still + 1 : 0;
+    last = top;
+
+    return still >= 5;
+  });
+};
+
+/**
+ * Somebody else's Bites searched from the header menu (issue #2424): the
+ * search takes the heading's place, with the count of what it found.
+ */
+export const BiteSearch: Story = {
+  args: {
+    user: baseUser,
+    userId: currentUserId,
+    profileMetadata,
+    bites: searchableBites,
+  },
+  play: ({ canvasElement }) => searchFromMenu(canvasElement, 'pizza'),
+};
+
+/** A search that finds nothing offers to clear it, as on My Bites. */
+export const BiteSearchWithoutMatches: Story = {
+  args: {
+    ...BiteSearch.args,
+  },
+  play: ({ canvasElement }) => searchFromMenu(canvasElement, 'ramen'),
+};

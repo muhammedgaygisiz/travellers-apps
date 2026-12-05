@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  IonButton,
   IonIcon,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
@@ -20,6 +19,7 @@ import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import type { Bite, LikeClick } from 'model';
 import {
   BiteComponent,
+  BiteSearchEmptyComponent,
   BiteSkeletonListComponent,
 } from 'bite-tribe-common/bite';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -31,9 +31,9 @@ import { IsBiteTriedOutPipe } from './is-bite-tried-out.pipe';
   styleUrl: 'bite-list.component.scss',
   imports: [
     BiteComponent,
+    BiteSearchEmptyComponent,
     BiteSkeletonListComponent,
     NgTemplateOutlet,
-    IonButton,
     IonIcon,
     IonInfiniteScroll,
     IonInfiniteScrollContent,

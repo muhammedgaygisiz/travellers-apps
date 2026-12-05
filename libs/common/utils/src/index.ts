@@ -25,6 +25,10 @@ export {
 } from './lib/subscription-tier';
 
 export { normalize } from './lib/normalize';
+export {
+  filterBitesBySearchTerm,
+  type SearchableBite,
+} from './lib/filter-bites-by-search-term';
 export { isFromCardControl } from './lib/is-from-card-control';
 export { totalBiteCount } from './lib/total-bite-count';
 export { bucketlistProgress } from './lib/bucketlist-progress';

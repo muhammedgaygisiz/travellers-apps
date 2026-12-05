@@ -63,21 +63,13 @@
     <div
       class="empty-message ion-display-flex ion-flex-column ion-align-items-center ion-padding-top"
     >
-      <!-- A search that excludes everything is not an empty feed: the Bites are
-      still there, so the copy names the term as the cause and offers to clear
-      it instead of inviting a first Bite. See GitHub issue #1331. -->
+      <!-- A search that excludes everything is not an empty feed. See GitHub
+      issue #1331. -->
       @if (searchTerm()) {
-        <ion-text color="primary" data-testid="empty-search-message">
-          {{ 'no-bites-match-search' | transloco: { term: searchTerm() } }}
-        </ion-text>
-
-        <ion-button
-          fill="clear"
-          data-testid="clear-search"
-          (click)="clearSearch.emit()"
-        >
-          {{ 'clear-search' | transloco }}
-        </ion-button>
+        <bt-bite-search-empty
+          [term]="searchTerm()"
+          (clearSearch)="clearSearch.emit()"
+        />
       } @else {
         <ion-text color="primary" data-testid="empty-feed-message">
           {{ emptyMessageKey() | transloco }}

@@ -37,7 +37,7 @@ import {
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import { TribeSlotComponent } from 'bite-tribe/tribe-slot-ui';
 import { RefresherCustomEvent } from '@ionic/angular';
-import { getSimilarityScore, normalize } from 'utils';
+import { filterBitesBySearchTerm } from 'utils';
 import { ConnectionStatus } from '@capacitor/network';
 import { HomeFeedControlsComponent } from './home-feed-controls/home-feed-controls.component';
 import { GpsErrorCardComponent } from './gps-error-card/gps-error-card.component';
@@ -279,29 +279,9 @@ export class BiteTribeHomeComponent {
     this.currentPage.set(1);
   }
 
-  filteredBites = computed(() => {
-    const allBites = this.bites() || [];
-    const rawTerm = this.searchTerm();
-
-    if (!rawTerm) {
-      return allBites;
-    }
-
-    const term = normalize(rawTerm);
-
-    return allBites.filter((bite) => {
-      const name = normalize(bite.name);
-      const foundInName =
-        name.includes(term) || getSimilarityScore(term, name).length > 0;
-
-      const restoName = normalize(bite.place);
-      const foundInRestoName =
-        restoName.includes(term) ||
-        getSimilarityScore(term, restoName).length > 0;
-
-      return foundInName || foundInRestoName;
-    });
-  });
+  filteredBites = computed(() =>
+    filterBitesBySearchTerm(this.bites() || [], this.searchTerm()),
+  );
 
   displayedBites = computed(() => {
     const allBites = this.filteredBites();

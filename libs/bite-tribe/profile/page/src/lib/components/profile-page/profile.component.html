@@ -12,10 +12,11 @@
   (logoutClick)="logoutClick.emit()"
   (menuNavigate)="menuNavigate.emit($event)"
 >
-  <!-- The secondary actions on somebody else's profile. Follow stays the one
-  prominent action on the page, so Block and Report live behind this menu
-  rather than beside it. Block leaves it once the account is blocked: Unblock
-  then takes Follow's place. See GitHub issues #1609 and #1829. -->
+  <!-- The secondary actions. On somebody else's profile Follow stays the one
+  prominent action, so Search, Block and Report live behind this menu rather
+  than beside it; Block leaves it once the account is blocked, as Unblock then
+  takes Follow's place. On the own profile Edit profile stays visible and the
+  menu holds Search alone. See GitHub issues #1609, #1829 and #2424. -->
   @if (showProfileActionsMenu()) {
     <ion-buttons header-end slot="end">
       <ion-button
@@ -242,8 +243,43 @@
           </div>
         }
 
-        <div class="bites-section">
-          <h2>{{ 'bites' | transloco }}</h2>
+        <div class="bites-section" #bitesSection>
+          <!-- The search opened from the header menu takes the heading's place
+          and stays under the header while the list scrolls (issue #2424). -->
+          @if (isSearchVisible()) {
+            <div class="bites-search" data-testid="profile-bites-search">
+              <div class="bites-search-row">
+                <ion-searchbar
+                  data-testid="profile-search-input"
+                  showClearButton="never"
+                  [placeholder]="'search-bites-or-places' | transloco"
+                  [value]="searchTerm()"
+                  (ionInput)="onSearchInput($event)"
+                />
+                <ion-button
+                  fill="clear"
+                  data-testid="profile-search-close"
+                  [attr.aria-label]="'close-search' | transloco"
+                  (click)="closeSearch()"
+                >
+                  <ion-icon slot="icon-only" name="close-outline" />
+                </ion-button>
+              </div>
+              <p class="bites-search-count" data-testid="profile-search-count">
+                {{ 'bites' | transloco }} ·
+                {{
+                  'bites-search-count'
+                    | transloco
+                      : {
+                          count: filteredBites().length,
+                          total: bites()?.length ?? 0,
+                        }
+                }}
+              </p>
+            </div>
+          } @else {
+            <h2>{{ 'bites' | transloco }}</h2>
+          }
 
           @if (displayedBites().length) {
             @for (bite of displayedBites(); track bite.id) {
@@ -257,6 +293,12 @@
                 (likeButtonClick)="likeButtonClick.emit($event)"
               />
             }
+          } @else if (searchTerm()) {
+            <bt-bite-search-empty
+              class="bites-search-empty"
+              [term]="searchTerm()"
+              (clearSearch)="clearSearch()"
+            />
           } @else {
             <p class="empty-bites-message">{{ emptyBitesMessage() }}</p>
           }
@@ -309,6 +351,17 @@ popover has gone, so two overlays never animate over each other. -->
   >
     <ng-template>
       <ion-list lines="none">
+        @if (canSearchBites()) {
+          <ion-item
+            button
+            detail="false"
+            data-testid="profile-search-bites"
+            (click)="chooseSearchFromMenu()"
+          >
+            <ion-icon slot="start" name="search-outline" />
+            <ion-label>{{ 'search-bites' | transloco }}</ion-label>
+          </ion-item>
+        }
         @if (canReport()) {
           <ion-item
             button
@@ -322,7 +375,7 @@ popover has gone, so two overlays never animate over each other. -->
             }}</ion-label>
           </ion-item>
         }
-        @if (!isBlocked()) {
+        @if (canBlock()) {
           <ion-item
             button
             detail="false"

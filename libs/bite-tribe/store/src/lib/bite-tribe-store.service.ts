@@ -7,7 +7,6 @@ import { BiteActions } from './bites/actions';
 import { loadedReviewsFromApi } from './reviews/actions';
 import { bites, sortedHomeBites } from './bites/home-bites.selector';
 import {
-  bitesByUser,
   myProfileBites,
   sortedBitesByUser,
 } from './bites/bites-by-id.selector';
@@ -139,7 +138,6 @@ export class BiteTribeStoreService implements StoreService {
   sortedRestaurantBites$ = this.store.select(sortedBitesByRestaurant);
   restaurantBitesSorting$ = this.store.select(restaurantBitesSorting);
   weeklyBitesSorting$ = this.store.select(weeklyBitesSorting);
-  bitesByUser$ = this.store.select(bitesByUser);
   myProfileBites$ = this.store.select(myProfileBites);
   bitesBySelectedBucketlist$ = this.store.select(bitesByBucketlist);
   allTags$ = this.store.select(allTags);

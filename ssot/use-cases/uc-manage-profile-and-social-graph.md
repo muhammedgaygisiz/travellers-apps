@@ -61,6 +61,17 @@ report one account files against another.
   account can open, per `Display Name Copies` below.
 - User sets, changes or clears their pronouns in profile edit, per `Pronouns` below.
 - Profile identity is used in search and Bite trust context.
+- User searches the Bites on a profile, their own or anybody else's, from the profile's
+  header menu ([#2424]). The search bar takes the place of the Bites heading, the page
+  scrolls to it and it stays under the header while the list scrolls; the profile header
+  stays in the page above. It filters by dish and restaurant name exactly as My Bites
+  does, whose bar also stays under its header. It is offered only while the Bites are
+  shown, so never on a blocked profile or another account's private one. On the own
+  profile the menu holds Search alone and Edit profile stays a visible button, as Follow
+  does on somebody else's.
+- Coming back to a profile from a Bite opened on it returns to the same place in its
+  list ([#2424]). Each profile page holds the user and the Bites of the id it was opened
+  with, rather than of whatever URL is open, so they stay while the Bite is on top.
 - Profile Bites are always listed newest first. The profile is a timeline of what
   a user cooked or ate, so it ignores the distance sorting and the my-bites
   filters. See [issue-1118](../history/records/issue-1118.md).
@@ -623,6 +634,10 @@ It changes no declaration: the data collected and its purpose are the same.
   `Go Public With Pending Requests` story.
 - Profile reports: the `reportUser` callable; the Report entry and reason dialog of
   `profile-page`, and its `Blocked Account Actions Menu Open` story.
+- Profile Bite search ([#2424]): `filterBitesBySearchTerm` in `libs/common/utils`, shared
+  with My Bites; `bt-bite-search-empty` in `bite-tribe-common/bite`; the Search entry and
+  search bar of `profile-page`, `profile-search.spec.ts`, and the `Pages/Profile`
+  `Bite Search`, `Bite Search Without Matches` and `Own Profile Actions Menu Open` stories.
 - Profile API.
 - Public-user conversion.
 - Visited-countries globe: `world/:userId`; `bt-globe` and its country table in
@@ -677,6 +692,7 @@ It changes no declaration: the data collected and its purpose are the same.
 - Issue [#1953] is the `Profile Photo Upload Contract` above.
 - Issue [#2140] checks the profile photo before it is published, including the identity-provider avatar, part of epic [#2137].
 - Issue [#2142] checks again a profile photo whose check could not run, part of epic [#2137].
+- Issue [#2424] searches the Bites on a profile from its header menu, from user feedback.
 
 ## Related Domains
 
@@ -718,6 +734,7 @@ It changes no declaration: the data collected and its purpose are the same.
 [#1826]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1826
 [#1610]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1610
 [#2369]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2369
+[#2424]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2424
 [#1863]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1863
 [#1474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1474
 [#1350]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1350

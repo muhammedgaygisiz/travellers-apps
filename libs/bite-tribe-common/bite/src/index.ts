@@ -13,3 +13,4 @@ export * from './lib/local-image-picker/local-image-picker.component';
 export * from './lib/local-image-picker/local-image-picker.service';
 export * from './lib/retry-upload-button/retry-upload-button.component';
 export * from './lib/utils/photo-refusal-reason';
+export * from './lib/bite-search-empty/bite-search-empty.component';

@@ -57,6 +57,22 @@ $desktop-content-max-width: 1440px;
      * See GitHub issue #1344. */
     max-width: 720px;
     margin-inline: auto;
+
+    /* Stays under the pinned title and chip row while the filtered Bites
+     * scroll beneath it, as on somebody else's profile (issue #2424). 80px is
+     * the scrolling content's offset below that header.
+     *
+     * The background is painted past the bar: 28px up, to where the header's
+     * own 68px background ends (80px offset + 16px padding - 68px), and
+     * sideways across the column, which is wider than the bar on desktop.
+     * Otherwise the Bites show through both. */
+    --sticky-backdrop: var(--ion-background-color, #fff);
+    position: sticky;
+    top: 80px;
+    z-index: 1;
+    background: var(--sticky-backdrop);
+    box-shadow: 0 0 0 100vmax var(--sticky-backdrop);
+    clip-path: inset(-28px -100vmax 0);
   }
 
   .home-header-container {

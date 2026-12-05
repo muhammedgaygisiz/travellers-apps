@@ -2,8 +2,11 @@ import {
   computed,
   inject,
   Injectable,
+  linkedSignal,
   resource,
   ResourceLoader,
+  ResourceRef,
+  Signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -22,6 +25,20 @@ interface ProfileResourceParams {
   userId: string | undefined;
 }
 
+/**
+ * One profile page's user and Bites, pinned to the id the page was opened with
+ * (issue #2424). See {@link ProfileDataAccessService.openProfile}.
+ */
+export interface OpenedProfile {
+  user: ResourceRef<PublicUser | undefined>;
+  /** Read guarded, like {@link ProfileDataAccessService.userValue}. */
+  userValue: Signal<PublicUser | undefined>;
+  /** Newest first. */
+  bites: Signal<Bite[]>;
+  /** Whether the signed-in user blocked this profile (#1609). */
+  isBlockedByMe: Signal<boolean>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProfileDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
@@ -30,10 +47,6 @@ export class ProfileDataAccessService {
 
   isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
     initialValue: false,
-  });
-
-  bitesByUser = toSignal(this.storeService.bitesByUser$, {
-    initialValue: [] as Bite[],
   });
 
   myUser = toSignal(this.storeService.publicUser$);
@@ -80,12 +93,54 @@ export class ProfileDataAccessService {
     { initialValue: [] as string[] },
   );
 
-  /** Whether the signed-in user blocked the profile on screen (#1609). */
-  isBlockedByMe = computed((): boolean => {
-    const profileOwner = this.userValue()?.userId;
+  /**
+   * A profile page's user and Bites, for the id the page was opened with.
+   * Call it from the page's injection context, with the id from the page's own
+   * route.
+   *
+   * Not {@link user}, which follows whatever URL is open: a Bite opened from a
+   * profile keeps the profile page alive underneath, and on `/bite/:id` there
+   * is no user id, so the hidden page lost its user and its Bites, collapsed,
+   * and came back scrolled to the top (issue #2424).
+   *
+   * The Bites come from the one list the store keeps, of the profile loaded
+   * last. Opening another profile on top replaces that list; this page then
+   * keeps showing what it had rather than nothing, and is reloaded when it is
+   * entered again.
+   */
+  openProfile(userId: Signal<string | undefined>): OpenedProfile {
+    const user = resource({
+      params: () => ({ userId: userId() }),
+      loader: this.userLoader.bind(this),
+    });
+    const userValue = resourceValue(user);
 
-    return !!profileOwner && this.blockedUserIds().includes(profileOwner);
-  });
+    const bites = linkedSignal<
+      { loaded: Bite[]; id: string | undefined },
+      Bite[]
+    >({
+      source: () => ({ loaded: this.myBites(), id: userId() }),
+      computation: ({ loaded, id }, previous) => {
+        const own = loaded.filter((bite) => bite.userId === id);
+        const holdsAnotherProfile = !own.length && loaded.length > 0;
+
+        return holdsAnotherProfile && previous ? previous.value : own;
+      },
+    });
+
+    const isBlockedByMe = computed((): boolean => {
+      const profileOwner = userValue()?.userId;
+
+      return !!profileOwner && this.blockedUserIds().includes(profileOwner);
+    });
+
+    return {
+      user,
+      userValue,
+      bites: bites.asReadonly(),
+      isBlockedByMe,
+    };
+  }
 
   /**
    * How many requests to follow the own profile are pending (GitHub issue

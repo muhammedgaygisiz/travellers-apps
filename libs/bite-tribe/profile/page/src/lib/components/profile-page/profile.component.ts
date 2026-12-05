@@ -1,12 +1,16 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { PageComponent, PageMenuTarget } from 'common/ui/page';
 import {
@@ -22,6 +26,7 @@ import {
   IonPopover,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
+  IonSearchbar,
 } from '@ionic/angular/standalone';
 import {
   Bite,
@@ -35,7 +40,10 @@ import {
   WeeklyBadgeBoard,
 } from 'model';
 
-import { BiteComponent } from 'bite-tribe-common/bite';
+import {
+  BiteComponent,
+  BiteSearchEmptyComponent,
+} from 'bite-tribe-common/bite';
 import { HapticsService } from 'haptics';
 import { displayedPostingStreak } from '../../utils/displayed-posting-streak';
 import { AlertButton, AlertInput, OverlayEventDetail } from '@ionic/core';
@@ -49,7 +57,7 @@ import {
   TranslocoService,
   translateSignal,
 } from '@jsverse/transloco';
-import { totalBiteCount } from 'utils';
+import { filterBitesBySearchTerm, totalBiteCount } from 'utils';
 
 const UNFOLLOW = 'unfollow';
 const BLOCK = 'block';
@@ -78,6 +86,8 @@ const PAGE_SIZE = 50;
     IonAlert,
     IonInfiniteScroll,
     IonInfiniteScrollContent,
+    IonSearchbar,
+    BiteSearchEmptyComponent,
     ProfileHeader,
     CountryFlags,
     ProfileSkeleton,
@@ -88,6 +98,10 @@ const PAGE_SIZE = 50;
 export class ProfileComponent {
   transloco = inject(TranslocoService);
   private readonly haptics = inject(HapticsService);
+  private readonly injector = inject(Injector);
+  private readonly bitesSection =
+    viewChild<ElementRef<HTMLElement>>('bitesSection');
+  private readonly bitesSearchbar = viewChild(IonSearchbar);
 
   isAuthenticated = input(false);
   isLoading = input(false, { transform: booleanAttribute });
@@ -245,6 +259,11 @@ export class ProfileComponent {
   private blockChosenFromMenu = false;
   /** Report was picked in the menu; ask why once the popover has gone. */
   private reportChosenFromMenu = false;
+  /** Search was picked in the menu; open it once the popover has gone. */
+  private searchChosenFromMenu = false;
+  /** The Bite search on somebody else's profile is open (issue #2424). */
+  isSearchVisible = signal(false);
+  searchTerm = signal('');
   currentPage = signal<number>(1);
 
   // Only skeletonize while there is nothing to show. A reload of an already
@@ -309,8 +328,13 @@ export class ProfileComponent {
       : 0,
   );
 
+  /** The Bites the search term leaves, all of them while there is none. */
+  filteredBites = computed(() =>
+    filterBitesBySearchTerm(this.bites() || [], this.searchTerm()),
+  );
+
   displayedBites = computed(() => {
-    const allBites = this.bites() || [];
+    const allBites = this.filteredBites();
     const page = this.currentPage();
     const startIndex = 0;
     const endIndex = page * PAGE_SIZE;
@@ -414,12 +438,30 @@ export class ProfileComponent {
   });
 
   /**
-   * The header menu belongs to somebody else's profile. Block leaves it once
-   * the account is blocked, because Unblock then takes Follow's place; Report
-   * stays.
+   * The header menu. On somebody else's profile it holds Search, Report and
+   * Block: Block leaves it once the account is blocked, because Unblock then
+   * takes Follow's place; Report stays. On the own profile it holds Search
+   * alone, and Edit profile stays the visible action (issue #2424).
    */
   showProfileActionsMenu = computed((): boolean => {
-    return this.isUnfollowedUser() && (!this.isBlocked() || this.canReport());
+    return (
+      this.canSearchBites() ||
+      (this.isUnfollowedUser() && (!this.isBlocked() || this.canReport()))
+    );
+  });
+
+  /** Block is offered on somebody else's profile until it is blocked. */
+  canBlock = computed((): boolean => {
+    return this.isUnfollowedUser() && !this.isBlocked();
+  });
+
+  /**
+   * The Bites can be searched from the header menu (issue #2424), on the own
+   * profile and on anybody else's, but only while they are shown: never on a
+   * blocked or a private profile.
+   */
+  canSearchBites = computed((): boolean => {
+    return !this.isBlocked() && this.showsProfileContent();
   });
 
   openProfileActionsMenu(event: Event): void {
@@ -429,6 +471,11 @@ export class ProfileComponent {
 
   chooseBlockFromMenu(): void {
     this.blockChosenFromMenu = true;
+    this.isProfileActionsMenuOpen.set(false);
+  }
+
+  chooseSearchFromMenu(): void {
+    this.searchChosenFromMenu = true;
     this.isProfileActionsMenuOpen.set(false);
   }
 
@@ -449,6 +496,52 @@ export class ProfileComponent {
       this.reportChosenFromMenu = false;
       this.openReportDialog();
     }
+
+    if (this.searchChosenFromMenu) {
+      this.searchChosenFromMenu = false;
+      this.openSearch();
+    }
+  }
+
+  /**
+   * Opens the search in place of the Bites heading and brings that section to
+   * the top. The profile header stays in the page above it, so scrolling up
+   * shows it again with the search still applied.
+   */
+  openSearch(): void {
+    this.isSearchVisible.set(true);
+
+    afterNextRender(
+      () => {
+        this.bitesSection()?.nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+        void this.bitesSearchbar()?.setFocus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Closes the search and shows every Bite again, where the user is. */
+  closeSearch(): void {
+    this.isSearchVisible.set(false);
+    this.setSearchTerm('');
+  }
+
+  /** Drops the term but keeps the search open, to type another. */
+  clearSearch(): void {
+    this.setSearchTerm('');
+  }
+
+  onSearchInput(event: Event): void {
+    const searchbar = event.target as HTMLInputElement;
+    this.setSearchTerm(searchbar.value ?? '');
+  }
+
+  private setSearchTerm(term: string): void {
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
   }
 
   openReportDialog(): void {

@@ -100,7 +100,6 @@ describe(`${ProfileComponent.name} report`, () => {
     fixture.detectChanges();
 
     expect(component.canReport()).toBe(false);
-    expect(component.showProfileActionsMenu()).toBe(false);
   });
 
   it('does not offer Report to a signed-out reader', () => {

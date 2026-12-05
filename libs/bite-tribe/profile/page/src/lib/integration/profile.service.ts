@@ -1,5 +1,14 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { ProfileDataAccessService } from 'bite-tribe/profile-data-access';
+import {
+  computed,
+  inject,
+  Injectable,
+  signal,
+  type Signal,
+} from '@angular/core';
+import {
+  ProfileDataAccessService,
+  type OpenedProfile,
+} from 'bite-tribe/profile-data-access';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
 import { NavController } from '@ionic/angular/standalone';
@@ -54,11 +63,9 @@ export class ProfileService {
   userId = this.dataAccess.userId;
   /** The new own profile photo while it is still uploading (#1953). */
   pendingProfilePhoto = this.dataAccess.pendingProfilePhoto;
-  bitesByUser = this.dataAccess.bitesByUser;
   myBites = this.dataAccess.myBites;
   isPublicProfile = this.dataAccess.isPublicProfile;
   profileMetadata = this.dataAccess.profileMetadata;
-  isBlockedByMe = this.dataAccess.isBlockedByMe;
   pendingFollowRequestCount = this.dataAccess.pendingFollowRequestCount;
   emailVerificationPromptVisible = this.emailVerification.promptVisible;
   emailVerificationResendRunning = this.emailVerification.resendRunning;
@@ -71,6 +78,14 @@ export class ProfileService {
 
   /** True while an Edit Profile save is being written, photo upload included. */
   readonly profileSaving = signal(false);
+
+  /**
+   * A profile page's user and Bites, pinned to the id it was opened with, so
+   * they stay while a Bite is open on top (issue #2424).
+   */
+  openProfile(userId: Signal<string | undefined>): OpenedProfile {
+    return this.dataAccess.openProfile(userId);
+  }
 
   logout(): void {
     this.dataAccess.logout();

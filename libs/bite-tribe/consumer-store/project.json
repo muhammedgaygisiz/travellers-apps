@@ -1,0 +1,8 @@
+{
+  "name": "bite-tribe/consumer-store",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/bite-tribe/consumer-store/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:bite-tribe", "type:store"]
+}

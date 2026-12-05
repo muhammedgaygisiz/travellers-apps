@@ -1,4 +1,5 @@
 import { ErrorHandler } from '@angular/core';
+import { TripActions } from 'bite-tribe/store';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import type { Action } from '@ngrx/store';
@@ -7,7 +8,6 @@ import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import type { Bite, Trip } from 'model';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { TripActions } from '../actions';
 import { TripEffects } from '../effects';
 
 const trip: Trip = {

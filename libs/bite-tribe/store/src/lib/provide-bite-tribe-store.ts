@@ -17,9 +17,7 @@ import {
   routerRequestAction,
 } from '@ngrx/router-store';
 import { BiteTribeStoreService } from './bite-tribe-store.service';
-import { BiteEffects } from './bites/effects';
 import { fromBites } from './bites';
-import { ReviewEffects } from './reviews/effects';
 import { fromReviews } from './reviews';
 import { fromLikes } from './likes';
 import { fromApp } from './app';
@@ -28,17 +26,12 @@ import { fromMenus } from './menus';
 import { fromUsers } from './users';
 import { AppEffect } from './app/effects';
 import { RestaurantEffects } from './restaurants/effects';
-import { LikeEffects } from './likes/effects';
 import { MenuEffects } from './menus/effects';
 import { FirebaseOptions } from 'firebase/app';
 import { loadedRestaurantsFromApi } from './restaurants/actions';
-import { BucketListEffect } from './bucketlists/effects';
-import { TripEffects } from './trips/effects';
 import { fromBucketlists } from './bucketlists';
 import { fromTrips } from './trips';
-import { ServiceWorkerEffects } from './service-worker/effects';
 import { fromFilteringAndSorting } from './filtering-and-sorting';
-import { FilteringAndSortingEffects } from './filtering-and-sorting/effects';
 import type { Restaurant } from 'model';
 
 type ActionSanitizer = (action: Action, id: number) => Action;
@@ -57,9 +50,9 @@ interface SanitizableState {
  * Whether this bundle is the consumer app rather than one of the three web
  * tools.
  *
- * It gates product analytics and the effect set. An operator using the admin
- * app is not a BiteTribe user having an experience worth measuring, and
- * counting operator sessions as user sessions would quietly corrupt every
+ * It gates product analytics. An operator using the admin app is not a
+ * BiteTribe user having an experience worth measuring, and counting operator
+ * sessions as user sessions would quietly corrupt every
  * engagement metric derived from them - which is precisely why the business app
  * already opts out (issue #1469). The Bite Creator app opts out with them for
  * now: what a creator does there is measured by the BiteTrails it publishes,
@@ -185,27 +178,10 @@ export const provideBiteTribeStore = (
     : [],
   provideRouterStore(),
   provideFirestoreState(),
-  !isConsumerApp(environment)
-    ? provideEffects(
-        AuthEffects,
-        RestaurantEffects,
-        MenuEffects,
-        AppEffect,
-        BiteEffects,
-      )
-    : provideEffects(
-        AuthEffects,
-        BiteEffects,
-        LikeEffects,
-        ReviewEffects,
-        AppEffect,
-        RestaurantEffects,
-        MenuEffects,
-        BucketListEffect,
-        TripEffects,
-        ServiceWorkerEffects,
-        FilteringAndSortingEffects,
-      ),
+  // The effects every app runs. The consumer app's own come from
+  // `provideConsumerStoreEffects` in `bite-tribe/consumer-store`, which only
+  // its shell calls (GitHub issue #2427).
+  provideEffects(AuthEffects, AppEffect, RestaurantEffects, MenuEffects),
   provideState(fromBites.key, fromBites.reducer),
   provideState(fromReviews.key, fromReviews.reducer),
   provideState(fromLikes.key, fromLikes.reducer),

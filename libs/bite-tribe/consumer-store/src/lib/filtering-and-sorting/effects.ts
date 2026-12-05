@@ -1,12 +1,14 @@
 import { inject, Injectable } from '@angular/core';
+import {
+  filteringAndSorting,
+  FilteringAndSortingActions,
+  filteringAndSortingKey as key,
+} from 'bite-tribe/store';
 import { Actions, createEffect, ofType, rootEffectsInit } from '@ngrx/effects';
 import { debounceTime, skip, switchMap, tap } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { slice as filteringAndSorting } from './selectors';
 import { Preferences } from '@capacitor/preferences';
-import { key } from './key';
 import { fromAuth } from 'ta-firestore';
-import { FilteringAndSortingActions } from './actions';
 
 @Injectable()
 export class FilteringAndSortingEffects {

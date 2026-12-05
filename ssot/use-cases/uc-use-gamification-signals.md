@@ -203,9 +203,9 @@ them is collected in onboarding.
 - `reachedPostingStreakMilestone` in `celebrateProfileProgress$`
 - `tallyPostingStreak`, `/meta/postingStreakStats`, `tools/analytics/streaks.mjs`
 - `notifyOnNewCountryBadge`
-- `celebrateProfileProgress$` in the bite-tribe store's `AppEffect`, with `newCountryCode` and
+- `celebrateProfileProgress$` in `ConsumerAppEffect` of `bite-tribe/consumer-store`, with `newCountryCode` and
   `reachedBiteMilestone`
-- `celebrateLeaderboardTopTen$` in the same `AppEffect`, with `enteredTopTen` and
+- `celebrateLeaderboardTopTen$` in the same `ConsumerAppEffect`, with `enteredTopTen` and
   `claimTopTenWeek`, and `overtookInTopTen`, listening through `weeklyLeaderboard$` of
   `LeaderboardApiService`. It costs one read per rewrite of `/meta/leaderboardWeekly` per open
   app, for both moments

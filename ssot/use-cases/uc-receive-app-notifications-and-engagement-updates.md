@@ -387,7 +387,7 @@ Relevant.
   `apps/bite-tribe-firebase/functions/src/functions/shared/utils/notification-collapse.ts`
 - `toNotificationSurface`, `isNotificationForSurface` and
   `clearNotificationsForSurface` in `libs/common/push-notifications`
-- `clearNotificationsOnPageChangeToSurface$` in `AppEffect`
+- `clearNotificationsOnPageChangeToSurface$` in `ConsumerAppEffect` of `bite-tribe/consumer-store`
 - `weekly-bites` route, served by `WeeklyBitesContainer` in `libs/bite-tribe/home/page`
 
 ## Related GitHub Scope

@@ -306,8 +306,12 @@ Details worth knowing before changing it:
   user's own Bites only after My Bites or My Profile loaded them, and its
   `followingCount` is the server's, which trails the trigger by seconds. A first that cannot be told -
   signed out, or the read failed - is not taken for one.
-- **Only this library imports `canvas-confetti`**, and only bite-tribe calls
-  it. Its spec fails if another file imports the library.
+- **Only this library imports `canvas-confetti`**, and only the consumer app
+  calls it. Its spec fails if another file imports the library. Every call
+  site is in a consumer feature library or in `bite-tribe/consumer-store`,
+  never in `bite-tribe/store`: that one is loaded by the business, admin and
+  creator apps too, and a celebration registered there fired in them (issue
+  [#2427]).
 
 `Tech/Celebration` in Storybook (`libs/common/celebration/src/lib/__specs__/celebration.stories.ts`)
 fires the standard burst and the grand one in light and dark. The grand burst
@@ -316,17 +320,17 @@ rest it is a single button and a captured burst would be random.
 
 Where each moment is wired:
 
-| Moment                 | Call site                                                | How "first" or "done" is decided                                                                                      | Issue   |
-| ---------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------- |
-| `first-bite`           | `BiteService.createBite`, post and post-and-add-another  | `hasOwnBites()` before the create: the profile's `biteCount` when it counts a Bite, else one Firestore document       | [#1796] |
-| `first-country`        | `celebrateProfileProgress$` in the store's `AppEffect`   | Each later snapshot of the user's own document that adds a `countryCodes` entry; none when the codes were empty       | [#1797] |
-| `onboarding-finished`  | `OnboardingService.finish()`                             | Once the completion write succeeds                                                                                    | [#1798] |
-| `first-follow`         | `followUser$` and `FollowSuggestionsService.follow`      | `followsAnyone()` before the write: one document of the user's own `following`                                        | [#1799] |
-| `bite-trail-completed` | `setBiteTriedOutStatusEffect$`                           | `completesBucketlist`: the tick that brings `bucketlistProgress` from below 1 to 1, celebrated once the save succeeds | [#1800] |
-| `bite-milestone`       | `celebrateProfileProgress$` in the store's `AppEffect`   | `reachedBiteMilestone`: a later snapshot whose `biteCount` crosses 5, 10, 50, 100 or a further hundred; the highest   | [#2014] |
-| `posting-streak`       | `celebrateProfileProgress$` in the store's `AppEffect`   | `reachedPostingStreakMilestone`: a later snapshot whose `postingStreak.weeks` crosses 4, 12, 26 or 52; the highest    | [#2149] |
-| `leaderboard-top-ten`  | `celebrateLeaderboardTopTen$` in the store's `AppEffect` | `enteredTopTen`: a later **This week** snapshot newly lists the user, above the most they had unlisted; once a week   | [#2015] |
-| `leaderboard-overtake` | `celebrateLeaderboardTopTen$` in the store's `AppEffect` | `overtookInTopTen`: a later **This week** snapshot ranks the user higher after their count rose, above the one passed | [#2016] |
+| Moment                 | Call site                                               | How "first" or "done" is decided                                                                                      | Issue   |
+| ---------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------- |
+| `first-bite`           | `BiteService.createBite`, post and post-and-add-another | `hasOwnBites()` before the create: the profile's `biteCount` when it counts a Bite, else one Firestore document       | [#1796] |
+| `first-country`        | `celebrateProfileProgress$` in `ConsumerAppEffect`      | Each later snapshot of the user's own document that adds a `countryCodes` entry; none when the codes were empty       | [#1797] |
+| `onboarding-finished`  | `OnboardingService.finish()`                            | Once the completion write succeeds                                                                                    | [#1798] |
+| `first-follow`         | `followUser$` and `FollowSuggestionsService.follow`     | `followsAnyone()` before the write: one document of the user's own `following`                                        | [#1799] |
+| `bite-trail-completed` | `setBiteTriedOutStatusEffect$`                          | `completesBucketlist`: the tick that brings `bucketlistProgress` from below 1 to 1, celebrated once the save succeeds | [#1800] |
+| `bite-milestone`       | `celebrateProfileProgress$` in `ConsumerAppEffect`      | `reachedBiteMilestone`: a later snapshot whose `biteCount` crosses 5, 10, 50, 100 or a further hundred; the highest   | [#2014] |
+| `posting-streak`       | `celebrateProfileProgress$` in `ConsumerAppEffect`      | `reachedPostingStreakMilestone`: a later snapshot whose `postingStreak.weeks` crosses 4, 12, 26 or 52; the highest    | [#2149] |
+| `leaderboard-top-ten`  | `celebrateLeaderboardTopTen$` in `ConsumerAppEffect`    | `enteredTopTen`: a later **This week** snapshot newly lists the user, above the most they had unlisted; once a week   | [#2015] |
+| `leaderboard-overtake` | `celebrateLeaderboardTopTen$` in `ConsumerAppEffect`    | `overtookInTopTen`: a later **This week** snapshot ranks the user higher after their count rose, above the one passed | [#2016] |
 
 `first-country` was the first moment that is not a direct reaction to a tap:
 the backend sets the country seconds after the post, so the store keeps the
@@ -469,3 +473,4 @@ Check every visual change in **both** light and dark mode. Most theming defects 
 [#2031]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2031
 [#2034]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2034
 [#2149]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2149
+[#2427]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2427

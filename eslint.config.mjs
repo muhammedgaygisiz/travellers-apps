@@ -85,11 +85,15 @@ export default [
               ],
             },
             {
+              // A store may build on another store: the consumer app's
+              // effects (bite-tribe/consumer-store) on the shared one
+              // (GitHub issue #2427).
               sourceTag: 'type:store',
               onlyDependOnLibsWithTags: [
                 'scope:common',
                 'type:api',
                 'type:model',
+                'type:store',
               ],
             },
             {

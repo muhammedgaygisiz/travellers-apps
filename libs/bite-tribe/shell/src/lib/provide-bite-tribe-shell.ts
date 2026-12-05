@@ -21,6 +21,7 @@ import {
   provideBiteTribeStore,
   SignInLanguageService,
 } from 'bite-tribe/store';
+import { provideConsumerStoreEffects } from 'bite-tribe/consumer-store';
 import {
   computed,
   EnvironmentProviders,
@@ -87,4 +88,5 @@ export const provideBiteTribeShell = (
     },
   },
   provideBiteTribeStore(environment),
+  provideConsumerStoreEffects(),
 ];

@@ -1,10 +1,10 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
+import { TripActions } from 'bite-tribe/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { TripApiService } from 'bite-tribe/api';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
-import { TripActions } from './actions';
 
 @Injectable()
 export class TripEffects {

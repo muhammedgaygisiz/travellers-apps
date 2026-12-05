@@ -167,7 +167,8 @@ Examples:
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `libs/bite-tribe/api`                  | Shared client-side Firebase, Firestore, Storage, and API helpers                                           |
 | `libs/bite-tribe/restaurant`           | Restaurant **view** for the consumer app; editing is business-only                                         |
-| `libs/bite-tribe/store`                | App-wide NgRx state, effects, selectors, and router state                                                  |
+| `libs/bite-tribe/store`                | App-wide NgRx state, selectors, router state, and the effects every app runs                               |
+| `libs/bite-tribe/consumer-store`       | The consumer app's own NgRx effects, registered only by the consumer shell                                 |
 | `libs/bite-tribe-common/model`         | Shared domain model types used across multiple libraries                                                   |
 | `libs/bite-tribe-common/bite`          | Shared Bite UI/domain support                                                                              |
 | `libs/bite-tribe-common/bite-trail`    | Shared BiteTrail UI/domain support                                                                         |

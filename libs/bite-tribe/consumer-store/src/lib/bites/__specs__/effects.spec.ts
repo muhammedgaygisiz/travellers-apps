@@ -1,17 +1,19 @@
 import { TestScheduler } from 'rxjs/testing';
+import {
+  AppActions,
+  BiteActions,
+  BiteTribeStoreService,
+  BucketlistActions,
+} from 'bite-tribe/store';
 import { Observable, of, throwError } from 'rxjs';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BiteEffects, FEED_LOAD_TIMEOUT_MS } from '../effects';
-import { BiteActions } from '../actions';
 import type { Bite } from 'model';
 import { routerNavigatedAction } from '@ngrx/router-store';
-import { AppActions } from '../../app/actions';
-import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { signal, WritableSignal } from '@angular/core';
-import { BucketlistActions } from '../../bucketlists/actions';
 import { PATH } from 'utils';
 import { fromAuth } from 'ta-firestore';
 import { ToastService } from 'toast';

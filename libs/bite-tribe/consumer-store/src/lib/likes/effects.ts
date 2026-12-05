@@ -1,15 +1,16 @@
 import { inject, Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
-import { fromAuth } from 'ta-firestore';
 import {
+  BiteActions,
   deletedLike,
   loadedLikesFromApi,
   removeLike,
   removeLikeFailed,
   saveLike,
   saveLikeFailed,
-} from './actions';
+} from 'bite-tribe/store';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import { fromAuth } from 'ta-firestore';
 import {
   catchError,
   concatMap,
@@ -21,7 +22,6 @@ import {
   withLatestFrom,
 } from 'rxjs';
 import { BiteTribeApiService } from 'bite-tribe/api';
-import { BiteActions } from '../bites/actions';
 
 @Injectable()
 export class LikeEffects {

@@ -1,12 +1,11 @@
 import { inject, Injectable } from '@angular/core';
+import { biteId, loadedReviewsFromApi } from 'bite-tribe/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { BiteTribeApiService } from 'bite-tribe/api';
-import { loadedReviewsFromApi } from './actions';
 import { filter, map, switchMap } from 'rxjs';
 import { routerNavigatedAction } from '@ngrx/router-store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
-import { biteId } from '../router/selectors';
 import { PATH } from 'utils';
 
 @Injectable()

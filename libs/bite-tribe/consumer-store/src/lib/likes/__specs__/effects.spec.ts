@@ -1,4 +1,5 @@
 import { Observable, firstValueFrom, of } from 'rxjs';
+import { BiteActions, loadedLikesFromApi } from 'bite-tribe/store';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -6,8 +7,6 @@ import { BiteTribeApiService } from 'bite-tribe/api';
 import type { Action } from '@ngrx/store';
 import type { Bite, Like } from 'model';
 import { LikeEffects } from '../effects';
-import { loadedLikesFromApi } from '../actions';
-import { BiteActions } from '../../bites/actions';
 
 const BiteTribeApiServiceMock = {
   loadLikesForBites: jest.fn(),

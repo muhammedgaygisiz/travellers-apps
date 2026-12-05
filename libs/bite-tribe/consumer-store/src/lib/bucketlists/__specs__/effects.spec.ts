@@ -1,11 +1,11 @@
 import { TestScheduler } from 'rxjs/testing';
+import { BucketlistActions, bucketlists } from 'bite-tribe/store';
 import { Observable, of, throwError } from 'rxjs';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BucketListEffect } from '../effects';
-import { BucketlistActions } from '../actions';
 import SpyInstance = jest.SpyInstance;
 import { AuthService } from 'ta-firestore';
 import { NavController } from '@ionic/angular/standalone';
@@ -13,7 +13,6 @@ import { ToastService } from 'toast';
 import type { Action } from '@ngrx/store';
 import type { Bucketlist } from 'model';
 import { CelebrationService } from 'celebration';
-import { bucketlists } from '../selectors';
 
 const assertDeepEqual = (actual: unknown, expected: unknown): void => {
   expect(actual).toEqual(expected);

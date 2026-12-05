@@ -1,5 +1,5 @@
 import { filter, Observable, pipe, UnaryFunction } from 'rxjs';
-import { BucketlistActions } from '../actions';
+import { BucketlistActions } from 'bite-tribe/store';
 import { routerNavigatedAction } from '@ngrx/router-store';
 import { PATH } from 'utils';
 import type { Action } from '@ngrx/store';

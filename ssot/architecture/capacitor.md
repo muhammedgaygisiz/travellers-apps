@@ -133,7 +133,7 @@ Two consequences to keep in mind:
 - Do not gate this on the build configuration. Web and native ship the same bundle, so the decision has to stay a runtime platform check.
 - Existing native installs need one more app start before the cleanup runs. On the first start after the update the old worker still serves the old bundle, so the new code is not executing yet.
 
-The update handling in `libs/bite-tribe/store/src/lib/service-worker/effects.ts` keeps its `hybrid` guard. `SwUpdate.versionUpdates` is `NEVER` while the worker is disabled, so on native the effect is inert either way.
+The update handling in `libs/bite-tribe/consumer-store/src/lib/service-worker/effects.ts` keeps its `hybrid` guard. `SwUpdate.versionUpdates` is `NEVER` while the worker is disabled, so on native the effect is inert either way.
 
 ### A Ready Web Version Is Announced, Not Forced
 

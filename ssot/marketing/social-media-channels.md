@@ -879,7 +879,7 @@ designed:
 | Fact                      | Where                                                                                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | The sort option           | `home-feed-controls.component.html`, the `createdAt` option labelled `date`                                                                 |
-| The latest twenty         | `libs/bite-tribe/store/src/lib/bites/effects.ts`, `listenToLatest20Bites$`                                                                  |
+| The latest twenty         | `libs/bite-tribe/consumer-store/src/lib/bites/effects.ts`, `listenToLatest20Bites$`                                                         |
 | Worldwide, not nearby     | `bite-api.service.ts`, the listener orders the whole bite collection by `createdAtTimestamp` desc with `limit 20` and **no geo constraint** |
 | Nothing filters them back | `filtering-and-sorting/reducer.ts`, the home distance filter defaults to `undefined`                                                        |
 

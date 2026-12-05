@@ -1,9 +1,9 @@
 import { shouldLoadBucketlists } from '../should-load-bucketlists';
+import { BucketlistActions } from 'bite-tribe/store';
 import { TestScheduler } from 'rxjs/testing';
 import { createEffect, ofType } from '@ngrx/effects';
 import { routerNavigatedAction } from '@ngrx/router-store';
 import { tap } from 'rxjs';
-import { BucketlistActions } from '../../actions';
 
 const assertEqual = (a: unknown, b: unknown): void => {
   expect(a).toEqual(b);

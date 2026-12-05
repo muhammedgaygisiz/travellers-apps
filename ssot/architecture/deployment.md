@@ -85,7 +85,7 @@ backend serves:
 - every native build still installed and not yet updated, back to the oldest one in use;
 - the consumer web app in a tab opened before the last deploy, until its service worker has
   installed the new build and reloaded the page
-  (`libs/bite-tribe/store/src/lib/service-worker/effects.ts`). The native apps register no
+  (`libs/bite-tribe/consumer-store/src/lib/service-worker/effects.ts`). The native apps register no
   service worker, per `Service Worker Rule` in [Architecture - Capacitor](capacitor.md);
 - the business and admin apps in a tab opened before the last deploy, until it is reloaded.
   Neither builds a service worker.
@@ -189,7 +189,7 @@ apps/bite-tribe-firebase/.firebaserc
 apps/bite-tribe-firebase/firebase.json
 .github/workflows
 apps/bite-tribe/project.json (serviceWorker)
-libs/bite-tribe/store/src/lib/service-worker/effects.ts
+libs/bite-tribe/consumer-store/src/lib/service-worker/effects.ts
 apps/bite-tribe-firebase/functions/src/functions/notifications/send-new-version-notification.ts
 tools/check-ssot.mjs (DEPLOY)
 ```

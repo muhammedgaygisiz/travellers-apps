@@ -32,6 +32,19 @@ Signals or containers
 - Router params.
 - Derived selectors for feature views.
 
+## Each App Registers Only The Effects It Uses
+
+The four apps - consumer, business, admin and creator - share one store: every slice, action, selector and `BiteTribeStoreService` live in `bite-tribe/store`, and `provideBiteTribeStore` registers them for each app. The effects are split by who needs them (issue [#2427]):
+
+| Library                     | Registered by                                          | Effects                                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bite-tribe/store`          | `provideBiteTribeStore`, every app                     | `AuthEffects`, `RestaurantEffects`, `MenuEffects`, and `AppEffect`: settings, exchange rates, the live profile document, the GPS position, push registration, user metadata, the email verification sync                                                                                                                      |
+| `bite-tribe/consumer-store` | `provideConsumerStoreEffects`, the consumer shell only | `ConsumerAppEffect` (the celebrations, the first-Bite activation report, following, blocking, profile follow metadata, notification clearing, the GPS reload on the create-Bite page), `BiteEffects`, `LikeEffects`, `ReviewEffects`, `BucketListEffect`, `TripEffects`, `ServiceWorkerEffects`, `FilteringAndSortingEffects` |
+
+**A consumer moment must not run in a tool app.** Until the split, `provideBiteTribeStore` registered `AppEffect` whole for the business, admin and creator apps, because they need its shared half. Its consumer half came along: a Bite posted from the phone celebrated its new country in an open business tab, with the raw key `country-badge-earned` as its toast because the copy exists only in the consumer app; a weekly award celebrated again on the first sign-in to a tool app after the reset, since the "already celebrated" memory is per origin; and the first-Bite activation could be claimed by a tool app, which logs no analytics, and so never be counted. `BiteEffects` also listened to the latest twenty Bites and loaded the feed around the GPS position in apps that show neither.
+
+An effect goes into `bite-tribe/store` only when a business, admin or creator surface reads what it loads. Everything else belongs in `bite-tribe/consumer-store`. A tool app that one day needs an effect of its own gets its own store library, registered by its own shell the same way. The slices and `BiteTribeStoreService` are not split: a tool app still registers every slice, and a slice no effect fills only holds its initial state.
+
 ## Route-Driven Effects
 
 An effect that reacts to `routerNavigatedAction` decides which route it is on from the parsed route parameters in `libs/bite-tribe/store/src/lib/router/selectors.ts`, never by searching the URL text.
@@ -44,7 +57,7 @@ The same substring style is still used elsewhere in the store, listed under Curr
 
 `loadPublicProfile$` puts every snapshot of the signed-in user's document into the `app` slice, from `loadedUser` until sign-out, so a value the backend writes - `biteCount`, the follower counts, `countryCodes`, `postingStreak` - reaches every reader of `publicUser$` seconds after the trigger commits. Until issue [#2148] it took one snapshot with `take(1)` and the slice stayed the login copy for the session, so a server-maintained value only arrived with the next sign-in or cold start; navigating away and back never refreshed it.
 
-`ProfileApiService.publicProfile$` is backed by a real Firestore snapshot listener, and a listener bills a document read for its first snapshot **and for every change after it**. The user document is written often: the `biteCount` triggers, the follower-count trigger, `updateLastSeen`, `updateUserMetadata`, the posting streak and the email-verification sync all touch it. The login-only snapshot was a decision to not pay for those reads. It stopped saving anything when `celebrateProfileProgress$` (issues [#1797] and [#2014]) began holding the same listener for the whole session to hear a new country or Bite count. The store now reads through that one listener instead of a second one: the effects share it as `ownProfileSessions$`, one shared stream per sign-in, so keeping the store live costs no read the celebrations did not already pay.
+`ProfileApiService.publicProfile$` is backed by a real Firestore snapshot listener, and a listener bills a document read for its first snapshot **and for every change after it**. The user document is written often: the `biteCount` triggers, the follower-count trigger, `updateLastSeen`, `updateUserMetadata`, the posting streak and the email-verification sync all touch it. The login-only snapshot was a decision to not pay for those reads. It stopped saving anything when `celebrateProfileProgress$` (issues [#1797] and [#2014]) began holding the same listener for the whole session to hear a new country or Bite count. The store now reads through that one listener instead of a second one: `AppEffect.loadPublicProfile$` and the consumer app's `ConsumerAppEffect` share it through `OwnProfileSessionsService.sessions$`, one shared stream per sign-in, so keeping the store live costs no read the celebrations did not already pay. It is a root service rather than a field of either effect class because the two classes live in different libraries.
 
 **A snapshot listener must be owned by the subscription that wants it.** The native listener registered through `addCollectionSnapshotListener` outlives any RxJS teardown by itself — removing it takes an explicit `removeSnapshotListener` with the callback id — so `publicProfile$` registers it per subscription and removes it in the teardown, including when the subscription ends before the registration promise resolves. Signing out ends the shared stream, and with it the listener.
 
@@ -86,6 +99,9 @@ The trade is that the producer pays a read per item it returns, so this only hol
 
 ```text
 libs/bite-tribe/store/src/lib/provide-bite-tribe-store.ts
+libs/bite-tribe/store/src/lib/app/own-profile-sessions.service.ts
+libs/bite-tribe/consumer-store/src/lib/provide-consumer-store-effects.ts
+libs/bite-tribe/consumer-store/src/lib/app/effects.ts
 libs/bite-tribe/store/src/lib/bites
 libs/bite-tribe/store/src/lib/bucketlists
 libs/bite-tribe/store/src/lib/likes
@@ -117,3 +133,4 @@ apps/bite-tribe-firebase/functions/src/functions/bites/load-bites-by-location.ts
 [#2015]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2015
 [#2016]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2016
 [#2148]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2148
+[#2427]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2427

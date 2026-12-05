@@ -261,5 +261,27 @@
     .desktop-report {
       align-self: center;
     }
+
+    /* Loading placeholders, sized like what they stand in for. */
+    ion-skeleton-text {
+      margin: 0;
+    }
+
+    .desktop-photo-skeleton {
+      aspect-ratio: 4 / 3;
+      height: auto;
+      border-radius: var(--desktop-radius);
+    }
+
+    .desktop-map-skeleton {
+      height: 300px;
+      border-radius: 0;
+    }
+
+    .avatar-skeleton {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
   }
 }

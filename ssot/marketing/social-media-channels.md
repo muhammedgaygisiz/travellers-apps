@@ -1397,6 +1397,7 @@ lifesaver Leela, and was the first post whose city page went up with it.
 Zurich (13 November 2026) followed. Cusco (14 November 2026) was the first
 scheduled rather than shared at once: made earlier that evening and set for 22:00
 on Instagram and on the Facebook Page. Phuket (15 November 2026), Porto (16 November 2026), Amman (17 November 2026), Diyarbakır (18 November 2026), Bangkok (19 November 2026), Lucerne (20 November 2026), Sousse (21 November 2026), Hamburg (22 November 2026), Sydney (23 November 2026), Kastamonu (24 November 2026) and Málaga (25 November 2026) were scheduled the same way. Pai (26 November 2026) went up at once, because it was ready only after 22:00.
+Montevideo (27 November 2026), Erzincan (28 November 2026), Venlo (29 November 2026), Tunis (30 November 2026), Thun (1 December 2026), Arequipa (3 December 2026) and Giresun (5 December 2026) were scheduled for 22:00 again.
 The
 [`instagram-city-top5`](../../skills/instagram-city-top5/SKILL.md) skill is how
 an agent makes one: it takes a city, asking for one if none is given, and
@@ -1832,6 +1833,83 @@ a single tooth, and ChatGPT redrew both without it. The cover photo is Pai
 Canyon at sunset. Leela's cover line is "In Pai I ate my way through the night
 market, one stick at a time". The city page `/eat/pai` went up with both post
 links, and has no aliases.
+
+**Montevideo** (27 November 2026) tags all four restaurants on its five dish
+slides: `@elchivitodeoro_uy` (chivito canadiense), `@bartasende` (pizza al
+tacho and fainá), `@garciauruguay` (picaña) and `@albertosmvd` (flan con
+dulce de leche). The chivito and flan slides say "Ciudad de la Costa,
+Uruguay", where those Bites are. Leela wears a gaucho look, a black boina, a
+poncho with the Sol de Mayo and a woven faja, and holds a mate; the cover photo
+is Palacio Salvo on Plaza Independencia. Leela's cover line is "In Montevideo I
+met the chivito, Uruguay's mighty steak sandwich".
+
+**Erzincan** (28 November 2026) tags one of five dish slides:
+`@erzincandondurma` (honey-almond and tahini ice cream). Erzincan Döner
+(yaprak döner), Kırıntı Kahvaltı (kavurmalı menemen), Şölen Restaurant (Ovacık
+kaymak) and the coffee stall in the Bakırcılar Çarşısı are named in the
+caption only. Leela wears an Erzincan folk outfit with a yazma headscarf and
+holds a copper cezve; the cover photo is a valley near Erzincan. Leela's cover
+line is "In Erzincan I sipped coffee in the coppersmiths' bazaar".
+
+**Venlo** (29 November 2026) tags three of five dish slides:
+`@eetcafedebrasserievenlo` on two (Annie's zwarte kip, and fish soup),
+`@blvdvenlo` (salmon fillet) and `@indendorstigenhaen` (Java koffie).
+Cinnamood in Roermond (salted caramel and blueberry rolls) has no account of
+its own and is named in the caption only. Leela wears a Vastelaovend carnival
+costume with a sequinned jacket and a feathered cap and holds a Java koffie;
+the cover photo is the Sint-Martinuskerk tower above an old-town street.
+Leela's cover line is "In Venlo I found ketjap chicken, fish soup and a very
+good koffie".
+
+**Tunis** (30 November 2026) tags none of its dish slides: no account could be
+confirmed for El Beshir Shukri El Beshir (leblebi), Chez Bilel (ojja merguez),
+Restaurant Chargui (fish couscous), Chez Mr Ammar (bambalouni) or Restaurant of
+Marsillia (hargama). Slides 3 and 4 say "Sidi Bou Said, Tunisia" rather than
+the app's "Carthage, Tunisia". Leela wears a red chechia and an embroidered
+white blouse and holds a bambalouni; the cover photo is the Zaytuna Mosque
+minaret in the medina. Leela's cover line is "In Tunis I ate leblebi in the
+medina and bambalouni by the sea".
+
+**Thun** (1 December 2026) tags three of five dish slides:
+`@mamothai_restaurant` (tom yam talee), `@yafa_restaurant_thun` (shawarma
+sandwich) and `@pizzamo_thun.ch` (pizza parmigiana). Riviera by Elio in Spiez
+(calamari with polenta) and Döner Stop Thun (cevapcici pita) are named in the
+caption only. Leela wears a Bernese Tracht, a black velvet bodice with silver
+chains and white puffed sleeves. Leela's cover line is "In Thun I had calamari
+by the lake, tom yam and cevapcici". The first scheduled version had prices in
+the dish descriptions, which the user caught; it was replaced before 22:00
+with descriptions that name the dish only, and every later post follows that.
+Thun has no city page.
+
+**Arequipa** (3 December 2026) tags four of five dish slides:
+`@loscantaros.restaurante` (chupe de camarones; its bio gives Av. Lima 504 in
+Yanahuara), `@chicha_arequipa` on two (triple picantero, and Kola Escocesa; the
+profile is "Chicha por Gastón Acurio - Arequipa") and `@ladespensaarequipa`
+(chocolate and lúcuma alfajor; its bio places it by Santa Catalina). Shook
+(salchipapa) has no account that could be found. Leela wears a colourful
+Andean outfit with a montera hat and a woven manta; the cover photo is the
+cathedral. Leela's cover line is "In the white city I had chupe de camarones
+and a soda you only find here". The city page `/eat/arequipa` has no aliases,
+and its post links were added once the posts were live.
+
+**Giresun** (5 December 2026) tags two of five dish slides:
+`@pilavustugiresun` (karışık köfte on chicken pilaf; a restaurant account with
+Giresun 0454 phone numbers and its Cadde and Çıtlakkale branches) and
+`@ugur.usta.giresun` (Fındıklı sütlaç; the Giresun branch of Uğur Usta
+Hamsiköy Sütlaçları, in Çıtlakkale). Cevizli Bahçe in Bulancak (serpme
+kahvaltı) has no account, and the only `@efendirestoran` is an unrelated empty
+profile, so Efendi Restaurant (pide, and a plate of local home cooking) is
+named in the caption only. Giresun had 18 Bites, the most of any Black Sea city not yet posted, ahead of Ordu (12). Leela wears a Black Sea dress
+with a black-and-red keşan headscarf and a hazelnut basket; the cover photo is
+a Black Sea sunset at Giresun. Leela's cover line is "In hazelnut country, save
+room for the sütlaç", shortened after the first render pushed the 👉 onto a
+line of its own. The city page `/eat/giresun` has no aliases, and its post
+links were added once the posts were live.
+
+These seven were recorded on 5 December 2026. For Montevideo, Erzincan, Venlo
+and Tunis, the record comes from the live posts and the session notes; how
+each of their tags was confirmed was not kept here. Every one of them except
+Thun has a city page with both post links.
 
 **Scheduling works from the web.** Instagram web's create dialog has a
 **Schedule content** switch, under the location, that takes a date and a time;

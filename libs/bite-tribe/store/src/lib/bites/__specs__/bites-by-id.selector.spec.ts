@@ -1,6 +1,5 @@
 import { Bite, Like } from 'model';
 import {
-  bitesByUser,
   bitesByUserIdWithMetadata,
   mybites,
   myProfileBites,
@@ -45,52 +44,6 @@ describe('Bite by User ID Selectors', () => {
           likes: [],
         },
       ]);
-    });
-  });
-
-  describe('bitesByUser', () => {
-    it('should filter bites by user ID', () => {
-      const bites = [
-        {
-          ...mockBite1,
-          likes: [],
-        },
-        {
-          ...mockBite2,
-          likes: [],
-        },
-      ];
-      const userId = 'user1';
-
-      const result = bitesByUser.projector(bites, userId);
-
-      expect(result).toEqual([
-        {
-          ...mockBite1,
-          likes: [],
-        },
-      ]);
-    });
-
-    it('should sort the bites of the user from newest to oldest', () => {
-      const bites = [
-        {
-          ...mockBite1,
-          id: 'older',
-          createdAt: '2026-01-01T10:00:00.000Z',
-          likes: [],
-        },
-        {
-          ...mockBite1,
-          id: 'newer',
-          createdAt: '2026-02-01T10:00:00.000Z',
-          likes: [],
-        },
-      ] as Bite[];
-
-      const result = bitesByUser.projector(bites, 'user1');
-
-      expect(result.map((bite) => bite.id)).toEqual(['newer', 'older']);
     });
   });
 

@@ -1,15 +1,19 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProfileDataAccessService } from '../profile-data-access.service';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-import { LikeClick, PublicUser } from 'model';
+import { Bite, LikeClick, PublicUser } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { ProfilePhotoUploadService } from '../profile-photo-upload.service';
 
 const photoUploadMock = { start: jest.fn(), retry: jest.fn() };
+
+/** The store's one loaded Bite list, of the profile loaded last. */
+const loadedBites$ = new BehaviorSubject<Bite[]>([]);
+const blockedUserIds$ = new BehaviorSubject<string[]>([]);
 
 class Mock {
   isAuthenticated$ = of(true);
@@ -22,8 +26,8 @@ class Mock {
   userId$ = of('user-id');
   isPublicProfile$ = of(true);
   profileMetadata$ = of(true);
-  blockedUserIds$ = of([]);
-  myProfileBites$ = of(null);
+  blockedUserIds$ = blockedUserIds$;
+  myProfileBites$ = loadedBites$;
   user = jest.fn();
   userIdFromUrl = jest.fn();
   logout = jest.fn();
@@ -86,6 +90,8 @@ describe('ProfileDataAccessService', () => {
     }).compileComponents();
 
     jest.clearAllMocks();
+    loadedBites$.next([]);
+    blockedUserIds$.next([]);
     storeService = TestBed.inject(BiteTribeStoreService);
   });
 
@@ -271,25 +277,109 @@ describe('ProfileDataAccessService', () => {
     ));
   });
 
-  describe('isBlockedByMe', () => {
-    it('is false while no profile is loaded', inject(
+  /** Issue #2424. */
+  describe('openProfile', () => {
+    const bite = (id: string, userId: string): Bite => ({ id, userId }) as Bite;
+
+    const open = (
+      service: ProfileDataAccessService,
+      userId = 'alice',
+    ): ReturnType<ProfileDataAccessService['openProfile']> =>
+      TestBed.runInInjectionContext(() => service.openProfile(signal(userId)));
+
+    it('lists only the Bites of the profile it was opened for', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        expect(service.isBlockedByMe()).toBe(false);
+        loadedBites$.next([bite('a1', 'alice'), bite('a2', 'alice')]);
+
+        expect(
+          open(service)
+            .bites()
+            .map(({ id }) => id),
+        ).toEqual(['a1', 'a2']);
       },
     ));
 
-    it('is true for a loaded profile the signed-in user blocked', inject(
+    it('keeps its Bites while another profile’s are loaded on top', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const writable = service as unknown as {
-          userValue: () => PublicUser | undefined;
-          blockedUserIds: () => string[];
-        };
-        writable.userValue = (): PublicUser => MOCK_PUBLIC_USER;
-        writable.blockedUserIds = (): string[] => [MOCK_PUBLIC_USER.userId];
+        loadedBites$.next([bite('a1', 'alice')]);
+        const profile = open(service);
+        expect(profile.bites()).toHaveLength(1);
 
-        expect(service.isBlockedByMe()).toBe(true);
+        loadedBites$.next([bite('b1', 'bob')]);
+
+        expect(profile.bites().map(({ id }) => id)).toEqual(['a1']);
+      },
+    ));
+
+    it('takes its reloaded Bites when it is entered again', inject(
+      [ProfileDataAccessService],
+      (service: ProfileDataAccessService) => {
+        loadedBites$.next([bite('a1', 'alice')]);
+        const profile = open(service);
+        profile.bites();
+        loadedBites$.next([bite('b1', 'bob')]);
+        profile.bites();
+
+        loadedBites$.next([bite('a1', 'alice'), bite('a3', 'alice')]);
+
+        expect(profile.bites().map(({ id }) => id)).toEqual(['a1', 'a3']);
+      },
+    ));
+
+    it('shows no Bites once the list is empty, as after deleting the last', inject(
+      [ProfileDataAccessService],
+      (service: ProfileDataAccessService) => {
+        loadedBites$.next([bite('a1', 'alice')]);
+        const profile = open(service);
+        profile.bites();
+
+        loadedBites$.next([]);
+
+        expect(profile.bites()).toEqual([]);
+      },
+    ));
+
+    it('loads the user for its own id, whatever URL is open', inject(
+      [ProfileDataAccessService],
+      async (service: ProfileDataAccessService) => {
+        const loader = jest
+          .spyOn(service, 'userLoader')
+          .mockResolvedValue(MOCK_PUBLIC_USER);
+        (storeService.userIdFromUrl as jest.Mock).mockReturnValue(undefined);
+
+        const profile = open(service, MOCK_PUBLIC_USER.userId);
+        await TestBed.inject(ApplicationRef).whenStable();
+
+        expect(loader).toHaveBeenCalledWith(
+          expect.objectContaining({
+            params: { userId: MOCK_PUBLIC_USER.userId },
+          }),
+        );
+        expect(profile.userValue()).toEqual(MOCK_PUBLIC_USER);
+      },
+    ));
+
+    it('is not blocked while no profile is loaded', inject(
+      [ProfileDataAccessService],
+      (service: ProfileDataAccessService) => {
+        jest.spyOn(service, 'userLoader').mockResolvedValue(undefined);
+
+        expect(open(service).isBlockedByMe()).toBe(false);
+      },
+    ));
+
+    it('is blocked for a loaded profile the signed-in user blocked', inject(
+      [ProfileDataAccessService],
+      async (service: ProfileDataAccessService) => {
+        jest.spyOn(service, 'userLoader').mockResolvedValue(MOCK_PUBLIC_USER);
+        blockedUserIds$.next([MOCK_PUBLIC_USER.userId]);
+
+        const profile = open(service, MOCK_PUBLIC_USER.userId);
+        await TestBed.inject(ApplicationRef).whenStable();
+
+        expect(profile.isBlockedByMe()).toBe(true);
       },
     ));
   });

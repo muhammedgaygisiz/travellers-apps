@@ -1,4 +1,4 @@
-import type { Bite, Geopoint, PublicUser } from 'model';
+import type { Bite, Geopoint } from 'model';
 import * as fromSelectors from '../selectors';
 import * as fromHomeSelectors from '../home-bites.selector';
 import * as fromBitesByIdSelectors from '../bites-by-id.selector';
@@ -431,39 +431,6 @@ describe('Bites Selectors', () => {
         'distance',
         {},
       );
-      expect(result).toEqual([]);
-    });
-  });
-
-  describe('bitesByUser', () => {
-    it('should return bites created by a specific user', () => {
-      const bitesWithMetadata = [
-        { ...mockBite1, likes: mockLikes, distance: '0', userId: 'User-1' },
-        { ...mockBite2, likes: [], distance: '0.01', userId: 'User-2' },
-      ] as Bite[];
-
-      const result = fromBitesByIdSelectors.bitesByUser.projector(
-        bitesWithMetadata,
-        'User-1',
-      );
-
-      expect(result).toHaveLength(1);
-      expect(result[0].id).toBe('1');
-    });
-
-    it('should return empty array if no bites created by the user', () => {
-      const bitesWithMetadata = [
-        { ...mockBite1, likes: mockLikes, distance: '0' },
-        { ...mockBite2, likes: [], distance: '0.01' },
-      ] as Bite[];
-
-      const result = fromBitesByIdSelectors.bitesByUser.projector(
-        bitesWithMetadata,
-        {
-          userId: 'Another User',
-        } as PublicUser,
-      );
-
       expect(result).toEqual([]);
     });
   });

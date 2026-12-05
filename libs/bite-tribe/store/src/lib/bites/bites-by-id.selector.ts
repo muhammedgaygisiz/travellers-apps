@@ -10,7 +10,6 @@ import { createBiteMetadataJoin } from './utils/join-bite-metadata';
 import { byDistance } from './utils/by-distance';
 import { BitesState } from './adapter';
 import { key } from './key';
-import { userId } from '../router/selectors';
 import {
   myBitesDistance,
   myBitesFilters,
@@ -40,14 +39,6 @@ export const bitesByUserIdWithMetadata = createSelector(
       groupLikesByBiteId(likes),
       gpsPosition,
     ).sort(byDistance);
-  },
-);
-
-export const bitesByUser = createSelector(
-  bitesByUserIdWithMetadata,
-  userId,
-  (bites, userId) => {
-    return sortBitesByCreatedAt(bites.filter((bite) => bite.userId === userId));
   },
 );
 

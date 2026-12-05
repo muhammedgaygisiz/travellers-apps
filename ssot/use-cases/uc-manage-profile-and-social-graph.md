@@ -69,6 +69,9 @@ report one account files against another.
   shown, so never on a blocked profile or another account's private one. On the own
   profile the menu holds Search alone and Edit profile stays a visible button, as Follow
   does on somebody else's.
+- Coming back to a profile from a Bite opened on it returns to the same place in its
+  list ([#2424]). Each profile page holds the user and the Bites of the id it was opened
+  with, rather than of whatever URL is open, so they stay while the Bite is on top.
 - Profile Bites are always listed newest first. The profile is a timeline of what
   a user cooked or ate, so it ignores the distance sorting and the my-bites
   filters. See [issue-1118](../history/records/issue-1118.md).

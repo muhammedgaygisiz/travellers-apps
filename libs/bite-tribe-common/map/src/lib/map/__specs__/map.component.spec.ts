@@ -1059,6 +1059,18 @@ describe('MapComponent', () => {
       expect(clicked).toEqual([vendor]);
     });
 
+    it('draws no vendor layer while there is no map to draw on', () => {
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      fixture.detectChanges();
+      // The guard for a pass that finds no map, as before the first render.
+      (component as unknown as { map?: unknown }).map = undefined;
+
+      componentRef.setInput('vendors', [vendor]);
+      fixture.detectChanges();
+
+      expect(addVendorLayerMock).not.toHaveBeenCalled();
+    });
+
     it('removes the vendor layer when the vendors go, and leaves the camera', () => {
       const layer = {};
       addVendorLayerMock.mockReturnValue(layer);

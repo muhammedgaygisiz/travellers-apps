@@ -254,6 +254,19 @@ describe(MapDataAccessService.name, () => {
       });
     });
 
+    it('keeps the choice for this session when the device cannot store it', async () => {
+      jest
+        .mocked(Preferences.set)
+        .mockRejectedValueOnce(new Error('storage full'));
+      const service = TestBed.inject(MapDataAccessService);
+
+      service.setFoodTrucksLayer(true);
+      await settle();
+
+      expect(service.foodTrucksLayer()).toBe(true);
+      expect(service.vendors()).toEqual([vendor]);
+    });
+
     it('shows no vendor once turned off, and a failed read shows none', async () => {
       const service = TestBed.inject(MapDataAccessService);
       api.loadMobileVendorsNear.mockRejectedValue(new Error('denied'));

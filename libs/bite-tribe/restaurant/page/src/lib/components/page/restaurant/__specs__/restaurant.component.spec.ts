@@ -164,6 +164,16 @@ describe('RestaurantComponent', () => {
       expect(component.placeDistance()).toBe('5 km');
       expect(getDistanceMock).toHaveBeenCalledWith(restaurant, bite);
     });
+
+    it('measures from the bite while there is no restaurant', () => {
+      getDistanceMock.mockReturnValue('2 km');
+      const bite = createBite({ place: 'Bite Place' });
+      componentRef.setInput('restaurant', undefined);
+      componentRef.setInput('bite', bite);
+
+      expect(component.placeDistance()).toBe('2 km');
+      expect(getDistanceMock).toHaveBeenCalledWith(undefined, bite);
+    });
   });
 
   describe('position', () => {
@@ -954,6 +964,7 @@ describe('RestaurantComponent', () => {
         page.querySelector('[data-testid="restaurant-here-now"]'),
       ).toBeNull();
       // Neither the fixed address nor the Bite that led here says where it is.
+      expect(component.hereSince()).toBe('');
       expect(component.placeDistance()).toBeUndefined();
       expect(component.position()).toBeNull();
       expect(page.querySelector('bt-map')).toBeNull();

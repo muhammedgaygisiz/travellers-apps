@@ -194,8 +194,8 @@ export class RestaurantComponent {
     const bite = this.bite();
     const restaurant = this.restaurant();
 
-    if (this.isMobile()) {
-      return this.currentPosition() ? restaurant?.distance : undefined;
+    if (restaurant?.mobile) {
+      return this.currentPosition() ? restaurant.distance : undefined;
     }
 
     return getDistance(restaurant, bite);

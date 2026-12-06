@@ -14,6 +14,11 @@ import { BiteTrailApiService } from '../bite-trail-api/bite-trail-api.service';
 import { DietaryVoteApiService } from '../dietary-vote-api/dietary-vote-api.service';
 import { of } from 'rxjs';
 import { BiteTrail, Like } from 'model';
+import { loadMobileVendorsNear } from '../restaurant-api/utils/load-mobile-vendors-near';
+
+jest.mock('../restaurant-api/utils/load-mobile-vendors-near', () => ({
+  loadMobileVendorsNear: jest.fn(),
+}));
 
 class ReviewApiMock {
   reviewsByBiteId = jest.fn();
@@ -157,6 +162,21 @@ describe(BiteTribeApiService.name, () => {
     [BiteTribeApiService],
     (service: BiteTribeApiService) => {
       expect(service).toBeTruthy();
+    },
+  ));
+
+  /** GitHub issue #2343. */
+  it('loads the mobile vendors standing near a position', inject(
+    [BiteTribeApiService],
+    async (service: BiteTribeApiService) => {
+      const vendors = [{ id: 'taco', name: 'Taco Rueda', mobile: true }];
+      jest.mocked(loadMobileVendorsNear).mockResolvedValue(vendors as never);
+      const center = { latitude: 50.94, longitude: 6.96 };
+
+      await expect(service.loadMobileVendorsNear(center, 10_000)).resolves.toBe(
+        vendors,
+      );
+      expect(loadMobileVendorsNear).toHaveBeenCalledWith(center, 10_000);
     },
   ));
 

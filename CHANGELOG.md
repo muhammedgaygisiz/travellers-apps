@@ -1,5 +1,67 @@
 # Changelog
 
+## build-103 (2026-12-06)
+
+Tag: `build-1.4.0-103`
+
+<!-- changelog-start-rev: 67b5f392 -->
+<!-- changelog-end-rev: a0884864 -->
+
+### Features
+
+- **bite-tribe**: guests see a mobile vendor where it is now (#2343) (#2420) (f1116ef9)
+- **bite-tribe**: search a profile's Bites, and keep its place after opening one (#2424) (#2425) (7891c2fe)
+- **bite-tribe-business**: the owner sets a mobile vendor's current position by hand (#2342) (#2419) (f20b4c60)
+- **bite-tribe**: diners only dispute a dietary label, from one sheet (#2414) (#2418) (4a36c2e5)
+- **bite-tribe-firebase**: Istanbul and Köln blog demos in the QA seed (#2397) (#2417) (83a257ac)
+- **bite-tribe-firebase**: a qa-creator account and the blog demo in the QA seed (#2397) (#2416) (a2ed48fe)
+- **ta-firestore**: blog post analytics, without tracking on the page (#2399) (#2409) (a114f80a)
+- **bite-tribe-admin**: an Operator unpublishes a blog post (#2398) (#2408) (265e180c)
+- **functions**: server-rendered blog pages under /blog/ (#2397) (#2406) (544feef3)
+- **bite-tribe-creator**: a BiteTrail from a trip, linked at the end of a blog post (#2396) (#2405) (b2abe3c0)
+- **bite-tribe-business**: a restaurant can be a mobile vendor with a current position (#2341) (#2412) (f82ad21e)
+- **bite-tribe**: a tribe slot on home shows what the people you follow ate nearby (#2388) (#2410) (ea040bb4)
+- **bite-tribe-creator**: a YouTube video in a blog post (#2395) (#2404) (6fdcc53e)
+- **bite-tribe**: a Your tribe page lists the Bites of the people you follow (#2387) (#2407) (024353c2)
+- **bite-tribe-creator**: write a blog post from a trip (#2394) (#2403) (ab5d976e)
+- **backend**: blog post drafts and published copies (#2400) (#2401) (925934ee)
+- **bite-tribe-admin**: back-fill the timelines of follows made before the timeline existed (#2386) (#2402) (adb9e1ed)
+- **functions**: keep a timeline of the Bites posted by the people a member follows (#2385) (#2392) (a96b175d)
+- **analytics**: measure activation per account and keep in-app events out of session attribution (#2381, #2382) (#2389) (a2fb3071)
+- **bite-tribe-creator**: make the Bite Creator app soft-launch ready (#2330) (#2378) (a08bc048)
+- **bite-tribe-creator**: a creator role gates BiteTrail creation (#2328) (#2377) (c71e1ab5)
+- **bite-tribe-creator**: a creator edits a published BiteTrail (#2372) (#2376) (2ce9f40c)
+- **bite-tribe-creator**: delete a BiteTrail (#2373) (#2374) (e9c9a9be)
+- **model**: each dietary choice maps to the ad categories it excludes (#2201) (#2375) (2a7d2444)
+- **bite-tribe**: the feed, search, map and menus filter by dietary choice (#2200) (#2371) (4042a879)
+
+### Bug Fixes
+
+- **bite-tribe**: the Bite page's loading skeleton takes the desktop shape on desktop (#2421) (#2422) (aa6d4021)
+- **bite-tribe**: keep the home feed receiving new bites after the latest-bites listener errors (#2076) (#2391) (ae941f86)
+- **bite-tribe**: keep a Bite's labels together above the map on a phone (#2413) (2b789655)
+- **bite-tribe**: close the gaps epic #2384's criteria left (#2411) (c1370a01)
+- **bite-tribe-creator**: list no Bite before a search, and at most 20 (#2330) (#2380) (484985a8)
+- **backend**: let app 1.2.0 save a profile again (#2369) (#2370) (899618bc)
+
+### Refactoring
+
+- remove the cv site from the workspace (#2087) (#2429) (fe5c2193)
+- **bite-tribe/store**: register consumer effects only in the consumer app (#2427) (#2428) (d0599c17)
+
+### Documentation
+
+- record the Montevideo to Giresun city Top 5 posts (#2426) (37889758)
+- **ssot**: diners only dispute a dietary label, and nobody but the restaurant confirms one (#2414) (#2415) (c3bef3e7)
+- the use cases name the tribe epic (#2384) (#2390) (d3a3b94a)
+- the dietary ad exclusion belongs to the ad epic (#2201) (#2379) (c2b24aab)
+- record that releases publish to the stores from CI (#2367) (211930cc)
+
+### Chores
+
+- sync the 1.4.0 marketing version into the native projects (a0884864)
+- bump marketing version to 1.4.0 (#2432) (617e9827)
+
 ## build-102 (2026-11-29)
 
 Tag: `build-1.3.0-102`

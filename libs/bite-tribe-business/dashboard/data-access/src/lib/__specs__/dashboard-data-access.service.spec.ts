@@ -20,7 +20,11 @@ jest.mock('bite-tribe/api', () => ({
   BiteTribeApiService: class BiteTribeApiService {},
 }));
 
-const apiMock = { bitesByPosition: jest.fn() };
+const apiMock = {
+  bitesByPosition: jest.fn(),
+  loadLinkedRestaurantBites: jest.fn(),
+  fetchBlockedUserIds: jest.fn(),
+};
 
 type FirestoreCollection = Awaited<
   ReturnType<typeof FirebaseFirestore.getCollection>
@@ -206,6 +210,55 @@ describe(DashboardDataAccessService.name, () => {
 
       expect(figures?.size).toBe(0);
       expect(apiMock.bitesByPosition).toHaveBeenCalledTimes(1);
+    });
+
+    // GitHub issue #2344: a mobile vendor counts the Bites linked to it.
+    it("counts a mobile vendor's linked Bites, wherever they were eaten", async () => {
+      const truck = { ...TRATTORIA, id: 'truck', mobile: true } as Restaurant;
+      storeServiceMock.user.set({ uid: 'owner' });
+      apiMock.fetchBlockedUserIds.mockResolvedValue(['troll']);
+      apiMock.loadLinkedRestaurantBites.mockResolvedValue([
+        {
+          restaurantId: 'truck',
+          rating: 4,
+          position: { latitude: 52.52, longitude: 13.405 },
+        },
+        { restaurantId: 'truck', position: TRATTORIA.position },
+      ]);
+
+      const figures = await load([truck]);
+
+      expect(apiMock.bitesByPosition).not.toHaveBeenCalled();
+      expect(apiMock.loadLinkedRestaurantBites).toHaveBeenCalledWith(
+        'truck',
+        'owner',
+        ['troll'],
+      );
+      expect(figures?.get('truck')).toEqual({
+        bites: 2,
+        ratings: 1,
+        averageRating: 4,
+        followers: 7,
+      });
+    });
+
+    it('reads no blocks for an owner holding fixed restaurants only', async () => {
+      apiMock.bitesByPosition.mockResolvedValue([]);
+
+      await load([TRATTORIA]);
+
+      expect(apiMock.fetchBlockedUserIds).not.toHaveBeenCalled();
+    });
+
+    it('has no figures for a vendor whose linked read fails', async () => {
+      apiMock.fetchBlockedUserIds.mockRejectedValue(new Error('offline'));
+      apiMock.loadLinkedRestaurantBites.mockRejectedValue(new Error('offline'));
+
+      const figures = await load([
+        { ...TRATTORIA, id: 'truck', mobile: true } as Restaurant,
+      ]);
+
+      expect(figures?.size).toBe(0);
     });
   });
 

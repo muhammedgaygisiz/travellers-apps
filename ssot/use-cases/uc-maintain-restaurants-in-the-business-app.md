@@ -46,8 +46,10 @@ is [UC - Verify Restaurant Candidate](uc-verify-restaurant-candidate.md).
   `averageRatingOf`) matches to it, so the owner reads the numbers a guest sees. The
   followers are the Restaurant's backend-kept `followersCount` ([#2132]). The figures are
   computed in the business app, because the consumer app already shows them to every
-  member; there is no owner-only read. A Restaurant without a position, or whose nearby
-  read fails, gets no figures card rather than zeros. There is no trend over time.
+  member; there is no owner-only read. A mobile vendor's Bites are the ones linked to it,
+  wherever they were eaten, read as its consumer page reads them ([#2344]). A fixed
+  Restaurant without a position, or any Restaurant whose read fails, gets no figures card
+  rather than zeros. There is no trend over time.
 - While a Restaurant the account holds still lacks something guests see, the
   dashboard shows it a checklist (issue [#2126]): photo, category (issue
   [#2131]), address, opening hours, description, a link, facilities, and
@@ -348,3 +350,4 @@ all be reviewed for the first time.
 [#2133]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2133
 [#2320]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2320
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
+[#2344]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2344

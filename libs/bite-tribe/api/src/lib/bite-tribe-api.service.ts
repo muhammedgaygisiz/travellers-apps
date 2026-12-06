@@ -18,6 +18,7 @@ import {
   FolderPhotoVerdict,
   Geopoint,
   GooglePlace,
+  isBiteVisibleTo,
   Like,
   Link,
   LinkBiteToMenuItemRequest,
@@ -435,6 +436,28 @@ export class BiteTribeApiService {
   /** Every Bite about one restaurant, newest first (issue #2216). */
   loadBitesForRestaurant(restaurantId: string): Promise<Bite[]> {
     return this.menuApiService.loadBitesForRestaurant(restaurantId);
+  }
+
+  /**
+   * A mobile vendor's Bites (issue #2344): the Bites linked to the restaurant,
+   * wherever they were eaten, newest first and at most the read's 300. The
+   * visibility the nearby read applies on the backend is applied here: a Bite
+   * hidden from guests reaches its own poster only, and a blocked account's
+   * Bite nobody who blocked it.
+   */
+  async loadLinkedRestaurantBites(
+    restaurantId: string,
+    viewerUid: string | undefined,
+    blockedUserIds: readonly string[] = [],
+  ): Promise<Bite[]> {
+    const blocked = new Set(blockedUserIds);
+    const bites = await this.loadBitesForRestaurant(restaurantId);
+
+    return bites.filter(
+      (bite) =>
+        isBiteVisibleTo(bite, viewerUid) &&
+        !(bite.userId && blocked.has(bite.userId)),
+    );
   }
 
   /** An owner's link between a guest's Bite and a dish (issue #2216). */

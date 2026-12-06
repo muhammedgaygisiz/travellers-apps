@@ -10,6 +10,7 @@ import {
   matchRestaurantBites,
   ratedBitesOf,
   resourceValue,
+  type RestaurantBiteLike,
 } from 'utils';
 
 export const RESTAURANT_COLLECTION = 'restaurants';
@@ -164,53 +165,48 @@ export class DashboardDataAccessService {
    * the client's read rather than an owner-only callable. The follower count
    * is the restaurant's backend-kept `followersCount`.
    *
-   * A restaurant without a position, or whose nearby read fails, has no
-   * figures, so the dashboard leaves its card out rather than claiming 0.
+   * A mobile vendor's Bites are read by link instead, as its page reads them
+   * (#2344): the Bites linked to it wherever they were eaten, with the owner's
+   * own blocks applied as the nearby read applies them.
+   *
+   * A fixed restaurant without a position, or any restaurant whose read fails,
+   * has no figures, so the dashboard leaves its card out rather than claiming 0.
    */
   figuresLoader: ResourceLoader<
     ReadonlyMap<string, RestaurantFigures>,
     { restaurants: readonly Restaurant[] }
   > = async ({ params }) => {
+    const viewerUid = this.storeService.user()?.uid;
+    const blockedUserIds = params.restaurants.some(
+      (restaurant) => restaurant.mobile,
+    )
+      ? await this.api.fetchBlockedUserIds().catch(() => [] as string[])
+      : [];
+
     const entries = await Promise.all(
       params.restaurants.map(
         async (
           restaurant,
         ): Promise<[string, RestaurantFigures] | undefined> => {
-          const position = restaurant.position;
+          const bites = await this.bitesOf(
+            restaurant,
+            viewerUid,
+            blockedUserIds,
+          ).catch(() => undefined);
 
-          if (
-            !restaurant.id ||
-            !Number.isFinite(position?.latitude) ||
-            !Number.isFinite(position?.longitude)
-          ) {
+          if (!bites) {
             return undefined;
           }
 
-          try {
-            const nearby = await this.api.bitesByPosition({
-              coords: {
-                latitude: position.latitude,
-                longitude: position.longitude,
-              },
-            } as GeolocationPosition);
-            const bites = matchRestaurantBites(
-              closeTo(nearby, position),
-              restaurant,
-              restaurant.id,
-            );
-
-            return [
-              restaurant.id,
-              {
-                bites: bites.length,
-                ratings: ratedBitesOf(bites).length,
-                averageRating: averageRatingOf(bites),
-                followers: restaurant.followersCount ?? 0,
-              },
-            ];
-          } catch {
-            return undefined;
-          }
+          return [
+            restaurant.id,
+            {
+              bites: bites.length,
+              ratings: ratedBitesOf(bites).length,
+              averageRating: averageRatingOf(bites),
+              followers: restaurant.followersCount ?? 0,
+            },
+          ];
         },
       ),
     );
@@ -219,6 +215,52 @@ export class DashboardDataAccessService {
       entries.filter((entry): entry is [string, RestaurantFigures] => !!entry),
     );
   };
+
+  /**
+   * The Bites a restaurant's figures count, or `undefined` when it has none to
+   * count: no id, or a fixed restaurant without a position.
+   */
+  private async bitesOf(
+    restaurant: Restaurant,
+    viewerUid: string | undefined,
+    blockedUserIds: readonly string[],
+  ): Promise<RestaurantBiteLike[] | undefined> {
+    if (!restaurant.id) {
+      return undefined;
+    }
+
+    if (restaurant.mobile) {
+      const linked = await this.api.loadLinkedRestaurantBites(
+        restaurant.id,
+        viewerUid,
+        blockedUserIds,
+      );
+
+      return matchRestaurantBites(linked, restaurant, restaurant.id);
+    }
+
+    const position = restaurant.position;
+
+    if (
+      !Number.isFinite(position?.latitude) ||
+      !Number.isFinite(position?.longitude)
+    ) {
+      return undefined;
+    }
+
+    const nearby = await this.api.bitesByPosition({
+      coords: {
+        latitude: position.latitude,
+        longitude: position.longitude,
+      },
+    } as GeolocationPosition);
+
+    return matchRestaurantBites(
+      closeTo(nearby, position),
+      restaurant,
+      restaurant.id,
+    );
+  }
 
   figures = resource({
     params: () => ({ restaurants: this.restaurantsValue() }),

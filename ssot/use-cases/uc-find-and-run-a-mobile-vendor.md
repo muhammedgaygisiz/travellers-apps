@@ -11,7 +11,9 @@ Restaurant mobile and `food-truck` in the business app and sets, replaces and cl
 current position there; the stored position, its stale time and `currentGeohash`, and the
 rules that keep it the holder's. The map and the page ([#2343]) are built: the home feed's
 map view has the "Food trucks" layer, and a vendor's page says where it is now, or that this
-is unknown, measuring its distance only to its current position.
+is unknown, measuring its distance only to its current position. Create Bite and matching
+by link ([#2344]) are built: Create Bite offers a vendor where it stands now, and its page
+and the owner's dashboard count only the Bites linked to it.
 
 ## Goal
 

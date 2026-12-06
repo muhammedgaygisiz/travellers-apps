@@ -191,8 +191,21 @@ export class BiteDataAccessService {
   });
 
   /**
-   * What Create Bite offers by name: the restaurants of nearby Bites, and the
-   * stored restaurants near the guest that have none yet (#2308).
+   * Mobile vendors standing near the guest now, at their current position
+   * (#2344). A failed read offers none.
+   */
+  private readonly vendorsNear = resource({
+    params: () => this.nearbyCenter(),
+    loader: ({ params }) =>
+      this.api
+        .loadMobileVendorsNear(params, NEARBY_RESTAURANT_RADIUS_IN_M)
+        .catch(() => []),
+  });
+
+  /**
+   * What Create Bite offers by name: the restaurants of nearby Bites, the
+   * stored restaurants near the guest that have none yet (#2308), and the
+   * mobile vendors where they stand now (#2344).
    */
   nearbyRestaurants = computed(() =>
     mergeNearbyRestaurants(
@@ -201,6 +214,7 @@ export class BiteDataAccessService {
         ? (this.restaurantsNear.value() ?? [])
         : [],
       this.position(),
+      this.vendorsNear.hasValue() ? (this.vendorsNear.value() ?? []) : [],
     ),
   );
   tagSuggestionsForEditingBite = toSignal(

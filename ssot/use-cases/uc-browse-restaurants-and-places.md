@@ -32,7 +32,8 @@ selector that attaches a place to a Bite in the first place to
 - A verified Restaurant page also opens without a Bite, at `restaurant/:restaurantId`
   (issue [#2320]), for what is about the restaurant itself, such as a notification to its
   owners. Its Bites are the ones near the restaurant's own position that match it, by the
-  same rule as through a Bite. Its menu button opens `restaurant/:restaurantId/menu/:menuId`
+  same rule as through a Bite. A mobile vendor's Bites, on either route, are the ones linked
+  to it, wherever they were eaten ([#2344]). Its menu button opens `restaurant/:restaurantId/menu/:menuId`
   and its rating link `restaurant/:restaurantId/bites`, whose list is titled with the
   restaurant's name. An unknown id ends in the same not-found state, whose way out goes
   to the feed.
@@ -204,3 +205,4 @@ a source [Implementation - Store Declarations](../implementation/store-declarati
 [#2318]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2318
 [#2320]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2320
 [#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
+[#2344]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2344

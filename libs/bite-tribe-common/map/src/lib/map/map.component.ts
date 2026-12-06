@@ -29,6 +29,7 @@ import { addMarkerLayer } from './utils/add-marker-layer';
 import { addGpsMarker } from './utils/add-gps-marker';
 import { removeGpsMarker } from './utils/remove-gps-marker';
 import { MarkerColor } from './model/marker-color.enum';
+import { addVendorLayer } from './utils/add-vendor-layer';
 
 // Fix for marker icons
 const iconUrl = 'assets/leaflet/marker-icon.png';
@@ -94,11 +95,21 @@ export class MapComponent implements OnDestroy {
    */
   focusedGeopointId = input<string | null | undefined>();
 
+  /**
+   * Mobile vendors at their current position (GitHub issue #2343), drawn as
+   * a marker of their own in a layer of their own: never clustered with the
+   * geopoints, never part of the camera's fit, and never selected on the map.
+   * A tap reports the vendor through {@link clickOnVendor}.
+   */
+  vendors = input<Geopoint[]>([]);
+  clickOnVendor = output<Geopoint>();
+
   private readonly createTileLayer = inject(TILE_LAYER_FACTORY);
   private map!: L.Map;
   private markerClusterGroup: L.Layer = L.markerClusterGroup();
   private markers: L.Marker[] = [];
   private routeLine: L.Polyline | undefined;
+  private vendorLayer: L.Layer | undefined;
   private hasAutoFitted = false;
   private centeredGeopointId?: string;
   private resizeObserver?: ResizeObserver;
@@ -184,6 +195,28 @@ export class MapComponent implements OnDestroy {
     ) {
       zoomToGeopoint(gpsPosition, this.map);
     }
+  });
+
+  /**
+   * Redraws the vendor layer whenever the vendors change, and leaves the
+   * camera where it is. Registered after `createMapEffect`, so the map exists.
+   */
+  vendorLayerEffect = afterRenderEffect(() => {
+    const vendors = this.vendors();
+
+    if (!this.map) {
+      return;
+    }
+
+    if (this.vendorLayer) {
+      clearMarkers(this.vendorLayer, this.map);
+    }
+
+    this.vendorLayer = vendors.length
+      ? addVendorLayer(vendors, this.map, (vendor) =>
+          this.clickOnVendor.emit(vendor),
+        )
+      : undefined;
   });
 
   /**

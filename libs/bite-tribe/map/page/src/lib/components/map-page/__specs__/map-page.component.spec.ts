@@ -3,7 +3,8 @@ import { ComponentRef, provideZonelessChangeDetection } from '@angular/core';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { MapPageComponent } from '../map-page.component';
-import type { Bite } from 'model';
+import type { Bite, Restaurant } from 'model';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 addNecessaryIcons();
 
@@ -29,6 +30,12 @@ describe('MapPageComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: { 'map-food-trucks-layer': 'Food trucks' } },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       providers: [
         provideZonelessChangeDetection(),
         provideIonicAngular(getIonicConfig()),
@@ -178,6 +185,106 @@ describe('MapPageComponent', () => {
       content.dispatchEvent(new Event('touchstart', { bubbles: true }));
 
       expect(outletListener).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  /** The home map's "Food trucks" layer (GitHub issue #2343). */
+  describe('food trucks layer', () => {
+    const vendor = (
+      id: string,
+      overrides: Partial<Restaurant> = {},
+    ): Restaurant =>
+      ({
+        id,
+        name: id,
+        mobile: true,
+        position: { latitude: 1, longitude: 1 },
+        currentPosition: {
+          latitude: 47.1,
+          longitude: 8.1,
+          mode: 'manual',
+          setAtTimestamp: Date.now() - 60_000,
+          staleAtTimestamp: Date.now() + 60_000,
+        },
+        ...overrides,
+      }) as Restaurant;
+
+    const chip = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector(
+        '[data-testid="map-food-trucks-chip"]',
+      );
+
+    it('is not offered on a map that does not pass it', () => {
+      fixture.detectChanges();
+
+      expect(chip()).toBeNull();
+    });
+
+    it('draws no vendor while off, and its chip turns it on', () => {
+      componentRef.setInput('showFoodTrucksLayer', true);
+      componentRef.setInput('vendors', [vendor('taco')]);
+      const emitted: boolean[] = [];
+      component.foodTrucksLayerChange.subscribe((on) => emitted.push(on));
+      fixture.detectChanges();
+
+      expect(component.vendorPositions()).toEqual([]);
+      expect(chip()?.getAttribute('aria-pressed')).toBe('false');
+
+      chip()?.click();
+
+      expect(emitted).toEqual([true]);
+    });
+
+    it('draws each vendor at its current position while on', () => {
+      componentRef.setInput('showFoodTrucksLayer', true);
+      componentRef.setInput('foodTrucksLayer', true);
+      componentRef.setInput('vendors', [vendor('taco')]);
+
+      expect(component.vendorPositions()).toEqual([
+        { id: 'taco', latitude: 47.1, longitude: 8.1 },
+      ]);
+    });
+
+    it('leaves out a vendor whose position is stale, and one that is not mobile', () => {
+      componentRef.setInput('showFoodTrucksLayer', true);
+      componentRef.setInput('foodTrucksLayer', true);
+      componentRef.setInput('vendors', [
+        vendor('stale', {
+          currentPosition: {
+            latitude: 47.1,
+            longitude: 8.1,
+            mode: 'tracked',
+            setAtTimestamp: Date.now() - 20 * 60_000,
+            staleAtTimestamp: Date.now() - 60_000,
+          },
+        }),
+        vendor('fixed', { mobile: false }),
+      ]);
+
+      expect(component.vendorPositions()).toEqual([]);
+    });
+
+    it('keeps the Bites the same with the layer on or off', () => {
+      componentRef.setInput('bites', [createBite('1', 1, 2)]);
+      componentRef.setInput('showFoodTrucksLayer', true);
+      const off = component.positions();
+
+      componentRef.setInput('foodTrucksLayer', true);
+      componentRef.setInput('vendors', [vendor('taco')]);
+
+      expect(component.positions()).toEqual(off);
+    });
+
+    it('reports the vendor whose marker was tapped', () => {
+      const taco = vendor('taco');
+      componentRef.setInput('vendors', [taco]);
+      const clicked: Restaurant[] = [];
+      component.vendorClick.subscribe((value) => clicked.push(value));
+
+      component.onVendorSelection({ id: 'taco', latitude: 0, longitude: 0 });
+      component.onVendorSelection({ id: 'gone', latitude: 0, longitude: 0 });
+
+      expect(clicked).toEqual([taco]);
     });
   });
 });

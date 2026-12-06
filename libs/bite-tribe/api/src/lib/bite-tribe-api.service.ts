@@ -52,6 +52,7 @@ import {
   WithdrawFollowRequestResult,
 } from 'model';
 import { loadRestaurantsNear } from './restaurant-api/utils/load-restaurants-near';
+import { loadMobileVendorsNear } from './restaurant-api/utils/load-mobile-vendors-near';
 import {
   followRestaurant,
   isFollowingRestaurant,
@@ -310,6 +311,17 @@ export class BiteTribeApiService {
     radiusInM: number,
   ): Promise<Restaurant[]> {
     return loadRestaurantsNear(center, radiusInM);
+  }
+
+  /**
+   * The mobile vendors near a position, at their current position, leaving
+   * out every one whose position is unknown right now (issue #2343).
+   */
+  loadMobileVendorsNear(
+    center: Geopoint,
+    radiusInM: number,
+  ): Promise<Restaurant[]> {
+    return loadMobileVendorsNear(center, radiusInM);
   }
 
   /** Whether the account follows the restaurant (issue #2132). */

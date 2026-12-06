@@ -18,6 +18,7 @@ export default {
   })),
   marker: jest.fn((coords, opts) => ({
     addTo: jest.fn(),
+    on: jest.fn(),
     getLatLng: jest.fn(() => ({ lat: coords[0], lng: coords[1] })),
     options: opts,
   })),

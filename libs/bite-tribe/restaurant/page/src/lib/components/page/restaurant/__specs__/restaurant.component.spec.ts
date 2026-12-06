@@ -164,6 +164,16 @@ describe('RestaurantComponent', () => {
       expect(component.placeDistance()).toBe('5 km');
       expect(getDistanceMock).toHaveBeenCalledWith(restaurant, bite);
     });
+
+    it('measures from the bite while there is no restaurant', () => {
+      getDistanceMock.mockReturnValue('2 km');
+      const bite = createBite({ place: 'Bite Place' });
+      componentRef.setInput('restaurant', undefined);
+      componentRef.setInput('bite', bite);
+
+      expect(component.placeDistance()).toBe('2 km');
+      expect(getDistanceMock).toHaveBeenCalledWith(undefined, bite);
+    });
   });
 
   describe('position', () => {
@@ -891,6 +901,97 @@ describe('RestaurantComponent', () => {
       expect(testId(element, '-fits')).not.toBeNull();
       expect(testId(element, '-sources')).toBeNull();
       expect(testId(element, '-on-request')).toBeNull();
+    });
+  });
+
+  /** A mobile vendor's page (GitHub issue #2343). */
+  describe('mobile vendor', () => {
+    const current = {
+      latitude: 50.94,
+      longitude: 6.96,
+      mode: 'manual' as const,
+      setAtTimestamp: Date.UTC(2026, 11, 4, 11, 20),
+      staleAtTimestamp: Date.UTC(2026, 11, 5),
+    };
+    const vendor = createRestaurant({
+      mobile: true,
+      distance: '0.4',
+      position: { latitude: 52.52, longitude: 13.4 },
+      address: { street: 'Marktplatz 3', city: 'Köln' },
+    } as Partial<Restaurant>);
+
+    const render = (): HTMLElement => {
+      componentRef.setInput('bitesLoading', false);
+      componentRef.changeDetectorRef.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    beforeEach(() => {
+      componentRef.setInput('bite', createBite({ distance: '7.0' }));
+    });
+
+    it('says it is here now and since when, measured and pinned there', () => {
+      componentRef.setInput('restaurant', vendor);
+      componentRef.setInput('currentPosition', current);
+
+      const page = render();
+
+      expect(
+        page.querySelector('[data-testid="restaurant-here-now"]'),
+      ).not.toBeNull();
+      expect(component.hereSince()).not.toBe('');
+      expect(component.placeDistance()).toBe('0.4');
+      expect(component.position()).toEqual({
+        latitude: 50.94,
+        longitude: 6.96,
+      });
+      expect(page.querySelector('bt-map')).not.toBeNull();
+      expect(
+        page.querySelector('[data-testid="restaurant-regular-address"]'),
+      ).not.toBeNull();
+    });
+
+    it('says the location is unknown, with no distance and no pin', () => {
+      componentRef.setInput('restaurant', vendor);
+      componentRef.setInput('currentPosition', undefined);
+
+      const page = render();
+
+      expect(
+        page.querySelector('[data-testid="restaurant-location-unknown"]'),
+      ).not.toBeNull();
+      expect(
+        page.querySelector('[data-testid="restaurant-here-now"]'),
+      ).toBeNull();
+      // Neither the fixed address nor the Bite that led here says where it is.
+      expect(component.hereSince()).toBe('');
+      expect(component.placeDistance()).toBeUndefined();
+      expect(component.position()).toBeNull();
+      expect(page.querySelector('bt-map')).toBeNull();
+      expect(page.querySelector('bt-distance')).toBeNull();
+      expect(
+        page.querySelector('[data-testid="restaurant-address"]'),
+      ).not.toBeNull();
+    });
+
+    it('leaves a restaurant that is not mobile as it was', () => {
+      getDistanceMock.mockReturnValue('1.2');
+      componentRef.setInput('restaurant', createRestaurant());
+      componentRef.setInput('currentPosition', current);
+
+      const page = render();
+
+      expect(
+        page.querySelector('[data-testid="restaurant-here-now"]'),
+      ).toBeNull();
+      expect(
+        page.querySelector('[data-testid="restaurant-location-unknown"]'),
+      ).toBeNull();
+      expect(
+        page.querySelector('[data-testid="restaurant-regular-address"]'),
+      ).toBeNull();
+      expect(component.placeDistance()).toBe('1.2');
+      expect(page.querySelector('bt-map')).not.toBeNull();
     });
   });
 });

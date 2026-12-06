@@ -37,16 +37,28 @@
     left: calc(400px + 1rem);
   }
 
-  // The dietary filter floats over the map, clear of the zoom control.
-  .dietary-filter {
+  // The dietary filter and the food trucks layer float over the map, side by
+  // side and clear of the zoom control.
+  .map-filters {
     position: absolute;
     top: 0.5rem;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1000;
-    // A solid backing, so the chip stays readable over the map tiles.
+    display: flex;
+    gap: 0.25rem;
+    max-width: calc(100% - 6rem);
+  }
+
+  // A solid backing, so each chip stays readable over the map tiles.
+  .dietary-filter,
+  .food-trucks-layer {
     border-radius: 16px;
     background: var(--ion-background-color, #fff);
+  }
+
+  .food-trucks-layer {
+    flex-shrink: 0;
   }
 
   .my-position-fab {

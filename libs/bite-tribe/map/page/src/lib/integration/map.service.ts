@@ -2,7 +2,13 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { MapDataAccessService } from 'bite-tribe/map-data-access';
 import { AlertController, NavController } from '@ionic/angular/standalone';
 import { TranslocoService } from '@jsverse/transloco';
-import type { Bite, DietaryFilterSource, Geopoint, LikeClick } from 'model';
+import type {
+  Bite,
+  DietaryFilterSource,
+  Geopoint,
+  LikeClick,
+  Restaurant,
+} from 'model';
 import { BiteTrailDataAccessService } from 'bite-tribe/bite-trail-data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +26,9 @@ export class MapService {
   isAuthenticated = this.dataAccess.isAuthenticated;
   dietaryLabels = this.dataAccess.dietaryLabels;
   dietarySettings = this.dataAccess.dietarySettings;
+  /** The home map's "Food trucks" layer and what it draws (issue #2343). */
+  foodTrucksLayer = this.dataAccess.foodTrucksLayer;
+  vendors = this.dataAccess.vendors;
 
   selectedBucketlist = this.dataAccess.selectedBucketlist;
 
@@ -37,6 +46,10 @@ export class MapService {
 
   setDietaryFilterSource(source: DietaryFilterSource): void {
     this.dataAccess.setDietaryFilterSource(source);
+  }
+
+  setFoodTrucksLayer(on: boolean): void {
+    this.dataAccess.setFoodTrucksLayer(on);
   }
 
   /**
@@ -106,5 +119,10 @@ export class MapService {
 
   biteClicked(bite: Bite): void {
     this.navController.navigateForward(['bite', bite.id]);
+  }
+
+  /** A vendor's marker opens its page, which needs no Bite (issue #2320). */
+  vendorClicked(vendor: Restaurant): void {
+    this.navController.navigateForward(['restaurant', vendor.id]);
   }
 }

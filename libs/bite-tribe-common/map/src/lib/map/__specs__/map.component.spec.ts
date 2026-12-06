@@ -84,6 +84,11 @@ jest.mock('../utils/remove-gps-marker', () => ({
   removeGpsMarker: (...args: unknown[]): void => removeGpsMarkerMock(...args),
 }));
 
+const addVendorLayerMock = jest.fn();
+jest.mock('../utils/add-vendor-layer', () => ({
+  addVendorLayer: (...args: unknown[]): unknown => addVendorLayerMock(...args),
+}));
+
 describe('MapComponent', () => {
   let component: MapComponent;
   let fixture: ComponentFixture<MapComponent>;
@@ -1013,6 +1018,74 @@ describe('MapComponent', () => {
         {},
         { a: '1' },
       );
+    });
+  });
+
+  /** Mobile vendors in a layer of their own (GitHub issue #2343). */
+  describe('vendors', () => {
+    const vendor: Geopoint = { id: 'taco', latitude: 50.94, longitude: 6.96 };
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      createMapMock.mockReturnValue(mockMap);
+    });
+
+    it('draws no vendor layer on a map without vendors', () => {
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      fixture.detectChanges();
+
+      expect(addVendorLayerMock).not.toHaveBeenCalled();
+    });
+
+    it('draws the vendors apart from the geopoints, and reports a tapped one', () => {
+      const clicked: Geopoint[] = [];
+      component.clickOnVendor.subscribe((value) => clicked.push(value));
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      componentRef.setInput('vendors', [vendor]);
+      fixture.detectChanges();
+
+      expect(addVendorLayerMock).toHaveBeenCalledWith(
+        [vendor],
+        mockMap,
+        expect.any(Function),
+      );
+      expect(geopointsToMarkersMock).not.toHaveBeenCalledWith(
+        expect.arrayContaining([vendor]),
+        expect.anything(),
+        expect.anything(),
+      );
+
+      addVendorLayerMock.mock.calls[0][2](vendor);
+      expect(clicked).toEqual([vendor]);
+    });
+
+    it('draws no vendor layer while there is no map to draw on', () => {
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      fixture.detectChanges();
+      // The guard for a pass that finds no map, as before the first render.
+      (component as unknown as { map?: unknown }).map = undefined;
+
+      componentRef.setInput('vendors', [vendor]);
+      fixture.detectChanges();
+
+      expect(addVendorLayerMock).not.toHaveBeenCalled();
+    });
+
+    it('removes the vendor layer when the vendors go, and leaves the camera', () => {
+      const layer = {};
+      addVendorLayerMock.mockReturnValue(layer);
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      componentRef.setInput('vendors', [vendor]);
+      fixture.detectChanges();
+      mockMap.setView.mockClear();
+      zoomToMarkersMock.mockClear();
+
+      componentRef.setInput('vendors', []);
+      fixture.detectChanges();
+
+      expect(clearMarkersMock).toHaveBeenCalledWith(layer, mockMap);
+      expect(mockMap.setView).not.toHaveBeenCalled();
+      expect(zoomToMarkersMock).not.toHaveBeenCalled();
     });
   });
 });

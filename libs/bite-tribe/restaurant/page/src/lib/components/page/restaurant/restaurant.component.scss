@@ -139,3 +139,18 @@
     font-weight: 600;
   }
 }
+
+// Where a mobile vendor stands now (issue #2343).
+.here-now {
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.here-now-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.here-now-title {
+  font-weight: 600;
+}

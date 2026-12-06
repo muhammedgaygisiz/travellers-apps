@@ -154,6 +154,20 @@ describe('mergeNearbyRestaurants', () => {
       ).toEqual([]);
     });
 
+    it('is offered once, and not without a name', () => {
+      const nameless = { ...truck, id: 'nameless', name: undefined };
+
+      expect(
+        mergeNearbyRestaurants(
+          [],
+          [{ ...trattoria, name: undefined } as unknown as Restaurant],
+          HERE,
+          [truck, truck, nameless as unknown as Restaurant],
+          NOW,
+        ).map((entry) => entry.restaurantId),
+      ).toEqual(['qa-truck']);
+    });
+
     it('joins a Bite-derived entry by id only, never by name', () => {
       const merged = mergeNearbyRestaurants(
         [{ name: 'QA Truck', position: { latitude: 48.2, longitude: 11.6 } }],

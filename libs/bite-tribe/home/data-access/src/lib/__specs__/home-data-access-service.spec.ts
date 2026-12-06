@@ -120,6 +120,7 @@ const ApiMock = {
   biteById: jest.fn(),
   bitesByPosition: jest.fn(),
   loadRestaurant: jest.fn(),
+  loadLinkedRestaurantBites: jest.fn(),
   loadLikesForBites: jest.fn(),
   weeklyBites: jest.fn(),
 };
@@ -132,6 +133,7 @@ describe('HomeDataAccessService', () => {
     ApiMock.biteById.mockResolvedValue(undefined);
     ApiMock.bitesByPosition.mockResolvedValue([]);
     ApiMock.loadRestaurant.mockResolvedValue(undefined);
+    ApiMock.loadLinkedRestaurantBites.mockResolvedValue([]);
     ApiMock.loadLikesForBites.mockResolvedValue([]);
     ApiMock.weeklyBites.mockResolvedValue(undefined);
 
@@ -583,6 +585,76 @@ describe('HomeDataAccessService', () => {
         ApiMock.bitesByPosition.mockRejectedValue(new Error('offline'));
 
         expect(await load(service, 'r-1')).toEqual([]);
+      },
+    ));
+  });
+
+  // GitHub issue #2344: a mobile vendor's Bites are the Bites linked to it.
+  describe('restaurantBitesLoader for a mobile vendor', () => {
+    const TRUCK = {
+      id: 'truck',
+      name: 'QA Truck',
+      mobile: true,
+      position: { latitude: 48.137, longitude: 11.575 },
+    };
+    const linkedFar = {
+      id: 'linked-far',
+      place: 'Somewhere',
+      restaurantId: 'truck',
+      position: { latitude: 52.52, longitude: 13.405 },
+    } as Bite;
+    const load = (
+      service: HomeDataAccessService,
+      sourceBiteId: string | undefined,
+    ): Promise<Bite[] | undefined> =>
+      service.restaurantBitesLoader(
+        createLoaderParams({
+          params: { sourceBiteId, restaurantIdOrName: 'truck' },
+        }),
+      ) as Promise<Bite[] | undefined>;
+
+    beforeEach(() => {
+      ApiMock.loadRestaurant.mockResolvedValue(TRUCK);
+      ApiMock.loadLinkedRestaurantBites.mockResolvedValue([linkedFar]);
+    });
+
+    it('lists the linked Bites without a source Bite, read by link', inject(
+      [HomeDataAccessService],
+      async (service: HomeDataAccessService) => {
+        const result = await load(service, undefined);
+
+        expect(ApiMock.loadLinkedRestaurantBites).toHaveBeenCalledWith(
+          'truck',
+          'test-user-id',
+          [],
+        );
+        expect(ApiMock.bitesByPosition).not.toHaveBeenCalled();
+        expect(result?.map((bite) => bite.id)).toEqual(['linked-far']);
+      },
+    ));
+
+    it('shows an unlinked source Bite named like it nowhere on its page', inject(
+      [HomeDataAccessService],
+      async (service: HomeDataAccessService) => {
+        ApiMock.biteById.mockResolvedValue({
+          ...BITE_WITH_POSITION,
+          id: 'unlinked',
+          place: 'QA Truck',
+        } as Bite);
+
+        const result = await load(service, 'unlinked');
+
+        expect(ApiMock.bitesByPosition).not.toHaveBeenCalled();
+        expect(result?.map((bite) => bite.id)).toEqual(['linked-far']);
+      },
+    ));
+
+    it('shows no Bites when the linked read fails', inject(
+      [HomeDataAccessService],
+      async (service: HomeDataAccessService) => {
+        ApiMock.loadLinkedRestaurantBites.mockRejectedValue(new Error('x'));
+
+        expect(await load(service, undefined)).toEqual([]);
       },
     ));
   });

@@ -195,6 +195,19 @@ export class HomeDataAccessService {
       return [];
     }
 
+    let restaurant: Restaurant | undefined;
+    try {
+      if (restaurantIdOrName) {
+        restaurant = await this.api.loadRestaurant(restaurantIdOrName);
+      }
+    } catch {
+      // fall through to name-based matching below
+    }
+
+    if (restaurant?.mobile) {
+      return this.loadLinkedBites(restaurant);
+    }
+
     if (
       sourceBite?.position?.latitude === undefined ||
       sourceBite?.position?.longitude === undefined
@@ -215,15 +228,6 @@ export class HomeDataAccessService {
       } as GeolocationPosition);
     } catch {
       return [sourceBite];
-    }
-
-    let restaurant: Restaurant | undefined;
-    try {
-      if (restaurantIdOrName) {
-        restaurant = await this.api.loadRestaurant(restaurantIdOrName);
-      }
-    } catch {
-      // fall through to name-based matching below
     }
 
     const matchedBites = matchRestaurantBites(
@@ -259,6 +263,10 @@ export class HomeDataAccessService {
       return [];
     }
 
+    if (restaurant?.mobile) {
+      return this.loadLinkedBites(restaurant);
+    }
+
     const position = restaurant?.position;
 
     if (position?.latitude === undefined || position?.longitude === undefined) {
@@ -279,6 +287,27 @@ export class HomeDataAccessService {
       restaurant,
       restaurantId,
     );
+  }
+
+  /**
+   * A mobile vendor's Bites on either route (GitHub issue #2344): the Bites
+   * linked to it, wherever they were eaten, as the owner's dashboard counts
+   * them. Nothing near it or named like it counts, so the source Bite of the
+   * Bite route is listed only when it is linked to the vendor.
+   */
+  private async loadLinkedBites(restaurant: Restaurant): Promise<Bite[]> {
+    let linkedBites: Bite[];
+    try {
+      linkedBites = await this.api.loadLinkedRestaurantBites(
+        restaurant.id,
+        this.userId() || undefined,
+        this.blockedUserIds(),
+      );
+    } catch {
+      return [];
+    }
+
+    return matchRestaurantBites(linkedBites, restaurant, restaurant.id);
   }
 
   private seedUserLikes(bites: Bite[]): void {

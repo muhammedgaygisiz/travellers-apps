@@ -42,6 +42,7 @@ class RestaurantApiMock {
 
 class MenuApiMock {
   loadMenu = jest.fn();
+  loadBitesForRestaurant = jest.fn();
   saveMenu = jest.fn();
   saveMenuDietaryLabels = jest.fn();
   requestDietaryLabelRestoration = jest.fn();
@@ -177,6 +178,26 @@ describe(BiteTribeApiService.name, () => {
         vendors,
       );
       expect(loadMobileVendorsNear).toHaveBeenCalledWith(center, 10_000);
+    },
+  ));
+
+  /** GitHub issue #2344. */
+  it("reads a vendor's linked Bites with the visibility of any Bite list", inject(
+    [BiteTribeApiService, MenuApiService],
+    async (service: BiteTribeApiService, menuApi: MenuApiService) => {
+      jest.mocked(menuApi.loadBitesForRestaurant).mockResolvedValue([
+        { id: 'listed', userId: 'leela', imageStatus: 'uploaded' },
+        { id: 'hidden', userId: 'leela', imageStatus: 'pending' },
+        { id: 'own-hidden', userId: 'me', imageStatus: 'pending' },
+        { id: 'blocked', userId: 'troll', imageStatus: 'uploaded' },
+      ] as never);
+
+      const bites = await service.loadLinkedRestaurantBites('truck', 'me', [
+        'troll',
+      ]);
+
+      expect(menuApi.loadBitesForRestaurant).toHaveBeenCalledWith('truck');
+      expect(bites.map((bite) => bite.id)).toEqual(['listed', 'own-hidden']);
     },
   ));
 

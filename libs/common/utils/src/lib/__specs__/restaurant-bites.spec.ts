@@ -62,4 +62,21 @@ describe('restaurant Bites', () => {
     expect(averageRatingOf(bites)).toBe(4.3);
     expect(averageRatingOf([])).toBe(0);
   });
+
+  // GitHub issue #2344: a vendor that moves counts the Bites linked to it.
+  it('matches a mobile restaurant by an exact link only, never by name', () => {
+    const truck = { id: 'truck', name: 'QA Truck', mobile: true };
+    const linked = { id: 'linked', restaurantId: 'truck', place: 'Elsewhere' };
+    const named = { id: 'named', place: 'QA Truck' };
+    const prefixed = { id: 'prefixed', restaurantId: 'truck-2' };
+
+    expect(
+      matchRestaurantBites([linked, named, prefixed], truck, 'QA Truck').map(
+        (bite) => bite.id,
+      ),
+    ).toEqual(['linked']);
+    expect(
+      matchRestaurantBites([linked], { ...truck, id: undefined }, 'QA Truck'),
+    ).toEqual([]);
+  });
 });

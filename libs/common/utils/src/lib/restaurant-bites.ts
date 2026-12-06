@@ -29,6 +29,8 @@ export interface RestaurantBiteLike {
 export interface RestaurantLike {
   id?: string;
   name?: string;
+  /** A vendor that moves (GitHub issue #2344): its Bites count by link only. */
+  mobile?: boolean;
 }
 
 /** The Bites close enough to `center` to have been eaten at one place. */
@@ -57,12 +59,25 @@ export const closeTo = <T extends RestaurantBiteLike>(
 /**
  * Which of the close Bites belong to the place: linked to the restaurant or
  * named like it, or named like `fallbackName` when no restaurant was read.
+ *
+ * A mobile restaurant's Bites are the ones linked to it and nothing else
+ * (GitHub issue #2344): an exact `restaurantId`, with no name similarity, as
+ * a vendor stands somewhere else every day. Its readers pass the Bites read by
+ * that link rather than the Bites close to a centre.
  */
 export const matchRestaurantBites = <T extends RestaurantBiteLike>(
   closeBites: T[],
   restaurant: RestaurantLike | undefined,
   fallbackName: string | undefined,
 ): T[] => {
+  if (restaurant?.mobile) {
+    const restaurantId = restaurant.id;
+
+    return restaurantId
+      ? closeBites.filter((bite) => bite.restaurantId === restaurantId)
+      : [];
+  }
+
   if (restaurant?.name) {
     const normalizedName = normalize(restaurant.name);
     const restaurantId = restaurant.id;

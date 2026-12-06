@@ -69,6 +69,7 @@ describe(BiteDataAccessService.name, () => {
     saveBitePhotoPosition: jest.Mock;
     loadBitePhotoPosition: jest.Mock;
     loadRestaurantsNear: jest.Mock;
+    loadMobileVendorsNear: jest.Mock;
   };
   let position$: BehaviorSubject<Geopoint | undefined>;
   let nearbyFromBites$: BehaviorSubject<NearbyRestaurant[] | undefined>;
@@ -116,6 +117,7 @@ describe(BiteDataAccessService.name, () => {
       hasBitesByUser: jest.fn().mockResolvedValue(false),
       saveBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
       loadRestaurantsNear: jest.fn().mockResolvedValue([]),
+      loadMobileVendorsNear: jest.fn().mockResolvedValue([]),
       loadBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
     };
     store = {
@@ -218,6 +220,48 @@ describe(BiteDataAccessService.name, () => {
       await settle();
 
       expect(api.loadRestaurantsNear).toHaveBeenCalledTimes(1);
+    });
+
+    // Issue #2344: a mobile vendor is offered where it stands now.
+    it('adds the mobile vendors near the guest at their current position', async () => {
+      const truck = {
+        id: 'qa-truck',
+        name: 'QA Truck',
+        mobile: true,
+        position: { latitude: 47, longitude: 8 },
+        currentPosition: {
+          latitude: 48.1372,
+          longitude: 11.5762,
+          mode: 'manual',
+          setAtTimestamp: Date.now() - 60_000,
+          staleAtTimestamp: Date.now() + 60 * 60_000,
+        },
+      } as Restaurant;
+      api.loadMobileVendorsNear.mockResolvedValue([truck]);
+      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      await settle();
+
+      expect(api.loadMobileVendorsNear).toHaveBeenCalledWith(
+        { latitude: 48.14, longitude: 11.58 },
+        15_000,
+      );
+      expect(service.nearbyRestaurants()).toEqual([
+        expect.objectContaining({
+          restaurantId: 'qa-truck',
+          position: { latitude: 48.1372, longitude: 11.5762 },
+        }),
+      ]);
+    });
+
+    it('offers no vendor when the vendor read fails', async () => {
+      api.loadMobileVendorsNear.mockRejectedValue(new Error('offline'));
+      nearbyFromBites$.next([{ name: 'Zum Franziskaner' }]);
+      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      await settle();
+
+      expect(service.nearbyRestaurants().map((entry) => entry.name)).toEqual([
+        'Zum Franziskaner',
+      ]);
     });
 
     it('keeps the Bite-derived list when the read fails', async () => {

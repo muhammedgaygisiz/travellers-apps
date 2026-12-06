@@ -1,8 +1,25 @@
-import type { Geopoint, NearbyRestaurant, Restaurant } from 'model';
+import {
+  currentPositionOf,
+  type Geopoint,
+  type NearbyRestaurant,
+  type Restaurant,
+} from 'model';
 import { haversineDistance } from 'utils';
 
 const sameName = (a: string, b: string): boolean =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
+
+const distanceTo = (
+  target: Geopoint | undefined,
+  position: Geopoint | null | undefined,
+): string | undefined =>
+  haversineDistance(
+    target?.latitude,
+    target?.longitude,
+    position?.latitude ?? undefined,
+    position?.longitude ?? undefined,
+    'km',
+  );
 
 /**
  * Today's Bite-derived nearby list, with the stored restaurants near the guest
@@ -13,16 +30,35 @@ const sameName = (a: string, b: string): boolean =>
  * never linked one - is not repeated; a name match without an id gains the
  * stored id, so picking it links the Bite to that restaurant. The result is in
  * name order, like the Bite-derived list.
+ *
+ * A mobile vendor is offered only where it stands now (GitHub issue #2344):
+ * each of `vendors` at its current position, with the distance to it, and
+ * none while that position is unknown. One found by its fixed address among
+ * `stored` is never offered there, and a Bite-derived entry linked to a known
+ * vendor is replaced by the vendor's own, so an old Bite cannot place it where
+ * it stood last week. A vendor joins a Bite-derived entry by id only: an
+ * unlinked Bite named like it stays an entry of its own.
  */
 export const mergeNearbyRestaurants = (
   fromBites: readonly NearbyRestaurant[],
   stored: readonly Restaurant[],
   position: Geopoint | null | undefined,
+  vendors: readonly Restaurant[] = [],
+  now: number = Date.now(),
 ): NearbyRestaurant[] => {
-  const merged = fromBites.map((entry) => ({ ...entry }));
+  const vendorIds = new Set(
+    [...stored, ...vendors]
+      .filter((restaurant) => restaurant.mobile && !!restaurant.id)
+      .map((restaurant) => restaurant.id),
+  );
+  const merged = fromBites
+    .filter(
+      (entry) => !entry.restaurantId || !vendorIds.has(entry.restaurantId),
+    )
+    .map((entry) => ({ ...entry }));
 
   for (const restaurant of stored) {
-    if (!restaurant.name?.trim()) {
+    if (restaurant.mobile || !restaurant.name?.trim()) {
       continue;
     }
 
@@ -41,13 +77,28 @@ export const mergeNearbyRestaurants = (
       name: restaurant.name,
       position: restaurant.position,
       restaurantId: restaurant.id,
-      distance: haversineDistance(
-        restaurant.position?.latitude,
-        restaurant.position?.longitude,
-        position?.latitude ?? undefined,
-        position?.longitude ?? undefined,
-        'km',
-      ),
+      distance: distanceTo(restaurant.position, position),
+    });
+  }
+
+  for (const vendor of vendors) {
+    const current = currentPositionOf(vendor, now);
+
+    if (
+      !current ||
+      !vendor.name?.trim() ||
+      merged.some((entry) => entry.restaurantId === vendor.id)
+    ) {
+      continue;
+    }
+
+    const at = { latitude: current.latitude, longitude: current.longitude };
+
+    merged.push({
+      name: vendor.name,
+      position: at,
+      restaurantId: vendor.id,
+      distance: distanceTo(at, position),
     });
   }
 

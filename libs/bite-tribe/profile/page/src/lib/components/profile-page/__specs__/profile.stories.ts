@@ -461,19 +461,50 @@ const searchableBites: Bite[] = [
   { ...bite, id: 'bite4', name: 'Rösti', place: 'Café Fédéral' },
 ];
 
-/** Resolves once `find` returns an element, or after ~2 s of frames. */
+const POLL_MS = 50;
+const WAIT_TIMEOUT_MS = 5000;
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Resolves once `find` returns something truthy, polling on the clock.
+ *
+ * Not on `requestAnimationFrame`: Loki replaces it with a `setTimeout(0)`
+ * that stops firing after 1000 frames, so a frame-counted wait ends in a few
+ * milliseconds under Loki, long before a smooth scroll does.
+ */
 const waitFor = async <T>(find: () => T | null | undefined): Promise<T> => {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  const deadline = Date.now() + WAIT_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
     const found = find();
 
     if (found) {
       return found;
     }
 
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await sleep(POLL_MS);
   }
 
   throw new Error('waitFor: nothing found');
+};
+
+type LokiWindow = Window & {
+  loki?: { registerPendingPromise?: (promise: Promise<unknown>) => void };
+};
+
+/**
+ * Makes Loki capture only once `play` has finished. Loki does not await a
+ * story's play function; it waits for its pending promises, and the preview's
+ * settle wait only watches DOM mutations, which a scroll does not make.
+ */
+const lokiAwaits = (play: Promise<void>): Promise<void> => {
+  (window as LokiWindow).loki?.registerPendingPromise?.(
+    play.catch(() => undefined),
+  );
+
+  return play;
 };
 
 /**
@@ -510,20 +541,33 @@ const searchFromMenu = async (
     () => !document.querySelector('ion-popover:not(.overlay-hidden)'),
   );
 
-  // The Bites section scrolls up smoothly; capture once it has come to rest.
-  const scroller = await canvasElement
-    .querySelector<HTMLIonContentElement>('ion-content')
-    ?.getScrollElement();
+  // The Bites section scrolls up smoothly. Let that scroll come to rest, then
+  // put the section at the top without animation, so the capture shows the
+  // same place however far the smooth scroll got.
+  const scroller = await waitFor(() =>
+    canvasElement
+      .querySelector<HTMLIonContentElement>('ion-content')
+      ?.getScrollElement(),
+  );
   let last = -1;
-  let still = 0;
+  let stillSince = Date.now();
 
   await waitFor(() => {
-    const top = scroller?.scrollTop ?? 0;
-    still = top === last ? still + 1 : 0;
-    last = top;
+    if (scroller.scrollTop !== last) {
+      last = scroller.scrollTop;
+      stillSince = Date.now();
+    }
 
-    return still >= 5;
+    return Date.now() - stillSince >= 300;
   });
+
+  (
+    await waitFor(() =>
+      canvasElement.querySelector<HTMLElement>('.bites-section'),
+    )
+  ).scrollIntoView({ behavior: 'instant', block: 'start' });
+
+  await sleep(POLL_MS);
 };
 
 /**
@@ -537,7 +581,8 @@ export const BiteSearch: Story = {
     profileMetadata,
     bites: searchableBites,
   },
-  play: ({ canvasElement }) => searchFromMenu(canvasElement, 'pizza'),
+  play: ({ canvasElement }) =>
+    lokiAwaits(searchFromMenu(canvasElement, 'pizza')),
 };
 
 /** A search that finds nothing offers to clear it, as on My Bites. */
@@ -545,7 +590,8 @@ export const BiteSearchWithoutMatches: Story = {
   args: {
     ...BiteSearch.args,
   },
-  play: ({ canvasElement }) => searchFromMenu(canvasElement, 'ramen'),
+  play: ({ canvasElement }) =>
+    lokiAwaits(searchFromMenu(canvasElement, 'ramen')),
 };
 
 /**

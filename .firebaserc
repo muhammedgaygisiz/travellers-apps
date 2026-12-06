@@ -1,13 +1,6 @@
 {
   "projects": {},
   "targets": {
-    "my-cv-5f65d": {
-      "hosting": {
-        "cv": [
-          "my-cv-5f65d"
-        ]
-      }
-    },
     "bite-tribe": {
       "hosting": {
         "bite-tribe": [

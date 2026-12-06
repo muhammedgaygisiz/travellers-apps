@@ -43,15 +43,6 @@ library.
 | `libs/bite-tribe-common`   | The domain model and the BiteTribe UI more than one app uses: Bites, BiteTrails, the map, opening hours         | `scope:bite-tribe`          |
 | `libs/common`              | Services and UI that know nothing of BiteTribe: Firebase bootstrap, toasts, haptics, sounds, geolocation        | `scope:common`              |
 
-### Outside The BiteTribe Domain
-
-| Path      | Role                                                                                                                                                                                                                             | Scope      |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `apps/cv` | A personal CV site. It shares the workspace tooling and nothing else: it imports no library under `libs/`, nothing imports it, and it deploys on its own, to its own Firebase project, through `.github/workflows/deploy-cv.yml` | `scope:cv` |
-
-It is named so that a reader does not take it for part of the product. Nothing else in the
-workspace belongs here.
-
 ### Building Blocks
 
 ```mermaid
@@ -92,7 +83,7 @@ flowchart TB
   functions --> firebase
 ```
 
-The test, e2e and Storybook apps and `apps/cv` are left out of the diagram. What the system
+The test, e2e and Storybook apps are left out of the diagram. What the system
 talks to outside the workspace is [Architecture - Context](context.md).
 
 ## Core Principles

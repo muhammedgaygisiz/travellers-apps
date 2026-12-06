@@ -44,12 +44,11 @@ function uncomment(text, path) {
   return out.replace(/(^|[\s;,(){}[\]])(\/\/[^\n]*)/gm, (_, lead, c) => lead + blank(c));
 }
 
-// skipped: tests, stories, the e2e apps, and apps/cv, which is outside the BiteTribe domain
+// skipped: tests, stories and the e2e apps
 const skipped = (path) =>
   /(^|\/)__specs__\//.test(path) ||
   /\.(spec|stories)\.ts$/.test(path) ||
-  /^apps\/[^/]+-e2e\//.test(path) ||
-  path.startsWith('apps/cv/');
+  /^apps\/[^/]+-e2e\//.test(path);
 
 const scanned = (path) =>
   (/^(apps|libs)\/.+\.(ts|html|scss|css)$/.test(path) || /^tools\/.+\.mjs$/.test(path)) &&

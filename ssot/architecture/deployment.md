@@ -36,7 +36,6 @@ deployment unnoticed.
 | QA web apps: consumer, business, admin, creator ([#2293], [#2130])                                                                                   | `bite-tribe-qa`, `bite-tribe-qa-business`, `bite-tribe-qa-admin` and `bite-tribe-qa-creator` on `bite-tribe-qa` | `deploy-qa-web` in `pipeline.yml`, after `deploy-qa-backend`                                                                  |
 | iOS app                                                                                                                                              | App Store Connect, as a TestFlight build no tester group sees until one is assigned                             | `release.yml`, started by hand, tags the build and calls `native-release.yml`, whose `ios` job uploads it with `xcrun altool` |
 | Android app                                                                                                                                          | Play Console, Open testing track (`beta`), as a draft                                                           | the same release; the `android` job of `native-release.yml` uploads it with `r0adkll/upload-google-play`                      |
-| CV site, outside the BiteTribe domain                                                                                                                | Hosting target `cv` in project `my-cv-5f65d`                                                                    | `deploy-cv.yml`, started by hand; it publishes only when started on `develop`                                                 |
 
 Every `pipeline.yml` job above runs on a push to `develop`, and on a manual run of the
 workflow on `develop`; none of them runs on a pull request. The Hosting targets are
@@ -56,7 +55,6 @@ passed over. Triggers and jobs are owned by
 | `pipeline.yml`         | every row above in project `bite-tribe` or `bite-tribe-qa`, after the gate it also runs on every pull request                      |
 | `release.yml`          | nothing itself; it cuts the release and calls `native-release.yml`                                                                 |
 | `native-release.yml`   | the iOS and Android rows. It also runs on a pushed `build-*` tag and by hand, and a run started by hand uploads only when asked to |
-| `deploy-cv.yml`        | the `cv` row                                                                                                                       |
 | `analytics-digest.yml` | nothing; it posts the daily analytics digest to a GitHub issue, see [Analytics Operations](../operations/analytics-operations.md)  |
 
 ## Delivery Paths
@@ -140,7 +138,6 @@ flowchart LR
     pipeline["pipeline.yml"]
     release["release.yml<br/>started by hand"]
     native["native-release.yml"]
-    cvwf["deploy-cv.yml<br/>started by hand"]
   end
 
   subgraph prod["Firebase project bite-tribe"]
@@ -152,10 +149,6 @@ flowchart LR
   subgraph qa["Firebase project bite-tribe-qa"]
     qabackend["Functions, rules, indexes"]
     qaweb["Hosting: consumer, business, admin"]
-  end
-
-  subgraph cvproject["Firebase project my-cv-5f65d"]
-    cvhosting["Hosting cv"]
   end
 
   subgraph stores["Stores"]
@@ -174,7 +167,6 @@ flowchart LR
   tag -. "pushed by hand" .-> native
   native --> asc
   native --> play
-  cvwf --> cvhosting
   hosting -- "rewrites" --> functions
 ```
 

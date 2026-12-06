@@ -97,8 +97,7 @@ with CI on a case-insensitive file system and needs a git checkout to run.
   `apps/bite-tribe-firebase/functions/src`, with a constant declared in the same file
   resolved. A name it cannot resolve fails the rule rather than being passed over.
 
-`__specs__/` folders, `*.spec.ts` and `*.stories.ts` files, the e2e apps and `apps/cv`,
-which is outside the BiteTribe domain, are skipped. A token under `Signals` claims a signal
+`__specs__/` folders, `*.spec.ts` and `*.stories.ts` files and the e2e apps are skipped. A token under `Signals` claims a signal
 of the same name; with a trailing `/*`, every package of a scope or action of an owner; with
 a trailing `*`, every key with that prefix. A hostname claims its subdomains too, so
 `openstreetmap.org` claims `tile.openstreetmap.org`. What the rule cannot see is stated once,

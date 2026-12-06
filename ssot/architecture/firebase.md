@@ -533,7 +533,7 @@ The equivalent verified control is the callable in front of the API: App Check e
 
 ### Default Hosting Site In A New Project
 
-From 15 October 2026 Firebase no longer creates a default Hosting site when a project is created. The site is provisioned on demand, the first time something needs it, and a scripted `firebase deploy` against a project without one fails with `404 Site Not Found`. This affects only projects created on or after that date. `bite-tribe` and `my-cv-5f65d` already have their sites, so nothing in this repository changes; no script here creates a project or a site.
+From 15 October 2026 Firebase no longer creates a default Hosting site when a project is created. The site is provisioned on demand, the first time something needs it, and a scripted `firebase deploy` against a project without one fails with `404 Site Not Found`. This affects only projects created on or after that date. `bite-tribe` already has its sites, so nothing in this repository changes; no script here creates a project or a site.
 
 Any pipeline or runbook that brings up a **new** project (a staging project, say) has to create the site before the first deploy:
 

@@ -11,7 +11,6 @@ The pipeline is the gate between a pull request and `develop`, and between `deve
 | Workflow                                 | Trigger                                    | Purpose                                                                                                                           |
 | ---------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/pipeline.yml`         | Push to `develop`, PR to `develop`, manual | The main gate: lint, stylelint, tests, Loki, E2E, and every deploy                                                                |
-| `.github/workflows/deploy-cv.yml`        | Manual                                     | Build and publish the `cv` app to its own Firebase project                                                                        |
 | `.github/workflows/analytics-digest.yml` | Daily 06:00 UTC, manual                    | Post the launch-analytics digest to a tracking issue, see [Analytics Operations](../operations/analytics-operations.md)           |
 | `.github/workflows/native-release.yml`   | Push of a `build-*` tag, manual, called    | Build the signed Android bundle and iOS archive, see [Implementation - Release And Build Workflow](release-and-build-workflow.md) |
 | `.github/workflows/release.yml`          | Manual                                     | Cut a release: branch, changelog, tag, native build, pull request, see [Release Workflow](../overview/release-workflow.md)        |
@@ -413,7 +412,7 @@ change, and each was a real gap rather than a precaution:
   build's cache key. `implicitDependencies` now names `bite-tribe`,
   `bite-tribe-business`, `bite-tribe-admin` and `bite-tribe-creator`, which
   covers every project but the Firebase functions, the e2e suites, the native
-  wrappers, `chart` and `cv`. A new app with stories joins this list in the
+  wrappers and `chart`. A new app with stories joins this list in the
   change that adds it: the Bite Creator app arrived with [#2130] and was left
   out until [#2373], so CI built its stories from develop's cached Storybook and
   compared a creator UI change against the UI before it.
@@ -682,7 +681,6 @@ the Nx-cache gaps under Current Limitations are the larger lever.
 ```text
 .github/workflows/pipeline.yml
 apps/storybook-host/project.json
-.github/workflows/deploy-cv.yml
 .github/workflows/analytics-digest.yml
 .github/workflows/native-release.yml
 tools/assert-release-bundle.mjs

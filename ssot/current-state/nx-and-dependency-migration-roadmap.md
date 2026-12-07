@@ -529,6 +529,7 @@ Every dependency moved to the latest release of its current major on 7 December 
 
 - The iOS app adopted the UIScene lifecycle Capacitor 8.5 introduced; see the `iOS Scene Lifecycle Rule` on [Architecture - Capacitor](../architecture/capacitor.md).
 - The plugin patch releases moved three native iOS libraries a major: `IONCameraLib` 2.0.0, `IONFilesystemLib` 2.0.1, `IONGeolocationLib` 3.0.0. A stale local CocoaPods spec cache reports this as a deployment-target conflict; `pod repo update trunk` followed by a targeted `pod update` of the three resolves it.
+- `firebase-admin` 14.5 moved the functions project to `@google-cloud/storage` 8, whose HTTP clients (`teeny-request` 11, `gaxios` 7/8) load the ESM-only `node-fetch` 3 with a dynamic `import()`. Jest refuses that without `--experimental-vm-modules`, so `jest.emulator.config.cjs` now compiles those packages to CommonJS; the reason is in the config's header.
 - The consumer app's initial bundle budget rose from 3 MB to 3.25 MB (`RD-QG-4` on [Recorded Decisions](../decisions/recorded-decisions.md)).
 
 ### Audit findings and npm overrides (issue [#2439])

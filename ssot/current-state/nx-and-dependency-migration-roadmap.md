@@ -531,6 +531,28 @@ Every dependency moved to the latest release of its current major on 7 December 
 - The plugin patch releases moved three native iOS libraries a major: `IONCameraLib` 2.0.0, `IONFilesystemLib` 2.0.1, `IONGeolocationLib` 3.0.0. A stale local CocoaPods spec cache reports this as a deployment-target conflict; `pod repo update trunk` followed by a targeted `pod update` of the three resolves it.
 - The consumer app's initial bundle budget rose from 3 MB to 3.25 MB (`RD-QG-4` on [Recorded Decisions](../decisions/recorded-decisions.md)).
 
+### Audit findings and npm overrides (issue [#2439])
+
+`npm audit fix` without `--force` changed only the lockfiles and took the root workspace from 117 to 84 findings (critical 5 to 1), and the functions project from 5 to 2, with no production finding left there. Three overrides close what remained in the production dependencies; each stays inside the major its parent declares and is scoped to that parent.
+
+Every `overrides` entry in the root `package.json` and why it exists:
+
+| Parent                              | Pinned                           | Why                                                                                                                                                             |
+| ----------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@angular-devkit/build-angular`     | `jest`, `jest-environment-jsdom` | Keeps the whole Jest set on one version (issue [#1036]); moves with the workspace's Jest.                                                                       |
+| `@angular-devkit/build-angular`     | `http-proxy-middleware` `4.2.2`  | The parent pins `4.2.1` exactly, which an audit advisory covers; `4.2.2` is the fixed patch (issue [#2439]).                                                    |
+| `nx-stylelint`                      | `@nx/devkit`                     | v19 declares `@nx/devkit@^22` as a direct dependency; the pin resolves it to the workspace's Nx (issue [#1039]).                                                |
+| six `@capacitor-firebase/*` plugins | `firebase`                       | The plugins resolve the same hoisted `firebase` client as the apps (issue [#1034]).                                                                             |
+| `@typescript-eslint/eslint-plugin`  | `@typescript-eslint/parser`      | One parser instance in the lint run (issue [#1039]); moves with typescript-eslint.                                                                              |
+| `@firebase/firestore`               | `@grpc/grpc-js` `1.14.7`         | Firestore declares `~1.9.0`, and every 1.9 release is covered by an advisory; 1.14 is the same major. The browser bundle does not include gRPC (issue [#2439]). |
+| `nx`                                | `undici` `7.30.5`                | Nx pins `7.29.0` exactly, which an advisory covers; `7.30.5` is the latest 7.x (issue [#2439]).                                                                 |
+
+Critical and high findings left open on 7 December 2026, none in the production dependencies of either project (the root workspace keeps one moderate production finding and about 70 moderate development ones):
+
+- **`tar` (critical, development only).** The advisory covers every 7.x release and the first fixed version is `8.0.2`. tar 8 is a new API (promises instead of Node streams, no `sync` option), and `@capacitor/cli`, `firebase-tools` and `node-gyp` all declare `^7`, so an override would break them. It closes when those tools move to tar 8.
+- **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** They close with `@capacitor/assets` 4 (issue [#2444]).
+- **`webpack-dev-middleware` 6 in `@storybook/builder-webpack5` (high, development only).** It closes with Storybook 11 (issue [#2442]).
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -576,3 +598,6 @@ The roadmap is complete when:
 [#1382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1382
 [#2437]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2437
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
+[#2439]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2439
+[#2442]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2442
+[#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444

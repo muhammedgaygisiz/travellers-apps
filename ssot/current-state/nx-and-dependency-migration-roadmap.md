@@ -1,6 +1,6 @@
 # Current State - Nx And Dependency Migration Roadmap
 
-**Last verified:** 2026-11-13
+**Last verified:** 2026-12-07
 
 ## Purpose
 
@@ -24,15 +24,15 @@ The goal is to improve project-graph reliability and keep the toolchain supporte
 
 ## Current Baseline
 
-As of 24 August 2026:
+As of 7 December 2026:
 
 | Area                | Current State                                                                                       | Migration Relevance                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Nx                  | `23.1.0` across the official top-level packages (issue [#1033])                                     | Phase 2 complete; Nx 23 carried Angular 22 without a version change.                            |
-| Angular             | `22.1.3` framework / `22.1.5` CLI family (issue [#1037])                                            | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
+| Nx                  | `23.3.3` across the official top-level packages (issues [#1033], [#2438])                           | Phase 2 complete; Nx 23 carried Angular 22 without a version change.                            |
+| Angular             | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                  | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
 | TypeScript          | `6.0.3` (issue [#1037])                                                                             | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
 | Node.js             | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`   | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
-| NgRx                | `22.0.0` (issue [#1037])                                                                            | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
+| NgRx                | `22.0.1` (issues [#1037], [#2438])                                                                  | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
 | Capacitor Nx plugin | `@nxext/capacitor@23.0.0`                                                                           | Loads Nx 23 (issue [#1033]); the nested Nx 21 generation is gone.                               |
 | Visual regression   | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                            | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
 | E2E                 | Playwright consumer suite; legacy Cypress business project removed                                  | Cypress removed; place all E2E coverage in Playwright.                                          |
@@ -519,6 +519,18 @@ Three source-level adaptations were required:
 
 Validation run for issue [#1039] (Node 24 target; run under Node 22 in the agent sandbox, so `npm install` used `--ignore-scripts` because the `sharp` prebuilt-binary postinstall stays blocked by the egress policy, the same limitation recorded for the earlier phases): all five `stylelint` targets pass with no nested `@nx/devkit`; `nx run-many -t test --all` passes for all 81 projects (including component specs that render the Transloco pipe); the `bite-tribe` production build completes on Transloco 8; `nx lint bite-tribe-e2e` (eslint-plugin-playwright 2) and `nx lint push-notifications` (jsonc-eslint-parser 3) pass; commitlint 21 with config-nx-scopes 21 enforces the Nx-project scope-enum against Nx 23; `prettier --check` shows no new debt beyond the pre-existing files; lint-staged 17 loads its config; and `git diff --check` is clean. Native/emulator checks remain deferred to CI/device runs, consistent with the earlier phases.
 
+## Winter 2026 Round (Epic [#2437])
+
+The second round moves every dependency to its latest release and, in the same epic, adopts what the releases bring. Its order and blockers live on the epic; this page records what each step changed in the workspace.
+
+### In-major updates (issue [#2438])
+
+Every dependency moved to the latest release of its current major on 7 December 2026: Angular 22.3, Nx 23.3.3, NgRx 22.0.1, Capacitor 8.6.3 with every plugin on its latest 8.x, `@capacitor-firebase/*` 8.7.0, Ionic 8.8.21, Storybook 10.6, Jest 30.5, Playwright 1.65, typescript-eslint 8.75, angular-eslint 22.8, `firebase` 12.19.0, `firebase-tools` 15.38, and in the functions project `firebase-admin` 14.5.1 and `firebase-functions` 7.4.0. `nx migrate` ran for Nx and Angular; none of their migrations changed a file.
+
+- The iOS app adopted the UIScene lifecycle Capacitor 8.5 introduced; see the `iOS Scene Lifecycle Rule` on [Architecture - Capacitor](../architecture/capacitor.md).
+- The plugin patch releases moved three native iOS libraries a major: `IONCameraLib` 2.0.0, `IONFilesystemLib` 2.0.1, `IONGeolocationLib` 3.0.0. A stale local CocoaPods spec cache reports this as a deployment-target conflict; `pod repo update trunk` followed by a targeted `pod update` of the three resolves it.
+- The consumer app's initial bundle budget rose from 3 MB to 3.25 MB (`RD-QG-4` on [Recorded Decisions](../decisions/recorded-decisions.md)).
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -562,3 +574,5 @@ The roadmap is complete when:
 [#1380]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1380
 [#1381]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1381
 [#1382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1382
+[#2437]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2437
+[#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438

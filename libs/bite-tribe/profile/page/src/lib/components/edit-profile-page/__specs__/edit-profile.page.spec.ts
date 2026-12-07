@@ -190,9 +190,9 @@ describe(EditProfilePage.name, () => {
     it('presents the picker modal itself', () => {
       compRef.setInput('publicUser', refused);
       fixture.detectChanges();
-      const present = jest
-        .spyOn(component.profileImageSelectionModal()!, 'present')
-        .mockResolvedValue();
+      const modal = component.profileImageSelectionModal();
+      if (!modal) throw new Error('the picker modal is not rendered');
+      const present = jest.spyOn(modal, 'present').mockResolvedValue();
 
       component.openPhotoPicker();
 

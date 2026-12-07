@@ -1,7 +1,7 @@
 import Capacitor
 import UIKit
 
-/// The app's root view controller, named by `Main.storyboard`.
+/// The app's root view controller, created by `SceneDelegate`.
 ///
 /// It exists to register the plugins that live in this wrapper rather than in
 /// npm, which Capacitor's plugin discovery cannot see. `BiteHapticsPlugin` is

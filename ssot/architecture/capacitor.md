@@ -549,7 +549,8 @@ dependency, and that plays the platform's own haptic primitive:
   `prepare()` again after each play. It is the first plugin that lives in the
   iOS wrapper, which Capacitor's npm discovery cannot see, so
   `BridgeViewController.swift` - the `CAPBridgeViewController` subclass
-  `Main.storyboard` names - registers it in `capacitorDidLoad()`.
+  `SceneDelegate` creates as the window's root - registers it in
+  `capacitorDidLoad()`.
 - **`@capacitor/haptics` is the fallback, and stays installed.** When
   `Capacitor.isPluginAvailable('BiteHaptics')` is false - a build without the
   local plugin - each intent plays its former `@capacitor/haptics` call
@@ -847,6 +848,28 @@ Stories pasteboard on iOS or send a targeted intent on Android.
   `BridgeViewController` on iOS and in `MainActivity` before `super.onCreate`
   on Android.
 
+## iOS Scene Lifecycle Rule
+
+**The iOS app runs under the UIScene lifecycle.** Capacitor 8.5 adopted it
+because Xcode 27 requires it, and the app adopted it with Capacitor 8.6
+([#2438]).
+
+- `SceneDelegate.swift` creates the window and its root
+  `BridgeViewController` in code. `Main.storyboard` is no longer named in
+  `Info.plist`, whose `UIApplicationSceneManifest` declares one scene and no
+  `UISceneStoryboardFile`, so iOS does not build a second, unused bridge
+  controller on launch.
+- URL opens and universal links arrive in `SceneDelegate` and are forwarded to
+  `SceneDelegateProxy`, which keeps the App plugin's `appUrlOpen` and
+  `getLaunchUrl()` working. Custom handling for either goes there, never into
+  `AppDelegate`, where iOS no longer calls `application(_:open:options:)` or
+  `application(_:continue:restorationHandler:)`.
+- `AppDelegate` keeps launch (App Check provider and `FirebaseApp.configure()`)
+  and the remote-notification callbacks, which iOS still delivers to it.
+- iOS no longer calls the AppDelegate's foreground and background methods.
+  Code that reacts to them observes the `UIScene` notifications instead; the
+  JS `pause` and `resume` events already follow the scene.
+
 ## Web Plugin Loading Rule
 
 On the web, Capacitor builds a plugin's JavaScript implementation on its first call and does not share that load. Every call that arrives while the first load is still in flight gets **an instance of its own**, and later calls go to whichever instance was built last. A plugin that keeps state on its web instance splits that state across instances.
@@ -940,3 +963,4 @@ libs/common/ta-firestore/src/lib/preload-firestore-web-plugin.ts
 [#1883]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1883
 [#1904]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1904
 [#2135]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2135
+[#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438

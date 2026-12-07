@@ -80,7 +80,7 @@ two app scopes.
 
 ## Bundle Budget Rule
 
-`apps/bite-tribe` enforces an initial bundle budget of 3 MB (error) and 500 kB (warning). The error budget fails the production build in CI.
+`apps/bite-tribe` enforces an initial bundle budget of 3.25 MB (error) and 500 kB (warning). The error budget fails the production build in CI. It was 3 MB until the in-major updates of [#2438] took the bundle to 3.07 MB; the reasons are in `RD-QG-4` on [Recorded Decisions](../decisions/recorded-decisions.md).
 
 Every consumer route is lazy through `loadComponent`. A route that references its component statically pulls that component's whole dependency chain into the initial bundle, so route components should stay lazy.
 
@@ -167,3 +167,4 @@ libs/bite-tribe-business/shell/src/lib/routes.ts
 [#1317]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1317
 [#1379]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1379
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
+[#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438

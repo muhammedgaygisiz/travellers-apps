@@ -554,6 +554,13 @@ Critical and high findings left open on 7 December 2026, none in the production 
 - **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** They close with `@capacitor/assets` 4 (issue [#2444]).
 - **`webpack-dev-middleware` 6 in `@storybook/builder-webpack5` (high, development only).** It closes with Storybook 11 (issue [#2442]).
 
+### ESLint 10 (issue [#2440])
+
+ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026; ESLint 9 reached end of life on 6 August 2026. Every plugin the workspace uses accepts ESLint 10 (angular-eslint 22.8 and typescript-eslint 8.75 name it in their peer range, the others have an open lower bound or no ESLint peer), and the flat configs load unchanged.
+
+- `eslint-config-google` and `eslint-plugin-import` were removed. No config has referenced either since the functions project moved to the root flat config.
+- ESLint 10 adds `no-useless-assignment` to `recommended`. It found one place: `OnboardingService.next()` kept an `advanceToNextStep` flag that was `true` on every path reaching its check, so the flag is gone and the step index advances unconditionally after the re-entry guard is released.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -600,5 +607,6 @@ The roadmap is complete when:
 [#2437]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2437
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
 [#2439]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2439
+[#2440]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2440
 [#2442]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2442
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444

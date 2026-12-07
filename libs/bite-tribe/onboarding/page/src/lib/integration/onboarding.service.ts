@@ -521,7 +521,6 @@ export class OnboardingService {
     }
 
     this.advancing = true;
-    let advanceToNextStep = false;
     // The guard is released in an outer finally so a failure to even create or
     // present the overlay can never leave `advancing` stuck true — which would
     // silently no-op every later tap on Next.
@@ -553,11 +552,6 @@ export class OnboardingService {
           await this.finish();
           return;
         }
-
-        // Do not expose the next step while this call still owns the re-entry
-        // guard. A fast click on the newly rendered Next button would otherwise
-        // be ignored while the previous overlay was still dismissing.
-        advanceToNextStep = true;
       } finally {
         await loading.dismiss();
       }
@@ -565,9 +559,11 @@ export class OnboardingService {
       this.advancing = false;
     }
 
-    if (advanceToNextStep) {
-      this.currentIndex.update((index) => index + 1);
-    }
+    // Only a persisted, non-final step gets here: every other path returned or
+    // threw above. The next step is exposed after the re-entry guard is
+    // released, so a fast click on the newly rendered Next button is not
+    // ignored while the previous overlay is still dismissing.
+    this.currentIndex.update((index) => index + 1);
   }
 
   back(): void {

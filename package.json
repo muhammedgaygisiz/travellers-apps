@@ -235,7 +235,8 @@
   "overrides": {
     "@angular-devkit/build-angular": {
       "jest": "30.5.2",
-      "jest-environment-jsdom": "30.5.2"
+      "jest-environment-jsdom": "30.5.2",
+      "http-proxy-middleware": "4.2.2"
     },
     "nx-stylelint": {
       "@nx/devkit": "23.3.3"
@@ -260,6 +261,12 @@
     },
     "@typescript-eslint/eslint-plugin": {
       "@typescript-eslint/parser": "8.75.0"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    },
+    "nx": {
+      "undici": "7.30.5"
     }
   }
 }

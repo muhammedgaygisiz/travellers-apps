@@ -1204,79 +1204,79 @@ PODS:
   - BoringSSL-GRPC/Implementation (0.0.37):
     - BoringSSL-GRPC/Interface (= 0.0.37)
   - BoringSSL-GRPC/Interface (0.0.37)
-  - Capacitor (8.4.3):
+  - Capacitor (8.6.3):
     - CapacitorCordova
-  - CapacitorApp (8.1.1):
+  - CapacitorApp (8.1.2):
     - Capacitor
   - CapacitorAppLauncher (8.0.1):
     - Capacitor
-  - CapacitorCamera (8.2.1):
+  - CapacitorCamera (8.2.7):
     - Capacitor
-    - IONCameraLib (~> 1.0.4)
-  - CapacitorCordova (8.4.3)
+    - IONCameraLib (~> 2.0.0)
+  - CapacitorCordova (8.6.3)
   - CapacitorDevice (8.0.3):
     - Capacitor
-  - CapacitorFilesystem (8.1.2):
+  - CapacitorFilesystem (8.1.6):
     - Capacitor
-    - IONFilesystemLib (~> 1.1.1)
-  - CapacitorFirebaseAnalytics (8.3.0):
+    - IONFilesystemLib (= 2.0.1)
+  - CapacitorFirebaseAnalytics (8.7.0):
     - Capacitor
-    - CapacitorFirebaseAnalytics/Lite (= 8.3.0)
-  - CapacitorFirebaseAnalytics/Analytics (8.3.0):
+    - CapacitorFirebaseAnalytics/Lite (= 8.7.0)
+  - CapacitorFirebaseAnalytics/Analytics (8.7.0):
     - Capacitor
-    - FirebaseAnalytics/Core (~> 12.7.0)
-    - FirebaseAnalytics/IdentitySupport (~> 12.7.0)
-  - CapacitorFirebaseAnalytics/Lite (8.3.0):
+    - FirebaseAnalytics/Core (~> 12.7)
+    - FirebaseAnalytics/IdentitySupport (~> 12.7)
+  - CapacitorFirebaseAnalytics/Lite (8.7.0):
     - Capacitor
-  - CapacitorFirebaseAppCheck (8.3.0):
+  - CapacitorFirebaseAppCheck (8.7.0):
     - Capacitor
-    - FirebaseAppCheck (~> 12.7.0)
-  - CapacitorFirebaseAuthentication (8.3.0):
+    - FirebaseAppCheck (~> 12.7)
+  - CapacitorFirebaseAuthentication (8.7.0):
     - Capacitor
-    - CapacitorFirebaseAuthentication/Lite (= 8.3.0)
-    - FirebaseAuth (~> 12.7.0)
-  - CapacitorFirebaseAuthentication/Google (8.3.0):
+    - CapacitorFirebaseAuthentication/Lite (= 8.7.0)
+    - FirebaseAuth (~> 12.7)
+  - CapacitorFirebaseAuthentication/Google (8.7.0):
     - Capacitor
-    - FirebaseAuth (~> 12.7.0)
-    - GoogleSignIn (= 9.0.0)
-  - CapacitorFirebaseAuthentication/Lite (8.3.0):
+    - FirebaseAuth (~> 12.7)
+    - GoogleSignIn (~> 9.0)
+  - CapacitorFirebaseAuthentication/Lite (8.7.0):
     - Capacitor
-    - FirebaseAuth (~> 12.7.0)
-  - CapacitorFirebaseCrashlytics (8.3.0):
+    - FirebaseAuth (~> 12.7)
+  - CapacitorFirebaseCrashlytics (8.7.0):
     - Capacitor
-    - FirebaseCrashlytics (~> 12.7.0)
-  - CapacitorFirebaseFirestore (8.3.0):
+    - FirebaseCrashlytics (~> 12.7)
+  - CapacitorFirebaseFirestore (8.7.0):
     - Capacitor
-    - FirebaseFirestore (~> 12.7.0)
-  - CapacitorFirebaseFunctions (8.3.0):
+    - FirebaseFirestore (~> 12.7)
+  - CapacitorFirebaseFunctions (8.7.0):
     - Capacitor
-    - FirebaseFunctions (~> 12.7.0)
-  - CapacitorFirebaseMessaging (8.3.0):
+    - FirebaseFunctions (~> 12.7)
+  - CapacitorFirebaseMessaging (8.7.0):
     - Capacitor
-    - FirebaseMessaging (~> 12.7.0)
-  - CapacitorFirebaseStorage (8.3.0):
+    - FirebaseMessaging (~> 12.7)
+  - CapacitorFirebaseStorage (8.7.0):
     - Capacitor
-    - FirebaseStorage (~> 12.7.0)
-  - CapacitorGeolocation (8.2.0):
+    - FirebaseStorage (~> 12.7)
+  - CapacitorGeolocation (8.2.6):
     - Capacitor
-    - IONGeolocationLib (= 2.1.0)
+    - IONGeolocationLib (= 3.0.0)
   - CapacitorHaptics (8.0.2):
     - Capacitor
-  - CapacitorKeyboard (8.0.5):
+  - CapacitorKeyboard (8.0.6):
     - Capacitor
   - CapacitorNetwork (8.0.1):
     - Capacitor
   - CapacitorPreferences (8.0.1):
     - Capacitor
-  - CapacitorPushNotifications (8.1.2):
+  - CapacitorPushNotifications (8.1.3):
     - Capacitor
-  - CapacitorShare (8.0.1):
+  - CapacitorShare (8.0.3):
     - Capacitor
   - CapacitorSplashScreen (8.0.2):
     - Capacitor
-  - CapacitorStatusBar (8.0.3):
+  - CapacitorStatusBar (8.0.4):
     - Capacitor
-  - CapawesomeCapacitorFilePicker (8.0.2):
+  - CapawesomeCapacitorFilePicker (8.1.1):
     - Capacitor
   - FirebaseAnalytics/Core (12.7.0):
     - FirebaseCore (~> 12.7.0)
@@ -1535,9 +1535,9 @@ PODS:
     - AppAuth/Core (~> 2.0)
     - GTMSessionFetcher/Core (< 4.0, >= 3.3)
   - GTMSessionFetcher/Core (3.5.0)
-  - IONCameraLib (1.0.4)
-  - IONFilesystemLib (1.1.2)
-  - IONGeolocationLib (2.1.0)
+  - IONCameraLib (2.0.0)
+  - IONFilesystemLib (2.0.1)
+  - IONGeolocationLib (3.0.0)
   - leveldb-library (1.22.6)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
@@ -1675,34 +1675,34 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   abseil: a05cc83bf02079535e17169a73c5be5ba47f714b
-  AppAuth: 1c1a8afa7e12f2ec3a294d9882dfa5ab7d3cb063
+  AppAuth: 3147509b510313b43ce49b34af43c5bded8d2ee7
   AppCheckCore: cc8fd0a3a230ddd401f326489c99990b013f0c4f
   BoringSSL-GRPC: dded2a44897e45f28f08ae87a55ee4bcd19bc508
-  Capacitor: 833166823399794cc4dfbf409a84185cdd99ce2b
-  CapacitorApp: 305bd13c44f6f9d164e2ee66a4faa956ed8c0e06
+  Capacitor: 25815a259c80262559f9948d4e0f9513e242cea2
+  CapacitorApp: 7b7e43debe505bc61beedb83796aa1368c86078b
   CapacitorAppLauncher: 43949ccc5aaa5139a1ebe27a98c0a4d76c883fa7
-  CapacitorCamera: 1b9dde3aaffbd1f051486f4cee2b4cdd962662ae
-  CapacitorCordova: 63cd8487d6305205acb5ccaa5c4d2b824c6bf2b0
+  CapacitorCamera: f4db8031fb8cd163776ac022ccbf67e50bdab7f6
+  CapacitorCordova: f626648e769cb79faff38be441cc1b658665985a
   CapacitorDevice: 708e742b60a61572cd593e44c809592e8f31da14
-  CapacitorFilesystem: 2db285a1ac6e475cc27cae2e1bea999000f9e2be
-  CapacitorFirebaseAnalytics: 0cdb216fd543a6a1e0ef1c83f9b5c8ed744c634d
-  CapacitorFirebaseAppCheck: 9d7a36eac96fbda3ed2ab575de846a1377e0f7df
-  CapacitorFirebaseAuthentication: d1f4c78c96f2669351781692071260ac79573876
-  CapacitorFirebaseCrashlytics: a1402adcf140e3a7df4ae8cd145decf32883ef6a
-  CapacitorFirebaseFirestore: c2d1e522b9cfbf4d1120c2a17b66d671d642befb
-  CapacitorFirebaseFunctions: 0e87aac3c607922a0d7b263cbf456ef2cab8f2d5
-  CapacitorFirebaseMessaging: d48c9156ee96e166416f1d910cb8de53143cea5f
-  CapacitorFirebaseStorage: 7e6d76e50d386d378b2c7a38632817aed807149d
-  CapacitorGeolocation: b36f6287bfc9f2eefa04dc900496f2c8ae666136
+  CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
+  CapacitorFirebaseAnalytics: 970ec7e71db2d07976feb72819d653b56033dd74
+  CapacitorFirebaseAppCheck: 5261209b0c8cc06bc7d1d84f085ffcd2fbd4ee0c
+  CapacitorFirebaseAuthentication: 975590c947d1cf3acb406864443da850692b6f02
+  CapacitorFirebaseCrashlytics: 76d45ae12439681585e061fa3b656d80eac1dfc5
+  CapacitorFirebaseFirestore: 647008711c6ce6f2eb63901ff64afc64c0b3ca3c
+  CapacitorFirebaseFunctions: e2589ee66e041ac10f6f3dca32b21c35efe3d87b
+  CapacitorFirebaseMessaging: d8fce5593674e629415eae8781eb40648ee5d3c6
+  CapacitorFirebaseStorage: cc5dd59ca15f50a4a61ebe7e68aee434894e1102
+  CapacitorGeolocation: 592e52d1758a3bf03206d695b5febe6fec291405
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
-  CapacitorKeyboard: b6b0744890cdb1d9a96e2cafcc9253fdcc55de3b
+  CapacitorKeyboard: f9e85e685082e9f63404de15db4a4291448b0912
   CapacitorNetwork: 8812ce60d11fb63d8f2e4ba51a49b2e59892ebe2
   CapacitorPreferences: cca2021f386efb75947c850334447d9ff22b14f1
-  CapacitorPushNotifications: 32a7f840815f319fd9ba1c1c9b0b914be9d95237
-  CapacitorShare: 0c58305114538568059bfc07111f22dcb9cb2a82
+  CapacitorPushNotifications: a31b62e18764ab855537dfcdade1e6ecf5aba29f
+  CapacitorShare: 5b5e53347556bee89ae6163ed20b5b3c25fe75f1
   CapacitorSplashScreen: 7bf61c2001557ff9e195e601c6b87344480d3c65
-  CapacitorStatusBar: eca7bc2b58d9f886f1ef9edb66e57a9b29c121af
-  CapawesomeCapacitorFilePicker: eb29fb54c59614fede51e0e0fe25070dda9d024c
+  CapacitorStatusBar: ff844df1f126da6c4fbc4028272425fa3a91e7e3
+  CapawesomeCapacitorFilePicker: 7ae3700f2fee0d0a3ab54dcd0e74de6d914d7195
   FirebaseAnalytics: e423129866107aeacf6010a280b9c9829f9ea50d
   FirebaseAppCheck: ca32814649d879d81589ac925ef1c3f833f8453f
   FirebaseAppCheckInterop: d58366471f1dadf2ed998b15f85c658458a10142
@@ -1724,15 +1724,15 @@ SPEC CHECKSUMS:
   FirebaseStorage: bcd86194cfd426735f19b427e5c2d0c08a3a952c
   GoogleAppMeasurement: 8f59e08efecfa1bcd57f0a56fab07d079366268c
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
-  GoogleSignIn: c7f09cfbc85a1abf69187be091997c317cc33b77
+  GoogleSignIn: 6833f07f101074e6d9f58b1ae0daad4b25ed0339
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
   "gRPC-C++": cc207623316fb041a7a3e774c252cf68a058b9e8
   gRPC-Core: 860978b7db482de8b4f5e10677216309b5ff6330
-  GTMAppAuth: 217a876b249c3c585a54fd6f73e6b58c4f5c4238
+  GTMAppAuth: 9566e1a3451fd6967b58188fa15286fb6ae7914f
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
-  IONCameraLib: f2349804460bd9e3f892e42109b8d996ab3fa19d
-  IONFilesystemLib: 21a63377696b2d8fab5632ecfb7d2ac67bddb68a
-  IONGeolocationLib: 6a7b6f76063fb1b01cfb14fae7d0f526e3c9b271
+  IONCameraLib: 729cae576e1a952602ce750a9790b6dc7d7e2e95
+  IONFilesystemLib: 306469e4c563f61de82d7bca2bbfed9e64d1b2d2
+  IONGeolocationLib: a125d4f91ea353652026e5da6e5bee0414a57d37
   leveldb-library: cc8b8f8e013647a295ad3f8cd2ddf49a6f19be19
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47

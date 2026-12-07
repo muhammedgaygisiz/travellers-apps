@@ -56,9 +56,6 @@ const MOCK_PUBLIC_USER: PublicUser = {
 };
 
 type LoaderParams = Parameters<ProfileDataAccessService['userLoader']>[0];
-type CollectionResult = Awaited<
-  ReturnType<typeof FirebaseFirestore.getCollection>
->;
 type DocumentResult = Awaited<ReturnType<typeof FirebaseFirestore.getDocument>>;
 
 const createLoaderParams = (userId: string): LoaderParams => ({
@@ -66,9 +63,6 @@ const createLoaderParams = (userId: string): LoaderParams => ({
   abortSignal: new AbortController().signal,
   previous: { status: 'idle' },
 });
-
-const createCollectionResult = (snapshots: unknown[]): CollectionResult =>
-  ({ snapshots }) as unknown as CollectionResult;
 
 const createDocumentResult = (snapshot: unknown): DocumentResult =>
   ({ snapshot }) as unknown as DocumentResult;

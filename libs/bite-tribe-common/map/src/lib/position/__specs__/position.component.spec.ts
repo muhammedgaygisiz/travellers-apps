@@ -69,6 +69,12 @@ describe(PositionComponent.name, () => {
         { id: expect.any(String), latitude: 10, longitude: 20 },
       ]);
     });
+
+    it('should hand the map no point without a position', () => {
+      component.writeValue(null);
+
+      expect(component.markerGeopoints()).toEqual([]);
+    });
   });
 
   describe('writeValue', () => {

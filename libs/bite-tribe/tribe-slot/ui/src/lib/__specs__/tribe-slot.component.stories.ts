@@ -9,9 +9,10 @@ addNecessaryIcons();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * No photos, for the reason the follow suggestions stories give: a remote
- * image would make the reference depend on the network. Ages are relative to
- * now, so the rendered "3 days ago" stays the same from run to run.
+ * Photos come from the local demo asset and through `imagePath`, as a Bite
+ * uploaded since the Storage migration carries them, so the reference does
+ * not depend on the network. Ages are relative to now, so the rendered
+ * "3 days ago" stays the same from run to run.
  */
 const daysAgo = (days: number): string =>
   new Date(Date.now() - days * DAY_MS).toISOString();
@@ -23,7 +24,13 @@ const railBite = (
   distanceInM: number,
   isNew: boolean,
 ): TribeSlotBite => ({
-  bite: { id, name, image: '', createdAt: daysAgo(1) } as Bite,
+  bite: {
+    id,
+    name,
+    image: '',
+    imagePath: 'assets/demo/bite-demo.png',
+    createdAt: daysAgo(1),
+  } as Bite,
   author: { userId: author.toLowerCase(), displayName: author },
   distanceInM,
   isNew,

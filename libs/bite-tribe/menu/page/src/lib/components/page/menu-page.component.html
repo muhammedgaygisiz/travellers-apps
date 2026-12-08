@@ -13,7 +13,13 @@
       <!-- The photo is left out entirely when there is none, rather than
       reserving 300px for an image with no source. See issue #1382. -->
       @if (imageSource) {
-        <ion-img [src]="imageSource" class="place-image" />
+        <img
+          [src]="imageSource"
+          class="place-image"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
       }
 
       <div class="ion-padding">

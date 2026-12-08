@@ -635,6 +635,14 @@ Angular 22.2 and 22.3 added two opt-in template checks. On 8 December 2026 one o
 - **`strictUnclaimedEventNames` stays off.** It fails a build on a camelCase event binding that no directive on the element declares as an output. Ionic's standalone components (9.0.15, and the 9.0.16 nightly of the same day) declare no Angular outputs. They re-emit `ionInput`, `ionChange`, `didDismiss` and the rest as DOM events at runtime. Turning the check on gave 132 NG8030 errors across the four apps, every one an Ionic event, and Angular's documentation advises against the option in this case. As a result, a misspelled output on one of our own components still builds, because the compiler treats it as a DOM event listener. Revisit when `@ionic/angular` declares its events as outputs: count the NG8030 errors with the option on, and turn it on if none are left.
 - **Validation:** the four production builds and Storybook build clean, and lint and tests pass for every project. A deliberate unknown tag with `routerLink` fails `nx run bite-tribe:build:production` with the option on and builds with it off.
 
+### Ionic 9 components (issue [#2450])
+
+On 8 December 2026 the app was checked against three Ionic 9 changes. One was adopted.
+
+- **`ion-img` is gone.** Ionic 9 deprecates it. The restaurant photo and the menu header photo now use a plain `<img loading="lazy" decoding="async">` with an empty `alt`, as `ion-img` rendered it. The browser defers loading, as `ion-img`'s IntersectionObserver did. The issue named two more templates in the business app, but they did not exist. The Loki settle step now waits only on plain `<img>` elements.
+- **Flags stay `flag-icons` spans.** Ionic 9's `ion-icon` can wrap content in its default slot, but its host is a 1em square and the flags are 4:3. Every flag would have needed its width overridden to look the same as before. Its RTL handling mirrors directional icons, and a flag must never be mirrored, so wrapping gives the flags nothing.
+- **The `ion-select` options stay plain text.** An image in an option's `start` slot renders only with the global `innerHTMLTemplatesEnabled: true`. That switch would also render every alert, toast and loading message as sanitised HTML. A flag also fits a language poorly: `en`, `ar`, `es`, `pt` and `zh` have no single country. A `description` adds nothing to the language selects, because each option already shows the language's own name in every locale. The other selects (theme, country, currency, table and dish choices) have nothing an image or description would add.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -691,3 +699,4 @@ The roadmap is complete when:
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
 [#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449
+[#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450

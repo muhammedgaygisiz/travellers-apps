@@ -333,7 +333,7 @@ describe(MenuPage.name, () => {
     });
 
     it('should show the restaurant photo', () => {
-      expect(query('ion-img')).toBeTruthy();
+      expect(query('img.place-image')).toBeTruthy();
     });
   });
 
@@ -386,7 +386,7 @@ describe(MenuPage.name, () => {
       componentRef.setInput('menu', MENU);
       fixture.detectChanges();
 
-      expect(query('ion-img')).toBeNull();
+      expect(query('img.place-image')).toBeNull();
     });
   });
 

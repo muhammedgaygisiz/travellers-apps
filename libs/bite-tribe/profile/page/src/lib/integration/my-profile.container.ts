@@ -29,6 +29,11 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       (followRequestsClick)="service.gotoFollowRequests()"
       (worldClick)="service.gotoWorld($event)"
       (weeklyBadgeClick)="service.gotoWeeklyStandings($event)"
+      [mobileVendors]="service.mobileVendors()"
+      [sharingVendorId]="service.sharingVendorId()"
+      [startingVendorId]="service.startingVendorId()"
+      [vendorSharingProblem]="service.vendorSharingProblem()"
+      (vendorShareChange)="service.changeVendorSharing($event)"
     />
   `,
   imports: [ProfileComponent],
@@ -43,6 +48,7 @@ export class MyProfileContainer {
    */
   ionViewWillEnter(): void {
     this.service.refreshPendingFollowRequests();
+    this.service.refreshMobileVendors();
   }
 
   ionViewDidEnter(): void {

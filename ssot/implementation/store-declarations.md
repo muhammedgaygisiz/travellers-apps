@@ -264,9 +264,31 @@ asks for Always location: `@capacitor/geolocation` only requests
 Store Connect's binary scan flags that symbol whether it runs or not. Build 101
 (1.2.0) drew an `ITMS-90683: Missing purpose string` delivery issue for it.
 
-Location is still used only while the app is open, to tag a Bite and show
-nearby Bites, so the nutrition labels and Play's Data safety form stay as they
-are. If the key is removed, the next upload draws the same delivery issue.
+Location is still used only while the app is open, to tag a Bite, show
+nearby Bites and share a mobile vendor's position (below), so the nutrition
+labels and Play's Data safety form stay as they are. If the key is removed, the
+next upload draws the same delivery issue.
+
+### Sharing A Mobile Vendor's Position Changes No Declaration
+
+An owner can share a mobile vendor's position from the phone app while it is
+open (issue [#2345], [UC - Find And Run A Mobile Vendor](../use-cases/uc-find-and-run-a-mobile-vendor.md)). Checked against
+the table rather than assumed:
+
+- **No new permission.** It uses the when-in-use grant the app already asks
+  for, and the watch stops when the app goes to the background. Background
+  sharing ([#2347]) is the change that needs the Always permission and Play's
+  background-location declaration.
+- **Nothing new collected.** Precise Location is already declared under App
+  Functionality. The stored value is the vendor's current position, which goes
+  stale 15 minutes after the last report and is deleted by Stop.
+- **Not shared.** A guest seeing the vendor where it stands is a use the owner
+  starts for their own business, so Play does not count it as sharing.
+- **Guideline 5.1.1.** The iOS purpose string named only tagging a Bite and
+  nearby Bites. Both location keys in `Info.plist` and every
+  `InfoPlist.strings` variant now add that a mobile vendor's location is shown
+  to guests while it is shared, and the privacy policy's location section says
+  the same in every published language.
 
 ### Measuring The Share Funnel Changes No Declaration
 
@@ -460,4 +482,6 @@ Apple's guidance says to consult a legal advisor where the status is uncertain.
 [#2196]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2196
 [#2200]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2200
 [#2201]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2201
+[#2345]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2345
+[#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385

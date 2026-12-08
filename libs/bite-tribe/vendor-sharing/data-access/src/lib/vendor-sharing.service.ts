@@ -1,0 +1,370 @@
+import {
+  effect,
+  ErrorHandler,
+  inject,
+  Injectable,
+  InjectionToken,
+  resource,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { App } from '@capacitor/app';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { lastValueFrom } from 'rxjs';
+import { BiteTribeApiService } from 'bite-tribe/api';
+import { BiteTribeStoreService } from 'bite-tribe/store';
+import {
+  getCurrentPosition,
+  getLocationPermissionState,
+  requestLocationPermission,
+  watchPosition,
+  type StopWatchingPosition,
+} from 'geolocation';
+import { currentPositionAt, type Restaurant } from 'model';
+import { resourceValue } from 'utils';
+import {
+  isReportDue,
+  MIN_REPORT_GAP_MS,
+  type TimedPosition,
+} from './report-rule';
+
+/**
+ * Whether this build can share a vendor's position: the iOS and Android app
+ * only. On the web a tab's location stops without warning (GitHub issue
+ * #2345). A token so tests and stories can pin it.
+ */
+export const VENDOR_SHARING_SUPPORTED = new InjectionToken<boolean>(
+  'VENDOR_SHARING_SUPPORTED',
+  { providedIn: 'root', factory: (): boolean => Capacitor.isNativePlatform() },
+);
+
+/** The vendor whose position the phone is sharing. */
+export interface SharedVendor {
+  restaurantId: string;
+  name: string;
+}
+
+/**
+ * Why sharing did not start or did not end cleanly, for the card to say:
+ * location access refused, no position found, or the Stop write failed, which
+ * leaves the last report showing until it goes stale.
+ */
+export type VendorSharingProblemReason =
+  'permission-denied' | 'no-fix' | 'stop-failed';
+
+export interface VendorSharingProblem {
+  restaurantId: string;
+  reason: VendorSharingProblemReason;
+}
+
+interface PositionLike {
+  coords: { latitude: number; longitude: number };
+  timestamp: number;
+}
+
+const toTimedPosition = ({
+  coords,
+  timestamp,
+}: PositionLike): TimedPosition => ({
+  latitude: coords.latitude,
+  longitude: coords.longitude,
+  at: timestamp,
+});
+
+/**
+ * Shares a mobile vendor's position from the BiteTribe phone app while it is
+ * open (GitHub issue #2345).
+ *
+ * Switching on writes a `tracked` position at once; later reports follow
+ * {@link isReportDue}, each stale 15 minutes after it. The watch runs only in
+ * the foreground: going to the background stops it, and coming back starts it
+ * again while sharing is on. Sharing is held in memory, so it survives the
+ * background and is off once the app is killed. Stop deletes the position, so
+ * the vendor reads as unknown at once.
+ *
+ * One vendor at a time: switching on another stops the first.
+ */
+@Injectable({ providedIn: 'root' })
+export class VendorSharingService {
+  private readonly api = inject(BiteTribeApiService);
+  private readonly storeService = inject(BiteTribeStoreService);
+  private readonly errorHandler = inject(ErrorHandler);
+
+  /** Whether this build offers sharing at all. */
+  readonly supported = inject(VENDOR_SHARING_SUPPORTED);
+
+  private readonly userId = toSignal(this.storeService.userId$, {
+    initialValue: '',
+  });
+
+  /**
+   * The mobile vendors the signed-in account holds. Never read on the web
+   * build, which offers no sharing.
+   */
+  private readonly heldVendors = resource({
+    params: () => ({ userId: this.supported ? this.userId() : '' }),
+    loader: ({ params }): Promise<Restaurant[]> =>
+      params.userId
+        ? this.api.loadMobileVendorsHeldBy(params.userId)
+        : Promise.resolve([]),
+  });
+
+  /** Read guarded: a failed read shows no card rather than breaking the page. */
+  readonly mobileVendors = resourceValue(this.heldVendors, []);
+
+  /**
+   * Reads the held vendors again, so a restaurant marked mobile in the
+   * business app meanwhile gets its card when the profile is opened.
+   */
+  reloadMobileVendors(): void {
+    this.heldVendors.reload();
+  }
+
+  /** The vendor being shared, or none. */
+  readonly sharing = signal<SharedVendor | undefined>(undefined);
+
+  /** The restaurant whose sharing is being switched on, while it is. */
+  readonly starting = signal<string | undefined>(undefined);
+
+  /** The last thing that went wrong, until the next attempt. */
+  readonly problem = signal<VendorSharingProblem | undefined>(undefined);
+
+  private sharedBy: string | undefined;
+  private latestFix: TimedPosition | undefined;
+  private lastReport: TimedPosition | undefined;
+  private inFlight: Promise<void> | undefined;
+  private stopWatching: StopWatchingPosition | undefined;
+  private reportTimer: ReturnType<typeof setInterval> | undefined;
+  private appStateListener: Promise<PluginListenerHandle> | undefined;
+  private inForeground = true;
+
+  constructor() {
+    // Signed out, or signed in as somebody else: the account that shared can no
+    // longer write, so sharing ends here and its last report goes stale.
+    effect(() => {
+      const userId = this.userId();
+
+      untracked(() => {
+        if (this.sharing() && userId !== this.sharedBy) {
+          void this.endLocally();
+        }
+      });
+    });
+  }
+
+  /** Switches sharing on for `vendor`, writing its position at once. */
+  async start(vendor: Pick<Restaurant, 'id' | 'name'>): Promise<void> {
+    if (!this.supported || this.starting()) {
+      return;
+    }
+
+    this.problem.set(undefined);
+    this.starting.set(vendor.id);
+
+    try {
+      if (this.sharing()) {
+        await this.stop();
+      }
+
+      if (!(await this.hasPermission())) {
+        this.problem.set({
+          restaurantId: vendor.id,
+          reason: 'permission-denied',
+        });
+
+        return;
+      }
+
+      let fix: TimedPosition;
+
+      try {
+        fix = toTimedPosition(await lastValueFrom(getCurrentPosition()));
+      } catch (error) {
+        console.warn('Vendor sharing found no position: ', error);
+        this.problem.set({ restaurantId: vendor.id, reason: 'no-fix' });
+
+        return;
+      }
+
+      this.sharing.set({ restaurantId: vendor.id, name: vendor.name });
+      this.sharedBy = this.userId();
+      this.lastReport = undefined;
+      // The first report is written now, whenever the fix was taken.
+      this.latestFix = { ...fix, at: Date.now() };
+      this.listenToAppState();
+      await this.report();
+      await this.resume();
+    } finally {
+      this.starting.set(undefined);
+    }
+  }
+
+  /**
+   * Switches sharing off and deletes the current position, so the vendor
+   * reads as unknown at once rather than 15 minutes later.
+   */
+  async stop(): Promise<void> {
+    const shared = this.sharing();
+
+    if (!shared) {
+      return;
+    }
+
+    await this.endLocally();
+
+    try {
+      await this.api.saveCurrentPositionForRestaurant(
+        shared.restaurantId,
+        undefined,
+      );
+    } catch (error) {
+      this.errorHandler.handleError(error);
+      this.problem.set({
+        restaurantId: shared.restaurantId,
+        reason: 'stop-failed',
+      });
+    }
+  }
+
+  /** Ends sharing on this phone without touching the stored position. */
+  private async endLocally(): Promise<void> {
+    this.sharing.set(undefined);
+    this.sharedBy = undefined;
+    await this.pause();
+    void this.appStateListener?.then((handle) => handle.remove());
+    this.appStateListener = undefined;
+    // A report still being written must land before Stop deletes the
+    // position, or it would bring the vendor back for 15 minutes.
+    await this.inFlight;
+    this.latestFix = undefined;
+    this.lastReport = undefined;
+  }
+
+  private async hasPermission(): Promise<boolean> {
+    const state = await getLocationPermissionState();
+
+    if (state === 'granted') {
+      return true;
+    }
+
+    return (
+      state === 'prompt' && (await requestLocationPermission()) === 'granted'
+    );
+  }
+
+  private listenToAppState(): void {
+    this.inForeground = true;
+    this.appStateListener ??= App.addListener(
+      'appStateChange',
+      ({ isActive }) => {
+        this.inForeground = isActive;
+        void (isActive ? this.resume() : this.pause());
+      },
+    );
+  }
+
+  /** Starts the watch and the report timer, in the foreground while sharing. */
+  private async resume(): Promise<void> {
+    if (!this.sharing() || !this.inForeground || this.stopWatching) {
+      return;
+    }
+
+    let stopWatching: StopWatchingPosition;
+
+    try {
+      stopWatching = await watchPosition(
+        (position) => {
+          this.latestFix = toTimedPosition(position);
+          void this.report();
+        },
+        (error) => console.warn('Vendor sharing watch failed: ', error),
+      );
+    } catch (error) {
+      // Location access was taken away while the app was in the background.
+      const shared = this.sharing();
+
+      console.warn('Vendor sharing could not watch the position: ', error);
+
+      if (shared) {
+        await this.stop();
+        this.problem.set({
+          restaurantId: shared.restaurantId,
+          reason: 'permission-denied',
+        });
+      }
+
+      return;
+    }
+
+    // Paused or stopped while the watch was starting.
+    if (!this.sharing() || !this.inForeground || this.stopWatching) {
+      await stopWatching();
+
+      return;
+    }
+
+    this.stopWatching = stopWatching;
+    // A phone standing still may send no fix for minutes; the timer keeps
+    // the 60-second report going from the latest one.
+    this.reportTimer = setInterval(() => void this.report(), MIN_REPORT_GAP_MS);
+  }
+
+  /** Stops the watch and the timer; sharing itself stays on. */
+  private async pause(): Promise<void> {
+    clearInterval(this.reportTimer);
+    this.reportTimer = undefined;
+
+    const stopWatching = this.stopWatching;
+
+    this.stopWatching = undefined;
+
+    try {
+      await stopWatching?.();
+    } catch (error) {
+      console.warn('Vendor sharing could not clear its watch: ', error);
+    }
+  }
+
+  /**
+   * Writes the latest fix when a report is due. A failed write leaves the
+   * last report where it was, so the next fix or tick tries again.
+   */
+  private report(): Promise<void> {
+    const shared = this.sharing();
+    const fix = this.latestFix;
+    const now = Date.now();
+
+    if (
+      !shared ||
+      !fix ||
+      this.inFlight ||
+      !isReportDue(this.lastReport, fix, now)
+    ) {
+      return this.inFlight ?? Promise.resolve();
+    }
+
+    const write = this.api
+      .saveCurrentPositionForRestaurant(
+        shared.restaurantId,
+        currentPositionAt(fix, 'tracked', new Date(now)),
+      )
+      .then(() => {
+        this.lastReport = {
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+          at: now,
+        };
+      })
+      .catch((error: unknown) => {
+        console.warn('Vendor sharing report failed, retrying: ', error);
+      })
+      .finally(() => {
+        this.inFlight = undefined;
+      });
+
+    this.inFlight = write;
+
+    return write;
+  }
+}

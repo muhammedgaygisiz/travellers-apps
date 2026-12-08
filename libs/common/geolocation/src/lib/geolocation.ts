@@ -196,3 +196,42 @@ export const requestLocationPermission =
       return 'denied';
     }
   };
+
+/** Ends a watch started by {@link watchPosition}. */
+export type StopWatchingPosition = () => Promise<void>;
+
+/**
+ * Follows the device position on an existing grant, with high accuracy, until
+ * the returned function is called (GitHub issue #2345). Like
+ * {@link getCurrentPosition} it never shows the OS permission prompt: it
+ * rejects with {@link LocationPermissionNotGrantedError} instead, so the caller
+ * asks first and explains why.
+ *
+ * `onPosition` gets every fix; `onError` gets the failures the plugin reports
+ * while watching, which do not end the watch.
+ */
+export const watchPosition = async (
+  onPosition: (position: Position) => void,
+  onError: (error: unknown) => void = () => undefined,
+): Promise<StopWatchingPosition> => {
+  if (Capacitor.isNativePlatform()) {
+    const { location } = await Geolocation.checkPermissions();
+
+    if (location !== 'granted') {
+      throw new LocationPermissionNotGrantedError(toPermissionState(location));
+    }
+  }
+
+  const id = await Geolocation.watchPosition(
+    { enableHighAccuracy: true, timeout: LOCATION_READ_TIMEOUT_MS },
+    (position, error) => {
+      if (position) {
+        onPosition(position);
+      } else if (error) {
+        onError(error);
+      }
+    },
+  );
+
+  return () => Geolocation.clearWatch({ id });
+};

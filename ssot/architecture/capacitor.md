@@ -444,6 +444,7 @@ denied user to device settings.
 `libs/common/geolocation` splits this in two:
 
 - `getCurrentPosition` - reads the position on an existing grant and never prompts; it errors instead when permission is not granted, and callers already treat a missing position as non-fatal. Every position read goes through it: the login path (`dispatchGpsPosition` in `initAfterLogin$`) and the Bite details distance (`positionLoader` in `libs/bite-tribe/details/data-access`). Do not re-implement the check/read inline — that is how a stray `requestPermissions` call gets reintroduced.
+- `watchPosition` - follows the position with high accuracy on an existing grant until the returned function stops it, and never prompts: like `getCurrentPosition` it errors instead. Its one caller is sharing a mobile vendor's position (`libs/bite-tribe/vendor-sharing/data-access`, issue [#2345]), which stops the watch when the app goes to the background and asks for an unspent permission only from its own "Share my location" switch, an explicit action.
 - `getLocationPermissionState` - reads the OS state and never prompts. `prompt`
   still has an unspent OS prompt; `denied` does not, and only the settings page
   can undo it; `unsupported` is the web build, which has nothing to pre-check.
@@ -870,6 +871,7 @@ apps/bite-tribe-android/package.json
 libs/bite-tribe/shell/src/lib/service-worker.ts
 libs/bite-tribe/shell/src/lib/press-feedback.ts
 libs/common/geolocation
+libs/bite-tribe/vendor-sharing
 libs/common/haptics
 libs/common/ui/star-rating
 apps/bite-tribe-android/android/app/src/main/java/com/bitetribe/app/BiteHapticsPlugin.java
@@ -940,3 +942,4 @@ libs/common/ta-firestore/src/lib/preload-firestore-web-plugin.ts
 [#1883]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1883
 [#1904]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1904
 [#2135]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2135
+[#2345]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2345

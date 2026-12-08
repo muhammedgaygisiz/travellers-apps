@@ -1,0 +1,83 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentRef } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { of } from 'rxjs';
+import { VendorSharingCard } from '../vendor-sharing-card';
+
+const MockTranslocoService = {
+  translate: jest.fn((key: string): string => key),
+  config: { reRenderOnLangChange: false },
+  langChanges$: of('en'),
+  _loadDependencies: jest.fn(() => of({})),
+};
+
+describe(VendorSharingCard.name, () => {
+  let fixture: ComponentFixture<VendorSharingCard>;
+  let compRef: ComponentRef<VendorSharingCard>;
+
+  const query = (testId: string): HTMLElement | null =>
+    fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+
+  const hint = (): string =>
+    fixture.nativeElement
+      .querySelector('.vendor-sharing-card__hint')
+      ?.textContent.trim();
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TranslocoService, useValue: MockTranslocoService },
+      ],
+    });
+    fixture = TestBed.createComponent(VendorSharingCard);
+    compRef = fixture.componentRef;
+    compRef.setInput('vendorName', 'Bánh Mì Cart');
+  });
+
+  it('should name the vendor and explain sharing while it is off', () => {
+    fixture.detectChanges();
+
+    expect(query('vendor-sharing-name')?.textContent).toContain('Bánh Mì Cart');
+    expect(hint()).toBe('vendor-sharing-hint-off');
+    expect(query('vendor-sharing-problem')).toBeNull();
+  });
+
+  it('should say how often it reports while sharing', () => {
+    compRef.setInput('sharing', true);
+    fixture.detectChanges();
+
+    expect(hint()).toBe('vendor-sharing-hint-on');
+  });
+
+  it('should say why sharing did not start', () => {
+    compRef.setInput('problem', 'permission-denied');
+    fixture.detectChanges();
+
+    expect(query('vendor-sharing-problem')?.textContent.trim()).toBe(
+      'vendor-sharing-permission-denied',
+    );
+  });
+
+  it('should show progress and lock the switch while starting', () => {
+    compRef.setInput('starting', true);
+    fixture.detectChanges();
+
+    expect(query('vendor-sharing-starting')).not.toBeNull();
+  });
+
+  it('should pass on the flip and show the true state, not the tap', () => {
+    const emitted: boolean[] = [];
+    fixture.componentInstance.shareChange.subscribe((share) =>
+      emitted.push(share),
+    );
+    const target = { checked: true } as HTMLIonToggleElement;
+
+    fixture.componentInstance.onToggle({
+      target,
+      detail: { checked: true },
+    } as unknown as CustomEvent<{ checked: boolean }>);
+
+    expect(emitted).toEqual([true]);
+    expect(target.checked).toBe(false);
+  });
+});

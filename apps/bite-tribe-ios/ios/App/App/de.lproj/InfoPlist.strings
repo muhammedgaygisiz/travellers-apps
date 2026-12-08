@@ -3,7 +3,7 @@
    See ssot/implementation/localization.md. */
 
 "NSCameraUsageDescription" = "BiteTribe benötigt Zugriff auf deine Kamera, um Essensfotos aufzunehmen und mit anderen zu teilen.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "BiteTribe verwendet deinen Standort, um zu markieren, wo dir ein Essen geschmeckt hat, und um Bites in deiner Nähe zu entdecken.";
-"NSLocationWhenInUseUsageDescription" = "BiteTribe verwendet deinen Standort, um zu markieren, wo dir ein Essen geschmeckt hat, und um Bites in deiner Nähe zu entdecken.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "BiteTribe verwendet deinen Standort, um zu markieren, wo dir ein Essen geschmeckt hat, und um Bites in deiner Nähe zu entdecken. Wenn du einen mobilen Stand betreibst und seinen Standort teilst, sehen Gäste, wo er ist, solange du ihn teilst.";
+"NSLocationWhenInUseUsageDescription" = "BiteTribe verwendet deinen Standort, um zu markieren, wo dir ein Essen geschmeckt hat, und um Bites in deiner Nähe zu entdecken. Wenn du einen mobilen Stand betreibst und seinen Standort teilst, sehen Gäste, wo er ist, solange du ihn teilst.";
 "NSPhotoLibraryUsageDescription" = "BiteTribe benötigt Zugriff auf deine Fotomediathek, damit du Essensfotos auswählen und teilen kannst.";
 "NSPhotoLibraryAddUsageDescription" = "BiteTribe speichert die Bilder, die du aus deinen Bites erstellst, in deiner Fotomediathek.";

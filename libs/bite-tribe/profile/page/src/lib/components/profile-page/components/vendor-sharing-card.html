@@ -1,0 +1,49 @@
+<section
+  class="vendor-sharing-card"
+  [class.vendor-sharing-card--on]="sharing()"
+  data-testid="vendor-sharing-card"
+>
+  <div class="vendor-sharing-card__head">
+    <ion-icon
+      class="vendor-sharing-card__icon"
+      name="navigate-outline"
+      aria-hidden="true"
+    />
+    <span class="vendor-sharing-card__titles">
+      <span class="vendor-sharing-card__eyebrow"
+        >{{ 'vendor-sharing-card-title' | transloco }}</span
+      >
+      <span class="vendor-sharing-card__name" data-testid="vendor-sharing-name"
+        >{{ vendorName() }}</span
+      >
+    </span>
+  </div>
+
+  <div class="vendor-sharing-card__switch">
+    <span class="vendor-sharing-card__label"
+      >{{ 'vendor-sharing-toggle' | transloco }}</span
+    >
+    @if (starting()) {
+    <ion-spinner name="crescent" data-testid="vendor-sharing-starting" />
+    }
+    <ion-toggle
+      data-testid="vendor-sharing-toggle"
+      [attr.aria-label]="'vendor-sharing-toggle' | transloco"
+      [checked]="sharing() || starting()"
+      [disabled]="starting()"
+      (ionChange)="onToggle($event)"
+    />
+  </div>
+
+  <p class="vendor-sharing-card__hint">{{ hintKey() | transloco }}</p>
+
+  @if (problemKey(); as key) {
+  <p
+    class="vendor-sharing-card__problem"
+    role="alert"
+    data-testid="vendor-sharing-problem"
+  >
+    {{ key | transloco }}
+  </p>
+  }
+</section>

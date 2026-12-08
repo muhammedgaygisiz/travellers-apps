@@ -319,7 +319,7 @@ was specified, and nothing in the app pointed a newcomer at anyone. What a follo
 gives the follower is a push when that person posts (`notifyFollowersOnNewBite`), a
 populated Following list, and, since [epic-2384][#2384], that person's Bites on the
 first screen: the tribe slot on home shows what the people a member follows ate
-nearby, and the `Your tribe` page lists all of it, both owned by
+in the last day, and the `Your tribe` page lists all of it, both owned by
 [UC - Discover Bites](uc-discover-bites.md). The home feed itself stays everyone's. A
 suggestion is still only worth making for somebody who actually posts, because a
 follow shows nothing until they do.

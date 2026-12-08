@@ -1,6 +1,6 @@
 import { clearMarkers } from '../clear-markers';
 import L from 'leaflet';
-import 'leaflet.markercluster';
+import { createMarkerClusterGroup } from '../create-marker-cluster-group';
 
 jest.mock('leaflet');
 jest.mock('leaflet.markercluster');
@@ -13,7 +13,7 @@ describe('clearMarkers', () => {
     map = {
       removeLayer: jest.fn(),
     } as unknown as L.Map & { removeLayer: jest.Mock };
-    markers = L.markerClusterGroup();
+    markers = createMarkerClusterGroup();
   });
 
   it('should remove all markers from the map', () => {

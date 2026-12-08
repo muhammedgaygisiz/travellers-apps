@@ -45,6 +45,13 @@ Two consequences for validation:
 
 Its specs are compile-time assertions: `ts-jest` type-checks the spec, so a shape the model can no longer express fails the run before any expectation is evaluated. A coverage run collects nothing, which the 80% threshold in `jest.preset.js` tolerates because there is no instrumented file to measure.
 
+### Node Module Mocks
+
+Because the workspace `__mocks__` directory is one of every project's roots, a folder in it named after a package replaces that package in every unit test without a `jest.mock()` call (`leaflet`, `swiper`, `memoizee` and others). Two of them stand in for packages that ship only ES modules, which the transform skips in `node_modules` (issue [#2444]):
+
+- `uuid` answers `v4` with Node's `randomUUID`. A spec that needs a fixed id still mocks `uuid` itself.
+- `leaflet.markercluster` exports a `MarkerClusterGroup` mock. `position-camera.spec.ts` runs the real plugin; the map library's `transformIgnorePatterns` lets Jest transform it, and the spec stubs `matchMedia` and `Element.getAnimations`, which the plugin calls and jsdom lacks.
+
 ## Direct Jest Fallback
 
 Find the touched project's `jest.config.ts` or `jest.config.cts` in its root, then run it directly.
@@ -311,3 +318,4 @@ differs, compare the PNG sizes before calling it a regression.
 [#1952]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1952
 [#2230]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2230
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
+[#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444

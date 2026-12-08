@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import { addVendorLayer, getVendorMarkerIcon } from '../add-vendor-layer';
 
 jest.mock('leaflet');
@@ -25,7 +26,7 @@ describe('addVendorLayer', () => {
       expect.objectContaining({ title: 'taco' }),
     );
     expect(L.featureGroup).toHaveBeenCalledTimes(1);
-    expect(L.markerClusterGroup).not.toHaveBeenCalled();
+    expect(MarkerClusterGroup).not.toHaveBeenCalled();
   });
 
   it('reports the vendor whose marker was tapped', () => {

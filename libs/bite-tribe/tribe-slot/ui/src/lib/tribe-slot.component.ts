@@ -13,6 +13,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonBadge, IonButton, IonIcon } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { GetImagePipe } from 'bite-tribe-common/bite';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import {
   biteCreatedAtMs,
@@ -55,6 +56,7 @@ const SEEN_AFTER_MS = 1000;
     IonButton,
     IonIcon,
     TranslocoPipe,
+    GetImagePipe,
     FollowSuggestionsComponent,
   ],
 })

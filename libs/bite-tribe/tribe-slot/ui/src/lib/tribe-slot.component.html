@@ -36,9 +36,12 @@
               (click)="biteClick.emit(item.bite)"
             >
               <span class="tribe-slot__image">
-                @if (item.bite.image && !erroredImages().has(item.bite.id)) {
+                <!-- Through the pipe, not off `image`: a Bite uploaded since the
+                Storage migration carries `imagePath` and an empty `image`. -->
+                @let photo = item.bite | getImage;
+                @if (photo && !erroredImages().has(item.bite.id)) {
                   <img
-                    [src]="item.bite.image"
+                    [src]="photo"
                     alt=""
                     loading="lazy"
                     (error)="onImageError(item.bite.id)"

@@ -74,7 +74,7 @@ the iOS wrapper and the consoles.
 - a further Google API reached through a client already claimed;
 - a service switched on only in the Firebase or Google Cloud console;
 - the native wrappers: code and dependency manifests under `apps/bite-tribe-ios` and
-  `apps/bite-tribe-android` (Swift, Java, Gradle, CocoaPods), such as Play Integrity, App
+  `apps/bite-tribe-android` (Swift, Java, Gradle, Swift Package Manager), such as Play Integrity, App
   Attest, the Apple Push Notification service and the Meta App ID that story sharing sends;
 - a tool called in a workflow `run:` step rather than through `uses:`, such as `xcrun altool`
   for App Store Connect;

@@ -412,9 +412,9 @@ jobs:
             echo "RELEASE_BUILD_NUMBER=${build}"
           } >> "$GITHUB_ENV"
 
-      # Goes through the npm script, which pins LANG and LC_ALL. Without a UTF-8
-      # locale CocoaPods aborts pod install while Capacitor still reports the
-      # web-asset copy as succeeded, leaving new assets on stale pods.
+      # Goes through the npm script, the one way the wrapper is synced. It
+      # regenerates CapApp-SPM/Package.swift from the installed plugins; Xcode
+      # resolves the packages during the archive (issue #2445).
       - name: Sync the iOS wrapper
         run: npm run cap:sync:ios
 
@@ -456,8 +456,8 @@ jobs:
 
       # Signing stays automatic, as it is in the Xcode project. The API key lets
       # xcodebuild fetch the App Store profile with -allowProvisioningUpdates,
-      # so no provisioning profile has to be carried in a secret and the Pods
-      # targets keep their own signing settings.
+      # so no provisioning profile has to be carried in a secret. Swift packages
+      # are linked into the app target and need no signing of their own.
       - name: Install the App Store Connect API key
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -486,7 +486,7 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild archive \
-            -workspace apps/bite-tribe-ios/ios/App/App.xcworkspace \
+            -project apps/bite-tribe-ios/ios/App/App.xcodeproj \
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \

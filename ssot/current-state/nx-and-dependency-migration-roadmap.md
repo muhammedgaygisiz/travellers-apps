@@ -627,6 +627,14 @@ CocoaPods trunk went read-only on 2 December 2026, so on 8 December 2026 the iOS
 - **Resolved versions.** SwiftPM resolves the newest release each plugin allows, so the Firebase Apple SDK moved from 12.7.0 (the last CocoaPods resolution) to 12.19.3, GoogleSignIn from 9.0.0 to 9.2.0 and AppCheckCore from 11.2.0 to 11.3.2, all within their majors. The Analytics product with IDFA support also links `GoogleAdsOnDeviceConversion` 3.7.0, which the CocoaPods build did not; its effect on the App Store privacy report is part of the TestFlight check.
 - **Validation:** a simulator build that launches to the sign-in screen, and a signed Release archive and App Store export with the push, Sign in with Apple, associated-domains and App Attest entitlements unchanged. The SDKs' privacy manifests are in the bundle and scanned into the privacy report. The TestFlight checks (sign-in, a Bite with a photo, a push notification, a Crashlytics report, App Check) run with the device checks at the end of epic [#2437].
 
+### Angular template checks (issue [#2449])
+
+Angular 22.2 and 22.3 added two opt-in template checks. On 8 December 2026 one of them was turned on.
+
+- **`strictUnknownElements: true`** sits next to `strictTemplates: true` in every `angularCompilerOptions` block (127 tsconfigs). Before, an unknown tag that carried an attribute directive, such as `<bt-misspelled-tag routerLink="/">`, built without a word, because the directive matched it. Now it fails the build with NG8001. Turning it on reported nothing in the four apps.
+- **`strictUnclaimedEventNames` stays off.** It fails a build on a camelCase event binding that no directive on the element declares as an output. Ionic's standalone components (9.0.15, and the 9.0.16 nightly of the same day) declare no Angular outputs. They re-emit `ionInput`, `ionChange`, `didDismiss` and the rest as DOM events at runtime. Turning the check on gave 132 NG8030 errors across the four apps, every one an Ionic event, and Angular's documentation advises against the option in this case. As a result, a misspelled output on one of our own components still builds, because the compiler treats it as a DOM event listener. Revisit when `@ionic/angular` declares its events as outputs: count the NG8030 errors with the option on, and turn it on if none are left.
+- **Validation:** the four production builds and Storybook build clean, and lint and tests pass for every project. A deliberate unknown tag with `routerLink` fails `nx run bite-tribe:build:production` with the option on and builds with it off.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -682,3 +690,4 @@ The roadmap is complete when:
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
+[#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449

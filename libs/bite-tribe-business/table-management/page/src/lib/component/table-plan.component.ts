@@ -16,7 +16,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {

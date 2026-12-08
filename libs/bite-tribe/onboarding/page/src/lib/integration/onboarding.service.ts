@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AnalyticsEvent,

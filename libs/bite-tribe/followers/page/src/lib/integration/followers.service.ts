@@ -1,5 +1,5 @@
 import { computed, effect, inject, Injectable } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { FollowersDataAccessService } from 'bite-tribe/followers-data-access';
 import type { FollowSuggestion, PublicUser } from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';

@@ -1,13 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Injectable } from '@angular/core';
-import { IonItemSliding, provideIonicAngular } from '@ionic/angular/standalone';
+import {
+  IonItemSliding,
+  provideIonicAngular,
+  InfiniteScrollCustomEvent,
+} from '@ionic/angular';
 import {
   provideTransloco,
   Translation,
   TranslocoLoader,
   TranslocoService,
 } from '@jsverse/transloco';
-import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BiteListComponent } from '../bite-list.component';

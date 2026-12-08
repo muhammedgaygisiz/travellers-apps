@@ -7,12 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import {
-  IonAlert,
-  IonButton,
-  IonNote,
-  type AlertButton,
-} from '@ionic/angular/standalone';
+import { IonAlert, IonButton, IonNote, type AlertButton } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ChipComponent } from 'common/ui/chip';
 import {

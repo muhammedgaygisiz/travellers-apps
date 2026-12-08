@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, provideZonelessChangeDetection } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { RateBucketlistPage } from '../rate-bucketlist.page';
 import { TranslocoService } from '@jsverse/transloco';

@@ -1,6 +1,6 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { MapDataAccessService } from 'bite-tribe/map-data-access';
-import { AlertController, NavController } from '@ionic/angular/standalone';
+import { AlertController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import type {
   Bite,

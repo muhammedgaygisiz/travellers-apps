@@ -7,12 +7,12 @@ import {
   AlertController,
   PopoverController,
   provideIonicAngular,
-} from '@ionic/angular/standalone';
+  Platform,
+} from '@ionic/angular';
 import { ComponentRef, Pipe, PipeTransform } from '@angular/core';
 import { ToBlobUrlPipe } from 'image-compression';
 import { addNecessaryIcons } from 'utils';
 import { AppLauncher } from '@capacitor/app-launcher';
-import { Platform } from '@ionic/angular';
 import type { Bite, PublicUser } from 'model';
 import { of, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';

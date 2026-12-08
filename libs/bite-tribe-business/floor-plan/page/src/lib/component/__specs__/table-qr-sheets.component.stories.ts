@@ -1,4 +1,4 @@
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { TableQrSheetRow } from '../../integration/table-qr-sheets.service';

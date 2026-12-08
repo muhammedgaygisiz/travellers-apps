@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PageSettings, PushInstallationView } from '../settings.component';
-import { IonModal, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonModal, provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { ComponentRef } from '@angular/core';
 import { PublicUser, Settings } from 'model';

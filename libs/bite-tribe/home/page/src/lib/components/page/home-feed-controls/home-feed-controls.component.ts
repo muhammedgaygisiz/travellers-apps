@@ -13,7 +13,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import {

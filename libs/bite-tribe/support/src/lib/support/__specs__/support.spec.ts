@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { Support } from '../support';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig, PATH } from 'utils';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoTestingModule } from '@jsverse/transloco';

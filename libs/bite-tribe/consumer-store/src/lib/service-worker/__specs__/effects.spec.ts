@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { rootEffectsInit } from '@ngrx/effects';
 import { SwUpdate, type VersionEvent } from '@angular/service-worker';
-import { Platform } from '@ionic/angular/standalone';
+import { Platform } from '@ionic/angular';
 import { AppUpdateService } from 'utils';
 import { of, Subject, type Subscription } from 'rxjs';
 import { ServiceWorkerEffects } from '../effects';

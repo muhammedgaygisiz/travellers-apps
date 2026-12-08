@@ -11,7 +11,7 @@ import {
   IonContent,
   IonIcon,
   IonSkeletonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Bite, LikeClick } from 'model';
 import { MapComponent } from 'bite-tribe-common/map';
 import { getPosition } from '../../../utils/get-position';

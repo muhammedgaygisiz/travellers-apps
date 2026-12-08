@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BucketlistsDataAccessService } from 'bite-tribe/bucketlist-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { RemoveBiteFromBucketlistParams } from 'model';
 
 @Injectable({

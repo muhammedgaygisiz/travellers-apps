@@ -10,7 +10,7 @@ import {
   PipeTransform,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ImageUploadComponent } from 'image-upload';
 import { RetryUploadButtonComponent } from 'bite-tribe-common/bite';

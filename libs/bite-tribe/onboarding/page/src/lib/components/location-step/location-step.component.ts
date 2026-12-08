@@ -9,12 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import {
-  IonButton,
-  IonIcon,
-  IonInput,
-  IonSpinner,
-} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { debounceTime } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

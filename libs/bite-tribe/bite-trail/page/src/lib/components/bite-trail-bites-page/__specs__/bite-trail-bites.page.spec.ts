@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BiteTrailBitesPage } from '../bite-trail-bites.page';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';

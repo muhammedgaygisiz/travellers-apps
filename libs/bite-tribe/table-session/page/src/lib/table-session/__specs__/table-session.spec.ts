@@ -5,7 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';

@@ -6,7 +6,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
-import { IonButton, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonButton, provideIonicAngular } from '@ionic/angular';
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';

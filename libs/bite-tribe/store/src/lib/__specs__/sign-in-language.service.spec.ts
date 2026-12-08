@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AlertController } from '@ionic/angular/standalone';
+import { AlertController } from '@ionic/angular';
 import { Preferences } from '@capacitor/preferences';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';

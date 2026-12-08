@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   applicationConfig,
   componentWrapperDecorator,

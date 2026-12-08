@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { MarketPlaceDataAccessService } from 'bite-tribe/market-place-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import type { BiteTrail } from 'model';
 import { PATH } from 'utils';
 

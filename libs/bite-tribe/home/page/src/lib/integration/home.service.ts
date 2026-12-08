@@ -11,7 +11,7 @@ import type {
   TribeSlotState,
 } from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import type { PageMenuTarget } from 'common/ui/page';
 import { PATH } from 'utils';
 import { TribeSlotService } from 'bite-tribe/store';

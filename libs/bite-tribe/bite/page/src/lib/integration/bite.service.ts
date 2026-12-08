@@ -9,7 +9,7 @@ import type {
 } from '../components/page/bite.page';
 import { biteSourceOf, withDraftProvenance } from './bite-provenance';
 import { withAddressInvalidatedIfMoved } from './bite-address';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { SoundsService } from 'sounds';

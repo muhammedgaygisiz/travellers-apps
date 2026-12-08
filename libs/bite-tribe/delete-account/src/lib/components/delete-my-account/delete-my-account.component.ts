@@ -18,8 +18,8 @@ import {
   IonLabel,
   IonSpinner,
   IonText,
-} from '@ionic/angular/standalone';
-import { AlertController } from '@ionic/angular/standalone';
+  AlertController,
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type {
   AccountSignInMethod,

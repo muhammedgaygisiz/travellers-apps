@@ -14,7 +14,7 @@ import {
   IonSearchbar,
   IonSpinner,
   IonThumbnail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /** One chosen Bite, in the order the sequence shows it. */

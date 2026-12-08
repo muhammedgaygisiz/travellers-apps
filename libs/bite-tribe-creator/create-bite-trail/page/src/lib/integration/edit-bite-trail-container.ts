@@ -5,7 +5,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IonContent, IonText } from '@ionic/angular/standalone';
+import { IonContent, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { CreateBiteTrailService } from './create-bite-trail.service';

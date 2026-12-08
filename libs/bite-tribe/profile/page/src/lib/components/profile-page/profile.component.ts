@@ -27,7 +27,8 @@ import {
   IonInfiniteScroll,
   IonInfiniteScrollContent,
   IonSearchbar,
-} from '@ionic/angular/standalone';
+  InfiniteScrollCustomEvent,
+} from '@ionic/angular';
 import {
   Bite,
   LikeClick,
@@ -47,7 +48,6 @@ import {
 import { HapticsService } from 'haptics';
 import { displayedPostingStreak } from '../../utils/displayed-posting-streak';
 import { AlertButton, AlertInput, OverlayEventDetail } from '@ionic/core';
-import { InfiniteScrollCustomEvent } from '@ionic/angular';
 import { ProfileHeader } from './components/profile-header';
 import { CountryFlags } from './components/country-flags';
 import { ProfileSkeleton } from './components/profile-skeleton';

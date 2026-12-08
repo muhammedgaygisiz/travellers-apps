@@ -8,7 +8,7 @@ import {
   output,
 } from '@angular/core';
 import type { Menu, MenuItem, MenuItemStats } from 'model';
-import { IonReorderGroup } from '@ionic/angular/standalone';
+import { IonReorderGroup } from '@ionic/angular';
 import { CategoryComponent } from '../category/category.component';
 import {
   NO_MENU_DIETARY_VOTES,

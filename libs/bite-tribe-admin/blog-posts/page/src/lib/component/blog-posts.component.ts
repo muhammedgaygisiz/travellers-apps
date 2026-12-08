@@ -19,7 +19,7 @@ import {
   IonList,
   IonSpinner,
   IonThumbnail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { AdminBlogPost } from 'bite-tribe-admin/blog-posts-data-access';

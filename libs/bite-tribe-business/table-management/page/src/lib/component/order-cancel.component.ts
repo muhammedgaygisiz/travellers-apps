@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonButton, IonTextarea } from '@ionic/angular/standalone';
+import { IonButton, IonTextarea } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { MAX_CANCELLATION_REASON } from '../integration/order-queue-groups';
 import type { PendingCancellation } from '../integration/order-queue.service';

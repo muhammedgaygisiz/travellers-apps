@@ -5,7 +5,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { IonButton, IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonSpinner } from '@ionic/angular';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';

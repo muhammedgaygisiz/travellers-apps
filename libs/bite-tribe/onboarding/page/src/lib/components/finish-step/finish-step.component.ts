@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import type { FollowSuggestion } from 'model';

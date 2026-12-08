@@ -16,7 +16,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { PendingFollowRequest } from 'model';
 import { PageComponent } from 'common/ui/page';

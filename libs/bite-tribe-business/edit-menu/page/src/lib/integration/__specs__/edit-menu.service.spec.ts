@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EditMenuService } from '../edit-menu.service';
 import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
-import { LoadingController } from '@ionic/angular/standalone';
+import { LoadingController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { Menu } from 'model';

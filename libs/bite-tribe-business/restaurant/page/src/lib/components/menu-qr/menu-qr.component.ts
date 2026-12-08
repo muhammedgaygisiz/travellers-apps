@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { IonButton, IonText } from '@ionic/angular/standalone';
+import { IonButton, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { QrCodeComponent } from 'common/ui/qr-code';
 import { linkOrigin, PATH } from 'utils';

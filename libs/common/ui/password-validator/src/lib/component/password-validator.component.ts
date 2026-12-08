@@ -10,7 +10,7 @@ import calculateIcon, { IconName } from '../utils/calculate-icon';
 import hasLength from '../utils/has-length';
 import calculateColor, { ClassName } from '../utils/calculate-color';
 import { AsyncPipe } from '@angular/common';
-import { IonIcon, IonItem, IonText } from '@ionic/angular/standalone';
+import { IonIcon, IonItem, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({

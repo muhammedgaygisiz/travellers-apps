@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSkeletonText,
-} from '@ionic/angular/standalone';
+import { IonItem, IonLabel, IonList, IonSkeletonText } from '@ionic/angular';
 
 /**
  * The shape of a ranking while it loads for the first time (issue #2081): the

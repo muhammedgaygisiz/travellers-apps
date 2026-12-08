@@ -1,7 +1,7 @@
 import { EditBucketlistPage } from '../edit-bucketlist.page';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Bite, Bucketlist } from 'model';
 

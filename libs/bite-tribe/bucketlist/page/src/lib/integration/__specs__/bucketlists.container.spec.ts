@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BucketlistsContainerComponent } from '../bucketlists.container';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 import { BucketlistsService } from '../bucketlists.service';

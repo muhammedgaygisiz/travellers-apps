@@ -23,14 +23,14 @@ import {
   IonTitle,
   IonToolbar,
   AlertController,
-} from '@ionic/angular/standalone';
+  Platform,
+} from '@ionic/angular';
 import {
   Camera,
   CameraResultType,
   CameraSource,
   Photo,
 } from '@capacitor/camera';
-import { Platform } from '@ionic/angular';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { compressFile, compressPhoto } from 'image-compression';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';

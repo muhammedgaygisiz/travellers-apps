@@ -1,7 +1,7 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { applicationConfig, StoryObj } from '@storybook/angular';
 import { StartComponent } from '../start.component';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 
 addNecessaryIcons();

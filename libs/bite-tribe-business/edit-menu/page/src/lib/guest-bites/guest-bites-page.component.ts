@@ -24,7 +24,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonThumbnail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import type { Bite, Menu, MenuItem, Restaurant } from 'model';

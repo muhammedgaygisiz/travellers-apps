@@ -8,7 +8,7 @@ import {
   Pipe,
   PipeTransform,
 } from '@angular/core';
-import { IonModal, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonModal, provideIonicAngular } from '@ionic/angular';
 import { ToBlobUrlPipe } from 'image-compression';
 import { OverlayEventDetail } from '@ionic/core';
 import { addNecessaryIcons } from 'utils';

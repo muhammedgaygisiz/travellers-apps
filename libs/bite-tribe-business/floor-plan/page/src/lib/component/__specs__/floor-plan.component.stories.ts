@@ -1,4 +1,4 @@
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { FloorPlanItem } from 'bite-tribe-business/floor-plan-ui';
 import { RestaurantTable, Room } from 'model';

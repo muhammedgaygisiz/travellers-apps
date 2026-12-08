@@ -18,7 +18,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import type { FollowSuggestion, PublicUser } from 'model';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import { PATH } from 'utils';

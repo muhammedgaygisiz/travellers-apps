@@ -13,7 +13,7 @@ import {
   IonItem,
   IonItemGroup,
   IonList,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   appRelease,
   AppUpdateService,

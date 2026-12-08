@@ -1,5 +1,6 @@
 import type { Bite } from './bite';
 import type { Geopoint } from './geopoint';
+import type { TimelineBite } from './timeline';
 
 /**
  * The tribe slot on home (GitHub issue #2388, epic #2384): what the people a
@@ -8,9 +9,10 @@ import type { Geopoint } from './geopoint';
  * The slot is always there and changes density instead of coming and going
  * with every post, because networks are small and people do not post daily.
  * Which of its four states it is in is decided here, from the member's
- * timeline, the position the home feed already holds, and the member's
- * `tribeSeenAt`, so the rule has one home that the store service and its
- * tests share.
+ * timeline with what they opened, the position the home feed already holds,
+ * and the time now, so the rule has one home that the store service and its
+ * tests share. The rail is GitHub issue #2470's: the tribe's Bites of the last
+ * 24 hours until they are opened, wherever they were eaten.
  */
 
 /**
@@ -22,6 +24,12 @@ export const TRIBE_NEARBY_RADIUS_IN_M = 10 * 1000;
 
 /** The most Bites the rail shows. */
 export const TRIBE_RAIL_MAX_BITES = 10;
+
+/** How long a Bite stays in the rail after it was posted. */
+export const TRIBE_RAIL_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** How long a rail Bite carries its `New` badge after it was posted. */
+export const TRIBE_NEW_BADGE_MS = 2 * 60 * 60 * 1000;
 
 /** Under this many Bites, the rail ends with a card offering people to follow. */
 export const TRIBE_RAIL_FEW_BITES = 3;
@@ -45,20 +53,25 @@ export interface TribeSlotAuthor {
 export interface TribeSlotBite {
   bite: Bite;
   author: TribeSlotAuthor;
-  distanceInM: number;
-  /** Created after the member's `tribeSeenAt`, or there is none yet. */
+  /** Metres, when within {@link TRIBE_NEARBY_RADIUS_IN_M}; else its place is shown. */
+  distanceInM?: number;
+  /** How long ago it was posted, in milliseconds. */
+  ageMs: number;
+  /** Posted less than {@link TRIBE_NEW_BADGE_MS} ago. */
   isNew: boolean;
+  /** The share of its {@link TRIBE_RAIL_WINDOW_MS} still left, from 1 to 0. */
+  timeLeft: number;
 }
 
 export type TribeSlot =
-  /** 1. Something new nearby: a rail of nearby Bites, nearest first. */
+  /** 1. Unopened Bites of the last 24 hours, from anywhere, newest first. */
   | {
       state: 'rail';
-      /** How many nearby Bites are new, whether or not the rail holds them all. */
+      /** How many Bites qualify, whether or not the rail holds them all. */
       newCount: number;
       bites: TribeSlotBite[];
     }
-  /** 2. Nothing new, tribe nearby: one line with the count and a few faces. */
+  /** 2. Nothing unopened, tribe nearby: one line with the count and faces. */
   | { state: 'nearby'; count: number; authors: TribeSlotAuthor[] }
   /** 3. Tribe only far away, or no position: the most recent Bite, in a line. */
   | { state: 'far'; bite: Bite; author: TribeSlotAuthor }
@@ -66,12 +79,14 @@ export type TribeSlot =
   | { state: 'empty' };
 
 export interface DecideTribeSlotParams {
-  /** The member's timeline Bites, already filtered to what they may see. */
-  bites: readonly Bite[];
-  /** The position the feed holds; none skips the two nearby states. */
+  /** The member's timeline, already filtered to what they may see. */
+  bites: readonly TimelineBite[];
+  /** The position the feed holds; none skips the distances and nearby line. */
   position?: Pick<Geopoint, 'latitude' | 'longitude'> | null;
-  /** ISO 8601, `tribeSeenAt` as read at this home load. */
-  seenAt?: string | null;
+  /** Milliseconds since the epoch: what "the last 24 hours" is counted from. */
+  now: number;
+  /** Bites opened since the timeline was read, on top of its `viewedAt`. */
+  viewedIds?: ReadonlySet<string>;
   /** The authors known so far, by uid. A missing one is named by uid alone. */
   authors?: ReadonlyMap<string, TribeSlotAuthor>;
 }
@@ -113,16 +128,6 @@ export const biteCreatedAtMs = (bite: Bite): number | undefined => {
   return Number.isNaN(parsed) ? undefined : parsed;
 };
 
-const isNewSince = (bite: Bite, seenAtMs: number | undefined): boolean => {
-  if (seenAtMs === undefined) {
-    return true;
-  }
-
-  const createdAt = biteCreatedAtMs(bite);
-
-  return createdAt !== undefined && createdAt > seenAtMs;
-};
-
 const authorOf = (
   bite: Bite,
   authors: ReadonlyMap<string, TribeSlotAuthor> | undefined,
@@ -136,46 +141,64 @@ const authorOf = (
 export const decideTribeSlot = ({
   bites,
   position,
-  seenAt,
+  now,
+  viewedIds,
   authors,
 }: DecideTribeSlotParams): TribeSlot => {
   if (bites.length === 0) {
     return { state: 'empty' };
   }
 
-  const parsedSeenAt = seenAt ? Date.parse(seenAt) : Number.NaN;
-  const seenAtMs = Number.isNaN(parsedSeenAt) ? undefined : parsedSeenAt;
+  const nearbyDistance = (bite: Bite): number | undefined => {
+    const distance = position ? distanceInM(position, bite) : undefined;
 
-  const nearby: TribeSlotBite[] = position
-    ? bites
-        .map((bite) => ({ bite, distance: distanceInM(position, bite) }))
-        .filter(
-          (entry): entry is { bite: Bite; distance: number } =>
-            entry.distance !== undefined &&
-            entry.distance <= TRIBE_NEARBY_RADIUS_IN_M,
-        )
-        .sort((a, b) => a.distance - b.distance)
-        .map(({ bite, distance }) => ({
-          bite,
-          author: authorOf(bite, authors),
-          distanceInM: distance,
-          isNew: isNewSince(bite, seenAtMs),
-        }))
-    : [];
+    return distance !== undefined && distance <= TRIBE_NEARBY_RADIUS_IN_M
+      ? distance
+      : undefined;
+  };
 
-  const newCount = nearby.filter(({ isNew }) => isNew).length;
+  const fresh = bites
+    .filter(({ bite, viewedAt }) => !viewedAt && !viewedIds?.has(bite.id))
+    .map(({ bite }) => ({ bite, createdAt: biteCreatedAtMs(bite) }))
+    .filter(
+      (entry): entry is { bite: Bite; createdAt: number } =>
+        entry.createdAt !== undefined &&
+        now - entry.createdAt < TRIBE_RAIL_WINDOW_MS,
+    )
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map(({ bite, createdAt }): TribeSlotBite => {
+      const ageMs = Math.max(0, now - createdAt);
+      const distance = nearbyDistance(bite);
 
-  if (newCount > 0) {
+      return {
+        bite,
+        author: authorOf(bite, authors),
+        ...(distance !== undefined ? { distanceInM: distance } : {}),
+        ageMs,
+        isNew: ageMs < TRIBE_NEW_BADGE_MS,
+        timeLeft: Math.max(0, 1 - ageMs / TRIBE_RAIL_WINDOW_MS),
+      };
+    });
+
+  if (fresh.length > 0) {
     return {
       state: 'rail',
-      newCount,
-      bites: nearby.slice(0, TRIBE_RAIL_MAX_BITES),
+      newCount: fresh.length,
+      bites: fresh.slice(0, TRIBE_RAIL_MAX_BITES),
     };
   }
 
+  const nearby = bites
+    .map(({ bite }) => ({ bite, distance: nearbyDistance(bite) }))
+    .filter(
+      (entry): entry is { bite: Bite; distance: number } =>
+        entry.distance !== undefined,
+    )
+    .sort((a, b) => a.distance - b.distance);
+
   if (nearby.length > 0) {
     const authorIds = [
-      ...new Set(nearby.map(({ author }) => author.userId)),
+      ...new Set(nearby.map(({ bite }) => bite.userId ?? '')),
     ].slice(0, TRIBE_NEARBY_MAX_AUTHORS);
 
     return {
@@ -185,9 +208,9 @@ export const decideTribeSlot = ({
     };
   }
 
-  const latest = [...bites].sort(
-    (a, b) => (biteCreatedAtMs(b) ?? 0) - (biteCreatedAtMs(a) ?? 0),
-  )[0];
+  const latest = bites
+    .map(({ bite }) => bite)
+    .sort((a, b) => (biteCreatedAtMs(b) ?? 0) - (biteCreatedAtMs(a) ?? 0))[0];
 
   return { state: 'far', bite: latest, author: authorOf(latest, authors) };
 };

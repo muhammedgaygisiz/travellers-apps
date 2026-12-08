@@ -476,10 +476,6 @@ export class HomeService {
     this.tribeSlotService.trackShown(state);
   }
 
-  markTribeRailSeen(): void {
-    void this.tribeSlotService.markRailSeen();
-  }
-
   onTribeSeeAll(): void {
     const state = this.tribeSlot()?.state;
 

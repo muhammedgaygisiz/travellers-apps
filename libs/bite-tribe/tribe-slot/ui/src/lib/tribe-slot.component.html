@@ -25,7 +25,7 @@
         </ion-button>
       </header>
 
-      <ul #rail class="tribe-slot__rail" data-testid="tribe-slot-rail">
+      <ul class="tribe-slot__rail" data-testid="tribe-slot-rail">
         @for (item of current.bites; track item.bite.id) {
           <li class="tribe-slot__card">
             <button
@@ -35,35 +35,73 @@
               [attr.data-bite-id]="item.bite.id"
               (click)="biteClick.emit(item.bite)"
             >
-              <span class="tribe-slot__image">
-                @if (item.bite.image && !erroredImages().has(item.bite.id)) {
-                  <img
-                    [src]="item.bite.image"
-                    alt=""
-                    loading="lazy"
-                    (error)="onImageError(item.bite.id)"
+              <span class="tribe-slot__frame">
+                <!-- The time the Bite has left in the rail: full when posted,
+                gone at 24 hours (issue #2470). The age is in the text below. -->
+                <svg
+                  class="tribe-slot__ring"
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                >
+                  <rect
+                    class="tribe-slot__ring-track"
+                    x="1.1"
+                    y="1.1"
+                    width="97.8"
+                    height="97.8"
+                    rx="9.2"
+                    pathLength="100"
                   />
-                } @else {
-                  <ion-icon name="restaurant-outline" />
-                }
-                @if (item.isNew) {
-                  <ion-badge
-                    class="tribe-slot__new"
-                    color="primary"
-                    data-testid="tribe-slot-new"
-                  >
-                    {{ 'tribe-slot-new' | transloco }}
-                  </ion-badge>
-                }
+                  <rect
+                    class="tribe-slot__ring-left"
+                    data-testid="tribe-slot-ring"
+                    x="1.1"
+                    y="1.1"
+                    width="97.8"
+                    height="97.8"
+                    rx="9.2"
+                    pathLength="100"
+                    [attr.stroke-dasharray]="ringDash(item.timeLeft)"
+                  />
+                </svg>
+                <span class="tribe-slot__image">
+                  <!-- Through the pipe, not off `image`: a Bite uploaded since the
+                  Storage migration carries `imagePath` and an empty `image`. -->
+                  @let photo = item.bite | getImage;
+                  @if (photo && !erroredImages().has(item.bite.id)) {
+                    <img
+                      [src]="photo"
+                      alt=""
+                      loading="lazy"
+                      (error)="onImageError(item.bite.id)"
+                    />
+                  } @else {
+                    <ion-icon name="restaurant-outline" />
+                  }
+                  @if (item.isNew) {
+                    <ion-badge
+                      class="tribe-slot__new"
+                      color="primary"
+                      data-testid="tribe-slot-new"
+                    >
+                      {{ 'tribe-slot-new' | transloco }}
+                    </ion-badge>
+                  }
+                </span>
               </span>
               <span class="tribe-slot__dish">{{ item.bite.name }}</span>
               <span class="tribe-slot__meta">
                 {{
                   item.author.displayName || ('tribe-slot-someone' | transloco)
                 }}
+                · {{ ageAgo(item.ageMs) }}
               </span>
-              <span class="tribe-slot__meta">
-                {{ distance(item.distanceInM) }}
+              <span class="tribe-slot__meta" data-testid="tribe-slot-place">
+                {{
+                  item.distanceInM !== undefined
+                    ? distance(item.distanceInM)
+                    : item.bite.city || item.bite.country
+                }}
               </span>
             </button>
           </li>
@@ -86,7 +124,12 @@
   }
   @case ('nearby') {
     <section class="tribe-slot" data-testid="tribe-slot" data-state="nearby">
-      <div class="tribe-slot__line">
+      <button
+        type="button"
+        class="tribe-slot__line"
+        data-testid="tribe-slot-see-all"
+        (click)="seeAll.emit()"
+      >
         <span class="tribe-slot__avatars" aria-hidden="true">
           @for (author of current.authors; track author.userId) {
             <span class="tribe-slot__avatar">
@@ -102,27 +145,29 @@
             </span>
           }
         </span>
-        <p class="tribe-slot__text" data-testid="tribe-slot-text">
+        <span class="tribe-slot__text" data-testid="tribe-slot-text">
           {{
             countKey('tribe-slot-nearby', current.count)
               | transloco: { count: current.count, radius: radius() }
           }}
-        </p>
-        <ion-button
-          fill="clear"
-          size="small"
-          data-testid="tribe-slot-see-all"
-          (click)="seeAll.emit()"
-        >
-          {{ 'tribe-slot-see-all' | transloco }}
-        </ion-button>
-      </div>
+        </span>
+        <ion-icon
+          class="tribe-slot__chevron"
+          name="chevron-forward-outline"
+          aria-hidden="true"
+        />
+      </button>
     </section>
   }
   @case ('far') {
     @let place = current.bite.city || current.bite.country;
     <section class="tribe-slot" data-testid="tribe-slot" data-state="far">
-      <div class="tribe-slot__line">
+      <button
+        type="button"
+        class="tribe-slot__line"
+        data-testid="tribe-slot-see-all"
+        (click)="seeAll.emit()"
+      >
         <span class="tribe-slot__avatars" aria-hidden="true">
           <span class="tribe-slot__avatar">
             @if (
@@ -139,7 +184,7 @@
             }
           </span>
         </span>
-        <p class="tribe-slot__text" data-testid="tribe-slot-text">
+        <span class="tribe-slot__text" data-testid="tribe-slot-text">
           {{
             (place ? 'tribe-slot-far-place' : 'tribe-slot-far')
               | transloco
@@ -151,16 +196,13 @@
                     age: age(current.bite),
                   }
           }}
-        </p>
-        <ion-button
-          fill="clear"
-          size="small"
-          data-testid="tribe-slot-see-all"
-          (click)="seeAll.emit()"
-        >
-          {{ 'tribe-slot-see-all' | transloco }}
-        </ion-button>
-      </div>
+        </span>
+        <ion-icon
+          class="tribe-slot__chevron"
+          name="chevron-forward-outline"
+          aria-hidden="true"
+        />
+      </button>
     </section>
   }
 }

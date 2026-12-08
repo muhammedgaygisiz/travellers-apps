@@ -181,7 +181,6 @@ export class BiteTribeHomeComponent {
   readonly retryImageUpload = output<Bite>();
   readonly tribeSeeAll = output<void>();
   readonly tribeFindPeople = output<void>();
-  readonly tribeRailSeen = output<void>();
 
   ionContent = viewChild(IonContent);
 

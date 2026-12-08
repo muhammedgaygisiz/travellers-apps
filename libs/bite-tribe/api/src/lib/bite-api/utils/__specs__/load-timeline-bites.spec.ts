@@ -1,7 +1,11 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import type { Bite } from 'model';
 import { loadBiteById } from '../load-bite-by-id';
-import { loadTimelineBites } from '../load-timeline-bites';
+import {
+  loadTimeline,
+  loadTimelineBites,
+  markTimelineBiteViewed,
+} from '../load-timeline-bites';
 
 jest.mock('@capacitor-firebase/firestore');
 jest.mock('../load-bite-by-id', () => ({ loadBiteById: jest.fn() }));
@@ -130,5 +134,51 @@ describe('loadTimelineBites', () => {
       .mockRejectedValue(new Error('permission-denied'));
 
     await expect(loadTimelineBites('me')).rejects.toThrow('permission-denied');
+  });
+});
+
+describe('loadTimeline (issue #2470)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('keeps when the member opened each Bite, and nothing for an unopened one', async () => {
+    collections(
+      [
+        {
+          id: 'seen',
+          data: { authorUid: 'ana', viewedAt: '2026-12-08T10:00:00.000Z' },
+        },
+        { id: 'fresh', data: { authorUid: 'ana' } },
+        { id: 'gone', data: { authorUid: 'ana', viewedAt: 'x' } },
+      ],
+      [{ id: 'ana', data: { followedUid: 'ana' } }],
+    );
+    bites({ seen: listable('ana'), fresh: listable('ana') });
+
+    const result = await loadTimeline('me');
+
+    expect(
+      result.map(({ bite, viewedAt }) => ({ id: bite.id, viewedAt })),
+    ).toEqual([
+      { id: 'seen', viewedAt: '2026-12-08T10:00:00.000Z' },
+      { id: 'fresh', viewedAt: undefined },
+    ]);
+    expect(result[1]).not.toHaveProperty('viewedAt');
+  });
+});
+
+describe('markTimelineBiteViewed (issue #2470)', () => {
+  it("writes viewedAt alone onto the member's own entry", async () => {
+    const updateDocument = jest
+      .spyOn(FirebaseFirestore, 'updateDocument')
+      .mockResolvedValue();
+
+    await markTimelineBiteViewed('me', 'b1', '2026-12-08T10:00:00.000Z');
+
+    expect(updateDocument).toHaveBeenCalledWith({
+      reference: 'users/me/timeline/b1',
+      data: { viewedAt: '2026-12-08T10:00:00.000Z' },
+    });
   });
 });

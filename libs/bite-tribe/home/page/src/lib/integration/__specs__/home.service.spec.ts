@@ -19,7 +19,6 @@ const tribeSlotMock = {
   reload: jest.fn(),
   trackShown: jest.fn(),
   trackSeeAll: jest.fn(),
-  markRailSeen: jest.fn().mockResolvedValue(undefined),
 };
 
 const followSuggestionsMock = {
@@ -1077,13 +1076,11 @@ describe('HomeService', () => {
       service.requestTribeSlot();
       service.refreshHome();
       service.trackTribeSlotShown('nearby');
-      service.markTribeRailSeen();
 
       expect(tribeSlotMock.request).toHaveBeenCalled();
       expect(tribeSlotMock.reload).toHaveBeenCalled();
       expect(reloadGPSPosition).toHaveBeenCalled();
       expect(tribeSlotMock.trackShown).toHaveBeenCalledWith('nearby');
-      expect(tribeSlotMock.markRailSeen).toHaveBeenCalled();
     });
   });
 });

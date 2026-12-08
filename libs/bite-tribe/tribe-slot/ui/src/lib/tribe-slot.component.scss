@@ -73,14 +73,48 @@
   cursor: pointer;
 }
 
-.tribe-slot__image {
+// The photo sits inside the age ring (issue #2470): the ring is drawn in the
+// frame's own box, the photo inset by its width and gap.
+.tribe-slot__frame {
   position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.tribe-slot__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  // In view-box units, about 3px on a 136px card. Not `non-scaling-stroke`:
+  // Chrome then measures the dashes in screen pixels and ignores the
+  // `pathLength` the ring's length is given in. The frame is square, so the
+  // ring scales evenly.
+  rect {
+    fill: none;
+    stroke-width: 2.2;
+  }
+}
+
+.tribe-slot__ring-track {
+  stroke: var(--ion-color-step-150, rgba(0, 0, 0, 0.1));
+}
+
+.tribe-slot__ring-left {
+  stroke: var(--ion-color-primary);
+  stroke-linecap: round;
+}
+
+.tribe-slot__image {
+  position: absolute;
+  inset: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 12px;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--ion-color-step-100, rgba(0, 0, 0, 0.06));
 
@@ -143,7 +177,21 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 var(--tribe-slot-inset, 16px);
+  width: 100%;
+  padding: 4px var(--tribe-slot-inset, 16px);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tribe-slot__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ion-color-medium);
 }
 
 .tribe-slot__text {

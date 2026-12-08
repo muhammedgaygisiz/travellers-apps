@@ -54,7 +54,6 @@ const MockHomeService = {
   trackTribeSlotShown: jest.fn(),
   onTribeSeeAll: jest.fn(),
   openTribeSuggestions: jest.fn(),
-  markTribeRailSeen: jest.fn(),
   refreshHome: jest.fn(),
   openSuggestedProfile: jest.fn(),
   logout: jest.fn(),

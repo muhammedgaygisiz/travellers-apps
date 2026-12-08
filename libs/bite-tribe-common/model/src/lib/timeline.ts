@@ -1,3 +1,5 @@
+import type { Bite } from './bite';
+
 /**
  * A member's timeline (GitHub issue #2385, epic #2384): one entry per Bite of
  * every account the member follows and receives Bites from, stored at
@@ -34,3 +36,12 @@ export interface TimelineEntry {
 /** The path of one member's entry for one Bite. */
 export const timelineEntryPath = (uid: string, biteId: string): string =>
   `users/${uid}/${TIMELINE_SUBCOLLECTION}/${biteId}`;
+
+/**
+ * A timeline Bite as its readers get it: the Bite itself, and when the member
+ * opened it, if they have (GitHub issue #2470).
+ */
+export interface TimelineBite {
+  bite: Bite;
+  viewedAt?: string;
+}

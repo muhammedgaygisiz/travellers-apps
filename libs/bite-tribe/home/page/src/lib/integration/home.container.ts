@@ -69,7 +69,6 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [tribeSlot]="service.tribeSlot()"
       (tribeSeeAll)="service.onTribeSeeAll()"
       (tribeFindPeople)="service.openTribeSuggestions()"
-      (tribeRailSeen)="service.markTribeRailSeen()"
     />
 
     <bt-coach-mark

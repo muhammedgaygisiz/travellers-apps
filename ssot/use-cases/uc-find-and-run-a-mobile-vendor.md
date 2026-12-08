@@ -17,6 +17,8 @@ and the owner's dashboard count only the Bites linked to it.
 Sharing from the phone app while it is open ([#2345]) is built: the owner's own profile has
 a "Your mobile vendor" card with "Share my location" for each held mobile vendor, in the iOS
 and Android app only, and a banner with Stop shows on every page while it is on.
+Linking earlier Bites ([#2346]) is built: Guest Bites in the business app has a "Bites
+naming <vendor>" section on a mobile vendor.
 
 ## Goal
 
@@ -29,7 +31,8 @@ BiteTribe where it is.
 - **Bite Creator** - acts: finds a mobile vendor on the map, opens its page, picks it when
   posting a Bite, follows it.
 - **Restaurant Owner** - acts: marks a held restaurant mobile, sets its current position by
-  hand in the business app, or shares it from the BiteTribe phone app.
+  hand in the business app, or shares it from the BiteTribe phone app, and links the earlier
+  Bites that name it.
 
 ## Mobile Vendor Contract
 
@@ -57,8 +60,21 @@ BiteTribe where it is.
   current position, and picking it links the Bite. Its page, rating, Bites list and the
   owner's dashboard ([#2133]) count the Bites linked to it, wherever they were eaten; distance
   and name do not count for it. Linked Bites are already left out of restaurant candidate
-  clustering ([#1523]). Earlier unlinked Bites can be linked by the owner from Guest Bites
-  ([#2346]).
+  clustering ([#1523]).
+- **Earlier Bites are linked by the owner** ([#2346]). A Bite posted without the link, or
+  before the restaurant was mobile, counts for nothing until its owner links it. On a mobile
+  vendor, Guest Bites in the business app lists, above the dish linking, the Bites that name
+  the vendor and are linked to no restaurant, from anywhere, newest first: at most 100, found
+  among the newest 3000 unlinked Bites, by the name rule `matchRestaurantBites` applies to a
+  fixed restaurant. A Bite not visible to guests, or one the owner dismissed, is left out.
+  Link sets the Bite's `restaurantId`, so it counts for the vendor at once and moves down
+  among the Bites waiting for a dish; it also leaves its pending restaurant candidate, which
+  is deleted once empty. "Not ours", after a confirmation, records the Bite under the
+  restaurant's `dismissedBiteLinks` and it does not come back; the Bite itself is unchanged.
+  The three callables, `listUnlinkedBitesForRestaurant`, `linkBiteToRestaurant` and
+  `dismissUnlinkedBite`, admit only an account holding the restaurant, or an operator, and
+  only a mobile restaurant. The list matches by name only, so a Bite that names the vendor
+  differently is not found, and an unlinked Bite older than the newest 3000 is not read.
 - **Following** works as for any restaurant ([#2132]). Followers get no push about a new
   location, as no follower gets a push about a restaurant ([#2318]).
 

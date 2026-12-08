@@ -35,6 +35,7 @@ export * from './lib/menu';
 export * from './lib/dish-name-key';
 /** A value export: whether a Bite still waits for its owner's link (#2216). */
 export * from './lib/link-bite-to-menu-item';
+export * from './lib/link-bite-to-restaurant';
 export type * from './lib/geopoint';
 export type * from './lib/position-source';
 export type * from './lib/link';

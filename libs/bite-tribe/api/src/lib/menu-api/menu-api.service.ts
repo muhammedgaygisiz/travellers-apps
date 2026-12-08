@@ -10,6 +10,12 @@ import {
   type Bite,
   type LinkBiteToMenuItemRequest,
   type LinkBiteToMenuItemResult,
+  type DismissUnlinkedBiteResult,
+  type LinkBiteToRestaurantResult,
+  type ListUnlinkedBitesForRestaurantRequest,
+  type ListUnlinkedBitesForRestaurantResult,
+  type UnlinkedBite,
+  type UnlinkedBiteRequest,
   type LoadPublicMenuRequest,
   type Menu,
   type MenuItemStats,
@@ -178,6 +184,55 @@ export class MenuApiService {
       LinkBiteToMenuItemRequest,
       LinkBiteToMenuItemResult
     >({ name: 'linkBiteToMenuItem', data: request });
+
+    return result.data;
+  }
+
+  /**
+   * The Bites that name a mobile vendor and are linked to no restaurant,
+   * newest first (GitHub issue #2346). A callable, because finding them reads
+   * every unlinked Bite and leaves out the ones the owner dismissed, which only
+   * the backend may read.
+   */
+  async listUnlinkedBitesForRestaurant(
+    restaurantId: string,
+  ): Promise<UnlinkedBite[]> {
+    if (!restaurantId) {
+      return [];
+    }
+
+    const result = await FirebaseFunctions.callByName<
+      ListUnlinkedBitesForRestaurantRequest,
+      ListUnlinkedBitesForRestaurantResult
+    >({ name: 'listUnlinkedBitesForRestaurant', data: { restaurantId } });
+
+    return result.data.bites;
+  }
+
+  /**
+   * Links a guest's earlier Bite to the mobile vendor it names (GitHub issue
+   * #2346). A callable for the reason {@link linkBiteToMenuItem} is one: an
+   * owner may not write a guest's Bite.
+   */
+  async linkBiteToRestaurant(
+    request: UnlinkedBiteRequest,
+  ): Promise<LinkBiteToRestaurantResult> {
+    const result = await FirebaseFunctions.callByName<
+      UnlinkedBiteRequest,
+      LinkBiteToRestaurantResult
+    >({ name: 'linkBiteToRestaurant', data: request });
+
+    return result.data;
+  }
+
+  /** Says a Bite named like the vendor is not its (GitHub issue #2346). */
+  async dismissUnlinkedBite(
+    request: UnlinkedBiteRequest,
+  ): Promise<DismissUnlinkedBiteResult> {
+    const result = await FirebaseFunctions.callByName<
+      UnlinkedBiteRequest,
+      DismissUnlinkedBiteResult
+    >({ name: 'dismissUnlinkedBite', data: request });
 
     return result.data;
   }

@@ -67,25 +67,25 @@ merge - they deploy from CI on every push to `develop` since [#1567]. There is *
 
 Granted today: yes. Target state, not implemented: **target**. Not granted: no.
 
-| Capability                                                                                  | Operator                  | Restaurant Owner | Bite Creator             |
-| ------------------------------------------------------------------------------------------- | ------------------------- | ---------------- | ------------------------ |
-| Consumer app: create and edit own Bites, browse, search, bucket lists, follow, like, review | yes                       | yes              | yes                      |
-| Sign into the Admin App                                                                     | yes                       | no               | no                       |
-| Sign into the Business App                                                                  | no ¹                      | yes              | no                       |
-| Verify a RestaurantCandidate                                                                | yes                       | no               | no                       |
-| Grant and revoke roles                                                                      | yes                       | no               | no                       |
-| Grant and revoke `staff` on a Restaurant                                                    | yes, any Restaurant ⁶     | yes, own only ⁶  | no                       |
-| Run the operational migrations                                                              | yes                       | no               | no                       |
-| Cluster a Bite into a Candidate on demand                                                   | yes                       | no               | no                       |
-| Maintain a Restaurant's menu, hours, address, links                                         | **target**, all of them ¹ | yes, own only ²  | no                       |
-| Sign into the Bite Creator App                                                              | yes ³                     | yes ³            | yes ³                    |
-| **Create and publish a BiteTrail**                                                          | yes ³                     | yes ³            | yes ³                    |
-| Acquire a BiteTrail as a Bucketlist                                                         | yes                       | yes              | yes                      |
-| Write `bite.restaurantId`                                                                   | yes, via verification     | no               | yes, via the Bite form ⁴ |
-| Report a Bite                                                                               | yes ⁵                     | yes ⁵            | yes ⁵                    |
-| Report a Review, a reply or a profile                                                       | yes ⁵                     | yes ⁵            | yes ⁵                    |
-| Block another user                                                                          | yes ⁵                     | yes ⁵            | yes ⁵                    |
-| Act on a report: dismiss it, block the author, delete the Bite                              | yes ⁵                     | no               | no                       |
+| Capability                                                                                  | Operator                  | Restaurant Owner         | Bite Creator             |
+| ------------------------------------------------------------------------------------------- | ------------------------- | ------------------------ | ------------------------ |
+| Consumer app: create and edit own Bites, browse, search, bucket lists, follow, like, review | yes                       | yes                      | yes                      |
+| Sign into the Admin App                                                                     | yes                       | no                       | no                       |
+| Sign into the Business App                                                                  | no ¹                      | yes                      | no                       |
+| Verify a RestaurantCandidate                                                                | yes                       | no                       | no                       |
+| Grant and revoke roles                                                                      | yes                       | no                       | no                       |
+| Grant and revoke `staff` on a Restaurant                                                    | yes, any Restaurant ⁶     | yes, own only ⁶          | no                       |
+| Run the operational migrations                                                              | yes                       | no                       | no                       |
+| Cluster a Bite into a Candidate on demand                                                   | yes                       | no                       | no                       |
+| Maintain a Restaurant's menu, hours, address, links                                         | **target**, all of them ¹ | yes, own only ²          | no                       |
+| Sign into the Bite Creator App                                                              | yes ³                     | yes ³                    | yes ³                    |
+| **Create and publish a BiteTrail**                                                          | yes ³                     | yes ³                    | yes ³                    |
+| Acquire a BiteTrail as a Bucketlist                                                         | yes                       | yes                      | yes                      |
+| Write `bite.restaurantId`                                                                   | yes, via verification     | own mobile vendor only ⁴ | yes, via the Bite form ⁴ |
+| Report a Bite                                                                               | yes ⁵                     | yes ⁵                    | yes ⁵                    |
+| Report a Review, a reply or a profile                                                       | yes ⁵                     | yes ⁵                    | yes ⁵                    |
+| Block another user                                                                          | yes ⁵                     | yes ⁵                    | yes ⁵                    |
+| Act on a report: dismiss it, block the author, delete the Bite                              | yes ⁵                     | no                       | no                       |
 
 ¹ `RD-UR-6`: the Operator maintains **every** Restaurant, claimed or unclaimed, from the
 Admin App - where verification already creates them - and never through the Business App,
@@ -110,9 +110,13 @@ through the API. [#1539] removes that state at the source.
 no longer creates them. `RD-UR-5` still describes how the launch content was seeded.
 
 ⁴ Set when the creator picks a verified nearby Restaurant, on create **and** on edit.
-This puts the Bite Creator behind two of the four writers of that field, the create and
+This puts the Bite Creator behind two of the five writers of that field, the create and
 the edit path; see
 [UC - Verify Restaurant Candidate](../use-cases/uc-verify-restaurant-candidate.md), rule `R-8`.
+The Restaurant Owner is behind a third since [#2346]: on a held Restaurant that is
+`mobile`, Guest Bites links an earlier Bite that names it and is linked to no Restaurant,
+through the `linkBiteToRestaurant` callable. A fixed Restaurant's owner writes no
+`bite.restaurantId`; its Bites count by position and name.
 
 ⁵ `RD-UR-7` fixes the required set and classes it `[MVP]`. Bite Creator carrying no claim
 means there is no grant to revoke either. **The operator half shipped**: block an account
@@ -401,3 +405,4 @@ The decisions binding this page are `RD-UR-1` to `RD-UR-8`. They are held in
 [#2232]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2232
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
 [#2328]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2328
+[#2346]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2346

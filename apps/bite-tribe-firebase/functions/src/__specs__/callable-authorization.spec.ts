@@ -169,6 +169,13 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   // this guard and the ownership check behind it are the whole authority.
   linkBiteToMenuItem: 'restaurantAuthority',
 
+  // An owner of a mobile vendor finding, linking and dismissing earlier Bites
+  // that name it (issue #2346). Each checks that the caller holds the
+  // restaurant and that it is mobile; the Bite rules stay closed to owners.
+  listUnlinkedBitesForRestaurant: 'restaurantAuthority',
+  linkBiteToRestaurant: 'restaurantAuthority',
+  dismissUnlinkedBite: 'restaurantAuthority',
+
   // A restaurant operating its own dining room during service (issue #1092).
   // Not `restaurantAuthority`: the caller is usually a host rather than the
   // account the restaurant is assigned to, and requiring `business` here would

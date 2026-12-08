@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
-import type { Bite, Menu } from 'model';
+import type { Bite, Menu, UnlinkedBite } from 'model';
 import { ToastService } from 'toast';
 import { GuestBitesService } from '../guest-bites.service';
 
@@ -17,10 +17,23 @@ describe(GuestBitesService.name, () => {
     menu: ReturnType<typeof signal>;
     loadBitesForRestaurant: jest.Mock;
     linkBiteToMenuItem: jest.Mock;
+    listUnlinkedBitesForRestaurant: jest.Mock;
+    linkBiteToRestaurant: jest.Mock;
+    dismissUnlinkedBite: jest.Mock;
   };
   let toast: { present: jest.Mock };
 
   const BITES = [{ id: 'b1' }, { id: 'b2' }] as Bite[];
+
+  const VENDOR_BITES: UnlinkedBite[] = [
+    {
+      id: 'v1',
+      name: 'Pork banh mi',
+      place: 'Banh Mi Bike',
+      createdAtTimestamp: 300,
+    },
+    { id: 'v2', name: 'Egg banh mi', place: 'Banh Mi Bike' },
+  ];
 
   const MENU = {
     categories: [
@@ -50,6 +63,13 @@ describe(GuestBitesService.name, () => {
       menu: signal(MENU),
       loadBitesForRestaurant: jest.fn().mockResolvedValue(BITES),
       linkBiteToMenuItem: jest.fn().mockResolvedValue({}),
+      listUnlinkedBitesForRestaurant: jest.fn().mockResolvedValue(VENDOR_BITES),
+      linkBiteToRestaurant: jest
+        .fn()
+        .mockResolvedValue({ restaurantId: 'vendor-1' }),
+      dismissUnlinkedBite: jest
+        .fn()
+        .mockResolvedValue({ restaurantId: 'vendor-1' }),
     };
     toast = { present: jest.fn().mockResolvedValue(undefined) };
 
@@ -169,6 +189,112 @@ describe(GuestBitesService.name, () => {
       expect(service.bites()?.map(({ id }) => id)).toEqual(['b2']);
       expect(toast.present).toHaveBeenCalledWith({
         messageKey: 'guest-bites-already-linked',
+        outcome: 'failure',
+      });
+    });
+  });
+
+  /** The "Bites naming <vendor>" section (GitHub issue #2346). */
+  describe('a mobile vendor', () => {
+    beforeEach(() => {
+      dataAccess.restaurant.set({ id: 'vendor-1', name: 'Banh Mi Bike' });
+    });
+
+    it('reads the unlinked Bites naming the vendor once', async () => {
+      await service.loadVendorBites('vendor-1');
+      await service.loadVendorBites('vendor-1');
+
+      expect(service.vendorBites()).toEqual(VENDOR_BITES);
+      expect(dataAccess.listUnlinkedBitesForRestaurant).toHaveBeenCalledTimes(
+        1,
+      );
+    });
+
+    it('reads them again once the page is opened again', async () => {
+      await service.loadVendorBites('vendor-1');
+      await service.load();
+
+      expect(service.vendorBites()).toBeUndefined();
+
+      await service.loadVendorBites('vendor-1');
+
+      expect(dataAccess.listUnlinkedBitesForRestaurant).toHaveBeenCalledTimes(
+        2,
+      );
+    });
+
+    it('shows an empty list and says so when the read fails', async () => {
+      dataAccess.listUnlinkedBitesForRestaurant.mockRejectedValue(
+        new Error('offline'),
+      );
+
+      await service.loadVendorBites('vendor-1');
+
+      expect(service.vendorBites()).toEqual([]);
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'something-went-wrong-please-try-again',
+        outcome: 'failure',
+      });
+    });
+
+    it('links a Bite, and moves it down to the Bites waiting for a dish', async () => {
+      await service.load();
+      await service.loadVendorBites('vendor-1');
+
+      await service.linkToVendor(VENDOR_BITES[0]);
+
+      expect(dataAccess.linkBiteToRestaurant).toHaveBeenCalledWith('v1');
+      expect(service.vendorBites()?.map(({ id }) => id)).toEqual(['v2']);
+      expect(service.bites()?.map(({ id }) => id)).toEqual(['v1', 'b1', 'b2']);
+      expect(service.bites()?.[0].restaurantId).toBe('vendor-1');
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'guest-bites-vendor-linked',
+        params: { vendor: 'Banh Mi Bike' },
+        outcome: 'success',
+      });
+    });
+
+    it('dismisses a Bite and takes it out of the list', async () => {
+      await service.loadVendorBites('vendor-1');
+
+      await service.dismissForVendor('v2');
+
+      expect(dataAccess.dismissUnlinkedBite).toHaveBeenCalledWith('v2');
+      expect(service.vendorBites()?.map(({ id }) => id)).toEqual(['v1']);
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'guest-bites-vendor-dismissed',
+        outcome: 'success',
+      });
+    });
+
+    it('drops a Bite linked elsewhere meanwhile, and says so', async () => {
+      dataAccess.linkBiteToRestaurant.mockRejectedValue(
+        refusal('failed-precondition'),
+      );
+      await service.load();
+      await service.loadVendorBites('vendor-1');
+
+      await service.linkToVendor(VENDOR_BITES[0]);
+
+      expect(service.vendorBites()?.map(({ id }) => id)).toEqual(['v2']);
+      expect(service.bites()?.map(({ id }) => id)).toEqual(['b1', 'b2']);
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'guest-bites-vendor-already-linked',
+        outcome: 'failure',
+      });
+    });
+
+    it('keeps the Bite when the restaurant stopped being mobile', async () => {
+      dataAccess.dismissUnlinkedBite.mockRejectedValue(
+        refusal('invalid-argument'),
+      );
+      await service.loadVendorBites('vendor-1');
+
+      await service.dismissForVendor('v1');
+
+      expect(service.vendorBites()?.map(({ id }) => id)).toEqual(['v1', 'v2']);
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'guest-bites-vendor-not-mobile',
         outcome: 'failure',
       });
     });

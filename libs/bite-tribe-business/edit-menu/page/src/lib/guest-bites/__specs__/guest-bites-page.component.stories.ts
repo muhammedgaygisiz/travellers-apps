@@ -1,7 +1,7 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import type { Bite, Menu, Restaurant } from 'model';
+import type { Bite, Menu, Restaurant, UnlinkedBite } from 'model';
 import { GuestBitesPage } from '../guest-bites-page.component';
 
 addNecessaryIcons();
@@ -99,4 +99,45 @@ export const Default: Story = {};
 /** Every Bite is linked or marked as not on the menu. */
 export const AllLinked: Story = {
   args: { bites: [] },
+};
+
+/** The same kitchen on the move: a mobile vendor (GitHub issue #2346). */
+const pastaBike = {
+  ...trattoria,
+  id: 'restaurant-pasta-bike',
+  name: 'Pasta Bike',
+  mobile: true,
+} as Restaurant;
+
+const vendorBites: UnlinkedBite[] = [
+  {
+    id: 'bite-vendor-cacio',
+    name: 'Cacio e pepe',
+    place: 'Pasta Bike',
+    city: 'Napoli',
+    rating: 5,
+    imagePath: PHOTO,
+    createdAt: '2026-11-20T12:15:00.000Z',
+  },
+  {
+    id: 'bite-vendor-carbonara',
+    name: 'Carbonara to go',
+    place: 'pasta bike!',
+    city: 'Salerno',
+    rating: 4,
+    createdAt: '2026-11-14T18:40:00.000Z',
+  },
+];
+
+/**
+ * On a mobile vendor, the Bites naming it that are linked to no restaurant,
+ * from anywhere, sit above the dish linking, each with Link and Not ours.
+ */
+export const MobileVendor: Story = {
+  args: { restaurant: pastaBike, vendorBites },
+};
+
+/** A mobile vendor no unlinked Bite names. */
+export const MobileVendorNoneNaming: Story = {
+  args: { restaurant: pastaBike, vendorBites: [] },
 };

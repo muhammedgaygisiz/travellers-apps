@@ -1,5 +1,5 @@
 import { awaitsMenuLink, dishNameKey } from 'model';
-import type { Bite, Menu, MenuItem } from 'model';
+import type { Bite, Menu, MenuItem, UnlinkedBite } from 'model';
 
 /**
  * The Guest Bites page's reading of the restaurant's Bites (GitHub issue
@@ -124,3 +124,32 @@ export const guestBiteLinkFailure = (error: unknown): GuestBiteLinkFailure => {
 
   return 'unknown';
 };
+
+/**
+ * Why `linkBiteToRestaurant` or `dismissUnlinkedBite` refused, as the "Bites
+ * naming <vendor>" section explains it (GitHub issue #2346). The callables
+ * use the codes `linkBiteToMenuItem` uses, so the reading is the same with one
+ * difference: `invalid-argument` means the restaurant is no longer mobile,
+ * since no dish is involved.
+ *
+ * - `already-linked`: the Bite is linked to a restaurant already. It leaves
+ *   the list.
+ * - `not-mobile`: the restaurant was switched off mobile while the page was
+ *   open.
+ * - `not-assigned`, `bite-gone`, `unknown`: as for a dish link.
+ */
+export type VendorBiteFailure =
+  'already-linked' | 'not-mobile' | 'not-assigned' | 'bite-gone' | 'unknown';
+
+export const vendorBiteFailure = (error: unknown): VendorBiteFailure => {
+  const failure = guestBiteLinkFailure(error);
+
+  return failure === 'dish-gone' ? 'not-mobile' : failure;
+};
+
+/**
+ * Where an unlinked Bite says it was eaten, as the owner reads it: the place
+ * the guest typed, which is why it was offered, and the city when known.
+ */
+export const unlinkedBitePlace = (bite: UnlinkedBite): string =>
+  [bite.place, bite.city].filter((part) => !!part?.trim()).join(' · ');

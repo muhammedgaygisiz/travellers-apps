@@ -27,8 +27,13 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
-import type { Bite, Menu, MenuItem, Restaurant } from 'model';
-import { menuDishes, suggestedDish, unlinkedBites } from './guest-bites';
+import type { Bite, Menu, MenuItem, Restaurant, UnlinkedBite } from 'model';
+import {
+  menuDishes,
+  suggestedDish,
+  unlinkedBitePlace,
+  unlinkedBites,
+} from './guest-bites';
 
 /** An owner's link between a Bite and a dish (GitHub issue #2216). */
 export interface GuestBiteLink {
@@ -78,9 +83,25 @@ export class GuestBitesPage {
   readonly menu = input<Menu>();
   /** `undefined` while loading. */
   readonly bites = input<Bite[]>();
+  /**
+   * The unlinked Bites naming a mobile vendor (issue #2346); `undefined`
+   * while loading. Read only where {@link isMobile}.
+   */
+  readonly vendorBites = input<UnlinkedBite[]>();
 
   readonly linkBite = output<GuestBiteLink>();
   readonly dismissBite = output<string>();
+  readonly linkVendorBite = output<UnlinkedBite>();
+  readonly dismissVendorBite = output<string>();
+
+  readonly isMobile = computed(() => this.restaurant()?.mobile === true);
+
+  readonly vendorRows = computed(() =>
+    (this.vendorBites() ?? []).map((bite) => ({
+      bite,
+      place: unlinkedBitePlace(bite),
+    })),
+  );
 
   readonly rows = computed(() =>
     unlinkedBites(this.bites() ?? []).map((bite) => ({
@@ -136,6 +157,32 @@ export class GuestBitesPage {
         : { biteId: bite.id, menuItemId },
     );
     this.closePicker();
+  }
+
+  /**
+   * Asks once, as for a dish: the page offers no way to bring a dismissed
+   * Bite back to the vendor's list.
+   */
+  async confirmNotOurs(bite: UnlinkedBite): Promise<void> {
+    const alert = await this.alertController.create({
+      header: this.transloco.translate(
+        'guest-bites-vendor-not-ours-confirm-title',
+      ),
+      message: this.transloco.translate(
+        'guest-bites-vendor-not-ours-confirm-message',
+        { name: bite.name },
+      ),
+      buttons: [
+        { text: this.transloco.translate('cancel'), role: 'cancel' },
+        {
+          text: this.transloco.translate('guest-bites-vendor-not-ours'),
+          role: 'confirm',
+          handler: (): void => this.dismissVendorBite.emit(bite.id),
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   /**

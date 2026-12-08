@@ -551,7 +551,7 @@ Every `overrides` entry in the root `package.json` and why it exists:
 Critical and high findings left open on 7 December 2026, none in the production dependencies of either project (the root workspace keeps one moderate production finding and about 70 moderate development ones):
 
 - **`tar` (critical, development only).** The advisory covers every 7.x release and the first fixed version is `8.0.2`. tar 8 is a new API (promises instead of Node streams, no `sync` option), and `@capacitor/cli`, `firebase-tools` and `node-gyp` all declare `^7`, so an override would break them. It closes when those tools move to tar 8.
-- **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** They close with `@capacitor/assets` 4 (issue [#2444]).
+- **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** Closed by `@capacitor/assets` 4 (issue [#2444]).
 - **`webpack-dev-middleware` 6 in `@storybook/builder-webpack5` (high, development only).** It closes with Storybook 11 (issue [#2442]).
 
 ### ESLint 10 (issue [#2440])
@@ -595,6 +595,27 @@ ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026;
 - **`affected.legacy: true`.** Nx 24's `nx affected` selects only the tasks a change reaches; the migration keeps the project-level selection CI relies on. Switching is a separate decision.
 - **`readyWhen`** was added to the apps' `serve` and `serve-static` targets and to the Storybook dev server. Nothing depends on them with `waitFor: 'ready'` yet.
 - **`@nx/storybook` 24.1.1** still declares `storybook >=8.0.0 <11.0.0`, so the Storybook 11 peer mismatch noted for issue [#2442] stays open.
+
+### Independent majors (issue [#2444])
+
+The dependencies no framework constrains moved to their latest major on 8 December 2026, one commit each:
+
+| Package                                   | From             | To               | Notes                                                                                                                                                                                                                                                                            |
+| ----------------------------------------- | ---------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@google-analytics/admin`                 | `9.2.0`          | `10.3.0`         | No code change. `analytics:report`, `analytics:digest`, `analytics:provision` (dry run), `analytics:bigquery --status` and `analytics:query` produced byte-identical output before and after, on the same day.                                                                   |
+| `@google-analytics/data`                  | `6.1.0`          | `7.4.0`          | As above.                                                                                                                                                                                                                                                                        |
+| `google-auth-library`                     | `9.15.1`         | `11.4.0`         | No code change. The BigQuery CLIs, `firestore:assert-indexes-ready` and `seed:qa` use only `GoogleAuth`, `getClient()`, `getAccessToken()` and `request()`. The functions resolve their own copy through `firebase-admin`.                                                       |
+| `uuid`                                    | `11.1.1`         | `14.0.3`         | ES modules only, with its own types: `@types/uuid` was removed, and the unit tests use a root `__mocks__/uuid` (see [Implementation - Testing](../implementation/testing.md)).                                                                                                   |
+| `commitizen`, `cz-conventional-changelog` | `4.3.2`, `3.3.0` | `5.0.1`, `4.0.0` | `npx cz` walked through every prompt and committed in a scratch repository. These are the newest releases that support the pinned Node 24.18.0: every later one (commitizen 5.0.2 to 6.0.0, cz-conventional-changelog 4.0.1 to 6.1.1) needs Node 24.22.3.                        |
+| `@capacitor/assets`                       | `3.0.5`          | `4.0.0`          | No images are committed. Generated from the same sources, the iOS images are byte-identical; the Android launcher icons differ from the 3.0.5 output by at most 3 of 255 per channel (resampling in the newer `sharp`). Neither version reproduces the committed Android images. |
+| `@types/node`                             | `22.20.7`        | `24.19.4`        | Root and functions (which were on 25), matching the pinned Node 24.                                                                                                                                                                                                              |
+| `leaflet.markercluster`                   | `1.5.3`          | `2.0.0`          | See below.                                                                                                                                                                                                                                                                       |
+
+- **`leaflet.markercluster` 2** is an ES module that exports `MarkerClusterGroup` instead of adding `L.markerClusterGroup`, and it drops `MarkerCluster.css` (its animations no longer use CSS), so the four apps import only `MarkerCluster.Default.css`. Its own types are written for Leaflet 2; for Leaflet 1.9 its README keeps `@types/leaflet.markercluster`, so the map library builds the group in `createMarkerClusterGroup()` and types it from there. A page bundled with esbuild from the same Leaflet 1.9 and that function clustered 40 markers into one "40" bubble and split them again on zoom, and the zero-radius group kept its markers apart.
+- **`ink` removed instead of upgraded.** It has been a root dev dependency since the Stylelint setup of November 2023 and nothing imports it; Loki brings its own `ink` 3. `ink` 8 would need React 19.3.
+- **`graphql` stays on 16.** It is only an optional peer of `firebase-functions` (for Data Connect, which the functions do not use), and `firebase-functions` 7.4 declares `^16.12.0`.
+- **Audit.** The root workspace goes from 72 findings to 69, with no critical finding and `tar` as the only high one (see issue [#2439]); the functions project keeps its 2 moderate findings.
+- **Loki:** the full suite passed against the existing references; no reference changed. The map stories stay skipped (their markers never paint in the Loki container).
 
 ## Completion Criteria
 

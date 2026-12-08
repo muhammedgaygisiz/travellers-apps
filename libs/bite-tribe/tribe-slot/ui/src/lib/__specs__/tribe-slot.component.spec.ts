@@ -169,6 +169,18 @@ describe(TribeSlotComponent.name, () => {
       );
     });
 
+    it('still shows the photo of a Bite from before the migration', async () => {
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [
+          { ...railBite('a', true), bite: { id: 'a', image: 'x.jpg' } as Bite },
+        ],
+      });
+
+      expect(root().querySelector('img')?.getAttribute('src')).toBe('x.jpg');
+    });
+
     it('says how long ago each Bite was posted', async () => {
       await render({
         state: 'rail',

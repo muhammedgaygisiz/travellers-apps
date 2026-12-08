@@ -14,7 +14,6 @@ import {
   AlertController,
   IonContent,
   IonIcon,
-  IonImg,
   IonNote,
   IonSkeletonText,
 } from '@ionic/angular';
@@ -50,7 +49,6 @@ import {
     PageComponent,
     IonContent,
     IonIcon,
-    IonImg,
     IonNote,
     IonSkeletonText,
     MenuComponent,

@@ -87,19 +87,10 @@ const awaitEmojiFontForLoki = (): void => {
   }
 };
 
-// Every `<img>` on the page, including the one inside `ion-img`'s shadow root.
-const collectImages = (): HTMLImageElement[] => {
-  const images = Array.from(document.querySelectorAll('img'));
-
-  document.querySelectorAll('ion-img').forEach((ionImg) => {
-    const inner = ionImg.shadowRoot?.querySelector('img');
-    if (inner) {
-      images.push(inner);
-    }
-  });
-
-  return images;
-};
+// Every `<img>` on the page. The app's own images are plain `<img>` since
+// `ion-img` (deprecated in Ionic 9) went (issue #2450).
+const collectImages = (): HTMLImageElement[] =>
+  Array.from(document.querySelectorAll('img'));
 
 // `complete` (not `naturalWidth`) on purpose: it is also true for an image that
 // failed to load, so a story that deliberately renders a broken image settles

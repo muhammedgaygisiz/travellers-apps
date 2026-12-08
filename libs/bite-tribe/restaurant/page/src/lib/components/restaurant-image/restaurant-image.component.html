@@ -3,7 +3,13 @@
 @if (imageSrc) {
   <ion-card>
     @defer {
-      <ion-img [src]="imageSrc" class="place-image" />
+      <img
+        [src]="imageSrc"
+        class="place-image"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
     } @placeholder (minimum 1000ms) {
       <div class="image-loading-placeholder">
         <ion-skeleton-text

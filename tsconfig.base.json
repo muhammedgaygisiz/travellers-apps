@@ -181,6 +181,12 @@
       "bite-tribe/profile-data-access": [
         "./libs/bite-tribe/profile/data-access/src/index.ts"
       ],
+      "bite-tribe/vendor-sharing": [
+        "./libs/bite-tribe/vendor-sharing/feature/src/index.ts"
+      ],
+      "bite-tribe/vendor-sharing-data-access": [
+        "./libs/bite-tribe/vendor-sharing/data-access/src/index.ts"
+      ],
       "bite-tribe/restaurant": [
         "./libs/bite-tribe/restaurant/page/src/index.ts"
       ],

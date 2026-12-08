@@ -54,6 +54,7 @@ import {
 } from 'model';
 import { loadRestaurantsNear } from './restaurant-api/utils/load-restaurants-near';
 import { loadMobileVendorsNear } from './restaurant-api/utils/load-mobile-vendors-near';
+import { loadMobileVendorsHeldBy } from './restaurant-api/utils/load-mobile-vendors-held-by';
 import {
   followRestaurant,
   isFollowingRestaurant,
@@ -312,6 +313,11 @@ export class BiteTribeApiService {
     radiusInM: number,
   ): Promise<Restaurant[]> {
     return loadRestaurantsNear(center, radiusInM);
+  }
+
+  /** The mobile vendors the account holds (GitHub issue #2345). */
+  loadMobileVendorsHeldBy(userId: string): Promise<Restaurant[]> {
+    return loadMobileVendorsHeldBy(userId);
   }
 
   /**

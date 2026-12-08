@@ -34,6 +34,7 @@ import {
   normalizePronouns,
   ProfileMetaData,
   PublicUser,
+  Restaurant,
   USER_REPORT_REASONS,
   UserReportReason,
   WeeklyBadge,
@@ -52,6 +53,11 @@ import { ProfileHeader } from './components/profile-header';
 import { CountryFlags } from './components/country-flags';
 import { ProfileSkeleton } from './components/profile-skeleton';
 import { ProfileVisibility } from './components/profile-visibility';
+import { VendorSharingCard } from './components/vendor-sharing-card';
+import type {
+  VendorSharingProblem,
+  VendorSharingProblemReason,
+} from 'bite-tribe/vendor-sharing-data-access';
 import {
   TranslocoPipe,
   TranslocoService,
@@ -65,6 +71,12 @@ const REPORT = 'report';
 const CANCEL = 'cancel';
 
 const PAGE_SIZE = 50;
+
+/** A vendor's sharing switch flipped on the own profile (GitHub issue #2345). */
+export interface VendorShareChange {
+  vendor: Pick<Restaurant, 'id' | 'name'>;
+  share: boolean;
+}
 
 @Component({
   selector: 'profile-page',
@@ -92,6 +104,7 @@ const PAGE_SIZE = 50;
     CountryFlags,
     ProfileSkeleton,
     ProfileVisibility,
+    VendorSharingCard,
     TranslocoPipe,
   ],
 })
@@ -121,6 +134,30 @@ export class ProfileComponent {
   followRequestCount = input<number | undefined>(0);
   /** The Follow requests row was tapped (issue #2165). */
   readonly followRequestsClick = output<void>();
+
+  /**
+   * The mobile vendors the own account holds, each with a "Your mobile vendor"
+   * card (GitHub issue #2345). Only the own profile's container passes them,
+   * and only in the phone app.
+   */
+  mobileVendors = input<Pick<Restaurant, 'id' | 'name'>[]>([]);
+  /** The vendor whose position this phone shares, if any. */
+  sharingVendorId = input<string | undefined>();
+  /** The vendor whose sharing is being switched on, while it is. */
+  startingVendorId = input<string | undefined>();
+  vendorSharingProblem = input<VendorSharingProblem | undefined>();
+  /** A vendor's sharing switch was flipped. */
+  readonly vendorShareChange = output<VendorShareChange>();
+
+  showVendorSharing = computed(
+    (): boolean => this.isOwnProfile() && this.mobileVendors().length > 0,
+  );
+
+  problemFor(restaurantId: string): VendorSharingProblemReason | undefined {
+    const problem = this.vendorSharingProblem();
+
+    return problem?.restaurantId === restaurantId ? problem.reason : undefined;
+  }
 
   /**
    * The Follow requests row: on the own profile, while it is private, and only

@@ -14,6 +14,9 @@ map view has the "Food trucks" layer, and a vendor's page says where it is now, 
 is unknown, measuring its distance only to its current position. Create Bite and matching
 by link ([#2344]) are built: Create Bite offers a vendor where it stands now, and its page
 and the owner's dashboard count only the Bites linked to it.
+Sharing from the phone app while it is open ([#2345]) is built: the owner's own profile has
+a "Your mobile vendor" card with "Share my location" for each held mobile vendor, in the iOS
+and Android app only, and a banner with Stop shows on every page while it is on.
 
 ## Goal
 
@@ -38,8 +41,13 @@ BiteTribe where it is.
     day: a tap on the map or the browser's location. It is stale at the end of the day in
     the owner's local time; setting it again replaces it, and clearing it ends the day early;
   - by tracking from the BiteTribe phone app ([#2345]), for vendors on the move most of the
-    time, such as bicycle vendors in Vietnam. It reports about once a minute while the app is
-    open and is stale 15 minutes after the last report.
+    time, such as bicycle vendors in Vietnam. Switching it on writes the position at once and
+    replaces a hand-set one. It then reports when 60 seconds have passed or the phone moved 50
+    metres, never more than once every 15 seconds, only while the app is open, and each report
+    is stale 15 minutes after it. Stop deletes the position, so the vendor reads as unknown at
+    once. Sharing is held in memory: it survives the background, where no report is written,
+    and is off once the app is killed. One vendor is shared at a time from a phone, and when
+    several phones share the same vendor the last report wins.
 - **Stale means unknown.** A current position past its stale time reads as "location unknown
   right now" everywhere.
 - **The map** shows a mobile vendor at its current position and hides it while that is
@@ -61,8 +69,9 @@ and P5 behind the restaurant-owner features of epic [#2123].
 
 ## App Store Review Area
 
-Relevant from [#2345]. Tracking uses the existing when-in-use location permission and runs
-only while the app is open, so the store declarations stay as they are; that PR records it in
+Relevant since [#2345]. Tracking uses the existing when-in-use location permission and runs
+only while the app is open, so the store declarations stay as they are; the iOS purpose string
+and the privacy policy name the new use, as recorded in
 [Implementation - Store Declarations](../implementation/store-declarations.md). Background
 tracking ([#2347], P5) needs the Always permission on iOS and Play's background-location
 declaration with its review video, and updates the declarations in the same change.

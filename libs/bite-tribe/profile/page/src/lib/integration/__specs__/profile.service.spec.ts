@@ -1,3 +1,4 @@
+import { VendorSharingService } from 'bite-tribe/vendor-sharing-data-access';
 import { ContentRefusedError } from 'utils';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -55,6 +56,16 @@ const mockLocalImagePicker = {
   pick: jest.fn().mockResolvedValue(undefined),
 };
 
+const vendorSharingMock = {
+  mobileVendors: signal([]),
+  sharing: signal(undefined),
+  starting: signal(undefined),
+  problem: signal(undefined),
+  reloadMobileVendors: jest.fn(),
+  start: jest.fn().mockResolvedValue(undefined),
+  stop: jest.fn().mockResolvedValue(undefined),
+};
+
 describe(ProfileService.name, () => {
   let service: ProfileService;
   let profileDataAccessService: ProfileDataAccessService;
@@ -81,6 +92,7 @@ describe(ProfileService.name, () => {
         { provide: EmailVerificationService, useValue: emailVerificationMock },
         { provide: ToastService, useValue: toastServiceMock },
         { provide: AnalyticsService, useValue: { logEvent } },
+        { provide: VendorSharingService, useValue: vendorSharingMock },
         provideMockStore(),
         provideRouter([]),
       ],
@@ -722,6 +734,28 @@ describe(ProfileService.name, () => {
       await service.retryBiteImageUpload(failedBite);
 
       expect(mockBiteDataAccessService.retryImageUpload).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('vendor sharing (GitHub issue #2345)', () => {
+    const vendor = { id: 'cart-1', name: 'Bánh Mì Cart' };
+
+    it('should start sharing when the switch is flipped on', () => {
+      service.changeVendorSharing({ vendor, share: true });
+
+      expect(vendorSharingMock.start).toHaveBeenCalledWith(vendor);
+    });
+
+    it('should stop sharing when the switch is flipped off', () => {
+      service.changeVendorSharing({ vendor, share: false });
+
+      expect(vendorSharingMock.stop).toHaveBeenCalled();
+    });
+
+    it('should read the held vendors again on entry', () => {
+      service.refreshMobileVendors();
+
+      expect(vendorSharingMock.reloadMobileVendors).toHaveBeenCalled();
     });
   });
 });

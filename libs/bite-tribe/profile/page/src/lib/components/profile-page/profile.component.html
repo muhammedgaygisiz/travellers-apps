@@ -183,6 +183,20 @@
           </ion-item>
         }
 
+        <!-- One card for each mobile vendor the own account holds, with the
+        switch that shares its position from this phone (issue #2345). -->
+        @if (showVendorSharing()) {
+          @for (vendor of mobileVendors(); track vendor.id) {
+            <vendor-sharing-card
+              [vendorName]="vendor.name"
+              [sharing]="sharingVendorId() === vendor.id"
+              [starting]="startingVendorId() === vendor.id"
+              [problem]="problemFor(vendor.id)"
+              (shareChange)="vendorShareChange.emit({ vendor, share: $event })"
+            />
+          }
+        }
+
         <p class="profile-about">
           {{ userData?.about || ('no-description-available' | transloco) }}
         </p>

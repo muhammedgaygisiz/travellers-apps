@@ -35,6 +35,8 @@ import {
 } from 'bite-tribe/email-verification-data-access';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { countBitesByCountry } from './utils/count-bites-by-country';
+import { VendorSharingService } from 'bite-tribe/vendor-sharing-data-access';
+import type { VendorShareChange } from '../components/profile-page/profile.component';
 
 /**
  * The query parameter that has Edit Profile open its photo picker on arrival
@@ -53,6 +55,7 @@ export class ProfileService {
   private readonly emailVerification = inject(EmailVerificationService);
   private readonly toast = inject(ToastService);
   private readonly analytics = inject(AnalyticsService);
+  private readonly vendorSharing = inject(VendorSharingService);
 
   isAuthenticated = this.dataAccess.isAuthenticated;
   myUser = this.dataAccess.myUser;
@@ -68,6 +71,14 @@ export class ProfileService {
   profileMetadata = this.dataAccess.profileMetadata;
   pendingFollowRequestCount = this.dataAccess.pendingFollowRequestCount;
   emailVerificationPromptVisible = this.emailVerification.promptVisible;
+
+  /** The own mobile vendors and their sharing (GitHub issue #2345). */
+  mobileVendors = this.vendorSharing.mobileVendors;
+  sharingVendorId = computed(
+    (): string | undefined => this.vendorSharing.sharing()?.restaurantId,
+  );
+  startingVendorId = this.vendorSharing.starting;
+  vendorSharingProblem = this.vendorSharing.problem;
   emailVerificationResendRunning = this.emailVerification.resendRunning;
 
   // The own profile comes from the store instead of a resource, so it has no
@@ -379,6 +390,16 @@ export class ProfileService {
   /** Counts the pending follow requests again, when the own profile is entered. */
   refreshPendingFollowRequests(): void {
     this.dataAccess.pendingFollowRequests.reload();
+  }
+
+  /** Picks up a restaurant marked mobile since the profile was last open. */
+  refreshMobileVendors(): void {
+    this.vendorSharing.reloadMobileVendors();
+  }
+
+  /** Starts or stops sharing a vendor's position (GitHub issue #2345). */
+  changeVendorSharing({ vendor, share }: VendorShareChange): void {
+    void (share ? this.vendorSharing.start(vendor) : this.vendorSharing.stop());
   }
 
   trackEmailVerificationPromptShown(surface: EmailVerificationSurface): void {

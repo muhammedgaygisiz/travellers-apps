@@ -3,7 +3,7 @@
    See ssot/implementation/localization.md. */
 
 "NSCameraUsageDescription" = "BiteTribe, yemek fotoğrafı çekip başkalarıyla paylaşabilmen için kamerana erişim gerektiriyor.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "BiteTribe, nerede yemek yediğini işaretlemene ve yakındaki Bite'ları keşfetmene yardımcı olmak için konumunu kullanır.";
-"NSLocationWhenInUseUsageDescription" = "BiteTribe, nerede yemek yediğini işaretlemene ve yakındaki Bite'ları keşfetmene yardımcı olmak için konumunu kullanır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "BiteTribe, nerede yemek yediğini işaretlemene ve yakındaki Bite'ları keşfetmene yardımcı olmak için konumunu kullanır. Seyyar bir satış noktan varsa ve konumunu paylaşırsan, paylaştığın sürece misafirler nerede olduğunu görür.";
+"NSLocationWhenInUseUsageDescription" = "BiteTribe, nerede yemek yediğini işaretlemene ve yakındaki Bite'ları keşfetmene yardımcı olmak için konumunu kullanır. Seyyar bir satış noktan varsa ve konumunu paylaşırsan, paylaştığın sürece misafirler nerede olduğunu görür.";
 "NSPhotoLibraryUsageDescription" = "BiteTribe, yemek fotoğraflarını seçip paylaşabilmen için fotoğraf kitaplığına erişim gerektiriyor.";
 "NSPhotoLibraryAddUsageDescription" = "BiteTribe, Bite'larından oluşturduğun görselleri fotoğraf arşivine kaydeder.";

@@ -9,6 +9,7 @@
     "build": {
       "executor": "@nx/angular:browser-esbuild",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "plugins": ["apps/bite-tribe-creator/env-var-plugin.js"],
         "outputPath": "dist/apps/bite-tribe-creator",
@@ -64,11 +65,15 @@
           "extractLicenses": false,
           "sourceMap": true
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@nx/angular:dev-server",
+      "defaultConfiguration": "development",
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
       "options": {
         "port": 4700
       },
@@ -79,9 +84,7 @@
         "development": {
           "buildTarget": "bite-tribe-creator:build:development"
         }
-      },
-      "defaultConfiguration": "development",
-      "continuous": true
+      }
     },
     "serve-static": {
       "executor": "@nx/web:file-server",
@@ -90,7 +93,11 @@
         "port": 4701,
         "staticFilePath": "dist/apps/bite-tribe-creator/browser",
         "spa": true
-      }
+      },
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"]
     }
   }
 }

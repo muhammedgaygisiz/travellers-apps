@@ -13,26 +13,30 @@
       }
     },
     "cap": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "--help"
       }
     },
     "copy": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "copy ios"
       }
     },
     "open": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "open ios"
       }
     },
     "run": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "run ios"
       },
       "configurations": {
@@ -42,20 +46,23 @@
       }
     },
     "sync": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "sync ios"
       }
     },
     "update": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "update ios"
       }
     },
     "doctor": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-ios {args.cmd}",
         "cmd": "doctor ios"
       }
     },

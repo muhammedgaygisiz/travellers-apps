@@ -102,7 +102,7 @@ Before reaching for lazy routing to fix a bundle, prefer the on-demand dependenc
 
 ## Target Inference Rule
 
-Some targets live in `project.json`, some are inferred by an `nx.json` plugin, and nothing in a project's files tells you which. `@nx/playwright`, `@nx/eslint`, `@nx/storybook`, `@nxext/capacitor`, and `@nx/jest` all infer targets. **Read `nx show project <name>` rather than `project.json` when you need a target's real configuration.**
+Some targets live in `project.json`, some are inferred by an `nx.json` plugin, and nothing in a project's files tells you which. `@nx/playwright`, `@nx/eslint`, `@nx/storybook`, and `@nx/jest` all infer targets. **Read `nx show project <name>` rather than `project.json` when you need a target's real configuration.**
 
 `test` is inferred. `@nx/jest/plugin` creates one `test` target per project that has a `jest.config.{ts,cts,js,cjs,mjs,mts}` next to a `project.json` or a workspace `package.json` (issue [#1379]). No `project.json` declares a Jest target, and adding a library with a Jest config is enough to give it a working `test` target.
 
@@ -118,6 +118,10 @@ Shared Jest task configuration lives in one place: the `test` entry of `nx.json`
 `lint` is inferred too. `@nx/eslint/plugin` creates one `lint` target per project it finds a governing ESLint config for (issue [#1379]). One project opts out: `functions` declares an explicit `nx:run-commands` `lint` target, because its `package.json` `lint` script is `cd ../../.. && npx nx run functions:lint` — without an explicit target Nx infers `lint` from that script and the task invokes itself, which Nx detects and fails. Its command also runs from the workspace root rather than the project root, because `apps/bite-tribe-firebase/functions` carries its own nested `node_modules` with ESLint 8 and a project-root cwd resolves that instead of the workspace's ESLint 10.
 
 The lint targets need no `targetDefaults` entry at all. The plugin's own inputs are a superset of the ones the old `@nx/eslint:lint` defaults carried: it adds each project's own `eslint.config.mjs` and its tsconfig `extends` chain, which the flat workspace-wide list never tracked, so editing a library's ESLint config now invalidates that library's lint cache.
+
+`e2e` is inferred as well. Nx 24 removed the `@nx/playwright:playwright` executor, so `@nx/playwright/plugin` creates the four `e2e` targets, which run `playwright test` in the e2e project's root (issue [#2443]). Their `project.json` keeps `dependsOn` (the Functions build), `outputs`, and `cache: false`: the plugin would cache an e2e run, and a cache hit would skip the suite in CI.
+
+The Capacitor targets of `bite-tribe-ios` and `bite-tribe-android` (`cap`, `copy`, `open`, `run`, `sync`, `update`, `doctor`) are explicit `nx:run-commands` targets that call `tools/cap.mjs` (issue [#2443]). It replaced `@nxext/capacitor`, which had no Nx 24 release, and does what that executor did: `npm install` in the app folder (its `package.json` links the plugins the Capacitor CLI discovers), `cap <command>` there, then removal of that folder's `node_modules`. Each target's default command is its `cmd` option, and `--cmd` on the command line replaces it, for example `npx nx run bite-tribe-android:run --cmd="run android --target <serial>"`.
 
 ### The ESLint basePath Trap
 
@@ -168,3 +172,4 @@ libs/bite-tribe-business/shell/src/lib/routes.ts
 [#1379]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1379
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
+[#2443]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2443

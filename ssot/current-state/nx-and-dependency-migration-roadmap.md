@@ -24,22 +24,22 @@ The goal is to improve project-graph reliability and keep the toolchain supporte
 
 ## Current Baseline
 
-As of 7 December 2026:
+As of 8 December 2026:
 
-| Area                | Current State                                                                                       | Migration Relevance                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Nx                  | `23.3.3` across the official top-level packages (issues [#1033], [#2438])                           | Phase 2 complete; Nx 23 carried Angular 22 without a version change.                            |
-| Angular             | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                  | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
-| TypeScript          | `6.0.3` (issue [#1037])                                                                             | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
-| Node.js             | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`   | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
-| NgRx                | `22.0.1` (issues [#1037], [#2438])                                                                  | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
-| Capacitor Nx plugin | `@nxext/capacitor@23.0.0`                                                                           | Loads Nx 23 (issue [#1033]); the nested Nx 21 generation is gone.                               |
-| Visual regression   | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                            | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
-| E2E                 | Playwright consumer suite; legacy Cypress business project removed                                  | Cypress removed; place all E2E coverage in Playwright.                                          |
-| Jest task wiring    | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issue [#1379])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
-| Lint task wiring    | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issue [#1379]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
+| Area              | Current State                                                                                                 | Migration Relevance                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                            | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
+| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                            | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
+| TypeScript        | `6.0.3` (issue [#1037])                                                                                       | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
+| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`             | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
+| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                            | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
+| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                         | No third-party Nx plugin pins the Nx version any more.                                          |
+| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                      | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
+| E2E               | Playwright consumer suite; legacy Cypress business project removed                                            | Cypress removed; place all E2E coverage in Playwright.                                          |
+| Jest task wiring  | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issues [#1379], [#2443])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
+| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
 
-The installed dependency tree now contains a single Nx generation. `@nxext/capacitor@23` loads Nx 23 (issue [#1033]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
+The installed dependency tree now contains a single Nx generation. `@nxext/capacitor` was removed with Nx 24 (issue [#2443]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
 
 ## Migration Principles
 
@@ -88,12 +88,12 @@ Status: complete (issue [#1030]). The steps below are done; keep them for contex
 
 Package-tree audit under Node `24.18.0` records the following non-official Nx / older-Devkit loaders and their keep/upgrade/remove decisions:
 
-| Package                  | Installed | Older generation it loads                                                                                                                            | Decision                                                                                                                                                                       |
-| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@nxext/capacitor`       | `23.0.0`  | none nested; depends on `@nx/devkit@^23` and `nx@^23`, satisfied by the hoisted `23.1.0`, so `@nxext/common@23.0.0` no longer carries a nested Nx 21 | Upgraded to `@nxext/capacitor@23` in Phase 2 (issue [#1033]); the workspace now runs a single Nx 23 generation.                                                                |
-| `@ionic/angular-toolkit` | `13.0.0`  | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                            | Upgraded with Ionic 9 (issue [#2441]); until then v12 nested `@angular-devkit/core@20`. Schematics-only, not an application runtime dependency.                                |
-| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@23.1.0` (issue [#1039])         | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation.                                   |
-| `nx-mcp`                 | `0.3.0`   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                                    | Kept pinned at `0.3.0` in issue [#1039]; intended use is unverified, so it was not upgraded merely because `0.25.0` exists, and it adds no dependency or Nx-generation impact. |
+| Package                  | Installed | Older generation it loads                                                                                                                    | Decision                                                                                                                                                                       |
+| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@nxext/capacitor`       | removed   | —                                                                                                                                            | Removed in issue [#2443]: it had no Nx 24 release; the Capacitor targets run through `tools/cap.mjs`.                                                                          |
+| `@ionic/angular-toolkit` | `13.0.0`  | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                    | Upgraded with Ionic 9 (issue [#2441]); until then v12 nested `@angular-devkit/core@20`. Schematics-only, not an application runtime dependency.                                |
+| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@24.1.1` (issue [#1039]) | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation.                                   |
+| `nx-mcp`                 | `0.3.0`   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                            | Kept pinned at `0.3.0` in issue [#1039]; intended use is unverified, so it was not upgraded merely because `0.25.0` exists, and it adds no dependency or Nx-generation impact. |
 
 After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loaded an older generation; its v13 with Ionic 9 (issue [#2441]) removed that too. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
 
@@ -585,12 +585,23 @@ ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026;
 - **Audit.** `@storybook/builder-webpack5` 11 brings `webpack-dev-middleware` 8.6, which closes the finding left open in issue [#2439]: the root workspace goes from 78 findings (1 critical, 6 high) to 75 (1 critical, 3 high), and no Storybook package is reported as high any more.
 - **Loki:** the full suite passed against the existing references; no reference changed.
 
+### Nx 24 (issue [#2443])
+
+`nx` and every `@nx/*` package moved from 23.3.3 to 24.1.1 on 8 December 2026, and the `nx-stylelint` override of `@nx/devkit` moved with them. `nx migrate 24.1.1` ran 22 migrations through its migrate run; each change was reviewed:
+
+- **`@nxext/capacitor` removed.** It has no Nx 24 release and declared `nx ^23`. Its `cap` executor ran the Capacitor CLI for the `cap`, `copy`, `open`, `run`, `sync`, `update` and `doctor` targets of `bite-tribe-ios` and `bite-tribe-android`; those are now `nx:run-commands` targets calling `tools/cap.mjs`, which does the same three steps (install in the app folder, `cap <command>`, remove that `node_modules`). Target names, default commands, the `ios-dev` configuration and the `--cmd` override are unchanged. The executor's "build first when `dist` is missing" step is gone: it ran the shells' `build` target, an `nx:noop`. The plugin's inferred `add` target, used nowhere, went with it. See [Architecture - Nx Workspace](../architecture/nx-workspace.md).
+- **Removed executors.** Nx 24 drops `@nx/eslint:lint`, `@nx/jest:jest` and `@nx/playwright:playwright`. `visits-page` and `visit-summary` still used the first two (issue [#1379] converted every other project). Their explicit targets are gone and they take the inferred `lint` and `test` and the shared `targetDefaults` like every other library; the migration's extra ESLint plugin registration and project-filtered Jest defaults for those two were dropped. The four e2e projects now use the inferred `e2e` target (`playwright test` in the project root); the leftover `skipInstall` option was dropped, because `nx:run-commands` would pass it to Playwright, and `cache: false` keeps a cache hit from skipping e2e in CI.
+- **Leftover eslintrc files.** `libs/common/geolocation`, `image-compression` and `utils` still carried an `.eslintrc.json` that extended a root `.eslintrc.json` that no longer exists. ESLint already linted them with the root flat config; the file only made the plugin infer their `lint` target. Each is now an `eslint.config.mjs` that re-exports the root config, with identical findings.
+- **`affected.legacy: true`.** Nx 24's `nx affected` selects only the tasks a change reaches; the migration keeps the project-level selection CI relies on. Switching is a separate decision.
+- **`readyWhen`** was added to the apps' `serve` and `serve-static` targets and to the Storybook dev server. Nothing depends on them with `waitFor: 'ready'` yet.
+- **`@nx/storybook` 24.1.1** still declares `storybook >=8.0.0 <11.0.0`, so the Storybook 11 peer mismatch noted for issue [#2442] stays open.
+
 ## Completion Criteria
 
 The roadmap is complete when:
 
 - Nx 23 and every official `@nx/*` package are aligned.
-- `@nxext/capacitor` is aligned with Nx 23.
+- `@nxext/capacitor` is aligned with Nx 23. Superseded: it was removed in issue [#2443].
 - Cypress and the legacy Cypress project are gone.
 - Playwright owns all E2E coverage.
 - `nx-loki` is gone and direct `oblador/loki` commands own visual regression.

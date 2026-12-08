@@ -5,6 +5,9 @@ const config: StorybookConfig = {
     '../src/app/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
     '../../../libs/**/src/lib/**/*.stories.ts',
   ],
+  // Storybook 11 reads the sidebar order here; `parameters.options.storySort`
+  // in the preview is ignored (issue #2442).
+  storySorts: [{ order: ['Pages', 'Components', 'Admin', 'Business', 'Tech'] }],
   addons: [],
   staticDirs: [
     {

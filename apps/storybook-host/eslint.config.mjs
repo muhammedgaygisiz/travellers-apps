@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
 
@@ -47,18 +48,23 @@ export default [
   {
     // `no-uninstalled-addons` reads a package.json to check that every addon
     // listed in `main.ts` is actually installed. It resolves the path with
-    // `path.resolve`, i.e. against `process.cwd()`, and the inferred `lint`
-    // target runs ESLint with the cwd set to this project root — which has no
-    // package.json of its own, because dependencies live in the workspace one.
+    // `path.resolve`, i.e. against `process.cwd()`, and ESLint runs from two
+    // places: the inferred `lint` target from this project root, which has no
+    // package.json of its own, and lint-staged from the workspace root. A
+    // relative path is only right for one of them, so the workspace
+    // package.json is named by its absolute path (issue #2442).
     //
     // This override is scoped here rather than in the root config because this
-    // is the only project with a `.storybook/main.ts`, and the relative path
-    // below is only correct from this directory.
+    // is the only project with a `.storybook/main.ts`.
     files: ['.storybook/main.@(js|cjs|mjs|ts)'],
     rules: {
       'storybook/no-uninstalled-addons': [
         'error',
-        { packageJsonLocation: '../../package.json' },
+        {
+          packageJsonLocation: fileURLToPath(
+            new URL('../../package.json', import.meta.url),
+          ),
+        },
       ],
     },
   },

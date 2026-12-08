@@ -573,6 +573,18 @@ ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026;
 - The consumer app's initial bundle fell from 3.07 MB to 2.97 MB (626 kB to 614 kB transferred).
 - **Loki:** 100 references adopted, all from Ionic's changed form internals: the md-mode `ion-textarea` minimum height of 72px (review composers, dietary dispute note, order cancel reason, blog and dish editors) and a one-pixel shift of the text inside `ion-input` and `ion-select`.
 
+### Storybook 11 and jest-preset-angular 17 (issue [#2442])
+
+`storybook`, `@storybook/angular`, `@storybook/addon-docs` and `eslint-plugin-storybook` moved from 10.6.10 to 11.0.3, and `jest-preset-angular` from 16.2.0 to 17.0.3, on 8 December 2026. The Storybook host stays on the webpack-based `@storybook/angular` builder; the Vite-based builder is issue [#2451].
+
+- **Sidebar order.** Storybook 11 no longer reads `parameters.options.storySort` from the preview. The order (Pages, Components, Admin, Business, Tech) moved to `storySorts` in `apps/storybook-host/.storybook/main.ts`.
+- **`@nx/storybook` peer range.** No `@nx/storybook` release, including the 24.x line and its canaries as of 8 December 2026, declares Storybook 11 in its peer range (`>=8.0.0 <11.0.0`). It installs because the workspace sets `legacy-peer-deps`, and `storybook doctor` reports the mismatch. The Storybook targets run through `@storybook/angular`'s own builders, and the build and Loki run are green on it. Re-check the peer range with Nx 24 (issue [#2443]).
+- **`storybook/no-uninstalled-addons` path.** `apps/storybook-host/eslint.config.mjs` pointed the rule at `../../package.json`, which the rule resolves against the working directory. That is right for the inferred `lint` target (run from the project root) but points outside the repository when lint-staged runs ESLint from the workspace root, and the pre-commit hook crashed on the first commit that staged `main.ts`. The path is now absolute, built from the config file's own location.
+- **jest-preset-angular 17** drops the `ngJest` Jest-globals option, the `provideExperimentalZonelessChangeDetection` fallback and the `@angular/platform-browser-dynamic` peer; the workspace used none of them. It also deprecates `globalThis.ngJest` test-environment options, which `libs/bite-tribe/shell` still set; that setup now passes them to `setupZoneTestEnv()` like every other library.
+- **Not affected.** No story or preview uses an API Storybook 11 removed (`parameters.viewport.defaultViewport`, `globalTypes` or `argTypes` `defaultValue`, `componentSubtitle`, `context.argTypes`, `kind`/`story`, `Story.story` annotations), and no story imports `@testing-library/*` directly. The Loki story-enumeration shim and the settle gate work unchanged.
+- **Audit.** `@storybook/builder-webpack5` 11 brings `webpack-dev-middleware` 8.6, which closes the finding left open in issue [#2439]: the root workspace goes from 78 findings (1 critical, 6 high) to 75 (1 critical, 3 high), and no Storybook package is reported as high any more.
+- **Loki:** the full suite passed against the existing references; no reference changed.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -623,5 +635,7 @@ The roadmap is complete when:
 [#2440]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2440
 [#2441]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2441
 [#2442]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2442
+[#2443]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2443
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
+[#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451

@@ -53,4 +53,4 @@ NX_DAEMON=false npx nx run storybook-host:build-storybook --configuration=ci
 
 If that Nx command sits silent on startup, stop it after a reasonable interval and report that it was blocked by Nx/project-graph behavior.
 
-Do not use direct `npx storybook build` as a fallback in this workspace. Storybook 10 with Angular requires the configured Angular builder, and the direct CLI exits with the Angular legacy build-options error.
+Do not use direct `npx storybook build` as a fallback in this workspace. Storybook 11 with Angular requires the configured Angular builder, and the direct CLI exits with the Angular legacy build-options error.

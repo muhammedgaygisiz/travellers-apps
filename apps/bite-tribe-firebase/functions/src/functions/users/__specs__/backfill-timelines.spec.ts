@@ -1,13 +1,14 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { CallableRequest } from 'firebase-functions/https';
 import type { FakeFirestore } from './fake-firestore';
-import { createFakeFirestore } from './fake-firestore';
+import { createFakeFirestore, DELETE_SENTINEL } from './fake-firestore';
 
 let db: FakeFirestore;
 
 jest.mock('firebase-admin/firestore', () => ({
   getFirestore: (): FakeFirestore => db,
   FieldPath: { documentId: (): string => '__name__' },
+  FieldValue: { delete: (): unknown => DELETE_SENTINEL },
 }));
 
 jest.mock('firebase-functions', () => ({

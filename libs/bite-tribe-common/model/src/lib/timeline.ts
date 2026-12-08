@@ -4,7 +4,8 @@
  * `/users/{uid}/timeline/{biteId}`.
  *
  * A read model kept by Firebase Functions triggers under the rule the new-Bite
- * push reads. Readable by the member alone and written by no client. Repeated
+ * push reads. Readable by the member alone; a client writes only `viewedAt`
+ * on its own entries (GitHub issue #2470). Repeated
  * in `apps/bite-tribe-firebase/functions/src/functions/users/timeline.ts`,
  * because the Functions project cannot reach a library;
  * `timeline-parity.spec.ts` there keeps the two in step.
@@ -22,6 +23,12 @@ export interface TimelineEntry {
   longitude?: number;
   geohash?: string;
   city?: string;
+  /**
+   * ISO 8601, when the member opened this Bite's detail page (GitHub issue
+   * #2470). The one field a client writes, on its own entries; the triggers
+   * merge, so a rewrite keeps it.
+   */
+  viewedAt?: string;
 }
 
 /** The path of one member's entry for one Bite. */

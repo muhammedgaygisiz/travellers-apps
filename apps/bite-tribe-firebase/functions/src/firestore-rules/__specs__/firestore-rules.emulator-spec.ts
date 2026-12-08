@@ -5082,6 +5082,42 @@ describe('users', () => {
         ),
       );
     });
+
+    /** The one client write (issue #2470): the member marks an entry opened. */
+    it('lets a member set viewedAt on their own existing entry', async () => {
+      await assertSucceeds(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
+      );
+    });
+
+    it('refuses any other field, another member, or a non-string viewedAt', async () => {
+      await assertFails(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+          authorUid: CONSUMER,
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: 1,
+        }),
+      );
+    });
+
+    it('refuses creating an entry with only viewedAt', async () => {
+      await assertFails(
+        setDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-3'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
+      );
+    });
   });
 });
 

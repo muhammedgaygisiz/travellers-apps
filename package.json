@@ -162,17 +162,16 @@
     "@ionic/angular-toolkit": "13.0.0",
     "@ngrx/schematics": "22.0.1",
     "@ngrx/store-devtools": "22.0.1",
-    "@nx/angular": "23.3.3",
-    "@nx/devkit": "23.3.3",
-    "@nx/eslint": "23.3.3",
-    "@nx/eslint-plugin": "23.3.3",
-    "@nx/jest": "23.3.3",
-    "@nx/js": "23.3.3",
-    "@nx/playwright": "23.3.3",
-    "@nx/storybook": "23.3.3",
-    "@nx/web": "23.3.3",
-    "@nx/workspace": "23.3.3",
-    "@nxext/capacitor": "23.0.0",
+    "@nx/angular": "24.1.1",
+    "@nx/devkit": "24.1.1",
+    "@nx/eslint": "24.1.1",
+    "@nx/eslint-plugin": "24.1.1",
+    "@nx/jest": "24.1.1",
+    "@nx/js": "24.1.1",
+    "@nx/playwright": "24.1.1",
+    "@nx/storybook": "24.1.1",
+    "@nx/web": "24.1.1",
+    "@nx/workspace": "24.1.1",
     "@playwright/test": "1.65.2",
     "@rxjs-insights/devtools": "0.5.1",
     "@schematics/angular": "22.3.0",
@@ -214,7 +213,7 @@
     "jsonc-eslint-parser": "^3.3.2",
     "lint-staged": "17.7.0",
     "loki": "0.35.1",
-    "nx": "23.3.3",
+    "nx": "24.1.1",
     "nx-mcp": "0.25.4",
     "nx-stylelint": "19.0.0",
     "prettier": "3.10.2",
@@ -237,7 +236,7 @@
       "http-proxy-middleware": "4.2.2"
     },
     "nx-stylelint": {
-      "@nx/devkit": "23.3.3"
+      "@nx/devkit": "24.1.1"
     },
     "@capacitor-firebase/analytics": {
       "firebase": "12.19.0"

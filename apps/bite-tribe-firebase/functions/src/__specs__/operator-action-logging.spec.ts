@@ -45,6 +45,10 @@ const READ_ONLY_OPERATOR_ENDPOINTS = [
   // preview rendered from the editor's own fields. Neither writes anything.
   'listLandingPages',
   'previewLandingPage',
+  // The unlinked Bites naming a mobile vendor (issue #2346); linking and
+  // dismissing one are logged by `linkBiteToRestaurant` and
+  // `dismissUnlinkedBite`.
+  'listUnlinkedBitesForRestaurant',
 ];
 
 /**

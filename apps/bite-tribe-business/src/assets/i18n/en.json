@@ -782,5 +782,16 @@
   "guest-bites-already-linked": "The guest already linked this Bite to a dish.",
   "guest-bites-dish-gone": "That dish is no longer on the menu. Choose another one.",
   "guest-bites-not-assigned": "This restaurant is no longer assigned to your account.",
-  "guest-bites-bite-gone": "This Bite no longer exists."
+  "guest-bites-bite-gone": "This Bite no longer exists.",
+  "guest-bites-vendor-title": "Bites naming {{vendor}}",
+  "guest-bites-vendor-intro": "Guests posted these before they could pick {{vendor}} when creating a Bite, so they don't count for it yet. Link the ones that are yours.",
+  "guest-bites-vendor-empty": "No unlinked Bites name {{vendor}}.",
+  "guest-bites-vendor-not-ours": "Not ours",
+  "guest-bites-vendor-not-ours-confirm-title": "Not yours?",
+  "guest-bites-vendor-not-ours-confirm-message": "“{{name}}” leaves this list and won't count for your restaurant. The Bite itself stays as the guest wrote it.",
+  "guest-bites-vendor-linked": "Linked to {{vendor}}",
+  "guest-bites-vendor-dismissed": "Marked as not yours",
+  "guest-bites-vendor-already-linked": "This Bite is already linked to a restaurant.",
+  "guest-bites-vendor-not-mobile": "This restaurant is no longer marked as a mobile vendor.",
+  "guest-bites-dishes-title": "Link to a dish"
 }

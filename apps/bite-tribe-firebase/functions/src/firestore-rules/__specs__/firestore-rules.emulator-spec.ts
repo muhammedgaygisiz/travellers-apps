@@ -1161,6 +1161,25 @@ describe('restaurants', () => {
         }),
       );
     });
+
+    it.each([
+      ['the owner', (): Firestore => asOwner()],
+      ['an operator', (): Firestore => asOperator()],
+    ])(
+      'refuses %s reading or writing the dismissed Bite links (issue #2346)',
+      async (_who, as) => {
+        const dismissed = doc(
+          as(),
+          'restaurants',
+          OWNED_RESTAURANT,
+          'dismissedBiteLinks',
+          'bite-1',
+        );
+
+        await assertFails(getDoc(dismissed));
+        await assertFails(setDoc(dismissed, { biteId: 'bite-1' }));
+      },
+    );
   });
 });
 

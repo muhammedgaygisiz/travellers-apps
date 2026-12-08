@@ -15,6 +15,90 @@
         <p class="intro">{{ 'guest-bites-intro' | transloco }}</p>
       </header>
 
+      @if (isMobile()) {
+        <section class="vendor-bites" data-testid="guest-bites-vendor">
+          <h2>
+            {{
+              'guest-bites-vendor-title'
+                | transloco: { vendor: restaurant()?.name }
+            }}
+          </h2>
+          <p class="intro">
+            {{
+              'guest-bites-vendor-intro'
+                | transloco: { vendor: restaurant()?.name }
+            }}
+          </p>
+
+          @if (vendorBites() === undefined) {
+            <p class="hint" data-testid="guest-bites-vendor-loading">
+              {{ 'loading' | transloco }}
+            </p>
+          } @else if (!vendorRows().length) {
+            <p class="hint" data-testid="guest-bites-vendor-empty">
+              {{
+                'guest-bites-vendor-empty'
+                  | transloco: { vendor: restaurant()?.name }
+              }}
+            </p>
+          } @else {
+            <ion-list lines="full" data-testid="guest-bites-vendor-list">
+              @for (row of vendorRows(); track row.bite.id) {
+                <ion-item
+                  [attr.data-testid]="'guest-bite-vendor-' + row.bite.id"
+                >
+                  <ion-thumbnail slot="start">
+                    @if (row.bite.imagePath) {
+                      <img [src]="row.bite.imagePath" alt="" />
+                    } @else {
+                      <ion-icon name="image-outline" aria-hidden="true" />
+                    }
+                  </ion-thumbnail>
+                  <ion-label>
+                    <h2>
+                      {{ row.bite.name }}
+                      @if (row.bite.rating) {
+                        <span class="rating">★ {{ row.bite.rating }}</span>
+                      }
+                    </h2>
+                    @if (row.place) {
+                      <p data-testid="guest-bite-vendor-place">
+                        {{ row.place }}
+                      </p>
+                    }
+                    @if (row.bite.createdAt) {
+                      <p>{{ row.bite.createdAt | date: 'mediumDate' }}</p>
+                    }
+                    <div class="actions">
+                      <ion-button
+                        size="small"
+                        data-testid="guest-bite-vendor-link"
+                        (click)="linkVendorBite.emit(row.bite)"
+                      >
+                        {{ 'guest-bites-link' | transloco }}
+                      </ion-button>
+                      <ion-button
+                        size="small"
+                        fill="clear"
+                        color="medium"
+                        data-testid="guest-bite-vendor-not-ours"
+                        (click)="confirmNotOurs(row.bite)"
+                      >
+                        {{ 'guest-bites-vendor-not-ours' | transloco }}
+                      </ion-button>
+                    </div>
+                  </ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        </section>
+
+        <h2 class="dishes-title">
+          {{ 'guest-bites-dishes-title' | transloco }}
+        </h2>
+      }
+
       @if (bites() === undefined) {
         <p class="hint" data-testid="guest-bites-loading">
           {{ 'loading' | transloco }}

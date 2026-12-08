@@ -721,6 +721,24 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    /**
+     * The Bites a mobile vendor's owner said are not theirs (GitHub issue
+     * #2346).
+     *
+     * ```text
+     * /restaurants/{restaurantId}/dismissedBiteLinks/{biteId}
+     * ```
+     *
+     * **Read and written by nobody but the backend.** `dismissUnlinkedBite`
+     * writes it and `listUnlinkedBitesForRestaurant` reads it; the owner sees
+     * only its effect, a Bite that no longer comes back to the list. Stated
+     * here, though an unmatched path is refused anyway, so the next reader
+     * does not have to wonder whether it was forgotten.
+     */
+    match /restaurants/{restaurantId}/dismissedBiteLinks/{biteId} {
+      allow read, write: if false;
+    }
+
     // ----------------------------------------------------------- table visits
 
     /**

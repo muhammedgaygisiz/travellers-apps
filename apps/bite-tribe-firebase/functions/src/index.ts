@@ -114,6 +114,9 @@ export { clusterRestaurantCandidateForBite } from './functions/restaurants/clust
 export { createRestaurantCandidateOnBiteCreate } from './functions/restaurants/create-restaurant-candidate-on-bite-create';
 export { verifyRestaurantCandidate } from './functions/restaurants/verify-restaurant-candidate';
 export { linkBiteToMenuItem } from './functions/restaurants/link-bite-to-menu-item';
+export { listUnlinkedBitesForRestaurant } from './functions/restaurants/list-unlinked-bites-for-restaurant';
+export { linkBiteToRestaurant } from './functions/restaurants/link-bite-to-restaurant';
+export { dismissUnlinkedBite } from './functions/restaurants/dismiss-unlinked-bite';
 export {
   assignRestaurantOwner,
   revokeRestaurantOwner,

@@ -441,6 +441,54 @@ describe(MenuApiService.name, () => {
     });
   });
 
+  /** Linking a mobile vendor's earlier Bites (issue #2346). */
+  describe('listUnlinkedBitesForRestaurant', () => {
+    it('calls the callable and returns its Bites', async () => {
+      const bites = [{ id: 'b1', name: 'Banh mi', place: 'Banh Mi Bike' }];
+      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+        data: { bites },
+      });
+
+      await expect(service.listUnlinkedBitesForRestaurant('r1')).resolves.toBe(
+        bites,
+      );
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
+        name: 'listUnlinkedBitesForRestaurant',
+        data: { restaurantId: 'r1' },
+      });
+    });
+
+    it('asks nothing without a restaurant', async () => {
+      (FirebaseFunctions.callByName as jest.Mock).mockClear();
+
+      await expect(service.listUnlinkedBitesForRestaurant('')).resolves.toEqual(
+        [],
+      );
+      expect(FirebaseFunctions.callByName).not.toHaveBeenCalled();
+    });
+  });
+
+  describe.each([
+    ['linkBiteToRestaurant', { candidateIds: [] }],
+    ['dismissUnlinkedBite', {}],
+  ] as const)('%s', (name, extra) => {
+    it('calls the callable and returns its answer', async () => {
+      const request = { biteId: 'b1', restaurantId: 'r1' };
+      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+        data: { ...request, ...extra },
+      });
+
+      await expect(service[name](request)).resolves.toEqual({
+        ...request,
+        ...extra,
+      });
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
+        name,
+        data: request,
+      });
+    });
+  });
+
   /** The only way a client changes a menu's labels (issue #2198). */
   describe('saveMenuDietaryLabels', () => {
     it('calls the callable and returns its answer', async () => {

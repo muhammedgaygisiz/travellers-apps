@@ -32,8 +32,14 @@ const BLED: Geopoint = { latitude: 46.369, longitude: 14.114 };
  */
 describe('position picker camera', () => {
   let setView: jest.SpyInstance;
+  const originalMatchMedia = window.matchMedia;
 
   beforeEach(() => {
+    // leaflet.markercluster 2 asks for the pointer and reduced-motion media
+    // queries and cancels its Web Animations, none of which jsdom implements
+    // (issue #2444).
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+    Element.prototype.getAnimations = (): Animation[] => [];
     setView = jest.spyOn(L.Map.prototype, 'setView');
     TestBed.configureTestingModule({
       providers: [
@@ -45,7 +51,11 @@ describe('position picker camera', () => {
     });
   });
 
-  afterEach(() => setView.mockRestore());
+  afterEach(() => {
+    setView.mockRestore();
+    window.matchMedia = originalMatchMedia;
+    delete (Element.prototype as Partial<Element>).getAnimations;
+  });
 
   const lastView = (): [L.LatLngExpression, number | undefined] =>
     setView.mock.calls.at(-1) as [L.LatLngExpression, number | undefined];

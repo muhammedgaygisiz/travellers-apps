@@ -40,11 +40,6 @@ export default {
   featureGroup: jest.fn(() => ({
     addTo: jest.fn(),
   })),
-  markerClusterGroup: jest.fn(() => ({
-    addLayers: jest.fn(() => ({
-      addTo: jest.fn(),
-    })),
-  })),
   latLngBounds: jest.fn(() => ({
     getWest: jest.fn(),
   })),

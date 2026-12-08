@@ -23,6 +23,10 @@ import {
   Link,
   LinkBiteToMenuItemRequest,
   LinkBiteToMenuItemResult,
+  DismissUnlinkedBiteResult,
+  LinkBiteToRestaurantResult,
+  UnlinkedBite,
+  UnlinkedBiteRequest,
   Menu,
   PlaceDetails,
   PublicUser,
@@ -471,6 +475,27 @@ export class BiteTribeApiService {
     request: LinkBiteToMenuItemRequest,
   ): Promise<LinkBiteToMenuItemResult> {
     return this.menuApiService.linkBiteToMenuItem(request);
+  }
+
+  /** The unlinked Bites naming a mobile vendor (issue #2346). */
+  listUnlinkedBitesForRestaurant(
+    restaurantId: string,
+  ): Promise<UnlinkedBite[]> {
+    return this.menuApiService.listUnlinkedBitesForRestaurant(restaurantId);
+  }
+
+  /** Links an earlier Bite to a mobile vendor (issue #2346). */
+  linkBiteToRestaurant(
+    request: UnlinkedBiteRequest,
+  ): Promise<LinkBiteToRestaurantResult> {
+    return this.menuApiService.linkBiteToRestaurant(request);
+  }
+
+  /** Says an earlier Bite is not a mobile vendor's (issue #2346). */
+  dismissUnlinkedBite(
+    request: UnlinkedBiteRequest,
+  ): Promise<DismissUnlinkedBiteResult> {
+    return this.menuApiService.dismissUnlinkedBite(request);
   }
 
   saveMenu(menu: Menu, restaurantId: string | undefined): Promise<void> {

@@ -298,5 +298,26 @@ describe(GuestBitesService.name, () => {
         outcome: 'failure',
       });
     });
+
+    it('reads nothing without a restaurant', async () => {
+      await service.loadVendorBites('');
+
+      expect(dataAccess.listUnlinkedBitesForRestaurant).not.toHaveBeenCalled();
+      expect(service.vendorBites()).toBeUndefined();
+    });
+
+    it('links before either list has landed, naming no vendor yet', async () => {
+      dataAccess.restaurant.set(undefined);
+
+      await service.linkToVendor(VENDOR_BITES[0]);
+
+      expect(service.vendorBites()).toBeUndefined();
+      expect(service.bites()?.map(({ id }) => id)).toEqual(['v1']);
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'guest-bites-vendor-linked',
+        params: { vendor: '' },
+        outcome: 'success',
+      });
+    });
   });
 });

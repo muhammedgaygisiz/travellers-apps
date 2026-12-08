@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import 'leaflet.markercluster';
+import { createMarkerClusterGroup } from './create-marker-cluster-group';
 
 /**
  * Puts the markers on the map in one layer and returns it, so the next update
@@ -17,7 +17,7 @@ export const addMarkerLayer = (
 ): L.LayerGroup =>
   options.showRoute
     ? L.featureGroup(markers).addTo(map)
-    : L.markerClusterGroup(
+    : createMarkerClusterGroup(
         options.clusterMarkers ? undefined : { maxClusterRadius: 0 },
       )
         .addLayers(markers)

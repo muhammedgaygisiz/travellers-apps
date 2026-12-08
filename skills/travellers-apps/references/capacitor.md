@@ -18,6 +18,6 @@ Run that command from the wrapper directory.
 nx run bite-tribe-ios:sync
 ```
 
-5. Review generated native diffs and lockfiles. Prefer the sync workflow over hand-editing generated native dependency blocks such as the iOS `Podfile`.
+5. Review generated native diffs and lockfiles. Prefer the sync workflow over hand-editing generated native dependency blocks such as the iOS `CapApp-SPM/Package.swift`.
 
 If Android native setup is intentionally deferred but shared TypeScript/native bridge code is Android-ready, still consider adding the Android wrapper package entry so future Android sync/update work can discover the plugin consistently.

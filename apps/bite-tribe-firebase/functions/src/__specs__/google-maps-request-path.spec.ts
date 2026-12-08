@@ -54,8 +54,29 @@ const GOOGLE_MAPS_HOSTS = /(?:maps|places|routes)\.googleapis\.com/;
 
 /** Native SDK entry points that would carry App Check tokens themselves. */
 const NATIVE_PLACES_SDKS: { file: string; pattern: RegExp }[] = [
+  // Since issue #2445 the iOS app takes its packages from Swift Package
+  // Manager: the plugins through CapApp-SPM, anything else as a package of the
+  // Xcode project.
   {
-    file: join('apps', 'bite-tribe-ios', 'ios', 'App', 'Podfile'),
+    file: join(
+      'apps',
+      'bite-tribe-ios',
+      'ios',
+      'App',
+      'CapApp-SPM',
+      'Package.swift',
+    ),
+    pattern: /GooglePlaces|GoogleMaps/,
+  },
+  {
+    file: join(
+      'apps',
+      'bite-tribe-ios',
+      'ios',
+      'App',
+      'App.xcodeproj',
+      'project.pbxproj',
+    ),
     pattern: /GooglePlaces|GoogleMaps/,
   },
   {

@@ -37,32 +37,21 @@ npx nx run bite-tribe-android:sync
 The native wrappers bundle `dist/apps/bite-tribe`, so an unsynced wrapper ships
 the previous build's web assets without any visible error.
 
-### UTF-8 Requirement For The iOS Sync
+### The iOS Sync Script
 
-`npm run cap:sync:ios` exists for one reason: it pins `LANG` and `LC_ALL` to
-`en_US.UTF-8` before handing off to `nx run bite-tribe-ios:sync`.
-
-CocoaPods refuses to run under a non-UTF-8 locale. With `LANG` unset the shell
-falls back to `C`, and `pod install` dies inside the sync with
-
-```text
-Unicode Normalization not appropriate for ASCII-8BIT (Encoding::CompatibilityError)
-```
-
-which reads like a CocoaPods bug rather than a missing environment variable.
-
-This is invisible from a normal Terminal session, because an interactive macOS
-shell already exports a UTF-8 `LANG`. It appears in exactly the places that do
-not: non-interactive shells, agent-driven runs, and CI. It is the same class of
-problem as the JDK requirement below — an environment prerequisite that is
-silently satisfied when a human runs the command by hand.
-
-`nx run bite-tribe-ios:sync` still works when the shell already has a UTF-8
-locale. Prefer the npm script so it works either way.
+`npm run cap:sync:ios` pins `LANG` and `LC_ALL` to `en_US.UTF-8` before handing
+off to `nx run bite-tribe-ios:sync`. The pin was needed for CocoaPods, which
+aborted `pod install` under a non-UTF-8 locale. Since issue [#2445] the wrapper
+uses Swift Package Manager and the sync no longer depends on the locale; the
+script stays the one way to sync. The sync regenerates
+`ios/App/CapApp-SPM/Package.swift` and the gitignored plugin links next to it,
+so a fresh clone must sync before Xcode can resolve the packages. See
+[Architecture - Capacitor](../architecture/capacitor.md).
 
 ## iOS - Archive And Upload
 
-1. `npx nx run bite-tribe-ios:open` opens the wrapper in Xcode.
+1. `npx nx run bite-tribe-ios:open` opens the wrapper (`App.xcodeproj`) in
+   Xcode, which resolves the Swift packages on first open.
 2. **Product → Clean Build Folder**.
 3. Set the run destination in the toolbar to **Any iOS Device (arm64)**. An
    attached device or a simulator destination cannot be archived for the store.
@@ -370,3 +359,4 @@ Rules:
 
 [#1181]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1181
 [#1449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1449
+[#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { BiteTrailsDataAccessService } from 'bite-tribe-creator/bite-trails-data-access';
 import { BiteTrailsService } from '../bite-trails.service';
 import { BiteTrailsContainer } from '../bite-trails-container';

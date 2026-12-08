@@ -1,10 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Pipe, PipeTransform } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  AlertController,
-  provideIonicAngular,
-} from '@ionic/angular/standalone';
+import { AlertController, provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addNecessaryIcons } from 'utils';
 import { of, throwError } from 'rxjs';

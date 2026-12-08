@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { geoCentroid, geoGraticule10, geoPath, interpolate } from 'd3';
-import { IonIcon } from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   centreOf,

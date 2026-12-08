@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { DashboardContainer } from '../dashboard-container.component';
 import { DashboardService } from '../dashboard.service';
 import { DashboardComponent } from '../../component/page/dashboard.component';

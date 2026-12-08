@@ -1,8 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  AlertController,
-  provideIonicAngular,
-} from '@ionic/angular/standalone';
+import { AlertController, provideIonicAngular } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { addNecessaryIcons } from 'utils';

@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonNote } from '@ionic/angular/standalone';
+import { IonNote } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ChipComponent } from 'common/ui/chip';
 import {

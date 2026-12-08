@@ -10,7 +10,7 @@ The component is meant to be used inside a modal, the same way
 
 ```typescript
 import { CountrySelectorComponent } from 'country-selector';
-import { IonModal } from '@ionic/angular/standalone';
+import { IonModal } from '@ionic/angular';
 
 // In your component template:
 <ion-modal trigger="country-trigger" #countryModal>

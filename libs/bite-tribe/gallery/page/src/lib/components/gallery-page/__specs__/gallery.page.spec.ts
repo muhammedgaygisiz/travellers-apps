@@ -5,7 +5,7 @@ import {
   IonContent,
   IonModal,
   provideIonicAngular,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';

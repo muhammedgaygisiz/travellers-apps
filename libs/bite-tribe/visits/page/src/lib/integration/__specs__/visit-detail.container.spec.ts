@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { MyVisitsService } from 'bite-tribe/table-order-data-access';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { TableVisitBillLine, VisitSummary } from 'model';

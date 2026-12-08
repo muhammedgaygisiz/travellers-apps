@@ -4,7 +4,7 @@ import {
   effect,
   inject,
 } from '@angular/core';
-import { AlertController } from '@ionic/angular/standalone';
+import { AlertController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { BitePage } from '../components/page/bite.page';
 import { BiteService } from './bite.service';

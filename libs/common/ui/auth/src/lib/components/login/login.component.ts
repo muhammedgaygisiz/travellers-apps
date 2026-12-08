@@ -19,7 +19,7 @@ import {
   IonInputPasswordToggle,
   IonSpinner,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Credentials } from '../../api/credentials.model';
 import { TranslocoPipe } from '@jsverse/transloco';
 

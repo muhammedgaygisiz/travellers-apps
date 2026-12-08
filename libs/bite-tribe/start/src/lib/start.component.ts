@@ -7,12 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  IonButton,
-  IonContent,
-  IonIcon,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonIcon, IonText } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';

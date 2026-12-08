@@ -18,7 +18,7 @@ import {
   IonSearchbar,
   IonSpinner,
   IonToggle,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SearchbarInputEventDetail } from '@ionic/core';

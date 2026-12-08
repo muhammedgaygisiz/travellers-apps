@@ -4,7 +4,7 @@ import {
   type StoryObj,
 } from '@storybook/angular';
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import type { VisitSummary } from 'model';
 import { MyVisitsPage } from '../my-visits.page';

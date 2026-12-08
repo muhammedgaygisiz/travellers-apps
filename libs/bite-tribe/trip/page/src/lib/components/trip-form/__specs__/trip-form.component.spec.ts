@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { getIonicConfig } from 'utils';
 import type { Trip, TripDraft } from 'model';

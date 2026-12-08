@@ -13,7 +13,7 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { GetImagePipe } from 'bite-tribe-common/bite';
 import type { Bite, MenuItem } from 'model';

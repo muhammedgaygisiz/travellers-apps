@@ -5,7 +5,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { ConnectionStatus, Network } from '@capacitor/network';
-import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { NetworkStatusService } from 'common/networkstatus';
 import {
   AppCheckGateComponent,

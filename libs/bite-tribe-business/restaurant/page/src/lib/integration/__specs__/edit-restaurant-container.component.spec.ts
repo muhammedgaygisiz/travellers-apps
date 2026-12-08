@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons } from 'utils';
 import { EditRestaurantContainer } from '../edit-restaurant-container.component';
 import { EditRestaurantService } from '../edit-restaurant.service';

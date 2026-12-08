@@ -1,5 +1,5 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import type { Review, ReviewThread } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { ReviewThreadComponent } from '../review-thread.component';

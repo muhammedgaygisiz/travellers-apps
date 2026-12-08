@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonSkeletonText } from '@ionic/angular/standalone';
+import { IonSkeletonText } from '@ionic/angular';
 import { BiteSkeletonListComponent } from 'bite-tribe-common/bite';
 
 @Component({

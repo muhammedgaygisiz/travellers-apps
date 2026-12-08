@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, provideZonelessChangeDetection } from '@angular/core';
-import {
-  AlertController,
-  provideIonicAngular,
-} from '@ionic/angular/standalone';
+import { AlertController, provideIonicAngular } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { Menu } from 'model';

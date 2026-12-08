@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { BiteService } from '../bite.service';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService } from 'toast';

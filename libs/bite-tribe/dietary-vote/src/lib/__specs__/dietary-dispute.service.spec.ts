@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import type { VoteDietaryLabelResult } from 'model';
 import { ToastService } from 'toast';
 import {

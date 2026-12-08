@@ -5,7 +5,7 @@ import {
   moduleMetadata,
   StoryObj,
 } from '@storybook/angular';
-import { IonApp, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import {
   provideTransloco,
   Translation,

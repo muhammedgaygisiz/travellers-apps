@@ -23,7 +23,7 @@ import {
   IonSelectOption,
   IonText,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';

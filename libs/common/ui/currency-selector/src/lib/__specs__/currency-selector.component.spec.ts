@@ -1,6 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular';
 import { CurrencySelectorComponent } from '../currency-selector.component';
 import { addNecessaryIcons } from 'utils';
 import { TranslocoService } from '@jsverse/transloco';
@@ -166,16 +166,20 @@ describe('CurrencySelectorComponent', () => {
       ).toBeTruthy();
     });
 
-    it('should name the row by the action it performs and the state it is in', () => {
+    it('should name the row by the action it performs and the state it is in', async () => {
       fixture.componentRef.setInput('favoriteCurrencies', ['USD']);
       fixture.detectChanges();
+      // A clickable ion-item moves its aria-label onto the native button in
+      // its shadow root (Ionic 9 keeps it in sync through an observer), so the
+      // accessible name is read where assistive technology reads it.
+      await new Promise((resolve) => setTimeout(resolve));
+      const accessibleName = (code: string): string | null | undefined =>
+        rowFor(code)
+          .shadowRoot?.querySelector('.item-native')
+          ?.getAttribute('aria-label');
 
-      expect(rowFor('USD').getAttribute('aria-label')).toBe(
-        'remove-currency-from-favorites',
-      );
-      expect(rowFor('EUR').getAttribute('aria-label')).toBe(
-        'add-currency-to-favorites',
-      );
+      expect(accessibleName('USD')).toBe('remove-currency-from-favorites');
+      expect(accessibleName('EUR')).toBe('add-currency-to-favorites');
     });
 
     it('should mark selected rows with a checked checkbox and unselected rows without', () => {

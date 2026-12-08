@@ -5,7 +5,7 @@ import type {
   Menu,
   SaveMenuDietaryLabelsResult,
 } from 'model';
-import { LoadingController } from '@ionic/angular/standalone';
+import { LoadingController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService } from 'toast';
 

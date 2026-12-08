@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons } from 'utils';
 import { HomeMapContainerComponent } from '../home-map-container.component';
 import { MapService } from '../map.service';

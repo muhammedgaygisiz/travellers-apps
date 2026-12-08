@@ -3,7 +3,7 @@ import { RestaurantsDataAccessService } from 'bite-tribe-admin/restaurants-data-
 import { photoRefusalReasonKey } from 'bite-tribe-common/bite';
 import type { FolderPhotoVerdict } from 'model';
 import { Bite, Geopoint, GooglePlace, PlaceDetails, Restaurant } from 'model';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService } from 'toast';
 

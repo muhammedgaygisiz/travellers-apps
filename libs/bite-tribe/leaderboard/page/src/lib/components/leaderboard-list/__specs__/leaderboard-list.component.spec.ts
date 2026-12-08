@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { LeaderboardUser } from 'bite-tribe/leaderboard-data-access';
 import { LeaderboardListComponent } from '../leaderboard-list.component';

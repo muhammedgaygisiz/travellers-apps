@@ -5,7 +5,7 @@ import {
   provideZonelessChangeDetection,
   Renderer2,
 } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { SnapDrawerComponent } from '../snap-drawer.component';
 import SpyInstance = jest.SpyInstance;

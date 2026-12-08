@@ -14,7 +14,7 @@ import {
   IonCheckbox,
   IonProgressBar,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { OnboardingStepDefinition } from '../../steps/onboarding-steps';
 import { IdentityStepComponent } from '../identity-step/identity-step.component';

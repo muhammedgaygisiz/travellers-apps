@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BitePage } from '../bite.page';
-import { Platform } from '@ionic/angular';
-import { IonModal, provideIonicAngular } from '@ionic/angular/standalone';
+import { Platform, IonModal, provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { provideRouter } from '@angular/router';
 import { Camera } from '@capacitor/camera';

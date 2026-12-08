@@ -1,6 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
 import { Bite, LikeClick, Restaurant } from 'model';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { TestBed } from '@angular/core/testing';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
 import { RestaurantDataAccessService } from 'bite-tribe/restaurant-data-access';

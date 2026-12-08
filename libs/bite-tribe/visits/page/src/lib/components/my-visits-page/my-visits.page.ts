@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonButton, IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonSpinner } from '@ionic/angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';

@@ -6,12 +6,7 @@ import {
   inject,
 } from '@angular/core';
 import type { TableScanContext } from 'model';
-import {
-  IonButton,
-  IonCheckbox,
-  IonContent,
-  IonSpinner,
-} from '@ionic/angular/standalone';
+import { IonButton, IonCheckbox, IonContent, IonSpinner } from '@ionic/angular';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';

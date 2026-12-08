@@ -20,7 +20,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonThumbnail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { PageComponent } from 'common/ui/page';
 import { LeaderboardSkeletonComponent } from '../leaderboard-skeleton/leaderboard-skeleton.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';

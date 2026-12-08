@@ -4,7 +4,7 @@ import {
   moduleMetadata,
   StoryObj,
 } from '@storybook/angular';
-import { IonApp, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { CurrencySelectorComponent } from '../currency-selector.component';
 

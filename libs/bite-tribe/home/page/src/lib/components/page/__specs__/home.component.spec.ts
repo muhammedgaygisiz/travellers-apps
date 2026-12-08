@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavController, provideIonicAngular } from '@ionic/angular/standalone';
+import {
+  NavController,
+  provideIonicAngular,
+  RefresherCustomEvent,
+} from '@ionic/angular';
 import { By } from '@angular/platform-browser';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BiteTribeHomeComponent } from '../home.component';
@@ -10,7 +14,6 @@ import { addIcons } from 'ionicons';
 import { add, menuOutline } from 'ionicons/icons';
 import { Dialog } from '@angular/cdk/dialog';
 import { of, Subject } from 'rxjs';
-import { RefresherCustomEvent } from '@ionic/angular';
 import SpyInstance = jest.SpyInstance;
 import { TranslocoService } from '@jsverse/transloco';
 import type { Bite } from 'model';

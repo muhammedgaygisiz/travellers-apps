@@ -4,7 +4,7 @@ import {
   IonCardContent,
   IonCardHeader,
   IonSkeletonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 
 @Component({
   selector: 'bt-bite-skeleton',

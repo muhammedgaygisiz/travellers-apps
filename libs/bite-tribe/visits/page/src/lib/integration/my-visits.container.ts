@@ -5,7 +5,7 @@ import {
   inject,
 } from '@angular/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { PATH } from 'utils';
 import { MyVisitsPage } from '../components/my-visits-page/my-visits.page';
 import { MyVisitsService } from 'bite-tribe/table-order-data-access';

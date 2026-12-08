@@ -5,7 +5,7 @@ import {
   IonCardContent,
   IonIcon,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /**

@@ -1,5 +1,5 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import type { DietaryLabelApprovalEntry } from 'model';

@@ -23,7 +23,8 @@ import {
   IonSearchbar,
   IonSpinner,
   IonText,
-} from '@ionic/angular/standalone';
+  RefresherCustomEvent,
+} from '@ionic/angular';
 import {
   DEFAULT_DIETARY_FILTER_SETTINGS,
   type Bite,
@@ -36,7 +37,6 @@ import {
 } from 'model';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import { TribeSlotComponent } from 'bite-tribe/tribe-slot-ui';
-import { RefresherCustomEvent } from '@ionic/angular';
 import { filterBitesBySearchTerm } from 'utils';
 import { ConnectionStatus } from '@capacitor/network';
 import { HomeFeedControlsComponent } from './home-feed-controls/home-feed-controls.component';

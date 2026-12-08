@@ -16,7 +16,7 @@ import {
   IonList,
   IonSegment,
   IonSegmentButton,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { countKey } from '../../utils/count-key';
 import { PageComponent } from 'common/ui/page';

@@ -25,7 +25,7 @@ import {
   IonSpinner,
   IonText,
   IonToggle,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CurrencySelectorComponent } from 'currency-selector';
 import {
   dietaryChoicesOf,

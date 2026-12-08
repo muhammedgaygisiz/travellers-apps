@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonButton, IonText } from '@ionic/angular/standalone';
+import { IonButton, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   CollectionMigrationName,

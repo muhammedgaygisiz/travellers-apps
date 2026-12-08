@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonAvatar, IonBadge, IonIcon } from '@ionic/angular/standalone';
+import { IonAvatar, IonBadge, IonIcon } from '@ionic/angular';
 import { PublicUser } from 'model';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ProfilePhotoStatus } from './profile-photo-status/profile-photo-status';

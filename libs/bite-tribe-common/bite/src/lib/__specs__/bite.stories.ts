@@ -14,7 +14,7 @@ import {
   StoryObj,
 } from '@storybook/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
-import { IonButton, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonButton, provideIonicAngular } from '@ionic/angular';
 import { BiteSkeletonListComponent } from '../bite-skeleton-list/bite-skeleton-list.component';
 import { Bite as BiteModel } from 'model';
 import { NetworkStatusService } from 'common/networkstatus';

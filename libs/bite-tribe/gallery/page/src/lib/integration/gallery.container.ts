@@ -5,7 +5,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { GalleryPage } from '../components/gallery-page/gallery.page';
 import { GalleryService } from './gallery.service';
 

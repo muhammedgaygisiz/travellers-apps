@@ -12,7 +12,7 @@ import {
   IonIcon,
   IonSkeletonText,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { FollowSuggestion } from 'model';
 

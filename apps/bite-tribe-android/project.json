@@ -13,26 +13,30 @@
       }
     },
     "cap": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "--help"
       }
     },
     "copy": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "copy android"
       }
     },
     "open": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "open android"
       }
     },
     "run": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "run android"
       },
       "configurations": {
@@ -42,8 +46,9 @@
       }
     },
     "sync": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "sync android"
       }
     },
@@ -55,14 +60,16 @@
       }
     },
     "update": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "update android"
       }
     },
     "doctor": {
-      "executor": "@nxext/capacitor:cap",
+      "executor": "nx:run-commands",
       "options": {
+        "command": "node tools/cap.mjs apps/bite-tribe-android {args.cmd}",
         "cmd": "doctor android"
       }
     }

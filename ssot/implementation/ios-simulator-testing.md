@@ -61,7 +61,7 @@ npm run cap:sync:ios      # the UTF-8-safe sync; see Architecture - Capacitor
 Then build the wrapper for the booted simulator:
 
 ```bash
-xcodebuild -workspace apps/bite-tribe-ios/ios/App/App.xcworkspace \
+xcodebuild -project apps/bite-tribe-ios/ios/App/App.xcodeproj \
   -scheme App -configuration Debug -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,id=<UDID>' \
   -derivedDataPath /tmp/bt-ios build

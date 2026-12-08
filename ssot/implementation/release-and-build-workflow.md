@@ -342,8 +342,8 @@ uses the same set as `deploy-bite-tribe`, including the misspelled
 
 Signing stays **automatic**, as it is in the Xcode project. The App Store
 Connect API key lets `xcodebuild -allowProvisioningUpdates` fetch the
-provisioning profile, so no profile is carried in a secret and the CocoaPods
-targets keep their own signing settings. `App.xcscheme` is committed as a shared
+provisioning profile, so no profile is carried in a secret. The Swift packages
+(issue [#2445]) are linked into the app target and need no signing of their own. `App.xcscheme` is committed as a shared
 scheme for the same reason `xcodebuild` needs a scheme it can name.
 
 The API key needs **App Manager or Admin**. A Developer-role key authenticates
@@ -497,7 +497,8 @@ Its Android bundle was correctly built and signed and then dropped, arriving as
 412 bytes of provenance JSON.
 
 Budget the iOS job at roughly 23 minutes and the Android job at 5. The iOS
-figure is dominated by `pod install` and the archive, and it is why this
+figure was dominated by `pod install` and the archive; since issue [#2445] the
+first step is Xcode resolving the Swift packages instead. It is why this
 workflow is not on the pull-request path.
 
 ### Since Verified
@@ -596,13 +597,10 @@ Rules:
 - Use the changelog scripts for SSOT changelog pages.
 - Derive the short TestFlight and Google Play build notes from the generated changelog, using the `### Features` to `### Chores` range and summarizing it to at most 230 characters. The changelog is produced by tooling, so it is the reliable source; closed Priority P0 issue titles from the release week are a cross-check, not the input.
 - Use Capacitor sync commands when native dependency or wrapper state changes.
-- Sync iOS through `npm run cap:sync:ios`, never through
-  `nx run bite-tribe-ios:sync` directly. The script pins `LANG` and `LC_ALL`;
-  without a UTF-8 locale CocoaPods aborts `pod install` while Capacitor still
-  reports the web-asset copy as succeeded, so the wrapper ends up with new web
-  assets and stale native pods. The raw target works from an interactive
-  terminal and fails in agent shells and CI, which is why it keeps getting
-  called. See [Architecture - Capacitor](../architecture/capacitor.md).
+- Sync iOS through `npm run cap:sync:ios`. It regenerates
+  `CapApp-SPM/Package.swift` and the plugin links Xcode resolves; the locale it
+  pins was needed for CocoaPods, which the wrapper no longer uses (issue
+  [#2445]). See [Architecture - Capacitor](../architecture/capacitor.md).
 - Keep source maps and native build artifacts traceable to the release build number and future git tag.
 - Run `npm run release:verify-bundle` against `dist/apps/bite-tribe` before
   wrapping it, by hand or in CI. Do not hand-grep for the dev-only keys: the
@@ -658,3 +656,4 @@ reason it is safe.
 [#1449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1449
 [#1857]: https://github.com/muhammedgaygisiz/travellers-apps/pull/1857
 [#1922]: https://github.com/muhammedgaygisiz/travellers-apps/pull/1922
+[#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445

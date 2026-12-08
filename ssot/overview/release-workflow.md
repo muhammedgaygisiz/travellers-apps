@@ -220,12 +220,9 @@ npm run release:android
   when the App Check gate is not. Prefer it over grepping by hand: the quoting
   the minifier chooses varies, and the double-quoted grep this page used to
   prescribe misses a correct bundle.
-- The iOS sync goes through `npm run cap:sync:ios`, not
-  `nx run bite-tribe-ios:sync`. The script pins `LANG` and `LC_ALL` to
-  `en_US.UTF-8`, without which CocoaPods aborts `pod install` with
-  `Unicode Normalization not appropriate for ASCII-8BIT`. An interactive
-  terminal already exports a UTF-8 locale, so calling the target directly works
-  by hand and fails in agent shells and CI. See [Architecture - Capacitor](../architecture/capacitor.md).
+- The iOS sync goes through `npm run cap:sync:ios`. It regenerates the Swift
+  package manifest the archive resolves; the wrapper uses Swift Package Manager
+  since issue [#2445]. See [Architecture - Capacitor](../architecture/capacitor.md).
 - The wrappers bundle `dist/apps/bite-tribe`, so an unsynced wrapper ships the
   previous build's web assets silently.
 - Archive and upload iOS from Xcode. `npm run release:android` verifies the
@@ -337,3 +334,4 @@ in [Implementation - Release And Build Workflow](../implementation/release-and-b
 
 [#1428]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1428
 [#1441]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1441
+[#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445

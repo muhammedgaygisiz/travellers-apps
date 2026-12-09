@@ -15,6 +15,10 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       launchAutoHide: false,
+      // The fade the Android 12 splash screen API plays when the launch splash
+      // goes. 200 ms is Capacitor 8's default; Capacitor 9 changes the default
+      // to 0, so it is set here to keep the fade the app has (issue #2452).
+      launchFadeOutDuration: 200,
     },
   },
 };

@@ -1,4 +1,4 @@
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addCircleOutline, closeCircle } from 'ionicons/icons';

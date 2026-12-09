@@ -4,7 +4,7 @@ import {
   componentWrapperDecorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { RestaurantTable, TableStatus } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { tableActions } from '../../integration/table-actions';

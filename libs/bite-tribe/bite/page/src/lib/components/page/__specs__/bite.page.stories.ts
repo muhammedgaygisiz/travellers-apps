@@ -1,5 +1,5 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { BitePage } from '../bite.page';
 import type { Bite } from 'model';
 import { provideIonicAngular } from '@ionic/angular';

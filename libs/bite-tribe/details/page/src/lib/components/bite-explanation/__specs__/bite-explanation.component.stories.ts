@@ -1,4 +1,9 @@
-import { applicationConfig, Meta, StoryFn, StoryObj } from '@storybook/angular';
+import {
+  applicationConfig,
+  Meta,
+  StoryFn,
+  StoryObj,
+} from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BiteExplanationComponent } from '../bite-explanation.component';

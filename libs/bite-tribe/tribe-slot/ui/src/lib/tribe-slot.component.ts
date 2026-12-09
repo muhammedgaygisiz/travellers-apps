@@ -64,6 +64,8 @@ export class TribeSlotComponent {
   suggestionsPending = input<ReadonlySet<string>>(new Set());
   suggestionsLoading = input(false);
   suggestionsDismissible = input(true);
+  /** Whether an empty answer says so, for the list the rail opened (#2473). */
+  suggestionsShowEmpty = input(false);
 
   readonly seeAll = output<void>();
   readonly biteClick = output<Bite>();
@@ -74,6 +76,7 @@ export class TribeSlotComponent {
   readonly suggestionsShown = output<number>();
   readonly suggestionsDismiss = output<void>();
   readonly openProfile = output<string>();
+  readonly searchPeople = output<void>();
 
   protected readonly fewBites = TRIBE_RAIL_FEW_BITES;
   protected readonly erroredImages = signal<ReadonlySet<string>>(new Set());

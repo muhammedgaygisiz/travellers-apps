@@ -283,7 +283,7 @@ export interface AnalyticsEventParamMap {
     surface: 'onboarding' | 'following' | 'home' | 'your-tribe';
     /** One-based place in the list at the moment it was tapped. */
     position: number;
-    reason: 'nearby' | 'curated' | 'active';
+    reason: 'nearby' | 'farther' | 'curated' | 'active';
   };
   /**
    * Any follow, wherever it came from. Until #1708 no follow was counted at

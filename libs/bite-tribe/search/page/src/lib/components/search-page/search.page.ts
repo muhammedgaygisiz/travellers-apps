@@ -200,6 +200,12 @@ export class SearchPage {
   });
 
   private readonly selection = viewChild(MapSelectionComponent);
+  private readonly searchbar = viewChild(IonSearchbar);
+
+  /** Puts the cursor in the search field, for a page opened to type in. */
+  focusSearch(): void {
+    void this.searchbar()?.setFocus();
+  }
 
   /** The open side panel covers the map's zoom control, which moves aside. */
   readonly hasSidePanel = computed(

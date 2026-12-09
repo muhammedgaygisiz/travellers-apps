@@ -48,6 +48,8 @@ const MockHomeService = {
   dismissFollowSuggestions: jest.fn(),
   homeSuggestions: signal([]),
   homeSuggestionsLoading: signal(false),
+  homeSuggestionsShowEmpty: signal(false),
+  openPeopleSearch: jest.fn(),
   dismissHomeSuggestions: jest.fn(),
   tribeSlot: signal<TribeSlot | undefined>(undefined),
   requestTribeSlot: jest.fn(),

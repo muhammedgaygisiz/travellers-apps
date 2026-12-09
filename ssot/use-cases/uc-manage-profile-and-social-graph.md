@@ -333,8 +333,16 @@ follow shows nothing until they do.
 - **Who never is.** The viewer, everybody the viewer already follows, and everybody the
   viewer blocked, per the User Block Contract below.
 - **Order.** Up to five people, ranked in three tiers and never listed twice:
-  1. `nearby` - creators of listable Bites within 10km of a position the app already
-     holds, the one with most Bites there first. The radius is the nearby feed's.
+  1. Creators of listable Bites around a position the app already holds, searched in
+     rings of 10, 50, 250 and 1,000 km ([#2473]). A wider ring is read only while the
+     narrower ones left fewer than five eligible people, so somebody who already follows
+     everyone posting nearby is offered the people posting a little farther away before
+     the two tiers below. Inside a ring, the one with most Bites there comes first, and
+     everybody in a nearer ring comes before anybody in a farther one. A person whose
+     nearest Bite is within 10km - the nearby feed's radius - is `nearby` (`Posts near
+you`); beyond it they are `farther`, labelled with that distance in whole
+     kilometres (`Posts 120 km away`). Each geohash range of a ring wider than 10km
+     reads at most 500 Bites, so a 1,000 km ring's cost stays bounded.
      The position is the one the feed already read or, on a device where location is
      already granted, a fresh read; this feature never asks for location, and the web
      build, which has no grant to check, only uses what the feed read.
@@ -353,7 +361,10 @@ follow shows nothing until they do.
     timeline, while the user follows nobody. It can be closed, which hides it for seven
     days on every device (`settings.followSuggestionsDismissedAt`). The slot's rail also
     opens the same suggestions beneath it from its closing card, where closing them
-    only folds them away again;
+    only folds them away again. That opened list is the one surface that says when
+    nobody qualifies ([#2473]): `No suggestions right now`, with a people search field
+    that opens Search on the People category, ready to type. Without it the tap that
+    opened the list would look like it did nothing;
   - the `Your tribe` page while nobody the user follows has a Bite to show ([#2387]),
     in place of an empty list. It cannot be closed there, because it is the page's
     empty state rather than a card above something else.
@@ -362,7 +373,8 @@ follow shows nothing until they do.
   surface's list at once. Tapping a card on home, the `Your tribe` page or the Following list opens the
   profile; in onboarding it does not, because the assistant is not left mid-way.
 - **Failure.** Suggestions are an extra. When the call fails the surfaces show nothing
-  rather than an error, because there is nothing the user could do about it.
+  rather than an error, because there is nothing the user could do about it. An empty
+  answer shows nothing too, except in the list the rail opened (above).
 - **Measured.** `follow_suggestions_shown`, `follow_suggestion_followed` and
   `user_followed`, defined in [Implementation - Analytics Events](../implementation/analytics-events.md).
 
@@ -678,6 +690,7 @@ It changes no declaration: the data collected and its purpose are the same.
 - Issue [#1260] moved account identity ("who am I signed in as") from the profile page into the app menu.
 - Issue [#1270], together with onboarding's [#1271], is the Profile Identity Contract above.
 - Issue [#1708] is `Follow Suggestions` above, motivated by the analytics check on [#914] and sharing its pick list with the follow-up mail of [#1707].
+- Issue [#2473] widens its first tier ring by ring and gives the list the tribe rail opens an empty state with people search.
 - Issue [#1609] is the User Block Contract above.
 - Issue [#1829] is the Profile Report Contract above, part of epic [#1823].
 - Issue [#1787] is `Visited Countries Globe` above.
@@ -760,3 +773,4 @@ It changes no declaration: the data collected and its purpose are the same.
 [#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386
 [#2387]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2387
 [#2388]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2388
+[#2473]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2473

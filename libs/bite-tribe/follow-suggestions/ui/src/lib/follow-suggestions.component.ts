@@ -28,6 +28,8 @@ const SKELETON_CARDS = [0, 1, 2];
  * finish step, the empty Following list and the home card, so it renders
  * nothing at all once there is nobody left to suggest - each surface reads an
  * empty list as "this section is not here", not as an empty state to explain.
+ * The one exception is a list the member asked for ({@link showEmpty}, issue
+ * #2473), where nothing at all would read as a button that did nothing.
  */
 @Component({
   selector: 'bt-follow-suggestions',
@@ -51,10 +53,17 @@ export class FollowSuggestionsComponent {
    * would be the one thing out of line.
    */
   centered = input(false);
+  /**
+   * Says there is nobody to suggest, with a people search, instead of
+   * rendering nothing - for a list the member opened themselves.
+   */
+  showEmpty = input(false);
 
   follow = output<FollowSuggestion>();
   openProfile = output<string>();
   dismiss = output<void>();
+  /** The empty state's search field: open Search on people. */
+  searchPeople = output<void>();
   /**
    * Once per instance, the first time the list renders with somebody in it,
    * with how many people it showed. One instance is one visit to a surface,

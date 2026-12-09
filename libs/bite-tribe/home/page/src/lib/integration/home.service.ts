@@ -447,6 +447,23 @@ export class HomeService {
     return !!slot && this.tribeSuggestionsOpen();
   });
 
+  /**
+   * The list the rail opened says when nobody qualifies (issue #2473); the
+   * empty timeline's card still renders nothing for an empty answer.
+   */
+  readonly homeSuggestionsShowEmpty = computed(() => {
+    const slot = this.tribeSlot();
+
+    return !!slot && slot.state !== 'empty' && this.tribeSuggestionsOpen();
+  });
+
+  /** Opens Search on people, from the empty suggestions' search field. */
+  openPeopleSearch(): void {
+    void this.navController.navigateForward([PATH.SEARCH], {
+      queryParams: { category: 'user' },
+    });
+  }
+
   /** Starts the slot's first read; the main feed alone asks. */
   requestTribeSlot(): void {
     this.tribeSlotService.request();

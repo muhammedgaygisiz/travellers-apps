@@ -76,3 +76,38 @@ export const LongDisplayName: Story = {
     ],
   },
 };
+
+/**
+ * Issue #2473: once nobody nearby is left, people posting farther away come
+ * next, each labelled with how far their nearest Bite is.
+ */
+export const Farther: Story = {
+  args: {
+    suggestions: [
+      { userId: 'ana', displayName: 'Ana', biteCount: 12, reason: 'nearby' },
+      {
+        userId: 'ben',
+        displayName: 'Ben',
+        biteCount: 4,
+        reason: 'farther',
+        distanceInKm: 38,
+      },
+      {
+        userId: 'chloe',
+        displayName: 'Chloé',
+        biteCount: 31,
+        reason: 'farther',
+        distanceInKm: 640,
+      },
+    ],
+  },
+};
+
+/**
+ * Issue #2473: the list the rail's `Find people to follow` opened, with
+ * nobody to suggest. It says so and offers a people search instead of
+ * rendering nothing.
+ */
+export const Empty: Story = {
+  args: { suggestions: [], showEmpty: true, dismissible: true },
+};

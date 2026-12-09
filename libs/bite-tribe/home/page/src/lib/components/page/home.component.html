@@ -160,6 +160,8 @@
           [suggestionsPending]="followSuggestionsPending()"
           [suggestionsLoading]="followSuggestionsLoading()"
           [suggestionsDismissible]="followSuggestionsDismissible()"
+          [suggestionsShowEmpty]="followSuggestionsShowEmpty()"
+          (searchPeople)="searchPeople.emit()"
           (seeAll)="tribeSeeAll.emit()"
           (biteClick)="biteClick.emit($event)"
           (findPeople)="tribeFindPeople.emit()"

@@ -20,6 +20,10 @@ import { isSuggestableProfile, toHttpsUrl, toText } from './suggestable-person';
  * at anyone worth following. This answers with a handful of people who post,
  * ranked by how close their Bites are, then by hand, then by how much they
  * post. The rule is owned by `UC - Manage Profile And Social Graph`.
+ *
+ * Issue #2473 widens the first tier: a member who already follows everyone
+ * posting nearby is offered the people posting a little farther away before
+ * the hand-picked and most active accounts.
  */
 
 /** How many people one answer carries, at most. */
@@ -37,7 +41,27 @@ export const ACTIVE_WITHIN_MS = 30 * 24 * 60 * 60 * 1000;
  * The same horizon as the nearby feed in `load-bites-by-location.ts`, so
  * "posts near you" means the Bites the user would see sorted by distance.
  */
-const NEARBY_RADIUS_IN_M = 10 * 1000;
+export const NEARBY_RADIUS_IN_M = 10 * 1000;
+
+/**
+ * The rings the first tier searches, inside-out (issue #2473). A wider ring is
+ * read only while the narrower ones left fewer than {@link MAX_SUGGESTIONS}
+ * eligible people, so a member in a busy city costs one ring as before.
+ */
+export const SEARCH_RADII_IN_M = [
+  NEARBY_RADIUS_IN_M,
+  50 * 1000,
+  250 * 1000,
+  1000 * 1000,
+];
+
+/**
+ * The most Bites one geohash range of a ring wider than the nearby one reads.
+ * A 1,000 km ring spans whole countries; the cap keeps its cost bounded, at
+ * the price of possibly missing a creator in a very dense range, who is then
+ * found by a later tier or a later call.
+ */
+export const RING_READ_LIMIT = 500;
 
 /**
  * How many of the most prolific accounts the last tier reads. The ranking is a
@@ -53,7 +77,7 @@ const ACTIVE_CANDIDATE_LIMIT = 50;
  */
 const AUTH_CHECK_LIMIT = MAX_SUGGESTIONS * 2;
 
-export type SuggestionReason = 'nearby' | 'curated' | 'active';
+export type SuggestionReason = 'nearby' | 'farther' | 'curated' | 'active';
 
 export interface FollowSuggestion {
   userId: string;
@@ -61,6 +85,13 @@ export interface FollowSuggestion {
   photoUrl?: string;
   biteCount: number;
   reason: SuggestionReason;
+  /** For `farther` only: the nearest of their Bites, in whole kilometres. */
+  distanceInKm?: number;
+}
+
+interface RingCreator {
+  userId: string;
+  nearestInM: number;
 }
 
 interface SuggestPeopleToFollowRequest {
@@ -93,53 +124,67 @@ export const isEligibleSuggestion = (
 };
 
 /**
- * Creators of listable Bites around the position, the one with the most Bites
- * there first. A Bite without a creator is a deleted account's and names
- * nobody.
+ * Creators of listable Bites within `radiusInM` of the position, the one with
+ * the most Bites there first, each with the distance to their nearest one. A
+ * Bite without a creator is a deleted account's and names nobody.
  */
-const nearbyCreatorIds = async (
+const creatorsWithin = async (
   db: Firestore,
   center: Geopoint,
-): Promise<string[]> => {
-  const bounds = geohashQueryBounds(center, NEARBY_RADIUS_IN_M);
+  radiusInM: number,
+): Promise<RingCreator[]> => {
+  const bounds = geohashQueryBounds(center, radiusInM);
   const snapshots = await Promise.all(
-    bounds.map(([start, end]) =>
-      db
+    bounds.map(([start, end]) => {
+      const range = db
         .collection('bites')
         .where('geohash', '>=', start)
         .where('geohash', '<=', end)
-        .orderBy('geohash', 'asc')
-        .get(),
-    ),
+        .orderBy('geohash', 'asc');
+
+      // The nearby ring reads in full, as it always has.
+      return (
+        radiusInM > NEARBY_RADIUS_IN_M ? range.limit(RING_READ_LIMIT) : range
+      ).get();
+    }),
   );
 
-  const counts = new Map<string, number>();
+  const creators = new Map<string, { count: number; nearestInM: number }>();
 
   snapshots
     .flatMap((snapshot) => snapshot.docs)
     .map((doc) => doc.data())
-    .filter((bite) => {
+    .forEach((bite) => {
       const position = bite['position'];
 
-      return (
-        isListableBite(bite) &&
-        typeof bite['userId'] === 'string' &&
-        isValidCoordinate(position?.latitude) &&
-        isValidCoordinate(position?.longitude) &&
-        distanceBetween([position.latitude, position.longitude], center) *
-          1000 <=
-          NEARBY_RADIUS_IN_M
-      );
-    })
-    .forEach((bite) => {
-      const userId = bite['userId'] as string;
+      if (
+        !isListableBite(bite) ||
+        typeof bite['userId'] !== 'string' ||
+        !isValidCoordinate(position?.latitude) ||
+        !isValidCoordinate(position?.longitude)
+      ) {
+        return;
+      }
 
-      counts.set(userId, (counts.get(userId) ?? 0) + 1);
+      const distanceInM =
+        distanceBetween([position.latitude, position.longitude], center) * 1000;
+
+      if (distanceInM > radiusInM) {
+        return;
+      }
+
+      const userId = bite['userId'] as string;
+      const known = creators.get(userId);
+
+      creators.set(userId, {
+        count: (known?.count ?? 0) + 1,
+        nearestInM: Math.min(known?.nearestInM ?? Infinity, distanceInM),
+      });
     });
 
-  return [...counts.entries()]
-    .sort((left, right) => right[1] - left[1])
-    .map(([userId]) => userId);
+  return [...creators.entries()]
+    .sort((left, right) => right[1].count - left[1].count)
+    .map(([userId, { nearestInM }]) => ({ userId, nearestInM }));
 };
 
 const readProfiles = async (
@@ -190,11 +235,10 @@ export const suggestPeopleToFollowFor = async (
   center: Geopoint | undefined,
   now: number,
 ): Promise<FollowSuggestion[]> => {
-  const [followingSnapshot, blockedUids, nearbyIds, config, activeSnapshot] =
+  const [followingSnapshot, blockedUids, config, activeSnapshot] =
     await Promise.all([
       db.collection(`users/${viewerUid}/following`).get(),
       loadBlockedUids(db, viewerUid),
-      center ? nearbyCreatorIds(db, center) : Promise.resolve([]),
       readFollowUpConfig(db),
       db
         .collection('users')
@@ -215,27 +259,35 @@ export const suggestPeopleToFollowFor = async (
   const activeProfiles = new Map<string, DocumentData>(
     activeSnapshot.docs.map((doc) => [doc.id, doc.data()]),
   );
+  const readBack = new Map<string, DocumentData | undefined>();
+  const readMissing = async (userIds: string[]): Promise<void> => {
+    const unread = [...new Set(userIds)].filter(
+      (userId) =>
+        !excluded.has(userId) &&
+        !activeProfiles.has(userId) &&
+        !readBack.has(userId),
+    );
 
-  const tiers: [SuggestionReason, string[]][] = [
-    ['nearby', nearbyIds],
-    ['curated', config.userIds],
-    ['active', [...activeProfiles.keys()]],
-  ];
-
-  const unread = [...new Set([...nearbyIds, ...config.userIds])].filter(
-    (userId) => !excluded.has(userId) && !activeProfiles.has(userId),
-  );
-  const readBack = await readProfiles(db, unread);
+    (await readProfiles(db, unread)).forEach((profile, userId) =>
+      readBack.set(userId, profile),
+    );
+  };
   const profileOf = (userId: string): DocumentData | undefined =>
     activeProfiles.get(userId) ?? readBack.get(userId);
 
   const seen = new Set<string>();
   const candidates: FollowSuggestion[] = [];
 
-  for (const [reason, userIds] of tiers) {
+  /** Adds the people of one tier, in order, until the list is long enough. */
+  const take = (
+    userIds: string[],
+    reasonOf: (
+      userId: string,
+    ) => Pick<FollowSuggestion, 'reason' | 'distanceInKm'>,
+  ): void => {
     for (const userId of userIds) {
       if (candidates.length >= AUTH_CHECK_LIMIT) {
-        break;
+        return;
       }
 
       if (excluded.has(userId) || seen.has(userId)) {
@@ -257,10 +309,39 @@ export const suggestPeopleToFollowFor = async (
         displayName: toText(profile?.['displayName']) as string,
         ...(photoUrl ? { photoUrl } : {}),
         biteCount: biteCountOf(profile),
-        reason,
+        ...reasonOf(userId),
+      });
+    }
+  };
+
+  if (center) {
+    for (const radiusInM of SEARCH_RADII_IN_M) {
+      if (candidates.length >= MAX_SUGGESTIONS) {
+        break;
+      }
+
+      const ring = await creatorsWithin(db, center, radiusInM);
+      const nearestOf = new Map(
+        ring.map(({ userId, nearestInM }) => [userId, nearestInM]),
+      );
+
+      await readMissing(ring.map(({ userId }) => userId));
+      take([...nearestOf.keys()], (userId) => {
+        const nearestInM = nearestOf.get(userId) as number;
+
+        return nearestInM <= NEARBY_RADIUS_IN_M
+          ? { reason: 'nearby' }
+          : {
+              reason: 'farther',
+              distanceInKm: Math.round(nearestInM / 1000),
+            };
       });
     }
   }
+
+  await readMissing(config.userIds);
+  take(config.userIds, () => ({ reason: 'curated' }));
+  take([...activeProfiles.keys()], () => ({ reason: 'active' }));
 
   return (await keepEnabledAccounts(candidates)).slice(0, MAX_SUGGESTIONS);
 };

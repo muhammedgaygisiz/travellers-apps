@@ -1,4 +1,4 @@
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { BucketlistsPage } from '../bucketlists.page';
 import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';

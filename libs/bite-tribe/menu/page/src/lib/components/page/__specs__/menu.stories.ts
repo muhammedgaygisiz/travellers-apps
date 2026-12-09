@@ -1,6 +1,6 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { MenuPage } from '../menu-page.component';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import type { Menu, MenuItem, Restaurant } from 'model';
 import { restaurantB64Image } from './restaurant-b64-image';

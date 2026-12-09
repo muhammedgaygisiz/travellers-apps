@@ -1,4 +1,4 @@
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { MapPageComponent } from '../map-page.component';
 import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';

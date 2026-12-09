@@ -1,4 +1,4 @@
-import type { StorybookConfig } from '@storybook/angular';
+import type { StorybookConfig } from '@storybook/angular-vite';
 
 const config: StorybookConfig = {
   stories: [
@@ -51,6 +51,14 @@ const config: StorybookConfig = {
       from: '../../../libs/bite-tribe-common/assets/fonts/',
       to: '/assets/fonts/',
     },
+    // flag-icons builds each flag's url from a Sass variable, which the Vite
+    // builder leaves as `../flags/...` instead of copying the files the way
+    // the Angular application builder does, so serve them where the CSS asks.
+    // See issue #2451.
+    {
+      from: '../../../node_modules/flag-icons/flags/',
+      to: '/flags/',
+    },
     // The globe's country outlines, served where the app build copies them
     // (`apps/bite-tribe/project.json`). See issue #1787.
     {
@@ -58,14 +66,21 @@ const config: StorybookConfig = {
       to: '/assets/world-atlas/',
     },
   ],
+  // The libraries read build-time values through `process.env` (see
+  // `tools/env-var-plugin.js`), which Storybook does not set. Vite's
+  // production build leaves no `process` reference behind, its dev server does, so
+  // every story importing one threw `process is not defined` under
+  // `nx storybook`. Define it the same way in both (issue #2451).
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    define: { ...viteConfig.define, 'process.env': '{}' },
+  }),
   framework: {
-    name: '@storybook/angular',
-    options: {},
+    name: '@storybook/angular-vite',
+    // Inline component styles are SCSS, as `inlineStyleLanguage` says for
+    // every app; the Vite builder reads them as plain CSS unless told.
+    options: { inlineStylesExtension: 'scss' },
   },
 };
 
 export default config;
-
-// To customize your webpack configuration you can use the webpackFinal field.
-// Check https://storybook.js.org/docs/react/builders/webpack#extending-storybooks-webpack-config
-// and https://nx.dev/recipes/storybook/custom-builder-configs

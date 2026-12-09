@@ -643,6 +643,18 @@ On 8 December 2026 the app was checked against three Ionic 9 changes. One was ad
 - **Flags stay `flag-icons` spans.** Ionic 9's `ion-icon` can wrap content in its default slot, but its host is a 1em square and the flags are 4:3. Every flag would have needed its width overridden to look the same as before. Its RTL handling mirrors directional icons, and a flag must never be mirrored, so wrapping gives the flags nothing.
 - **The `ion-select` options stay plain text.** An image in an option's `start` slot renders only with the global `innerHTMLTemplatesEnabled: true`. That switch would also render every alert, toast and loading message as sanitised HTML. A flag also fits a language poorly: `en`, `ar`, `es`, `pt` and `zh` have no single country. A `description` adds nothing to the language selects, because each option already shows the language's own name in every locale. The other selects (theme, country, currency, table and dish choices) have nothing an image or description would add.
 
+### Storybook on the Vite builder (issue [#2451])
+
+On 9 December 2026 the Storybook host moved from the webpack-based `@storybook/angular` to `@storybook/angular-vite` 11.0.3, with its peer `@analogjs/vite-plugin-angular` 3.0.1. The 99 story files import from `@storybook/angular-vite`, the `storybook` and `build-storybook` targets run its builders, and `@storybook/angular` is uninstalled. The switch was taken without waiting for Loki to prove as stable as before, because Loki is to be replaced by Vitest Browser Mode.
+
+- **Inline styles are SCSS.** `inlineStylesExtension: 'scss'` matches the `inlineStyleLanguage` every app sets. Read as plain CSS, nested rules such as the Dietary Dispute Sheet's counts lost their colour.
+- **JIT stays on.** Story templates are compiled at runtime, so `jit: false` stops every story with "JIT compiler unavailable". The JIT inline-style module fails to parse an escaped backtick in an inline `styles` string, so the comments in the App Check and auth storage gates quote with `'` instead.
+- **`process.env` is defined as `{}`** in `viteFinal`. The production build leaves no `process` reference, but the dev server did, and every story importing `app-release.ts` threw `process is not defined` under `nx storybook`.
+- **Flags are served at `/flags/`.** `flag-icons` builds its `url()`s from a Sass variable, which the Vite build neither rewrites nor copies.
+- **A dead declaration went.** `likes.component.scss` set `background-color: var(#2d333c)`, which browsers drop. The Vite minifier rejects it, so the line was removed; nothing renders differently.
+- **The Loki shim** treats Storybook 11's story-store proxy, which throws on every read until the index is ready, as not ready yet. Before, the dev server logged an uncaught error from the shim.
+- **Validation:** On the same commit, two uncached builds took 19 s and 16 s on webpack and 18 s and 17 s on Vite, so build time is unchanged; the output went from 133 MB to 109 MB. All 745 stories are in the index, as before. Loki matches all 1252 references with no story skipped. `Pages/Profile/Bite Search Without Matches` (laptop) differed once by an invisible 595 pixels and passed on re-run, as it has flaked since Ionic 9 on the webpack build too. The dev server starts, and stories with flags and app-release values render without console errors.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -696,6 +708,7 @@ The roadmap is complete when:
 [#2443]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2443
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
+[#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
 [#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449

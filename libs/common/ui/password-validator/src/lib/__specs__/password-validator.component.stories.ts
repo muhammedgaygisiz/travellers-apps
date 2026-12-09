@@ -3,7 +3,7 @@ import {
   argsToTemplate,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { PasswordValidatorComponent } from '../component/password-validator.component';
 import { of } from 'rxjs';

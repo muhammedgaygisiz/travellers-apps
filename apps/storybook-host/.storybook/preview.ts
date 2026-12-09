@@ -4,7 +4,7 @@ import {
   Decorator,
   Preview,
   StoryFn,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';

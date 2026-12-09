@@ -12,7 +12,7 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { IonButton, provideIonicAngular } from '@ionic/angular';
 import { BiteSkeletonListComponent } from '../bite-skeleton-list/bite-skeleton-list.component';

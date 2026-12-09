@@ -4,7 +4,7 @@ import {
   componentWrapperDecorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import type { AssistanceRow } from '../../integration/assistance-rows';
 import type {

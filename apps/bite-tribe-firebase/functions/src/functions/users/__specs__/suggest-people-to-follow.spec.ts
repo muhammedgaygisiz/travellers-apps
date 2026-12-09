@@ -1,4 +1,8 @@
-import { geohashForLocation, Geopoint } from 'geofire-common';
+import {
+  geohashForLocation,
+  geohashQueryBounds,
+  Geopoint,
+} from 'geofire-common';
 import type { FakeFirestore } from './fake-firestore';
 import { createFakeFirestore } from './fake-firestore';
 
@@ -37,6 +41,7 @@ import {
   FollowSuggestion,
   isEligibleSuggestion,
   MAX_SUGGESTIONS,
+  NEARBY_RADIUS_IN_M,
   suggestPeopleToFollow,
   suggestPeopleToFollowFor,
 } from '../suggest-people-to-follow';
@@ -49,6 +54,10 @@ const BERN: Geopoint = [46.948, 7.4474];
 const NEAR_BERN: Geopoint = [46.96, 7.46];
 /** Zurich: outside it. */
 const ZURICH: Geopoint = [47.3769, 8.5417];
+/** About 40km north of Bern: in the 50km ring. */
+const FORTY_KM_NORTH: Geopoint = [46.948 + 0.36, 7.4474];
+/** About 200km north of Bern: in the 250km ring. */
+const TWO_HUNDRED_KM_NORTH: Geopoint = [46.948 + 1.8, 7.4474];
 
 const aCreator = (
   uid: string,
@@ -176,6 +185,62 @@ describe('suggestPeopleToFollowFor', () => {
     expect(suggestions.find(({ userId }) => userId === 'far')?.reason).not.toBe(
       'nearby',
     );
+  });
+
+  // GitHub issue #2473: nobody eligible nearby is no reason to stop looking.
+  it('offers a person farther away, with their rounded distance', async () => {
+    aCreator('ana');
+    aBite('ana', FORTY_KM_NORTH);
+
+    expect(await suggest(BERN)).toEqual([
+      expect.objectContaining({
+        userId: 'ana',
+        reason: 'farther',
+        distanceInKm: 40,
+      }),
+    ]);
+  });
+
+  it('ranks the rings inside-out, all before the curated and active tiers', async () => {
+    aCreator('active', { biteCount: 99 });
+    aCreator('curated', { biteCount: 98 });
+    aCreator('far', { biteCount: 1 });
+    aCreator('farther', { biteCount: 2 });
+    aCreator('near', { biteCount: 3 });
+    db.seed('config/newUserFollowUp', { userIds: ['curated'] });
+    aBite('near', NEAR_BERN);
+    aBite('farther', FORTY_KM_NORTH);
+    aBite('far', TWO_HUNDRED_KM_NORTH);
+    aBite('far', TWO_HUNDRED_KM_NORTH);
+
+    const suggestions = await suggest(BERN);
+
+    expect(
+      suggestions.map(({ userId, reason }) => `${userId}:${reason}`),
+    ).toEqual([
+      'near:nearby',
+      'farther:farther',
+      'far:farther',
+      'curated:curated',
+      'active:active',
+    ]);
+  });
+
+  it('reads no wider ring once the nearby one has enough people', async () => {
+    for (let i = 0; i < MAX_SUGGESTIONS; i += 1) {
+      aCreator(`near-${i}`);
+      aBite(`near-${i}`, NEAR_BERN);
+    }
+    aCreator('farther');
+    aBite('farther', FORTY_KM_NORTH);
+    const collection = jest.spyOn(db, 'collection');
+
+    const suggestions = await suggest(BERN);
+
+    expect(ids(suggestions)).not.toContain('farther');
+    expect(
+      collection.mock.calls.filter(([path]) => path === 'bites'),
+    ).toHaveLength(geohashQueryBounds(BERN, NEARBY_RADIUS_IN_M).length);
   });
 
   it('ignores Bites whose photo never arrived and Bites without a creator', async () => {

@@ -1027,6 +1027,33 @@ describe('HomeService', () => {
       expect(service.homeSuggestionsLoading()).toBe(true);
     });
 
+    // GitHub issue #2473: only the list the member opened says it is empty.
+    it('says an empty answer only in the list the rail opened', async () => {
+      tribeSlotMock.slot.set({ state: 'empty' });
+      expect(service.homeSuggestionsShowEmpty()).toBe(false);
+
+      tribeSlotMock.slot.set(far);
+      expect(service.homeSuggestionsShowEmpty()).toBe(false);
+
+      service.openTribeSuggestions();
+      expect(service.homeSuggestionsShowEmpty()).toBe(true);
+
+      await service.dismissHomeSuggestions();
+      expect(service.homeSuggestionsShowEmpty()).toBe(false);
+    });
+
+    it('opens Search on people from the empty suggestions', () => {
+      const navigateForward = jest
+        .spyOn(TestBed.inject(NavController), 'navigateForward')
+        .mockImplementation();
+
+      service.openPeopleSearch();
+
+      expect(navigateForward).toHaveBeenCalledWith(['search'], {
+        queryParams: { category: 'user' },
+      });
+    });
+
     it('closes the opened suggestions without dismissing the card for a week', async () => {
       tribeSlotMock.slot.set(far);
       service.openTribeSuggestions();

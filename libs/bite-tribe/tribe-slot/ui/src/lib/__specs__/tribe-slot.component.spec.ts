@@ -315,6 +315,19 @@ describe(TribeSlotComponent.name, () => {
     });
   });
 
+  it('passes the empty state and its people search through', async () => {
+    let searched = 0;
+    fixture.componentInstance.searchPeople.subscribe(() => (searched += 1));
+    await render(
+      { state: 'empty' },
+      { suggestions: [], suggestionsShowEmpty: true },
+    );
+
+    one('follow-suggestions-search')?.click();
+
+    expect(searched).toBe(1);
+  });
+
   it('shows only the follow suggestions when the timeline is empty', async () => {
     await render(
       { state: 'empty' },

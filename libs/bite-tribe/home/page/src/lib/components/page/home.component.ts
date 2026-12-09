@@ -128,6 +128,8 @@ export class BiteTribeHomeComponent {
   followSuggestionsLoading = input(false);
   /** Off where the suggestions are the page's empty state (issue #2387). */
   followSuggestionsDismissible = input(true);
+  /** The rail's opened list says when nobody qualifies (issue #2473). */
+  followSuggestionsShowEmpty = input(false);
   /**
    * The tribe slot, in the follow suggestions' place (issue #2388). Only the
    * main feed passes one, and only once it is decided; until then, and on
@@ -181,6 +183,7 @@ export class BiteTribeHomeComponent {
   readonly retryImageUpload = output<Bite>();
   readonly tribeSeeAll = output<void>();
   readonly tribeFindPeople = output<void>();
+  readonly searchPeople = output<void>();
 
   ionContent = viewChild(IonContent);
 

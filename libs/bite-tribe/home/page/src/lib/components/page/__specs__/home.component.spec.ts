@@ -285,7 +285,9 @@ describe('BiteTribeHomeComponent', () => {
             bite: createBite({ id: 'near' }),
             author: { userId: 'ana', displayName: 'Ana' },
             distanceInM: 300,
+            ageMs: 60 * 60 * 1000,
             isNew: true,
+            timeLeft: 23 / 24,
           },
         ],
       });

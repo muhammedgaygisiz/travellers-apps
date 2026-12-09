@@ -4479,23 +4479,6 @@ describe('users', () => {
   });
 
   /**
-   * The home tribe slot's seen marker (GitHub issue #2388) is the member's own
-   * to write, and nobody else's.
-   */
-  it('lets an account write its own tribe seen marker, and nobody else', async () => {
-    await assertSucceeds(
-      updateDoc(doc(asConsumer(), 'users', CONSUMER), {
-        tribeSeenAt: '2026-12-02T10:00:00.000Z',
-      }),
-    );
-    await assertFails(
-      updateDoc(doc(asStranger(), 'users', CONSUMER), {
-        tribeSeenAt: '2026-12-02T10:00:00.000Z',
-      }),
-    );
-  });
-
-  /**
    * Only `setUserPhotoUrlOnUpload` publishes a profile photo, once the image
    * check passed it (GitHub issue #2140). The device writes the statuses its
    * upload owns, and nothing else of the photo.
@@ -5080,6 +5063,42 @@ describe('users', () => {
           doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-2'),
           entry,
         ),
+      );
+    });
+
+    /** The one client write (issue #2470): the member marks an entry opened. */
+    it('lets a member set viewedAt on their own existing entry', async () => {
+      await assertSucceeds(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
+      );
+    });
+
+    it('refuses any other field, another member, or a non-string viewedAt', async () => {
+      await assertFails(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+          authorUid: CONSUMER,
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(asStranger(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
+      );
+      await assertFails(
+        updateDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-1'), {
+          viewedAt: 1,
+        }),
+      );
+    });
+
+    it('refuses creating an entry with only viewedAt', async () => {
+      await assertFails(
+        setDoc(doc(asConsumer(), 'users', CONSUMER, 'timeline', 'bite-3'), {
+          viewedAt: '2026-12-08T10:00:00.000Z',
+        }),
       );
     });
   });

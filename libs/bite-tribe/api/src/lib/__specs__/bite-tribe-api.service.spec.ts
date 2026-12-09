@@ -108,6 +108,8 @@ class BiteApiMock {
   loadBitesByBucketlist = jest.fn();
   latestBites$ = jest.fn();
   loadTimelineBites = jest.fn().mockResolvedValue([]);
+  loadTimeline = jest.fn().mockResolvedValue([]);
+  markTimelineBiteViewed = jest.fn().mockResolvedValue(undefined);
   getTotalNumberOfBites = jest.fn();
   uploadImage = jest.fn();
   setImageStatus = jest.fn();
@@ -310,6 +312,20 @@ describe(BiteTribeApiService.name, () => {
       await service.timelineBites();
 
       expect(biteApiService.loadTimelineBites).toHaveBeenCalled();
+    },
+  ));
+
+  it('reads the timeline and marks a Bite opened through BiteApiService', inject(
+    [BiteTribeApiService, BiteApiService],
+    async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
+      await service.timeline();
+      await service.markTimelineBiteViewed('b1', '2026-12-08T10:00:00.000Z');
+
+      expect(biteApiService.loadTimeline).toHaveBeenCalled();
+      expect(biteApiService.markTimelineBiteViewed).toHaveBeenCalledWith(
+        'b1',
+        '2026-12-08T10:00:00.000Z',
+      );
     },
   ));
 

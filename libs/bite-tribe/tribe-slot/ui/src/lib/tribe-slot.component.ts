@@ -2,13 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
-  ElementRef,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonBadge, IonButton, IonIcon } from '@ionic/angular/standalone';
@@ -25,10 +22,6 @@ import {
 } from 'model';
 import { formatDistance, formatRelativeAge } from './tribe-slot-format';
 
-/** How much of the rail must be on screen, and for how long, to count as seen. */
-const SEEN_THRESHOLD = 0.5;
-const SEEN_AFTER_MS = 1000;
-
 /**
  * The tribe slot on home (GitHub issue #2388, epic #2384): what the people a
  * member follows have eaten, in the place the follow suggestions card held.
@@ -36,11 +29,13 @@ const SEEN_AFTER_MS = 1000;
  * Presentational: the state comes in decided (`decideTribeSlot` in `model`)
  * and every action goes out. The four states:
  *
- * 1. `rail` - a horizontal rail of nearby Bites headed by how many are new,
- *    ending with a card offering people to follow when it holds fewer than
- *    three;
+ * 1. `rail` - a horizontal rail of the tribe's unopened Bites of the last 24
+ *    hours, newest first, each photo ringed by the time it has left and the
+ *    youngest marked `New` (issue #2470), ending with a card offering people
+ *    to follow when it holds fewer than three;
  * 2. `nearby` - one line with the count of nearby Bites and a few faces;
  * 3. `far` - one line naming the most recent Bite's author, place and age;
+ *    both lines open the Your tribe page from anywhere on them;
  * 4. `empty` - the follow suggestions card alone, exactly as before the slot.
  *
  * The follow suggestions under states 1 to 3 are whatever the host passes:
@@ -74,8 +69,6 @@ export class TribeSlotComponent {
   readonly biteClick = output<Bite>();
   /** The rail's closing card: the member wants people to follow. */
   readonly findPeople = output<void>();
-  /** The rail has been at least half on screen for a second. */
-  readonly railSeen = output<void>();
 
   readonly follow = output<FollowSuggestion>();
   readonly suggestionsShown = output<number>();
@@ -93,47 +86,23 @@ export class TribeSlotComponent {
     formatDistance(TRIBE_NEARBY_RADIUS_IN_M, this.lang()),
   );
 
-  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
-
-  constructor() {
-    effect((onCleanup) => {
-      const element = this.rail()?.nativeElement;
-
-      if (!element || typeof IntersectionObserver === 'undefined') {
-        return;
-      }
-
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (
-            entry?.isIntersecting &&
-            entry.intersectionRatio >= SEEN_THRESHOLD
-          ) {
-            timer ??= setTimeout(() => {
-              observer.disconnect();
-              this.railSeen.emit();
-            }, SEEN_AFTER_MS);
-            return;
-          }
-
-          clearTimeout(timer);
-          timer = undefined;
-        },
-        { threshold: SEEN_THRESHOLD },
-      );
-
-      observer.observe(element);
-
-      onCleanup(() => {
-        clearTimeout(timer);
-        observer.disconnect();
-      });
-    });
-  }
-
   protected distance(meters: number): string {
     return formatDistance(meters, this.lang());
+  }
+
+  /** How long ago a rail Bite was posted: "5 hours ago". */
+  protected ageAgo(ageMs: number): string {
+    return formatRelativeAge(-ageMs, 0, this.lang());
+  }
+
+  /**
+   * The ring's visible length, out of the `pathLength` of 100 its rect
+   * declares: the share of the 24 hours the Bite has left.
+   */
+  protected ringDash(timeLeft: number): string {
+    const left = Math.round(Math.min(1, Math.max(0, timeLeft)) * 1000) / 10;
+
+    return `${left} 100`;
   }
 
   protected age(bite: Bite): string {

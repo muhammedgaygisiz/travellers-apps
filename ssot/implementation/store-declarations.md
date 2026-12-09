@@ -373,6 +373,26 @@ interaction. Only the member reads their timeline, and it is deleted with the
 account. Nothing leaves Firebase, so `Data shared` stays none, and neither the
 Apple nutrition labels nor Play's Data safety form change.
 
+### Opened Tribe Bites Change One Declaration
+
+Since [#2470] the tribe slot stores, on the member's own timeline entry, when they
+opened a followed account's Bite (`viewedAt`), so the rail drops it on every
+device. That is a record of how the member used the app, kept on the server and
+linked to their account, for a feature of the app: Apple's **Product
+Interaction** ("saved place in a game, video, or song, or other information about
+how the user interacts with the app") and Play's **App interactions**, both
+declared so far for Analytics alone. **The console answers below are not given
+yet**, and a build that ships the rail of [#2470] needs them first:
+
+| Store | Data type                          | Answer                                                                                    |
+| ----- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Apple | `Usage Data - Product Interaction` | Add App Functionality to the existing Analytics purpose; linked to identity, not tracking |
+| Play  | `App activity - App interactions`  | Add App functionality to the existing Analytics purpose; collected, not shared            |
+
+What backs those answers: only the member reads their timeline, no analytics event
+carries a Bite id from it, and `deleteOwnAccount` deletes the timeline with the
+account. Nothing leaves Firebase, so `Data shared` stays none.
+
 ### Dietary Choices Change Two Declarations
 
 Since [#2196] a member can store dietary choices on their private `settings/{uid}`
@@ -485,3 +505,4 @@ Apple's guidance says to consult a legal advisor where the status is uncertain.
 [#2345]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2345
 [#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
+[#2470]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2470

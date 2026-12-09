@@ -187,6 +187,23 @@ describe('timeline', () => {
 
       expect(entry(ACCEPTED)).toBeUndefined();
     });
+
+    it("keeps the member's viewedAt when a retried event rewrites the entry", async () => {
+      db.seed(`users/${AUTHOR}`, { public: true });
+      db.seed(timelineEntryPath(ACCEPTED, BITE_ID), {
+        biteId: BITE_ID,
+        authorUid: AUTHOR,
+        city: 'Graz',
+        viewedAt: '2026-12-01T08:00:00.000Z',
+      });
+
+      await writeBite(undefined, listableBite({ city: undefined }));
+
+      expect(entry(ACCEPTED)).toEqual(
+        expect.objectContaining({ viewedAt: '2026-12-01T08:00:00.000Z' }),
+      );
+      expect(entry(ACCEPTED)).not.toHaveProperty('city');
+    });
   });
 
   describe('when a Bite leaves timelines', () => {
@@ -293,6 +310,25 @@ describe('timeline', () => {
       expect(ids).not.toContain('other-author');
       expect(ids).toContain('bite-24');
       expect(ids).not.toContain('bite-4');
+    });
+
+    it("keeps the member's viewedAt on an entry the back-fill rewrites", async () => {
+      db.seed(`users/${AUTHOR}`, { public: true });
+      seedBites(1);
+      db.seed(timelineEntryPath(FOLLOWER, 'bite-0'), {
+        biteId: 'bite-0',
+        authorUid: AUTHOR,
+        viewedAt: '2026-12-01T08:00:00.000Z',
+      });
+
+      await follow(FOLLOWER, false);
+
+      expect(entry(FOLLOWER, 'bite-0')).toEqual(
+        expect.objectContaining({
+          biteId: 'bite-0',
+          viewedAt: '2026-12-01T08:00:00.000Z',
+        }),
+      );
     });
 
     it("back-fills a private author's Bites only through an accepted edge", async () => {

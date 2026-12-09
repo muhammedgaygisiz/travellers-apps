@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import {
   DetailsDataAccessService,
   menuItemLinkOf,
@@ -8,7 +9,11 @@ import { BiteNotFoundError } from '../bite-not-found-error';
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BiteTribeStoreService, menuIdOfRestaurant } from 'bite-tribe/store';
+import {
+  BiteTribeStoreService,
+  menuIdOfRestaurant,
+  TribeSlotService,
+} from 'bite-tribe/store';
 import { BiteTribeApiService, loadVisibleProfile } from 'bite-tribe/api';
 import { CrashReportingService } from 'ta-firestore';
 import { of, throwError } from 'rxjs';
@@ -124,6 +129,19 @@ const getDocumentResult = <T extends DocumentData>(
   },
 });
 
+const tribeSlot = { markViewed: jest.fn() };
+
+/** Lets the Bite resource load and the effects that follow it run. */
+const waitForBite = async (
+  service: DetailsDataAccessService,
+): Promise<void> => {
+  for (let i = 0; i < 10 && !service.biteValue(); i++) {
+    TestBed.tick();
+    await TestBed.inject(ApplicationRef).whenStable();
+  }
+  TestBed.tick();
+};
+
 describe(DetailsDataAccessService.name, () => {
   let service: DetailsDataAccessService;
   let storeService: BiteTribeStoreService;
@@ -199,6 +217,7 @@ describe(DetailsDataAccessService.name, () => {
             cacheBite: jest.fn(),
           },
         },
+        { provide: TribeSlotService, useValue: tribeSlot },
       ],
     });
 
@@ -208,6 +227,19 @@ describe(DetailsDataAccessService.name, () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  /** Issue #2470: opening a Bite's detail page marks a tribe Bite opened. */
+  it('tells the tribe slot the Bite was opened once it has loaded', async () => {
+    tribeSlot.markViewed.mockClear();
+    jest
+      .spyOn(FirebaseFirestore, 'getDocument')
+      .mockResolvedValue(getDocumentResult({ name: 'Ramen' }, 'bite-1'));
+
+    biteIdFromUrl.set('bite-1');
+    await waitForBite(service);
+
+    expect(tribeSlot.markViewed).toHaveBeenCalledWith('bite-1');
   });
 
   /** Issue #1920: the callable, then a fresh read of the Bite. */

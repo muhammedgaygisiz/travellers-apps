@@ -85,7 +85,8 @@ now scopes every write by ownership. Three rules of thumb carry the file:
   its requester read it, and only the follow-request callables, `blockUser` and
   `deleteOwnAccount` write it ([#2163]). `/users/{uid}/timeline` is a read model
   of the Bites of the accounts a member follows; the member alone reads it, and
-  only its triggers, `blockUser` and `deleteOwnAccount` write it ([#2385]). `/users/{uid}` is the one collection whose reads were
+  only its triggers, `blockUser` and `deleteOwnAccount` write it, but for the
+  `viewedAt` the member sets on an existing entry of their own ([#2385], [#2470]). `/users/{uid}` is the one collection whose reads were
   narrowed: another member reads a profile only while it is public, because a
   read returns the whole document and a private profile's fields are the thing
   being protected ([#1863]). See the `Profile Visibility Contract` in
@@ -730,3 +731,4 @@ libs/bite-tribe/api
 [#2163]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2163
 [#2164]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2164
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
+[#2470]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2470

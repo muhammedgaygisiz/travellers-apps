@@ -17,30 +17,39 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number): string =>
   new Date(Date.now() - days * DAY_MS).toISOString();
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * A rail Bite posted `hours` ago: within 10 km when `place` is a distance in
+ * metres, otherwise eaten in the city `place` names (issue #2470).
+ */
 const railBite = (
   id: string,
   name: string,
   author: string,
-  distanceInM: number,
-  isNew: boolean,
+  hours: number,
+  place: number | string,
 ): TribeSlotBite => ({
   bite: {
     id,
     name,
     image: '',
     imagePath: 'assets/demo/bite-demo.png',
-    createdAt: daysAgo(1),
+    createdAt: new Date(Date.now() - hours * HOUR_MS).toISOString(),
+    ...(typeof place === 'string' ? { city: place } : {}),
   } as Bite,
   author: { userId: author.toLowerCase(), displayName: author },
-  distanceInM,
-  isNew,
+  ...(typeof place === 'number' ? { distanceInM: place } : {}),
+  ageMs: hours * HOUR_MS,
+  isNew: hours < 2,
+  timeLeft: Math.max(0, 1 - hours / 24),
 });
 
 const rail: TribeSlotBite[] = [
-  railBite('ramen', 'Tonkotsu Ramen', 'Ana', 350, true),
-  railBite('pho', 'Pho Bo', 'Ben', 1240, true),
-  railBite('burger', 'Smash Burger', 'Chloé', 2600, false),
-  railBite('dumplings', 'Xiao Long Bao', 'Dev', 7800, false),
+  railBite('nata', 'Pastel de nata', 'Ana', 0.5, 'Lisbon'),
+  railBite('pho', 'Pho Bo', 'Ben', 5, 1240),
+  railBite('burger', 'Smash Burger', 'Chloé', 14, 'Berlin'),
+  railBite('dumplings', 'Xiao Long Bao', 'Dev', 23, 350),
 ];
 
 const suggestions: FollowSuggestion[] = [
@@ -69,9 +78,13 @@ export default meta;
 
 type Story = StoryObj<TribeSlotComponent>;
 
-/** 1. Something new nearby: the rail, nearest first, new ones marked. */
+/**
+ * 1. Unopened Bites of the last 24 hours, from anywhere, newest first: a
+ * distance within 10 km, the city beyond, `New` under 2 hours, and a ring
+ * that shrinks to nothing at 24 hours (issue #2470).
+ */
 export const Rail: Story = {
-  args: { slot: { state: 'rail', newCount: 2, bites: rail } },
+  args: { slot: { state: 'rail', newCount: 4, bites: rail } },
 };
 
 /** Under three Bites, the rail ends with a card offering people to follow. */
@@ -87,7 +100,10 @@ export const RailWithSuggestions: Story = {
   },
 };
 
-/** 2. Nothing new, tribe nearby: one line with the count and a few faces. */
+/**
+ * 2. Every recent Bite opened or past 24 hours, tribe nearby: one line with
+ * the count and a few faces, which opens Your tribe from anywhere on it.
+ */
 export const Nearby: Story = {
   args: {
     slot: {
@@ -117,14 +133,15 @@ export const Far: Story = {
 
 /**
  * No position - location refused, or the web build before the feed read one -
- * skips the nearby states, so even a Bite next door is named in a line. This
- * one has no place either, and its author's profile is private.
+ * skips the nearby line, so even a Bite next door is named in a line once
+ * nothing is recent. This one has no place either, and its author's profile
+ * is private.
  */
 export const WithoutPosition: Story = {
   args: {
     slot: {
       state: 'far',
-      bite: { id: 'tacos', name: 'Tacos', createdAt: daysAgo(0.2) } as Bite,
+      bite: { id: 'tacos', name: 'Tacos', createdAt: daysAgo(2) } as Bite,
       author: { userId: 'private' },
     },
   },

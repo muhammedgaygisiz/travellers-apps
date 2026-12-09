@@ -5,9 +5,14 @@ import {
   Injectable,
   resource,
   ResourceLoader,
+  untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { BiteTribeStoreService, menuIdOfRestaurant } from 'bite-tribe/store';
+import {
+  BiteTribeStoreService,
+  menuIdOfRestaurant,
+  TribeSlotService,
+} from 'bite-tribe/store';
 import {
   BiteTribeApiService,
   loadVisibleProfile,
@@ -175,6 +180,7 @@ export class DetailsDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly crashReporting = inject(CrashReportingService);
   private readonly router = inject(Router);
+  private readonly tribeSlot = inject(TribeSlotService);
 
   userId = toSignal(this.storeService.userId$, { initialValue: '' });
 
@@ -256,6 +262,19 @@ export class DetailsDataAccessService {
    * through here. See GitHub issue #1232.
    */
   biteValue = resourceValue(this.bite);
+
+  /**
+   * Opening a Bite's detail page is what marks a tribe Bite opened (GitHub
+   * issue #2470), wherever the member came from: the home rail, the feed, a
+   * push or a link. The slot ignores a Bite outside the member's timeline.
+   */
+  private readonly markTribeBiteViewed = effect(() => {
+    const biteId = this.biteValue()?.id;
+
+    if (biteId) {
+      untracked(() => this.tribeSlot.markViewed(biteId));
+    }
+  });
 
   /** Why the settled read produced no Bite, if it produced none. */
   biteLoadFailure = computed<BiteLoadFailure | undefined>(() =>

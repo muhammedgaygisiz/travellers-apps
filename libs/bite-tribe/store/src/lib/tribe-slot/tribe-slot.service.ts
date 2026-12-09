@@ -1,5 +1,6 @@
 import {
   computed,
+  DestroyRef,
   effect,
   inject,
   Injectable,
@@ -7,12 +8,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService, ProfileApiService } from 'bite-tribe/api';
 import {
   decideTribeSlot,
   tribeSlotAuthorIds,
-  type Bite,
+  type TimelineBite,
   type TribeSlot,
   type TribeSlotAuthor,
   type TribeSlotState,
@@ -21,25 +23,27 @@ import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { resourceFailed, resourceValue } from 'utils';
 import { BiteTribeStoreService } from '../bite-tribe-store.service';
 
-/** One home load: the timeline as read, and the seen marker as it stood. */
+/** How often the rail's age rings and `New` badges are worked out again. */
+const CLOCK_TICK_MS = 60 * 1000;
+
+/** One home load: the timeline as read, with what the member had opened. */
 interface TribeSlotLoad {
-  bites: Bite[];
-  seenAt?: string;
-  /** When the timeline was read; what the seen marker is set to. */
-  readAt: string;
+  bites: TimelineBite[];
   /** The profile's `followingCount` when the timeline was read. */
   followingCount?: number;
 }
 
 /**
  * The tribe slot on home (GitHub issue #2388, epic #2384): which of its four
- * states it is in, the authors it names, and the seen marker behind `New`.
+ * states it is in, the authors it names, and which Bites the member opened.
  *
- * A home load reads the member's timeline once, together with the
- * `tribeSeenAt` their profile held at that moment, so the `New` marks of a
- * load stay put after the rail writes a newer marker; the next load, a pull
- * to refresh or a fresh start, picks it up. The position is the one the home
- * feed already holds; the slot never asks for one.
+ * A home load reads the member's timeline once, each entry with the
+ * `viewedAt` it carries. The rail is the unopened Bites of the last 24 hours
+ * (GitHub issue #2470), so the time is a signal of its own, ticking every
+ * minute and when the app becomes visible again, and opening a Bite's detail
+ * page drops it from the rail at once through {@link markViewed}, before its
+ * `viewedAt` is even written. The position is the one the home feed already
+ * holds; the slot never asks for one.
  *
  * Kept apart from `YourTribeService`: that page re-reads on every visit and
  * sorts by its own chip, while the slot reads once per home load.
@@ -50,6 +54,8 @@ export class TribeSlotService {
   private readonly api = inject(BiteTribeApiService);
   private readonly profileApi = inject(ProfileApiService);
   private readonly analytics = inject(AnalyticsService);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly userId = toSignal(this.store.userId$);
   private readonly profile = toSignal(this.store.publicUser$);
@@ -59,8 +65,8 @@ export class TribeSlotService {
   });
 
   /**
-   * Only turns true, so a profile written by the rail's own marker does not
-   * count as a reason to read the timeline again.
+   * Only turns true, so a later profile write does not count as a reason to
+   * read the timeline again.
    */
   private readonly profileReady = computed(() => !!this.profile());
 
@@ -77,13 +83,10 @@ export class TribeSlotService {
     },
     loader: async (): Promise<TribeSlotLoad> => {
       // `params` waits for the profile, so it is always there by now.
-      const { tribeSeenAt: seenAt, followingCount } = {
-        ...untracked(this.profile),
-      };
-      const readAt = new Date().toISOString();
-      const bites = await this.api.timelineBites();
+      const followingCount = untracked(this.profile)?.followingCount;
+      const bites = await this.api.timeline();
 
-      return { bites, seenAt, readAt, followingCount };
+      return { bites, followingCount };
     },
   });
 
@@ -95,11 +98,22 @@ export class TribeSlotService {
     new Map(),
   );
 
-  private readonly visibleBites = computed((): Bite[] => {
+  /** The time the rail is decided at; see {@link startClock}. */
+  private readonly now = signal(Date.now());
+
+  /** Bites opened since the load, so the rail drops them before the write. */
+  private readonly viewedIds = signal<ReadonlySet<string>>(new Set());
+
+  /** Bites opened before the timeline was read, marked once it is. */
+  private readonly pendingViews = new Set<string>();
+
+  private clockStarted = false;
+
+  private readonly visibleBites = computed((): TimelineBite[] => {
     const blocked = new Set(this.blockedUserIds());
 
     return (this.loaded()?.bites ?? []).filter(
-      (bite) => !bite.userId || !blocked.has(bite.userId),
+      ({ bite }) => !bite.userId || !blocked.has(bite.userId),
     );
   });
 
@@ -114,7 +128,8 @@ export class TribeSlotService {
     return decideTribeSlot({
       bites: this.visibleBites(),
       position: this.position(),
-      seenAt: load.seenAt,
+      now: this.now(),
+      viewedIds: this.viewedIds(),
     });
   });
 
@@ -181,13 +196,25 @@ export class TribeSlotService {
     return decideTribeSlot({
       bites: this.visibleBites(),
       position: this.position(),
-      seenAt: load.seenAt,
+      now: this.now(),
+      viewedIds: this.viewedIds(),
       authors: this.authorCache(),
     });
   });
 
   private shownStates = new Set<TribeSlotState>();
-  private seenWritten = false;
+
+  /** A Bite opened before the timeline was read is marked once it is. */
+  private readonly flushPendingViews = effect(() => {
+    if (!this.loaded() || this.pendingViews.size === 0) {
+      return;
+    }
+
+    const pending = [...this.pendingViews];
+
+    this.pendingViews.clear();
+    untracked(() => pending.forEach((biteId) => this.markViewed(biteId)));
+  });
 
   /**
    * A follow or an unfollow is a new home load for the slot (epic #2384):
@@ -212,13 +239,72 @@ export class TribeSlotService {
   /** Starts the first home load; later calls change nothing. */
   request(): void {
     this.requested.set(true);
+    this.startClock();
   }
 
-  /** Reads the timeline and the seen marker again: a new home load. */
+  /** Reads the timeline again: a new home load. */
   reload(): void {
     this.shownStates = new Set();
-    this.seenWritten = false;
+    this.now.set(Date.now());
     this.timeline.reload();
+  }
+
+  /**
+   * The member opened a Bite's detail page (GitHub issue #2470). A timeline
+   * Bite not yet opened leaves the rail at once and gets its `viewedAt`; any
+   * other Bite changes nothing. Before the timeline is read, the Bite waits
+   * until it is. A failed write only means the Bite is back on the next load.
+   */
+  markViewed(biteId: string): void {
+    if (this.viewedIds().has(biteId)) {
+      return;
+    }
+
+    const load = this.loaded();
+
+    if (!load) {
+      this.pendingViews.add(biteId);
+      return;
+    }
+
+    const entry = load.bites.find(({ bite }) => bite.id === biteId);
+
+    if (!entry || entry.viewedAt) {
+      return;
+    }
+
+    this.viewedIds.update((ids) => new Set(ids).add(biteId));
+    this.api
+      .markTimelineBiteViewed(biteId, new Date().toISOString())
+      .catch((error: unknown) =>
+        console.warn('Failed to mark the tribe Bite opened:', error),
+      );
+  }
+
+  /**
+   * Keeps {@link now} current for the rail's age rings and `New` badges: a
+   * tick every minute while the page is visible, and one as soon as it is
+   * visible again, which is when the app returns to the foreground.
+   */
+  private startClock(): void {
+    if (this.clockStarted) {
+      return;
+    }
+
+    this.clockStarted = true;
+
+    const tick = (): void => {
+      if (this.document.visibilityState !== 'hidden') {
+        this.now.set(Date.now());
+      }
+    };
+    const interval = setInterval(tick, CLOCK_TICK_MS);
+
+    this.document.addEventListener('visibilitychange', tick);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(interval);
+      this.document.removeEventListener('visibilitychange', tick);
+    });
   }
 
   /** `tribe_slot_shown`, once per state a home load settles on. */
@@ -233,28 +319,5 @@ export class TribeSlotService {
 
   trackSeeAll(state: Exclude<TribeSlotState, 'empty'>): void {
     this.analytics.logEvent(AnalyticsEvent.TribeSlotSeeAll, { state });
-  }
-
-  /**
-   * The rail has been on screen: Bites read in this load are no longer new
-   * from the next one. Written once per load, and set to when the timeline
-   * was read rather than to now, so a Bite posted since is still new next
-   * time. A failed write only means the marks come back.
-   */
-  async markRailSeen(): Promise<void> {
-    const load = this.loaded();
-
-    if (this.seenWritten || !load || this.slot()?.state !== 'rail') {
-      return;
-    }
-
-    this.seenWritten = true;
-
-    try {
-      await this.profileApi.markTribeSeen(load.readAt);
-    } catch (error) {
-      this.seenWritten = false;
-      console.warn('Failed to save the tribe seen marker:', error);
-    }
   }
 }

@@ -24,11 +24,15 @@ const EN = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const HOUR_MS = 60 * 60 * 1000;
+
 const railBite = (id: string, isNew = false): TribeSlotBite => ({
   bite: { id, name: `Dish ${id}`, image: '' } as Bite,
   author: { userId: `u-${id}`, displayName: `Author ${id}` },
   distanceInM: 1234,
+  ageMs: (isNew ? 1 : 5) * HOUR_MS,
   isNew,
+  timeLeft: isNew ? 23 / 24 : 19 / 24,
 });
 
 describe(TribeSlotComponent.name, () => {
@@ -177,6 +181,54 @@ describe(TribeSlotComponent.name, () => {
       expect(root().querySelector('img')?.getAttribute('src')).toBe('x.jpg');
     });
 
+    it('says how long ago each Bite was posted', async () => {
+      await render({
+        state: 'rail',
+        newCount: 1,
+        bites: [railBite('a', true), railBite('b')],
+      });
+
+      const texts = all('tribe-slot-bite').map((el) => el.textContent ?? '');
+      expect(texts[0]).toContain('1 hour ago');
+      expect(texts[1]).toContain('5 hours ago');
+    });
+
+    it('rings each photo with the share of its 24 hours left', async () => {
+      await render({
+        state: 'rail',
+        newCount: 2,
+        bites: [
+          { ...railBite('a', true), timeLeft: 1 },
+          { ...railBite('b'), timeLeft: 0.25 },
+        ],
+      });
+
+      expect(
+        all('tribe-slot-ring').map((ring) =>
+          ring.getAttribute('stroke-dasharray'),
+        ),
+      ).toEqual(['100 100', '25 100']);
+    });
+
+    it('gives a far Bite its city, then its country, instead of a distance', async () => {
+      const { distanceInM: _distance, ...far } = railBite('a', true);
+      await render({
+        state: 'rail',
+        newCount: 2,
+        bites: [
+          { ...far, bite: { ...far.bite, city: 'Lisbon' } as Bite },
+          {
+            ...far,
+            bite: { ...far.bite, id: 'b', country: 'Portugal' } as Bite,
+          },
+        ],
+      });
+
+      expect(
+        all('tribe-slot-place').map((el) => el.textContent?.trim()),
+      ).toEqual(['Lisbon', 'Portugal']);
+    });
+
     it('falls back to an icon when a photo does not load', async () => {
       await render({
         state: 'rail',
@@ -193,74 +245,6 @@ describe(TribeSlotComponent.name, () => {
     });
   });
 
-  describe('the rail seen marker', () => {
-    let callback: IntersectionObserverCallback;
-    const disconnect = jest.fn();
-
-    beforeEach(() => {
-      jest.useFakeTimers();
-      (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver =
-        jest.fn((cb: IntersectionObserverCallback) => {
-          callback = cb;
-          return { observe: jest.fn(), disconnect };
-        });
-    });
-
-    afterEach(() => {
-      jest.useRealTimers();
-      delete (globalThis as { IntersectionObserver?: unknown })
-        .IntersectionObserver;
-    });
-
-    const intersect = (ratio: number): void =>
-      callback(
-        [
-          {
-            isIntersecting: ratio > 0,
-            intersectionRatio: ratio,
-          } as IntersectionObserverEntry,
-        ],
-        {} as IntersectionObserver,
-      );
-
-    it('fires after the rail has been half on screen for a second', async () => {
-      const railSeen = jest.fn();
-      fixture.componentInstance.railSeen.subscribe(railSeen);
-      fixture.componentRef.setInput('slot', {
-        state: 'rail',
-        newCount: 1,
-        bites: [railBite('a', true)],
-      });
-      fixture.detectChanges();
-
-      intersect(0.6);
-      jest.advanceTimersByTime(999);
-      expect(railSeen).not.toHaveBeenCalled();
-
-      jest.advanceTimersByTime(1);
-      expect(railSeen).toHaveBeenCalledTimes(1);
-      expect(disconnect).toHaveBeenCalled();
-    });
-
-    it('starts over when the rail leaves the screen too soon', async () => {
-      const railSeen = jest.fn();
-      fixture.componentInstance.railSeen.subscribe(railSeen);
-      fixture.componentRef.setInput('slot', {
-        state: 'rail',
-        newCount: 1,
-        bites: [railBite('a', true)],
-      });
-      fixture.detectChanges();
-
-      intersect(0.6);
-      jest.advanceTimersByTime(500);
-      intersect(0.2);
-      jest.advanceTimersByTime(1000);
-
-      expect(railSeen).not.toHaveBeenCalled();
-    });
-  });
-
   it('shows the nearby count with the faces and the radius', async () => {
     await render({
       state: 'nearby',
@@ -273,6 +257,20 @@ describe(TribeSlotComponent.name, () => {
       'Your tribe has 1 Bite within 10 km',
     );
     expect(root().querySelectorAll('.tribe-slot__avatar')).toHaveLength(2);
+  });
+
+  it('opens Your tribe from anywhere on the one-line banner', async () => {
+    const seeAll = jest.fn();
+    fixture.componentInstance.seeAll.subscribe(seeAll);
+    await render({ state: 'nearby', count: 2, authors: [{ userId: 'ana' }] });
+
+    const banner = one('tribe-slot-see-all');
+    expect(banner?.tagName).toBe('BUTTON');
+    expect(banner?.contains(one('tribe-slot-text') ?? null)).toBe(true);
+
+    one('tribe-slot-text')?.click();
+
+    expect(seeAll).toHaveBeenCalledTimes(1);
   });
 
   describe('far away', () => {

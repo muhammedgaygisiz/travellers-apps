@@ -1754,12 +1754,18 @@ service cloud.firestore {
        * the `keepTimelinesOnBiteWrite`, `backfillTimelineOnFollow` and
        * `pruneTimelineOnUnfollow` triggers, `blockUser` and `deleteOwnAccount`.
        * Read by the member alone, because it says whom they follow and which
-       * private profiles accepted them; written by no client, because an entry
-       * a client could write would put any Bite in front of them.
+       * private profiles accepted them. A client creates and deletes no entry,
+       * because an entry a client could write would put any Bite in front of
+       * them; the member only marks one of their own entries opened, with
+       * `viewedAt` as an ISO string (GitHub issue #2470).
        */
       match /timeline/{biteId} {
         allow read: if isSelf(userId);
-        allow write: if false;
+        allow update: if isSelf(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewedAt'])
+          && request.resource.data.viewedAt is string
+          && request.resource.data.viewedAt.size() <= 40;
+        allow create, delete: if false;
       }
     }
 

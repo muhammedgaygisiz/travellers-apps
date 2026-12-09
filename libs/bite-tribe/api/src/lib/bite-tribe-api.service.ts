@@ -48,6 +48,7 @@ import {
   SaveMenuDietaryLabelsResult,
   Settings,
   TableOrderingSettings,
+  TimelineBite,
   UserReportReason,
   VoteDietaryLabelRequest,
   VoteDietaryLabelResult,
@@ -838,6 +839,19 @@ export class BiteTribeApiService {
   /** The Bites of the people the member follows (GitHub issue #2387). */
   async timelineBites(): Promise<Bite[]> {
     return this.biteApiService.loadTimelineBites();
+  }
+
+  /** The timeline with when the member opened each Bite (issue #2470). */
+  async timeline(): Promise<TimelineBite[]> {
+    return this.biteApiService.loadTimeline();
+  }
+
+  /** Marks a timeline Bite opened (issue #2470). */
+  async markTimelineBiteViewed(
+    biteId: string,
+    viewedAt: string,
+  ): Promise<void> {
+    return this.biteApiService.markTimelineBiteViewed(biteId, viewedAt);
   }
 
   async deleteBite(bite: Bite): Promise<Bite> {

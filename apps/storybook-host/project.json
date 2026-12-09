@@ -72,13 +72,12 @@
       }
     },
     "storybook": {
-      "executor": "@storybook/angular:start-storybook",
+      "executor": "@storybook/angular-vite:start-storybook",
       "continuous": true,
       "options": {
         "port": 4400,
         "configDir": "apps/storybook-host/.storybook",
         "browserTarget": "storybook-host:build-storybook",
-        "compodoc": false,
         "styles": [
           "apps/bite-tribe/src/theme/variables.scss",
           "apps/bite-tribe/src/global.scss",
@@ -103,7 +102,7 @@
       }
     },
     "build-storybook": {
-      "executor": "@storybook/angular:build-storybook",
+      "executor": "@storybook/angular-vite:build-storybook",
       "inputs": [
         "storybook",
         "^default",
@@ -116,7 +115,6 @@
         "outputDir": "dist/storybook/storybook-host",
         "configDir": "apps/storybook-host/.storybook",
         "browserTarget": "storybook-host:build",
-        "compodoc": false,
         "styles": [
           "apps/bite-tribe/src/theme/variables.scss",
           "apps/bite-tribe/src/global.scss",

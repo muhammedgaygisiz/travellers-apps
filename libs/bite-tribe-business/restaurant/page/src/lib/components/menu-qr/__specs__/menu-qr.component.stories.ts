@@ -1,4 +1,8 @@
-import { componentWrapperDecorator, Meta, StoryObj } from '@storybook/angular';
+import {
+  componentWrapperDecorator,
+  Meta,
+  StoryObj,
+} from '@storybook/angular-vite';
 import { MenuQrComponent } from '../menu-qr.component';
 
 /**

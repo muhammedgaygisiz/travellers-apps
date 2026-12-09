@@ -1,4 +1,4 @@
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import type { Review, ReviewThread } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';

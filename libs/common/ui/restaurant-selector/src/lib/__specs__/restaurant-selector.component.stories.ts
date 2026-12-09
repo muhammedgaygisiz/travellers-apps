@@ -3,7 +3,7 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { IonApp, provideIonicAngular } from '@ionic/angular';
 import { TRANSLOCO_LOADER, Translation } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';

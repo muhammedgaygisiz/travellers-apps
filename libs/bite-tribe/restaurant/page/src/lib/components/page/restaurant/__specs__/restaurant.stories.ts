@@ -1,5 +1,5 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { RestaurantComponent } from '../restaurant.component';
 import { provideIonicAngular } from '@ionic/angular';
 import { Bite, Like, Restaurant } from 'model';

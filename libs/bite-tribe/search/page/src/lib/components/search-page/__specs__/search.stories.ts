@@ -1,7 +1,7 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import type { SearchResult } from 'model';
 import { SearchPage } from '../search.page';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 
 addNecessaryIcons();

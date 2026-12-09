@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { addNecessaryIcons } from 'utils';
 import { GlobeComponent } from '../globe.component';
 

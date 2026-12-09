@@ -30,8 +30,6 @@
     "@firebase/rules-unit-testing": "^5.0.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
-    "firebase-functions-test": "^3.5.0",
-    "graphql": "^16.15.0",
     "typescript": "^5.7.3"
   },
   "private": true

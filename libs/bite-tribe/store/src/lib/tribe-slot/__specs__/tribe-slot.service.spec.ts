@@ -227,6 +227,37 @@ describe(TribeSlotService.name, () => {
     now.mockRestore();
   });
 
+  it('keeps one clock, stops it while hidden, and drops it when destroyed', async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
+    const clearIntervalSpy = jest.spyOn(globalThis, 'clearInterval');
+    const removeListener = jest.spyOn(document, 'removeEventListener');
+    await settle();
+
+    service.request();
+    expect(setIntervalSpy).not.toHaveBeenCalled();
+
+    const later = Date.now() + 24 * HOUR_MS;
+    const now = jest.spyOn(Date, 'now').mockReturnValue(later);
+    const hidden = jest
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+
+    expect(service.slot()?.state).toBe('rail');
+
+    TestBed.resetTestingModule();
+
+    expect(clearIntervalSpy).toHaveBeenCalled();
+    expect(removeListener).toHaveBeenCalledWith(
+      'visibilitychange',
+      expect.any(Function),
+    );
+    [setIntervalSpy, clearIntervalSpy, removeListener, now, hidden].forEach(
+      (spy) => spy.mockRestore(),
+    );
+  });
+
   it('reads the timeline again once the member follows or unfollows someone', async () => {
     profile$.next({ userId: 'me', followingCount: 2 });
     await settle();

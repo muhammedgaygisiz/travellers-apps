@@ -96,6 +96,17 @@ export class GuestBitesPage {
 
   readonly isMobile = computed(() => this.restaurant()?.mobile === true);
 
+  /**
+   * Whether the page links Bites to dishes: not for a restaurant known to
+   * have no menu, which reaches the page as a mobile vendor for the Bites
+   * naming it alone (GitHub issue #2479).
+   */
+  readonly linksDishes = computed(() => {
+    const restaurant = this.restaurant();
+
+    return !restaurant || !!restaurant.menuId;
+  });
+
   readonly vendorRows = computed(() =>
     (this.vendorBites() ?? []).map((bite) => ({
       bite,

@@ -9,7 +9,11 @@ import {
 import { GuestBitesPage } from './guest-bites-page.component';
 import { GuestBitesService } from './guest-bites.service';
 
-/** Guest Bites, at `restaurant/:restaurantId/menu/:menuId/guest-bites`. */
+/**
+ * Guest Bites, at `restaurant/:restaurantId/menu/:menuId/guest-bites`, and for
+ * a mobile vendor without a menu at `restaurant/:restaurantId/guest-bites`
+ * (GitHub issue #2479).
+ */
 @Component({
   template: `
     <bt-guest-bites-page

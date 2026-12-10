@@ -488,6 +488,41 @@ describe(RestaurantOverviewComponent.name, () => {
     expect(created).toHaveBeenCalled();
   });
 
+  /** GitHub issues #2216 and #2479. */
+  describe('the way to Guest Bites', () => {
+    const guestBites = (): HTMLElement | null =>
+      el().querySelector('[data-testid="restaurant-guest-bites"]');
+
+    it.each([
+      ['a restaurant with a menu', { ...BARE, menuId: 'menu-1' }, true],
+      ['a mobile vendor without a menu', { ...BARE, mobile: true }, true],
+      ['a fixed restaurant without a menu', BARE, false],
+    ] as const)('is shown for %s: %s', (_, restaurant, shown) => {
+      show(restaurant as Restaurant);
+
+      expect(!!guestBites()).toBe(shown);
+    });
+
+    it('says how many Bites wait on a mobile vendor without a menu', () => {
+      const opened = jest.fn();
+      component.openGuestBites.subscribe(opened);
+      fixture.componentRef.setInput('guestBitesToLink', 2);
+      show({ ...BARE, mobile: true } as Restaurant);
+
+      expect(
+        el().querySelector('[data-testid="restaurant-guest-bites-count"]'),
+      ).not.toBeNull();
+      expect(
+        el().querySelector('[data-testid="restaurant-create-menu"]'),
+      ).not.toBeNull();
+
+      guestBites()?.click();
+      expect(opened).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'r-1' }),
+      );
+    });
+  });
+
   it.each([
     ['edit-restaurant-staff', 'manageStaff'],
     ['edit-restaurant-floor-plan', 'editFloorPlan'],

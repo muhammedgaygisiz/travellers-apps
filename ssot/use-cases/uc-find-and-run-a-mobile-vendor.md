@@ -18,7 +18,7 @@ Sharing from the phone app while it is open ([#2345]) is built: the owner's own 
 a "Your mobile vendor" card with "Share my location" for each held mobile vendor, in the iOS
 and Android app only, and a banner with Stop shows on every page while it is on.
 Linking earlier Bites ([#2346]) is built: Guest Bites in the business app has a "Bites
-naming <vendor>" section on a mobile vendor.
+naming <vendor>" section on a mobile vendor, with or without a menu ([#2479]).
 
 ## Goal
 
@@ -77,6 +77,8 @@ BiteTribe where it is.
   among the Bites waiting for a dish; it also leaves its pending restaurant candidate, which
   is deleted once empty. "Not ours", after a confirmation, records the Bite under the
   restaurant's `dismissedBiteLinks` and it does not come back; the Bite itself is unchanged.
+  A vendor without a menu reaches Guest Bites too, from its overview beside "Create menu",
+  with this section alone and the number of Bites naming it on the button ([#2479]).
   The three callables, `listUnlinkedBitesForRestaurant`, `linkBiteToRestaurant` and
   `dismissUnlinkedBite`, admit only an account holding the restaurant, or an operator, and
   only a mobile restaurant. The list matches by name only, so a Bite that names the vendor
@@ -111,6 +113,9 @@ declaration with its review video, and updates the declarations in the same chan
   the map and page, [#2344] Create Bite and matching by link, [#2345] tracking while the app is
   open, [#2346] linking earlier Bites, [#2347] background tracking, and [#2349] the launch-readiness
   test, on the emulator until it has no findings and then on QA, never production.
+- Issue [#2479], found in the first run of [#2349], opens Guest Bites to a vendor without a
+  menu: only the Bites naming it, reached from the overview beside "Create menu", with their
+  count.
 - Issue [#2478], found in the first run of [#2349], reads the vendors again each time Create
   Bite opens and checks the vendor again when the Bite is posted.
 
@@ -146,3 +151,4 @@ declaration with its review video, and updates the declarations in the same chan
 [#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2349]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2349
 [#2478]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2478
+[#2479]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2479

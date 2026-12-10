@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "አካባቢዎ ሊገኝ አልቻለም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
   "vendor-sharing-stop-failed": "ማጋራት ቆሟል፣ ግን የመጨረሻው አካባቢ ሊወገድ አልቻለም። በ15 ደቂቃ ውስጥ ይጠፋል።",
   "vendor-sharing-banner": "የ{{vendor}} አካባቢ እየተጋራ ነው",
+  "vendor-sharing-banner-stalled": "አካባቢዎ ለእንግዶች እየደረሰ አይደለም",
+  "vendor-sharing-hint-stalled": "ስልክዎ ላለፉት 2 ደቂቃዎች አካባቢዎን አላገኘም። እንግዶች የመጨረሻውን አካባቢ እስከ 15 ደቂቃ ድረስ ያያሉ። አካባቢ መብራቱን ያረጋግጡ፣ ወይም ወደ ክፍት ቦታ ይሂዱ።",
   "vendor-sharing-stop": "ያቁሙ"
 }

@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Ta position est introuvable. Réessaie dans un instant.",
   "vendor-sharing-stop-failed": "Le partage est arrêté, mais la dernière position n'a pas pu être retirée. Elle disparaît d'ici 15 minutes.",
   "vendor-sharing-banner": "Position de {{vendor}} partagée",
+  "vendor-sharing-banner-stalled": "Ta position n'arrive pas aux clients",
+  "vendor-sharing-hint-stalled": "Ton téléphone ne trouve plus ta position depuis 2 minutes. Les clients voient la dernière pendant 15 minutes au plus. Vérifie que la localisation est activée, ou va à découvert.",
   "vendor-sharing-stop": "Arrêter"
 }

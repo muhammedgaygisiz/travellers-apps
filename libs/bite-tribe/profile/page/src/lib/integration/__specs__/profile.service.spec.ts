@@ -61,6 +61,7 @@ const vendorSharingMock = {
   sharing: signal(undefined),
   starting: signal(undefined),
   problem: signal(undefined),
+  stalled: signal(false),
   reloadMobileVendors: jest.fn(),
   start: jest.fn().mockResolvedValue(undefined),
   stop: jest.fn().mockResolvedValue(undefined),

@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "現在地が見つかりませんでした。少ししてからもう一度お試しください。",
   "vendor-sharing-stop-failed": "共有を停止しましたが、最後の位置を削除できませんでした。15分以内に表示されなくなります。",
   "vendor-sharing-banner": "{{vendor}}の位置情報を共有中",
+  "vendor-sharing-banner-stalled": "位置情報がお客さまに届いていません",
+  "vendor-sharing-hint-stalled": "2分間、現在地を取得できていません。お客さまには最後の位置が最大15分間表示されます。位置情報がオンになっているか確認するか、屋外に移動してください。",
   "vendor-sharing-stop": "停止"
 }

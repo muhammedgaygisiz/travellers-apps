@@ -79,6 +79,7 @@ export class ProfileService {
   );
   startingVendorId = this.vendorSharing.starting;
   vendorSharingProblem = this.vendorSharing.problem;
+  vendorSharingStalled = this.vendorSharing.stalled;
   emailVerificationResendRunning = this.emailVerification.resendRunning;
 
   // The own profile comes from the store instead of a resource, so it has no

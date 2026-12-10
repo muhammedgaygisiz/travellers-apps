@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "현재 위치를 찾지 못했어요. 잠시 후 다시 시도하세요.",
   "vendor-sharing-stop-failed": "공유를 멈췄지만 마지막 위치를 지우지 못했어요. 15분 안에 사라져요.",
   "vendor-sharing-banner": "{{vendor}} 위치 공유 중",
+  "vendor-sharing-banner-stalled": "내 위치가 손님에게 전달되지 않아요",
+  "vendor-sharing-hint-stalled": "2분 동안 휴대폰이 현재 위치를 찾지 못했어요. 손님에게는 마지막 위치가 최대 15분간 보여요. 위치 서비스가 켜져 있는지 확인하거나 트인 곳으로 이동하세요.",
   "vendor-sharing-stop": "중지"
 }

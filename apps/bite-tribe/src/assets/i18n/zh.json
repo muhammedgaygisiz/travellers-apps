@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "未能找到你的位置。请稍后再试。",
   "vendor-sharing-stop-failed": "已停止共享，但未能移除最后的位置。它会在 15 分钟内消失。",
   "vendor-sharing-banner": "正在共享 {{vendor}} 的位置",
+  "vendor-sharing-banner-stalled": "你的位置未能传达给顾客",
+  "vendor-sharing-hint-stalled": "你的手机已有 2 分钟找不到你的位置。顾客最多会在 15 分钟内看到最后的位置。请检查定位是否已开启，或移到开阔处。",
   "vendor-sharing-stop": "停止"
 }

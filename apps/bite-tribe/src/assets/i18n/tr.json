@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Konumun bulunamadı. Birazdan tekrar dene.",
   "vendor-sharing-stop-failed": "Paylaşım durdu ama son konum kaldırılamadı. 15 dakika içinde kaybolur.",
   "vendor-sharing-banner": "{{vendor}} konumu paylaşılıyor",
+  "vendor-sharing-banner-stalled": "Konumun misafirlere ulaşmıyor",
+  "vendor-sharing-hint-stalled": "Telefonun 2 dakikadır konumunu bulamıyor. Misafirler son konumu en fazla 15 dakika görür. Konumun açık olduğunu kontrol et ya da açık bir alana çık.",
   "vendor-sharing-stop": "Durdur"
 }

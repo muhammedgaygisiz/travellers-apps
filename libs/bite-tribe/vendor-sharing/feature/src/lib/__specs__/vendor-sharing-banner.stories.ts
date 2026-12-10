@@ -25,3 +25,8 @@ export const Sharing: Story = {
 export const LongVendorName: Story = {
   args: { vendorName: 'The Original Saigon Night Market Bánh Mì Bicycle' },
 };
+
+// No position reached guests for 2 minutes (GitHub issue #2483).
+export const Stalled: Story = {
+  args: { vendorName: 'Bánh Mì Cô Ba', stalled: true },
+};

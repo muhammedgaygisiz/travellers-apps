@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Não foi possível encontrar a tua posição. Tenta novamente daqui a pouco.",
   "vendor-sharing-stop-failed": "A partilha terminou, mas não foi possível remover a última posição. Desaparece dentro de 15 minutos.",
   "vendor-sharing-banner": "A partilhar a localização de {{vendor}}",
+  "vendor-sharing-banner-stalled": "A tua localização não chega aos clientes",
+  "vendor-sharing-hint-stalled": "O teu telemóvel não encontra a tua posição há 2 minutos. Os clientes veem a última durante 15 minutos no máximo. Confirma que a localização está ativa ou vai para um espaço aberto.",
   "vendor-sharing-stop": "Parar"
 }

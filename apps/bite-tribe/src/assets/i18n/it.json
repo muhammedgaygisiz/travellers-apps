@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Impossibile trovare la tua posizione. Riprova tra un momento.",
   "vendor-sharing-stop-failed": "Condivisione interrotta, ma non è stato possibile rimuovere l'ultima posizione. Sparisce entro 15 minuti.",
   "vendor-sharing-banner": "Condivisione della posizione di {{vendor}}",
+  "vendor-sharing-banner-stalled": "La tua posizione non arriva agli ospiti",
+  "vendor-sharing-hint-stalled": "Il telefono non trova la tua posizione da 2 minuti. Gli ospiti vedono l'ultima per al massimo 15 minuti. Controlla che la localizzazione sia attiva o spostati all'aperto.",
   "vendor-sharing-stop": "Interrompi"
 }

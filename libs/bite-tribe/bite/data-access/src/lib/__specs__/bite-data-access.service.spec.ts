@@ -417,6 +417,21 @@ describe(BiteDataAccessService.name, () => {
       );
     });
 
+    it('drops a link it cannot read that names a vendor offered now', async () => {
+      api.loadMobileVendorsNear.mockResolvedValue([truck(standing)]);
+      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      for (let round = 0; round < 5; round += 1) {
+        TestBed.tick();
+        await Promise.resolve();
+      }
+      api.loadRestaurant.mockRejectedValue(new Error('offline'));
+
+      await expect(service.withVendorLinkChecked(bite, now)).resolves.toEqual({
+        place: 'QA Truck',
+        restaurantId: '',
+      });
+    });
+
     it('reads nothing for an unlinked Bite', async () => {
       const unlinked = { place: 'Somewhere', restaurantId: '' };
 

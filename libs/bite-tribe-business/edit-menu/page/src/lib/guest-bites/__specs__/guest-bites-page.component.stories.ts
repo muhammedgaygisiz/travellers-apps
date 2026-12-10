@@ -141,3 +141,14 @@ export const MobileVendor: Story = {
 export const MobileVendorNoneNaming: Story = {
   args: { restaurant: pastaBike, vendorBites: [] },
 };
+
+/**
+ * A mobile vendor without a menu (GitHub issue #2479): only the Bites naming
+ * it, with no dish linking below.
+ */
+export const MobileVendorWithoutMenu: Story = {
+  args: {
+    restaurant: { ...pastaBike, menuId: undefined } as Restaurant,
+    vendorBites,
+  },
+};

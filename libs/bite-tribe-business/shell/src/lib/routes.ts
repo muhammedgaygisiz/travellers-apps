@@ -305,6 +305,24 @@ export const ROUTES: Routes = withAuthRoutes(
         ownedRestaurantGuard,
       ],
     },
+    /**
+     * Guest Bites of a mobile vendor without a menu (GitHub issue #2479): only
+     * the Bites naming it, which need no menu. The page leaves out the dish
+     * linking.
+     */
+    {
+      path: 'restaurant/:restaurantId/guest-bites',
+      title: 'Guest Bites',
+      loadComponent: () =>
+        import('bite-tribe-business/edit-menu').then(
+          (m) => m.GuestBitesContainer,
+        ),
+      canActivate: [
+        authGuard,
+        roleGuard('business', 'staff'),
+        ownedRestaurantGuard,
+      ],
+    },
     {
       path: 'restaurant/:restaurantId/menu/:menuId',
       title: 'Menu',

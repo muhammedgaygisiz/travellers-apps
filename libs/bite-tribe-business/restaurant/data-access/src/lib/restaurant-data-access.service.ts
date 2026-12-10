@@ -39,6 +39,16 @@ export class RestaurantDataAccessService {
   }
 
   /**
+   * How many unlinked Bites name a mobile vendor (GitHub issue #2479), for the
+   * count on the Guest Bites button: the list Guest Bites shows, at most 100.
+   */
+  async countUnlinkedBitesNaming(restaurantId: string): Promise<number> {
+    const bites = await this.api.listUnlinkedBitesForRestaurant(restaurantId);
+
+    return bites.length;
+  }
+
+  /**
    * Whether the restaurant's menu was built from guests' Bites and not yet
    * confirmed, which only the menu records (GitHub issue #2302). `menuId`
    * may be stored as a path; the last segment is the id.

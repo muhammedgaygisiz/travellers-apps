@@ -169,12 +169,39 @@ describe(GuestBitesPage.name, () => {
     expect(query('[data-testid="guest-bites-loading"]')).not.toBeNull();
   });
 
+  /** A mobile vendor without a menu reaches the page too (GitHub issue #2479). */
+  describe('on a mobile vendor without a menu', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('restaurant', {
+        id: 'vendor-1',
+        name: 'Banh Mi Bike',
+        mobile: true,
+      } as Restaurant);
+      fixture.componentRef.setInput('vendorBites', [
+        { id: 'v1', name: 'Pork banh mi', place: 'Banh Mi Bike' },
+      ]);
+      fixture.detectChanges();
+    });
+
+    it('lists the Bites naming the vendor', () => {
+      expect(query('[data-testid="guest-bite-vendor-v1"]')).not.toBeNull();
+    });
+
+    it('leaves out the dish linking, which needs a menu', () => {
+      expect(query('.dishes-title')).toBeNull();
+      expect(query('[data-testid="guest-bites-list"]')).toBeNull();
+      expect(query('[data-testid="guest-bites-empty"]')).toBeNull();
+      expect(query('[data-testid="guest-bites-loading"]')).toBeNull();
+    });
+  });
+
   /** The "Bites naming <vendor>" section (GitHub issue #2346). */
   describe('on a mobile vendor', () => {
     const VENDOR = {
       id: 'vendor-1',
       name: 'Banh Mi Bike',
       mobile: true,
+      menuId: 'menu-1',
     } as Restaurant;
 
     const VENDOR_BITES: UnlinkedBite[] = [

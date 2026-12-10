@@ -250,6 +250,16 @@ describe('EditRestaurantService', () => {
 
       expect(service.guestBitesToLink.value()).toBe(3);
     });
+
+    it('counts a failed dish read as none, keeping the Bites naming the vendor', async () => {
+      dataAccessMock.countBitesAwaitingMenuLink.mockRejectedValue(
+        new Error('offline'),
+      );
+      restaurant({ mobile: true, menuId: 'menu1' });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(2);
+    });
   });
 
   describe('gotoEditMenu', () => {

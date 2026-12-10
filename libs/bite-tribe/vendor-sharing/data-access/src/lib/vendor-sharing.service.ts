@@ -147,7 +147,8 @@ export class VendorSharingService {
   private lastReport: TimedPosition | undefined;
   private inFlight: Promise<void> | undefined;
   private stopWatching: StopWatchingPosition | undefined;
-  private watchingSince = 0;
+  /** When the watch started or last sent a fix, whichever is later. */
+  private lastHeardAt = 0;
   private reportTimer: ReturnType<typeof setInterval> | undefined;
   private appStateListener: Promise<PluginListenerHandle> | undefined;
   private inForeground = true;
@@ -292,6 +293,7 @@ export class VendorSharingService {
           const fix = toTimedPosition(position);
 
           this.latestFix = fix;
+          this.lastHeardAt = Math.max(this.lastHeardAt, fix.at);
           // A restarted watch hands back the phone's last known fix at once,
           // however old; only a fresh one means positions arrive again.
           if (Date.now() - fix.at <= MAX_FIX_AGE_MS) {
@@ -326,7 +328,7 @@ export class VendorSharingService {
     }
 
     this.stopWatching = stopWatching;
-    this.watchingSince = Date.now();
+    this.lastHeardAt = Date.now();
     // A phone standing still may send no fix for minutes; the timer keeps
     // the 60-second report going from the latest one.
     this.reportTimer = setInterval(() => this.tick(), MIN_REPORT_GAP_MS);
@@ -339,9 +341,7 @@ export class VendorSharingService {
    * until a fix arrives.
    */
   private tick(): void {
-    const lastHeard = Math.max(this.latestFix?.at ?? 0, this.watchingSince);
-
-    if (Date.now() - lastHeard <= MAX_FIX_AGE_MS) {
+    if (Date.now() - this.lastHeardAt <= MAX_FIX_AGE_MS) {
       void this.report();
 
       return;

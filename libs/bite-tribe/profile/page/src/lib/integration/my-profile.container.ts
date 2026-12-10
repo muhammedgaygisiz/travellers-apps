@@ -33,6 +33,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [sharingVendorId]="service.sharingVendorId()"
       [startingVendorId]="service.startingVendorId()"
       [vendorSharingProblem]="service.vendorSharingProblem()"
+      [vendorSharingStalled]="service.vendorSharingStalled()"
       (vendorShareChange)="service.changeVendorSharing($event)"
     />
   `,

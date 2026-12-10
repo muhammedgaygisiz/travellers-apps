@@ -146,6 +146,8 @@ export class ProfileComponent {
   /** The vendor whose sharing is being switched on, while it is. */
   startingVendorId = input<string | undefined>();
   vendorSharingProblem = input<VendorSharingProblem | undefined>();
+  /** No position of the shared vendor reached guests for 2 minutes. */
+  vendorSharingStalled = input(false);
   /** A vendor's sharing switch was flipped. */
   readonly vendorShareChange = output<VendorShareChange>();
 

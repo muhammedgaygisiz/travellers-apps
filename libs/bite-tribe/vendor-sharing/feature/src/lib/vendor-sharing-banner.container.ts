@@ -22,6 +22,7 @@ export const VENDOR_SHARING_BODY_CLASS = 'bt-vendor-sharing';
  */
 @Component({
   selector: 'bt-vendor-sharing-banner',
+  host: { '[class.bt-vendor-sharing-banner--stalled]': 'service.stalled()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [VendorSharingBannerComponent],
@@ -29,6 +30,7 @@ export const VENDOR_SHARING_BODY_CLASS = 'bt-vendor-sharing';
     @if (service.sharing(); as shared) {
       <bt-vendor-sharing-banner-view
         [vendorName]="shared.name"
+        [stalled]="service.stalled()"
         (stopClick)="stop()"
       />
     }
@@ -43,6 +45,10 @@ export const VENDOR_SHARING_BODY_CLASS = 'bt-vendor-sharing';
       z-index: 20;
       padding-top: var(--ion-safe-area-top, env(safe-area-inset-top, 0px));
       background: var(--ion-color-success);
+    }
+
+    bt-vendor-sharing-banner.bt-vendor-sharing-banner--stalled {
+      background: var(--ion-color-warning);
     }
 
     bt-vendor-sharing-banner:empty {

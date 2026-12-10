@@ -1,12 +1,13 @@
 <section
   class="vendor-sharing-card"
   [class.vendor-sharing-card--on]="sharing()"
+  [class.vendor-sharing-card--stalled]="isStalled()"
   data-testid="vendor-sharing-card"
 >
   <div class="vendor-sharing-card__head">
     <ion-icon
       class="vendor-sharing-card__icon"
-      name="navigate-outline"
+      [name]="isStalled() ? 'warning-outline' : 'navigate-outline'"
       aria-hidden="true"
     />
     <span class="vendor-sharing-card__titles">
@@ -35,7 +36,13 @@
     />
   </div>
 
-  <p class="vendor-sharing-card__hint">{{ hintKey() | transloco }}</p>
+  <p
+    class="vendor-sharing-card__hint"
+    [class.vendor-sharing-card__hint--stalled]="isStalled()"
+    data-testid="vendor-sharing-hint"
+  >
+    {{ hintKey() | transloco }}
+  </p>
 
   @if (problemKey(); as key) {
   <p

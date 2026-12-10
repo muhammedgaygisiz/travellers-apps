@@ -34,3 +34,8 @@ export const Starting: Story = {
 export const PermissionRefused: Story = {
   args: { problem: 'permission-denied' },
 };
+
+// Sharing, but no position reached guests for 2 minutes (GitHub issue #2483).
+export const Stalled: Story = {
+  args: { sharing: true, stalled: true },
+};

@@ -192,6 +192,7 @@
               [sharing]="sharingVendorId() === vendor.id"
               [starting]="startingVendorId() === vendor.id"
               [problem]="problemFor(vendor.id)"
+              [stalled]="vendorSharingStalled()"
               (shareChange)="vendorShareChange.emit({ vendor, share: $event })"
             />
           }

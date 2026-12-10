@@ -20,7 +20,12 @@ const MockTranslocoService = {
 
 describe(VendorSharingBannerContainer.name, () => {
   const sharing = signal<SharedVendor | undefined>(undefined);
-  const service = { sharing, stop: jest.fn().mockResolvedValue(undefined) };
+  const stalled = signal(false);
+  const service = {
+    sharing,
+    stalled,
+    stop: jest.fn().mockResolvedValue(undefined),
+  };
 
   const render = (): ComponentFixture<VendorSharingBannerContainer> => {
     TestBed.configureTestingModule({
@@ -40,6 +45,7 @@ describe(VendorSharingBannerContainer.name, () => {
 
   afterEach(() => {
     sharing.set(undefined);
+    stalled.set(false);
     document.body.classList.remove(VENDOR_SHARING_BODY_CLASS);
   });
 
@@ -60,6 +66,19 @@ describe(VendorSharingBannerContainer.name, () => {
       query(fixture.nativeElement, 'vendor-sharing-banner-stop'),
     ).not.toBeNull();
     expect(document.body.classList).toContain(VENDOR_SHARING_BODY_CLASS);
+  });
+
+  it('should say the position is not reaching guests while stalled', () => {
+    sharing.set({ restaurantId: 'cart-1', name: 'Bánh Mì Cart' });
+    stalled.set(true);
+    const fixture = render();
+
+    expect(
+      query(fixture.nativeElement, 'vendor-sharing-banner-text')?.textContent,
+    ).toContain('vendor-sharing-banner-stalled');
+    expect(fixture.nativeElement.classList).toContain(
+      'bt-vendor-sharing-banner--stalled',
+    );
   });
 
   it('should stop sharing from the banner', () => {

@@ -25,6 +25,7 @@ import { currentPositionAt, type Restaurant } from 'model';
 import { resourceValue } from 'utils';
 import {
   isReportDue,
+  MAX_FIX_AGE_MS,
   MIN_REPORT_GAP_MS,
   type TimedPosition,
 } from './report-rule';
@@ -84,6 +85,10 @@ const toTimedPosition = ({
  * the vendor reads as unknown at once.
  *
  * One vendor at a time: switching on another stops the first.
+ *
+ * A watch that sends no fix for {@link MAX_FIX_AGE_MS} stops the reports, so
+ * the owner is told through {@link stalled} and the watch is started again
+ * (GitHub issue #2483).
  */
 @Injectable({ providedIn: 'root' })
 export class VendorSharingService {
@@ -130,11 +135,20 @@ export class VendorSharingService {
   /** The last thing that went wrong, until the next attempt. */
   readonly problem = signal<VendorSharingProblem | undefined>(undefined);
 
+  /**
+   * Whether sharing is on but no position reached the phone for
+   * {@link MAX_FIX_AGE_MS}, so nothing is reported and guests see the last
+   * report until it goes stale. Cleared by the next fix.
+   */
+  readonly stalled = signal(false);
+
   private sharedBy: string | undefined;
   private latestFix: TimedPosition | undefined;
   private lastReport: TimedPosition | undefined;
   private inFlight: Promise<void> | undefined;
   private stopWatching: StopWatchingPosition | undefined;
+  /** When the watch started or last sent a fix, whichever is later. */
+  private lastHeardAt = 0;
   private reportTimer: ReturnType<typeof setInterval> | undefined;
   private appStateListener: Promise<PluginListenerHandle> | undefined;
   private inForeground = true;
@@ -230,6 +244,7 @@ export class VendorSharingService {
   /** Ends sharing on this phone without touching the stored position. */
   private async endLocally(): Promise<void> {
     this.sharing.set(undefined);
+    this.stalled.set(false);
     this.sharedBy = undefined;
     await this.pause();
     void this.appStateListener?.then((handle) => handle.remove());
@@ -275,7 +290,15 @@ export class VendorSharingService {
     try {
       stopWatching = await watchPosition(
         (position) => {
-          this.latestFix = toTimedPosition(position);
+          const fix = toTimedPosition(position);
+
+          this.latestFix = fix;
+          this.lastHeardAt = Math.max(this.lastHeardAt, fix.at);
+          // A restarted watch hands back the phone's last known fix at once,
+          // however old; only a fresh one means positions arrive again.
+          if (Date.now() - fix.at <= MAX_FIX_AGE_MS) {
+            this.stalled.set(false);
+          }
           void this.report();
         },
         (error) => console.warn('Vendor sharing watch failed: ', error),
@@ -305,9 +328,32 @@ export class VendorSharingService {
     }
 
     this.stopWatching = stopWatching;
+    this.lastHeardAt = Date.now();
     // A phone standing still may send no fix for minutes; the timer keeps
     // the 60-second report going from the latest one.
-    this.reportTimer = setInterval(() => void this.report(), MIN_REPORT_GAP_MS);
+    this.reportTimer = setInterval(() => this.tick(), MIN_REPORT_GAP_MS);
+  }
+
+  /**
+   * Reports when due, and notices a watch that went quiet: no fix for
+   * {@link MAX_FIX_AGE_MS} since it started. The location service may have
+   * ended it after an error, so it is started again, and the owner is told
+   * until a fix arrives.
+   */
+  private tick(): void {
+    if (Date.now() - this.lastHeardAt <= MAX_FIX_AGE_MS) {
+      void this.report();
+
+      return;
+    }
+
+    this.stalled.set(true);
+    void this.restartWatch();
+  }
+
+  private async restartWatch(): Promise<void> {
+    await this.pause();
+    await this.resume();
   }
 
   /** Stops the watch and the timer; sharing itself stays on. */

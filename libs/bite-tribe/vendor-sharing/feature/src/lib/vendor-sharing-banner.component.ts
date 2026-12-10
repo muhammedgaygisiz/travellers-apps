@@ -9,24 +9,32 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * The bar that says a vendor's position is being shared from this phone, with
- * Stop (GitHub issue #2345). It shows on every page while sharing is on.
+ * Stop (GitHub issue #2345). It shows on every page while sharing is on, and
+ * turns amber while no position reaches guests (GitHub issue #2483).
  */
 @Component({
   selector: 'bt-vendor-sharing-banner-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonIcon, TranslocoPipe],
   template: `
-    <div class="vendor-sharing-banner" role="status">
+    <div
+      class="vendor-sharing-banner"
+      [class.vendor-sharing-banner--stalled]="stalled()"
+      role="status"
+    >
       <ion-icon
         class="vendor-sharing-banner__icon"
-        name="navigate-outline"
+        [name]="stalled() ? 'warning-outline' : 'navigate-outline'"
         aria-hidden="true"
       />
       <span
         class="vendor-sharing-banner__text"
         data-testid="vendor-sharing-banner-text"
         >{{
-          'vendor-sharing-banner' | transloco: { vendor: vendorName() }
+          (stalled()
+            ? 'vendor-sharing-banner-stalled'
+            : 'vendor-sharing-banner'
+          ) | transloco: { vendor: vendorName() }
         }}</span
       >
       <button
@@ -54,6 +62,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
       background: var(--ion-color-success);
       color: var(--ion-color-success-contrast);
       font-size: 0.9rem;
+    }
+
+    .vendor-sharing-banner--stalled {
+      background: var(--ion-color-warning);
+      color: var(--ion-color-warning-contrast);
     }
 
     .vendor-sharing-banner__icon {
@@ -85,6 +98,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class VendorSharingBannerComponent {
   vendorName = input.required<string>();
+  /** No position reached guests for 2 minutes while sharing. */
+  stalled = input(false);
 
   readonly stopClick = output<void>();
 }

@@ -49,6 +49,26 @@ describe(VendorSharingCard.name, () => {
     expect(hint()).toBe('vendor-sharing-hint-on');
   });
 
+  it('should warn that the position is not reaching guests while stalled', () => {
+    compRef.setInput('sharing', true);
+    compRef.setInput('stalled', true);
+    fixture.detectChanges();
+
+    expect(hint()).toBe('vendor-sharing-hint-stalled');
+    expect(
+      query('vendor-sharing-card')?.classList.contains(
+        'vendor-sharing-card--stalled',
+      ),
+    ).toBe(true);
+  });
+
+  it('should not warn on a card that is not sharing', () => {
+    compRef.setInput('stalled', true);
+    fixture.detectChanges();
+
+    expect(hint()).toBe('vendor-sharing-hint-off');
+  });
+
   it('should say why sharing did not start', () => {
     compRef.setInput('problem', 'permission-denied');
     fixture.detectChanges();

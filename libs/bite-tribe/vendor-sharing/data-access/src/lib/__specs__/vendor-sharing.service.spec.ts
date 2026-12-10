@@ -14,7 +14,7 @@ import {
   VENDOR_SHARING_SUPPORTED,
   VendorSharingService,
 } from '../vendor-sharing.service';
-import { REPORT_EVERY_MS } from '../report-rule';
+import { MAX_FIX_AGE_MS, REPORT_EVERY_MS } from '../report-rule';
 
 jest.mock('geolocation', () => ({
   getCurrentPosition: jest.fn(),
@@ -246,6 +246,65 @@ describe(VendorSharingService.name, () => {
 
       expect(watchPosition).toHaveBeenCalledTimes(2);
       expect(api.saveCurrentPositionForRestaurant).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not count a phone that keeps sending fixes as stalled', async () => {
+      for (let second = 30; second <= 300; second += 30) {
+        jest.setSystemTime(NOW + second * 1000);
+        onFix(positionAt(10.7769));
+        await jest.advanceTimersByTimeAsync(0);
+      }
+      await jest.advanceTimersByTimeAsync(15_000);
+
+      expect(service.stalled()).toBe(false);
+      expect(watchPosition).toHaveBeenCalledTimes(1);
+    });
+
+    it('should say so and watch again when no fix arrived for 2 minutes', async () => {
+      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+
+      expect(service.stalled()).toBe(true);
+      expect(stopWatching).toHaveBeenCalled();
+      expect(watchPosition).toHaveBeenCalledTimes(2);
+      expect(service.sharing()).toBeDefined();
+    });
+
+    it('should report again and clear the warning once a fix arrives', async () => {
+      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      onFix(positionAt(10.7779));
+      await flush();
+
+      expect(service.stalled()).toBe(false);
+      expect(writes().at(-1)).toEqual(
+        expect.objectContaining({ latitude: 10.7779, mode: 'tracked' }),
+      );
+    });
+
+    it('should keep the warning when the new watch only hands back the old fix', async () => {
+      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      onFix(positionAt(10.7769, NOW));
+      await flush();
+
+      expect(service.stalled()).toBe(true);
+    });
+
+    it('should not count the time in the background as stalled', async () => {
+      onAppState({ isActive: false });
+      await flush();
+      jest.setSystemTime(NOW + 10 * 60 * 1000);
+      onAppState({ isActive: true });
+      await flush();
+      await jest.advanceTimersByTimeAsync(15_000);
+
+      expect(service.stalled()).toBe(false);
+    });
+
+    it('should clear the warning when sharing stops', async () => {
+      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+
+      await service.stop();
+
+      expect(service.stalled()).toBe(false);
     });
 
     it('should delete the position on Stop', async () => {

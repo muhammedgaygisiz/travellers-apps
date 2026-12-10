@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Posisimu tidak ditemukan. Coba lagi sebentar lagi.",
   "vendor-sharing-stop-failed": "Berbagi dihentikan, tetapi posisi terakhir tidak bisa dihapus. Posisi itu hilang dalam 15 menit.",
   "vendor-sharing-banner": "Membagikan lokasi {{vendor}}",
+  "vendor-sharing-banner-stalled": "Lokasimu tidak sampai ke tamu",
+  "vendor-sharing-hint-stalled": "Ponselmu belum menemukan posisimu selama 2 menit. Tamu melihat posisi terakhir hingga 15 menit. Pastikan lokasi aktif, atau pindah ke tempat terbuka.",
   "vendor-sharing-stop": "Hentikan"
 }

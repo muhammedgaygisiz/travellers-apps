@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Your position could not be found. Try again in a moment.",
   "vendor-sharing-stop-failed": "Sharing stopped, but the last position could not be removed. It disappears within 15 minutes.",
   "vendor-sharing-banner": "Sharing {{vendor}}'s location",
+  "vendor-sharing-banner-stalled": "Your location isn't reaching guests",
+  "vendor-sharing-hint-stalled": "Your phone hasn't found your position for 2 minutes. Guests see the last one for up to 15 minutes. Check that location is on, or move into the open.",
   "vendor-sharing-stop": "Stop"
 }

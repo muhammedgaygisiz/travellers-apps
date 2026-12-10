@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "Dein Standort wurde nicht gefunden. Versuch es gleich noch einmal.",
   "vendor-sharing-stop-failed": "Teilen beendet, aber der letzte Standort konnte nicht entfernt werden. Er verschwindet innerhalb von 15 Minuten.",
   "vendor-sharing-banner": "Standort von {{vendor}} wird geteilt",
+  "vendor-sharing-banner-stalled": "Dein Standort kommt bei Gästen nicht an",
+  "vendor-sharing-hint-stalled": "Dein Handy findet deinen Standort seit 2 Minuten nicht. Gäste sehen den letzten noch bis zu 15 Minuten lang. Prüf, ob die Ortung an ist, oder geh ins Freie.",
   "vendor-sharing-stop": "Stopp"
 }

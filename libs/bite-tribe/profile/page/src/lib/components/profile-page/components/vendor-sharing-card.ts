@@ -33,13 +33,26 @@ export class VendorSharingCard {
   /** Switching on is under way: asking for access and finding a position. */
   starting = input(false);
   problem = input<VendorSharingProblemReason | undefined>();
+  /**
+   * Sharing is on, but no position reached guests for 2 minutes (GitHub issue
+   * #2483).
+   */
+  stalled = input(false);
 
   /** The switch was flipped: `true` to share, `false` to stop. */
   readonly shareChange = output<boolean>();
 
-  hintKey = computed((): string =>
-    this.sharing() ? 'vendor-sharing-hint-on' : 'vendor-sharing-hint-off',
-  );
+  isStalled = computed((): boolean => this.sharing() && this.stalled());
+
+  hintKey = computed((): string => {
+    if (this.isStalled()) {
+      return 'vendor-sharing-hint-stalled';
+    }
+
+    return this.sharing()
+      ? 'vendor-sharing-hint-on'
+      : 'vendor-sharing-hint-off';
+  });
 
   problemKey = computed((): string | undefined => {
     const problem = this.problem();

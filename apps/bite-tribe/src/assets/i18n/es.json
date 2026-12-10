@@ -1169,5 +1169,7 @@
   "vendor-sharing-no-fix": "No se pudo encontrar tu posición. Inténtalo de nuevo en un momento.",
   "vendor-sharing-stop-failed": "Se dejó de compartir, pero no se pudo quitar la última posición. Desaparece en 15 minutos como máximo.",
   "vendor-sharing-banner": "Compartiendo la ubicación de {{vendor}}",
+  "vendor-sharing-banner-stalled": "Tu ubicación no llega a los clientes",
+  "vendor-sharing-hint-stalled": "Tu teléfono no encuentra tu posición desde hace 2 minutos. Los clientes ven la última durante 15 minutos como máximo. Comprueba que la ubicación esté activada o sal al aire libre.",
   "vendor-sharing-stop": "Detener"
 }

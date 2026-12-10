@@ -50,7 +50,10 @@ BiteTribe where it is.
     is stale 15 minutes after it. Stop deletes the position, so the vendor reads as unknown at
     once. Sharing is held in memory: it survives the background, where no report is written,
     and is off once the app is killed. One vendor is shared at a time from a phone, and when
-    several phones share the same vendor the last report wins.
+    several phones share the same vendor the last report wins. When no position reaches the
+    phone for 2 minutes nothing is reported, so the banner turns amber and says the location
+    isn't reaching guests, the card says what to check, and the phone starts watching again
+    until a position arrives ([#2483]).
 - **Stale means unknown.** A current position past its stale time reads as "location unknown
   right now" everywhere.
 - **The map** shows a mobile vendor at its current position and hides it while that is
@@ -118,6 +121,8 @@ declaration with its review video, and updates the declarations in the same chan
   count.
 - Issue [#2478], found in the first run of [#2349], reads the vendors again each time Create
   Bite opens and checks the vendor again when the Bite is posted.
+- Issue [#2483], found in the second run of [#2349], keeps tracking going after a location
+  error on iOS, and tells the owner when no position reaches guests.
 
 ## Related Domains
 
@@ -152,3 +157,4 @@ declaration with its review video, and updates the declarations in the same chan
 [#2349]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2349
 [#2478]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2478
 [#2479]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2479
+[#2483]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2483

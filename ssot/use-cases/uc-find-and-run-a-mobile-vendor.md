@@ -57,7 +57,13 @@ BiteTribe where it is.
   unknown ([#2343]). Its page still opens, says where it is now or that this is unknown, and
   shows its fixed address apart from it.
 - **Bites are matched by link only** ([#2344]). Create Bite offers a mobile vendor at its
-  current position, and picking it links the Bite. Its page, rating, Bites list and the
+  current position, and picking it links the Bite. The vendors are read again each time
+  Create Bite opens, so a vendor that moved is offered where it stands now and one whose
+  position was cleared or went stale is not offered ([#2478]); the fixed restaurants keep
+  their read, which GPS jitter does not repeat ([#2308]). The vendor is read once more when
+  the Bite is posted: if its position is unknown by then, the Bite goes up unlinked, with its
+  name and position, for the owner to link from Guest Bites. The list does not change while
+  Create Bite is open. Its page, rating, Bites list and the
   owner's dashboard ([#2133]) count the Bites linked to it, wherever they were eaten; distance
   and name do not count for it. Linked Bites are already left out of restaurant candidate
   clustering ([#1523]).
@@ -105,6 +111,8 @@ declaration with its review video, and updates the declarations in the same chan
   the map and page, [#2344] Create Bite and matching by link, [#2345] tracking while the app is
   open, [#2346] linking earlier Bites, [#2347] background tracking, and [#2349] the launch-readiness
   test, on the emulator until it has no findings and then on QA, never production.
+- Issue [#2478], found in the first run of [#2349], reads the vendors again each time Create
+  Bite opens and checks the vendor again when the Bite is posted.
 
 ## Related Domains
 
@@ -126,6 +134,7 @@ declaration with its review video, and updates the declarations in the same chan
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
 [#2133]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2133
 [#2134]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2134
+[#2308]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2308
 [#2318]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2318
 [#2340]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2340
 [#2341]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2341
@@ -136,3 +145,4 @@ declaration with its review video, and updates the declarations in the same chan
 [#2346]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2346
 [#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2349]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2349
+[#2478]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2478

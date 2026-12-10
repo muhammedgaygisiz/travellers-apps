@@ -70,6 +70,7 @@ describe(BiteDataAccessService.name, () => {
     loadBitePhotoPosition: jest.Mock;
     loadRestaurantsNear: jest.Mock;
     loadMobileVendorsNear: jest.Mock;
+    loadRestaurant: jest.Mock;
   };
   let position$: BehaviorSubject<Geopoint | undefined>;
   let nearbyFromBites$: BehaviorSubject<NearbyRestaurant[] | undefined>;
@@ -118,6 +119,7 @@ describe(BiteDataAccessService.name, () => {
       saveBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
       loadRestaurantsNear: jest.fn().mockResolvedValue([]),
       loadMobileVendorsNear: jest.fn().mockResolvedValue([]),
+      loadRestaurant: jest.fn().mockResolvedValue(undefined),
       loadBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
     };
     store = {
@@ -253,6 +255,75 @@ describe(BiteDataAccessService.name, () => {
       ]);
     });
 
+    // Issue #2478: the vendors are read again each time Create Bite opens.
+    describe('refreshMobileVendorsNear', () => {
+      const truckAt = (latitude: number): Restaurant =>
+        ({
+          id: 'qa-truck',
+          name: 'QA Truck',
+          mobile: true,
+          currentPosition: {
+            latitude,
+            longitude: 11.5762,
+            mode: 'manual',
+            setAtTimestamp: Date.now() - 60_000,
+            staleAtTimestamp: Date.now() + 60 * 60_000,
+          },
+        }) as Restaurant;
+      const truckEntries = (): NearbyRestaurant[] =>
+        service
+          .nearbyRestaurants()
+          .filter((entry) => entry.restaurantId === 'qa-truck');
+
+      beforeEach(async () => {
+        api.loadRestaurantsNear.mockResolvedValue([trattoria]);
+        api.loadMobileVendorsNear.mockResolvedValue([truckAt(48.1372)]);
+        position$.next({ latitude: 48.1371, longitude: 11.5761 });
+        await settle();
+      });
+
+      it('offers a moved vendor where it stands now', async () => {
+        api.loadMobileVendorsNear.mockResolvedValue([truckAt(48.145)]);
+
+        service.refreshMobileVendorsNear();
+        await settle();
+
+        expect(api.loadMobileVendorsNear).toHaveBeenCalledTimes(2);
+        expect(truckEntries()).toEqual([
+          expect.objectContaining({
+            position: { latitude: 48.145, longitude: 11.5762 },
+          }),
+        ]);
+      });
+
+      it('no longer offers a vendor that went unknown', async () => {
+        api.loadMobileVendorsNear.mockResolvedValue([]);
+
+        service.refreshMobileVendorsNear();
+        await settle();
+
+        expect(truckEntries()).toEqual([]);
+      });
+
+      it('does not offer the old answer while the new read runs', () => {
+        api.loadMobileVendorsNear.mockReturnValue(
+          new Promise<Restaurant[]>(() => undefined),
+        );
+
+        service.refreshMobileVendorsNear();
+        TestBed.tick();
+
+        expect(truckEntries()).toEqual([]);
+      });
+
+      it('does not read the stored restaurants again', async () => {
+        service.refreshMobileVendorsNear();
+        await settle();
+
+        expect(api.loadRestaurantsNear).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('offers no vendor when the vendor read fails', async () => {
       api.loadMobileVendorsNear.mockRejectedValue(new Error('offline'));
       nearbyFromBites$.next([{ name: 'Zum Franziskaner' }]);
@@ -273,6 +344,86 @@ describe(BiteDataAccessService.name, () => {
       expect(service.nearbyRestaurants().map((entry) => entry.name)).toEqual([
         'Zum Franziskaner',
       ]);
+    });
+  });
+
+  /** GitHub issue #2478. */
+  describe('withVendorLinkChecked', () => {
+    const now = Date.UTC(2026, 11, 10, 12);
+    const truck = (
+      currentPosition?: Restaurant['currentPosition'],
+    ): Restaurant =>
+      ({
+        id: 'qa-truck',
+        name: 'QA Truck',
+        mobile: true,
+        ...(currentPosition ? { currentPosition } : {}),
+      }) as Restaurant;
+    const standing = {
+      latitude: 48.1372,
+      longitude: 11.5762,
+      mode: 'manual' as const,
+      setAtTimestamp: now - 60_000,
+      staleAtTimestamp: now + 60 * 60_000,
+    };
+    const bite = { place: 'QA Truck', restaurantId: 'qa-truck' };
+
+    it('keeps the link to a vendor that stands somewhere now', async () => {
+      api.loadRestaurant.mockResolvedValue(truck(standing));
+
+      await expect(service.withVendorLinkChecked(bite, now)).resolves.toEqual(
+        bite,
+      );
+      expect(api.loadRestaurant).toHaveBeenCalledWith('qa-truck');
+    });
+
+    it('drops the link to a vendor whose position was cleared', async () => {
+      api.loadRestaurant.mockResolvedValue(truck());
+
+      await expect(service.withVendorLinkChecked(bite, now)).resolves.toEqual({
+        place: 'QA Truck',
+        restaurantId: '',
+      });
+    });
+
+    it('drops the link to a vendor whose position went stale', async () => {
+      api.loadRestaurant.mockResolvedValue(
+        truck({ ...standing, staleAtTimestamp: now - 1 }),
+      );
+
+      await expect(service.withVendorLinkChecked(bite, now)).resolves.toEqual({
+        place: 'QA Truck',
+        restaurantId: '',
+      });
+    });
+
+    it('keeps the link to a fixed restaurant', async () => {
+      api.loadRestaurant.mockResolvedValue({
+        id: 'qa-trattoria',
+        name: 'QA Trattoria',
+      } as Restaurant);
+      const fixed = { place: 'QA Trattoria', restaurantId: 'qa-trattoria' };
+
+      await expect(service.withVendorLinkChecked(fixed, now)).resolves.toEqual(
+        fixed,
+      );
+    });
+
+    it('keeps a link it cannot read that names no vendor offered now', async () => {
+      api.loadRestaurant.mockRejectedValue(new Error('offline'));
+
+      await expect(service.withVendorLinkChecked(bite, now)).resolves.toEqual(
+        bite,
+      );
+    });
+
+    it('reads nothing for an unlinked Bite', async () => {
+      const unlinked = { place: 'Somewhere', restaurantId: '' };
+
+      await expect(service.withVendorLinkChecked(unlinked)).resolves.toBe(
+        unlinked,
+      );
+      expect(api.loadRestaurant).not.toHaveBeenCalled();
     });
   });
 

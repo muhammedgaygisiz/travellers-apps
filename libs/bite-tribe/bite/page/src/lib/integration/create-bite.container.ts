@@ -43,6 +43,15 @@ import type { Geopoint } from 'model';
 export class CreateBiteContainer implements OnDestroy {
   service = inject(BiteService);
 
+  /**
+   * Each time the form opens, the mobile vendors are read again, so a truck
+   * that moved or went unknown since the last visit is offered where it stands
+   * now, or not at all (#2478).
+   */
+  ionViewWillEnter(): void {
+    this.service.refreshMobileVendorsNear();
+  }
+
   ionViewDidEnter(): void {
     void FirebaseAnalytics.setCurrentScreen({
       screenName: 'New Bite',

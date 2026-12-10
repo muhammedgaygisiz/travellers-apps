@@ -52,6 +52,14 @@ export class BiteService {
   nearbyGooglePlaces = this.dataAccess.nearbyGooglePlaces;
   nearbyGooglePlacesLoading = this.dataAccess.nearbyGooglePlacesLoading;
 
+  /**
+   * Reads the mobile vendors near the guest again, so the form offers each
+   * where it stands now (#2478).
+   */
+  refreshMobileVendorsNear(): void {
+    this.dataAccess.refreshMobileVendorsNear();
+  }
+
   /** Currency derived from the bite position; `undefined` until resolved. */
   private readonly positionCurrency = signal<string | undefined>(undefined);
 
@@ -153,13 +161,20 @@ export class BiteService {
 
     // Read before the write: `submitNewBite` clears the draft as its first act,
     // so the provenance has to be taken off it while it is still there.
-    const document = withDraftProvenance(
-      biteData as unknown as Bite,
-      this.cachedBite(),
-    );
-    const copiedFromId = this.cachedBite()?.copiedFrom?.biteId;
+    const draft = this.cachedBite();
+    const copiedFromId = draft?.copiedFrom?.biteId;
 
     try {
+      // A vendor whose position is unknown by now is not linked (#2478). It is
+      // checked before the provenance, so a dish from that vendor's menu goes
+      // with the link.
+      const document = withDraftProvenance(
+        await this.dataAccess.withVendorLinkChecked(
+          biteData as unknown as Bite,
+        ),
+        draft,
+      );
+
       // Checked before anything is written, so a refused Bite leaves the user
       // on the form with their text (issue #1610). No answer saves anyway.
       if (!(await this.contentAllowed(document))) {

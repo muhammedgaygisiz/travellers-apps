@@ -53,7 +53,8 @@ BiteTribe where it is.
     several phones share the same vendor the last report wins. When no position reaches the
     phone for 2 minutes nothing is reported, so the banner turns amber and says the location
     isn't reaching guests, the card says what to check, and the phone starts watching again
-    until a position arrives ([#2483]).
+    until a position taken since then arrives ([#2483]). The phone's last known position,
+    handed back when watching starts again, does not count ([#2485]).
 - **Stale means unknown.** A current position past its stale time reads as "location unknown
   right now" everywhere.
 - **The map** shows a mobile vendor at its current position and hides it while that is
@@ -123,6 +124,8 @@ declaration with its review video, and updates the declarations in the same chan
   Bite opens and checks the vendor again when the Bite is posted.
 - Issue [#2483], found in the second run of [#2349], keeps tracking going after a location
   error on iOS, and tells the owner when no position reaches guests.
+- Issue [#2485], found in the third run of [#2349], keeps the warning when the phone hands
+  back its last known position on watching again, so it shows after 2 minutes, not about 4.
 
 ## Related Domains
 
@@ -158,3 +161,4 @@ declaration with its review video, and updates the declarations in the same chan
 [#2478]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2478
 [#2479]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2479
 [#2483]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2483
+[#2485]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2485

@@ -288,6 +288,15 @@ describe(VendorSharingService.name, () => {
       expect(service.stalled()).toBe(true);
     });
 
+    it('should keep the warning when the new watch hands back a last known fix it never sent', async () => {
+      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      // The phone kept a fix from 30 s after the start that no watch got.
+      onFix(positionAt(10.7769, NOW + 30_000));
+      await flush();
+
+      expect(service.stalled()).toBe(true);
+    });
+
     it('should not count the time in the background as stalled', async () => {
       onAppState({ isActive: false });
       await flush();

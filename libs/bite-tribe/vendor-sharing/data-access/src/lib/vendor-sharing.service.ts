@@ -286,6 +286,7 @@ export class VendorSharingService {
     }
 
     let stopWatching: StopWatchingPosition;
+    const watchStartedAt = Date.now();
 
     try {
       stopWatching = await watchPosition(
@@ -294,9 +295,10 @@ export class VendorSharingService {
 
           this.latestFix = fix;
           this.lastHeardAt = Math.max(this.lastHeardAt, fix.at);
-          // A restarted watch hands back the phone's last known fix at once,
-          // however old; only a fresh one means positions arrive again.
-          if (Date.now() - fix.at <= MAX_FIX_AGE_MS) {
+          // A restarted watch hands back the phone's last known fix at once.
+          // It can be newer than the last fix this watch got, so only one
+          // taken since the watch started means positions arrive again.
+          if (fix.at >= watchStartedAt) {
             this.stalled.set(false);
           }
           void this.report();

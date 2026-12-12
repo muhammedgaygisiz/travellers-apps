@@ -684,6 +684,16 @@ Capacitor 9's large-screen support waits on the Capacitor 9 upgrade (issue [#244
 - **Content at tablet size.** One story per page, 36 in all, rendered at 1194 × 834 and 834 × 1194: nothing is cut off and nothing scrolls sideways. In landscape most pages keep the phone-width centre column with wide margins. The layout question is issue [#2474], kept out of this upgrade.
 - **Still open:** checking the signed-in screens natively on both tablets, after the Capacitor 9 upgrade and with the device checks at the end of epic [#2437], and the 9.1 foldable API if it has shipped by then.
 
+### Store reads through selectSignal (issue [#2454])
+
+NgRx has offered `store.selectSignal()` since version 16. Until 13 December 2026 nothing used it: the facade exposed 61 `x$` streams, and components and services turned them into signals themselves with 137 `toSignal` calls.
+
+- The facade now has a signal for every selector. `loginFailed` and `loginPending` also use `selectSignal`.
+- 126 `toSignal` calls in 35 files became plain reads of the facade signals, with their 75 `initialValue`s and 3 `requireSync`s. The other 11 stay, because each feeds an RxJS pipeline: the seven `switchMap`s from `restaurantIdFromUrl$` in the table services and the four `toObservable(tripId)` pipelines of the trip-detail services.
+- 58 of the 61 streams lost their last consumer and were removed. `bite$`, `publicUser$` and `restaurantIdFromUrl$` stay. The facade's duplicate signals `bucketlist` and `followType` went too; the one reader of `bucketlist`, a Bite effect, now reads `selectedBucketlist`.
+- No `?.` or `??` guard was removed. A type-aware lint found a few that the new types make unnecessary, on `settings`, the nearby-restaurant list and resource values, and the specs cover the not-loaded-yet state those guards handle.
+- 36 specs now mock the facade with signals. A mock that returned `of()` had fallen back to the component's `initialValue`; one test, which expected an empty user id, now sets `signal('')` itself.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -739,6 +749,7 @@ The roadmap is complete when:
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2453]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2453
+[#2454]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2454
 [#2474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2474
 [#2452]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2452
 [#2446]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2446

@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   RestaurantStaffDataAccessService,
@@ -38,9 +37,7 @@ export class RestaurantStaffService {
     () => this.dataAccess.restaurantValue()?.name ?? '',
   );
 
-  readonly isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  readonly isAuthenticated = this.storeService.isAuthenticated;
 
   /** Reads the staff list again after a failed read (GitHub issue #2306). */
   retryLoad(): void {

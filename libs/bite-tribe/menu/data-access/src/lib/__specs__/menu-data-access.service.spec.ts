@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { MenuDataAccessService } from '../menu-data-access.service';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
-import { signal } from '@angular/core';
+import { signal, Signal } from '@angular/core';
 import type { ActiveDietaryFilter, DietaryLabel } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { Menu } from 'model';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
 jest.mock('@capacitor-firebase/firestore');
 jest.mock('@capacitor-firebase/analytics');
@@ -38,16 +38,16 @@ describe(MenuDataAccessService.name, () => {
     voteDietaryLabel: jest.Mock;
   };
   let storeMock: {
-    bite$: Observable<unknown>;
-    restaurant$: Observable<unknown>;
-    menu$: Observable<unknown>;
-    isMenuLoading$: Observable<boolean>;
-    isMenuUnavailable$: Observable<boolean>;
+    bite: Signal<unknown>;
+    restaurant: Signal<unknown>;
+    menu: Signal<unknown>;
+    isMenuLoading: Signal<boolean>;
+    isMenuUnavailable: Signal<boolean>;
     restaurantIdFromUrl: jest.Mock;
     cacheBite: jest.Mock;
     retryMenuLoad: jest.Mock;
-    userId$: Observable<string>;
-    isAuthenticated$: Observable<boolean>;
+    userId: Signal<string>;
+    isAuthenticated: Signal<boolean>;
   };
 
   beforeEach(() => {
@@ -78,16 +78,16 @@ describe(MenuDataAccessService.name, () => {
       voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
     };
     storeMock = {
-      bite$: of(),
-      restaurant$: of(),
-      menu$: of(),
-      isMenuLoading$: of(true),
-      isMenuUnavailable$: of(false),
+      bite: signal(undefined),
+      restaurant: signal(undefined),
+      menu: signal(undefined),
+      isMenuLoading: signal(true),
+      isMenuUnavailable: signal(false),
       restaurantIdFromUrl: jest.fn().mockReturnValue('restaurant-1'),
       cacheBite: jest.fn(),
       retryMenuLoad: jest.fn(),
-      userId$: of('member-1'),
-      isAuthenticated$: of(true),
+      userId: signal('member-1'),
+      isAuthenticated: signal(true),
     };
 
     TestBed.configureTestingModule({
@@ -123,7 +123,7 @@ describe(MenuDataAccessService.name, () => {
           { provide: BiteTribeApiService, useValue: apiMock },
           {
             provide: BiteTribeStoreService,
-            useValue: { ...storeMock, menu$: of(menu) },
+            useValue: { ...storeMock, menu: signal(menu) },
           },
           { provide: DietaryFilterService, useValue: dietaryFilter },
         ],
@@ -177,7 +177,7 @@ describe(MenuDataAccessService.name, () => {
      * Firestore rules read the write's authority from it: a menu document says
      * nothing about who may write it (issue #1078).
      *
-     * `restaurant$` is deliberately empty here. The id comes from the route
+     * `restaurant` is deliberately empty here. The id comes from the route
      * parameter, and the loaded restaurant is a derived selector that is empty
      * until the restaurants have loaded — reading the id off it would fail the
      * save whenever it had not.
@@ -440,8 +440,8 @@ describe(MenuDataAccessService.name, () => {
             provide: BiteTribeStoreService,
             useValue: {
               ...storeMock,
-              menu$: of(menu),
-              restaurant$: of({ id: 'restaurant-1', dietaryStatements: [] }),
+              menu: signal(menu),
+              restaurant: signal({ id: 'restaurant-1', dietaryStatements: [] }),
             },
           },
           { provide: DietaryFilterService, useValue: dietaryFilter },

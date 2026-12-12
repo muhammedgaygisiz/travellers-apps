@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FirebaseAuthentication,
   type User,
@@ -103,7 +102,7 @@ export class DeleteMyAccountService {
   private readonly analytics = inject(AnalyticsService);
   private readonly storeService = inject(BiteTribeStoreService);
 
-  private readonly profile = toSignal(this.storeService.publicUser$);
+  private readonly profile = this.storeService.publicUser;
 
   readonly state = signal<DeleteMyAccountState>('idle');
 

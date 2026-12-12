@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { FirebaseStorage } from '@capacitor-firebase/storage';
@@ -75,7 +75,7 @@ describe(MigrationsDataAccessService.name, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            bites$: of([]),
+            bites: signal([]),
             logout,
           },
         },

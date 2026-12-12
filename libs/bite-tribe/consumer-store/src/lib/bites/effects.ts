@@ -150,7 +150,7 @@ export class BiteEffects {
         payload.event.urlAfterRedirects.includes('/my-bucketlists/'),
       ),
       switchMap(() => {
-        const bucketlist = this.storeService.bucketlist();
+        const bucketlist = this.storeService.selectedBucketlist();
 
         if (!bucketlist) {
           return of(BucketlistActions.noBucketlistFound());

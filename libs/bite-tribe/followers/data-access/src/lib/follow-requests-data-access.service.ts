@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, resource } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ProfileApiService } from 'bite-tribe/api';
 import type { PendingFollowRequest } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -17,14 +16,9 @@ export class FollowRequestsDataAccessService {
   private readonly profileApiService = inject(ProfileApiService);
   private readonly storeService = inject(BiteTribeStoreService);
 
-  private readonly ownUid = toSignal(this.storeService.userId$, {
-    initialValue: '',
-  });
+  private readonly ownUid = this.storeService.userId;
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   requests = resource({
     params: () => (this.ownUid() ? { uid: this.ownUid() } : undefined),

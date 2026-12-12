@@ -8,7 +8,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import {
@@ -41,14 +40,12 @@ export class RestaurantDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly dietaryFilter = inject(DietaryFilterService);
 
-  bite = toSignal(this.storeService.bite$);
+  bite = this.storeService.bite;
   biteIdFromUrl = this.storeService.biteIdFromUrl;
-  bites = toSignal(this.storeService.bitesByRestaurant$);
-  userId = toSignal(this.storeService.userId$);
-  restaurant = toSignal(this.storeService.restaurant$);
-  restaurantNotFound = toSignal(this.storeService.restaurantNotFound$, {
-    initialValue: false,
-  });
+  bites = this.storeService.bitesByRestaurant;
+  userId = this.storeService.userId;
+  restaurant = this.storeService.restaurant;
+  restaurantNotFound = this.storeService.restaurantNotFound;
 
   /** The labels among the member's dietary choices (GitHub issue #2200). */
   dietaryLabels = this.dietaryFilter.labels;

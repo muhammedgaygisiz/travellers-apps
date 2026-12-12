@@ -1,4 +1,4 @@
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import {
   FOOD_TRUCKS_LAYER_KEY,
   HOME_MAP_VENDOR_RADIUS_IN_M,
@@ -30,7 +30,7 @@ jest.mock('@capacitor/preferences', () => ({
   },
 }));
 
-const position$ = new BehaviorSubject<{
+const position = signal<{
   latitude: number;
   longitude: number;
 } | null>(null);
@@ -42,13 +42,13 @@ const openLocationSettingsMock = openLocationSettings as jest.Mock;
 const requestLocationPermissionMock = requestLocationPermission as jest.Mock;
 
 class Mock {
-  bites$ = of([]);
-  sortedMyBites$ = of([]);
+  bites = signal([]);
+  sortedMyBites = signal([]);
   bitesBySelectedBucketlist$ = of([]);
-  userId$ = of('test-user-id');
-  selectedBucketlist$ = of(null);
-  isAuthenticated$ = of(false);
-  position$ = position$;
+  userId = signal('test-user-id');
+  selectedBucketlist = signal(null);
+  isAuthenticated = signal(false);
+  position = position;
   logout = (): null => null;
   submitLikeClick = (): null => null;
   reloadGPSPosition = (): null => null;
@@ -199,11 +199,11 @@ describe(MapDataAccessService.name, () => {
     };
 
     beforeEach(() => {
-      position$.next({ latitude: 50.94, longitude: 6.96 });
+      position.set({ latitude: 50.94, longitude: 6.96 });
       api.loadMobileVendorsNear.mockResolvedValue([vendor]);
     });
 
-    afterEach(() => position$.next(null));
+    afterEach(() => position.set(null));
 
     it('is off by default and reads no vendor', async () => {
       const service = TestBed.inject(MapDataAccessService);
@@ -236,7 +236,7 @@ describe(MapDataAccessService.name, () => {
       service.setFoodTrucksLayer(true);
       await settle();
 
-      position$.next({ latitude: 50.94, longitude: 6.96 });
+      position.set({ latitude: 50.94, longitude: 6.96 });
       await settle();
 
       expect(api.loadMobileVendorsNear).toHaveBeenCalledTimes(2);

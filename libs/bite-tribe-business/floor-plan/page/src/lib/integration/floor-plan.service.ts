@@ -9,7 +9,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -801,9 +800,7 @@ export class FloorPlanService {
     this.snapEnabled() ? this.gridSpacing() : 0,
   );
 
-  readonly isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  readonly isAuthenticated = this.storeService.isAuthenticated;
 
   /**
    * Opens another room, storing this one's draft before it goes.

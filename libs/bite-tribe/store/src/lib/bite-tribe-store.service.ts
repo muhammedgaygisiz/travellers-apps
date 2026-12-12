@@ -28,7 +28,6 @@ import { isMenuLoading, isMenuUnavailable, menu } from './menus/selectors';
 import { MenuActions } from './menus/actions';
 import { AppActions } from './app/actions';
 import { reviewThreads, reviews } from './reviews/selectors';
-import { toSignal } from '@angular/core/rxjs-interop';
 import type {
   Bite,
   CreateAndSaveToBucketListParams,
@@ -113,95 +112,87 @@ import {
 export class BiteTribeStoreService implements StoreService {
   store = inject(Store);
 
-  loginFailed = toSignal(this.store.select(fromAuth.selectLoginFailed), {
-    initialValue: false,
-  });
+  loginFailed = this.store.selectSignal(fromAuth.selectLoginFailed);
 
-  loginPending = toSignal(this.store.select(fromAuth.selectLoginPending), {
-    initialValue: false,
-  });
+  loginPending = this.store.selectSignal(fromAuth.selectLoginPending);
 
-  bites$ = this.store.select(bites);
-  nearbyRestaurants$ = this.store.select(nearbyRestaurants);
-  tagSuggestionsForEditingBite$ = this.store.select(
+  bite$ = this.store.select(bite);
+
+  publicUser$ = this.store.select(publicUser);
+
+  restaurantIdFromUrl$ = this.store.select(restaurantIdFromUrlSelector);
+
+  // Every selector as a signal (issue #2454). A stream (`x$`) is kept only
+  // where an RxJS pipeline needs it.
+  bites = this.store.selectSignal(bites);
+  nearbyRestaurants = this.store.selectSignal(nearbyRestaurants);
+  tagSuggestionsForEditingBite = this.store.selectSignal(
     tagSuggestionsForEditingBite,
   );
-  sortedHomeBites$ = this.store.select(sortedHomeBites);
-  sortedBucketlists$ = this.store.select(sortedBucketlists);
+  sortedHomeBites = this.store.selectSignal(sortedHomeBites);
+  sortedBucketlists = this.store.selectSignal(sortedBucketlists);
   /** The signed-in user's trips, newest start date first (issue #2352). */
-  sortedTrips$ = this.store.select(sortedTrips);
-  tripsLoaded$ = this.store.select(tripsLoaded);
-  homeSorting$ = this.store.select(homeSorting);
-  bite$ = this.store.select(bite);
-  sortedMyBites$ = this.store.select(sortedBitesByUser);
-  myBitesSorting$ = this.store.select(myBitesSorting);
-  sortedRestaurantBites$ = this.store.select(sortedBitesByRestaurant);
-  restaurantBitesSorting$ = this.store.select(restaurantBitesSorting);
-  weeklyBitesSorting$ = this.store.select(weeklyBitesSorting);
-  myProfileBites$ = this.store.select(myProfileBites);
-  bitesBySelectedBucketlist$ = this.store.select(bitesByBucketlist);
-  allTags$ = this.store.select(allTags);
-  bitesByRestaurant$ = this.store.select(bitesByRestaurant);
-  restaurant$ = this.store.select(restaurant);
-  restaurantNotFound$ = this.store.select(restaurantNotFound);
-  restaurants$ = this.store.select(restaurants);
-  menu$ = this.store.select(menu);
-  isMenuLoading$ = this.store.select(isMenuLoading);
-  isMenuUnavailable$ = this.store.select(isMenuUnavailable);
-  reviews$ = this.store.select(reviews);
-  reviewThreads$ = this.store.select(reviewThreads);
-  bucketlists$ = this.store.select(bucketlists);
-  currencyFromSettings$ = this.store.select(currency);
-  favCurrenciesFromSettings$ = this.store.select(favCurrencies);
-  restaurantToCreate$ = this.store.select(restaurantToCreate);
-  exchangeRates$ = this.store.select(exchangeRates);
-  preferedCurrency$ = this.store.select(preferredCurrency);
-  maxPriceHome$ = this.store.select(homeMaxPriceFilter);
-  isReloadingHome$ = this.store.select(isReloadingHome);
-  hasErrorLoadingGpsPosition$ = this.store.select(hasErrorLoadingGpsPosition);
-  hasErrorLoadingBites$ = this.store.select(hasErrorLoadingBites);
-  locationPermissionState$ = this.store.select(locationPermissionState);
-
-  likes$ = this.store.select(likes);
-  userId$ = this.store.select(fromAuth.selectUserId);
-  user$ = this.store.select(fromAuth.selectUser);
-  settings$ = this.store.select(settings);
-  isPublicProfile$ = this.store.select(isPublicProfile);
-  publicUser$ = this.store.select(publicUser);
-  position$ = this.store.select(gpsPosition);
-  cachedBite$ = this.store.select(cachedBite);
-  selectedBucketlist$ = this.store.select(selectedBucketlist);
-  selectedBucketlistTitle$ = this.store.select(selectedBucketlistTitle);
-  isAuthenticated$ = this.store.select(fromAuth.selectIsAuthenticated);
-  isBitesLoading$ = this.store.select(isBitesLoading);
-  isOwnBitesLoading$ = this.store.select(isOwnBitesLoading);
-  homeFilters$ = this.store.select(homeFilters);
-  homeDistance$ = this.store.select(homeDistance);
-  profileMetadata$ = this.store.select(profileMetadata);
-  blockedUserIds$ = this.store.select(blockedUserIds);
-
-  type$ = this.store.select(followType);
-  userIdFromUrl$ = this.store.select(userIdFromUrl);
-  biteIdFromUrl$ = this.store.select(biteIdFromUrl);
-  restaurantIdFromUrl$ = this.store.select(restaurantIdFromUrlSelector);
-  biteTrailIdFromUrl$ = this.store.select(biteTrailIdFromUrlSelector);
-  weekRangeFromUrl$ = this.store.select(weekRangeFromUrlSelector);
-  highlightedThreadIdFromUrl$ = this.store.select(
+  sortedTrips = this.store.selectSignal(sortedTrips);
+  tripsLoaded = this.store.selectSignal(tripsLoaded);
+  homeSorting = this.store.selectSignal(homeSorting);
+  bite = this.store.selectSignal(bite);
+  sortedMyBites = this.store.selectSignal(sortedBitesByUser);
+  myBitesSorting = this.store.selectSignal(myBitesSorting);
+  sortedRestaurantBites = this.store.selectSignal(sortedBitesByRestaurant);
+  restaurantBitesSorting = this.store.selectSignal(restaurantBitesSorting);
+  weeklyBitesSorting = this.store.selectSignal(weeklyBitesSorting);
+  myProfileBites = this.store.selectSignal(myProfileBites);
+  readonly bitesBySelectedBucketlist =
+    this.store.selectSignal(bitesByBucketlist);
+  allTags = this.store.selectSignal(allTags);
+  bitesByRestaurant = this.store.selectSignal(bitesByRestaurant);
+  restaurant = this.store.selectSignal(restaurant);
+  restaurantNotFound = this.store.selectSignal(restaurantNotFound);
+  restaurants = this.store.selectSignal(restaurants);
+  menu = this.store.selectSignal(menu);
+  isMenuLoading = this.store.selectSignal(isMenuLoading);
+  isMenuUnavailable = this.store.selectSignal(isMenuUnavailable);
+  reviews = this.store.selectSignal(reviews);
+  reviewThreads = this.store.selectSignal(reviewThreads);
+  bucketlists = this.store.selectSignal(bucketlists);
+  currencyFromSettings = this.store.selectSignal(currency);
+  favCurrenciesFromSettings = this.store.selectSignal(favCurrencies);
+  restaurantToCreate = this.store.selectSignal(restaurantToCreate);
+  exchangeRates = this.store.selectSignal(exchangeRates);
+  preferedCurrency = this.store.selectSignal(preferredCurrency);
+  maxPriceHome = this.store.selectSignal(homeMaxPriceFilter);
+  isReloadingHome = this.store.selectSignal(isReloadingHome);
+  hasErrorLoadingGpsPosition = this.store.selectSignal(
+    hasErrorLoadingGpsPosition,
+  );
+  hasErrorLoadingBites = this.store.selectSignal(hasErrorLoadingBites);
+  locationPermissionState = this.store.selectSignal(locationPermissionState);
+  likes = this.store.selectSignal(likes);
+  userId = this.store.selectSignal(fromAuth.selectUserId);
+  user = this.store.selectSignal(fromAuth.selectUser);
+  settings = this.store.selectSignal(settings);
+  isPublicProfile = this.store.selectSignal(isPublicProfile);
+  publicUser = this.store.selectSignal(publicUser);
+  position = this.store.selectSignal(gpsPosition);
+  cachedBite = this.store.selectSignal(cachedBite);
+  selectedBucketlist = this.store.selectSignal(selectedBucketlist);
+  selectedBucketlistTitle = this.store.selectSignal(selectedBucketlistTitle);
+  isAuthenticated = this.store.selectSignal(fromAuth.selectIsAuthenticated);
+  isBitesLoading = this.store.selectSignal(isBitesLoading);
+  isOwnBitesLoading = this.store.selectSignal(isOwnBitesLoading);
+  homeFilters = this.store.selectSignal(homeFilters);
+  homeDistance = this.store.selectSignal(homeDistance);
+  profileMetadata = this.store.selectSignal(profileMetadata);
+  blockedUserIds = this.store.selectSignal(blockedUserIds);
+  type = this.store.selectSignal(followType);
+  userIdFromUrl = this.store.selectSignal(userIdFromUrl);
+  biteIdFromUrl = this.store.selectSignal(biteIdFromUrl);
+  restaurantIdFromUrl = this.store.selectSignal(restaurantIdFromUrlSelector);
+  biteTrailIdFromUrl = this.store.selectSignal(biteTrailIdFromUrlSelector);
+  weekRangeFromUrl = this.store.selectSignal(weekRangeFromUrlSelector);
+  highlightedThreadIdFromUrl = this.store.selectSignal(
     highlightedThreadIdFromUrlSelector,
   );
-
-  bucketlist = toSignal(this.store.select(selectedBucketlist));
-  user = toSignal(this.user$);
-  followType = toSignal(this.type$);
-  private readonly userId = toSignal(this.userId$);
-
-  type = toSignal(this.type$);
-  userIdFromUrl = toSignal(this.userIdFromUrl$);
-  biteIdFromUrl = toSignal(this.biteIdFromUrl$);
-  restaurantIdFromUrl = toSignal(this.restaurantIdFromUrl$);
-  biteTrailIdFromUrl = toSignal(this.biteTrailIdFromUrl$);
-  weekRangeFromUrl = toSignal(this.weekRangeFromUrl$);
-  highlightedThreadIdFromUrl = toSignal(this.highlightedThreadIdFromUrl$);
 
   loginWithGoogleAccount(): void {
     this.store.dispatch(fromAuth.AuthActions.loginWithGoogleAccount());

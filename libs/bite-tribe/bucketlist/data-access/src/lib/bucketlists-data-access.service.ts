@@ -1,11 +1,5 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  Bite,
-  BiteTrailRating,
-  Bucketlist,
-  RemoveBiteFromBucketlistParams,
-} from 'model';
+import { BiteTrailRating, RemoveBiteFromBucketlistParams } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { isBiteTrailRating } from './utils/is-bite-trail-rating';
@@ -18,22 +12,13 @@ export class BucketlistsDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
   private readonly errorHandler = inject(ErrorHandler);
 
-  bucketlists = toSignal(this.storeService.sortedBucketlists$, {
-    initialValue: [] as Bucketlist[],
-  });
+  bucketlists = this.storeService.sortedBucketlists;
 
-  userId = toSignal(this.storeService.userId$, {
-    initialValue: '',
-  });
+  userId = this.storeService.userId;
 
-  selectedBucketlist = toSignal(this.storeService.selectedBucketlist$, {
-    initialValue: undefined as Bucketlist | undefined,
-  });
+  selectedBucketlist = this.storeService.selectedBucketlist;
 
-  bitesBySelectedBucketlist = toSignal(
-    this.storeService.bitesBySelectedBucketlist$,
-    { initialValue: [] as Bite[] },
-  );
+  bitesBySelectedBucketlist = this.storeService.bitesBySelectedBucketlist;
 
   createAndSaveToBucketList(bucketListName: string): void {
     this.storeService.createBucketList(bucketListName);

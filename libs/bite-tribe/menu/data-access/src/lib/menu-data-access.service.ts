@@ -7,7 +7,6 @@ import {
   untracked,
 } from '@angular/core';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
   dietaryVoteScopeKey,
   menuDietaryLabelsOf,
@@ -43,14 +42,12 @@ export class MenuDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly dietaryFilter = inject(DietaryFilterService);
 
-  bite = toSignal(this.storeService.bite$);
-  restaurant = toSignal(this.storeService.restaurant$);
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  bite = this.storeService.bite;
+  restaurant = this.storeService.restaurant;
+  userId = this.storeService.userId;
+  isAuthenticated = this.storeService.isAuthenticated;
 
-  private readonly storedMenu = toSignal(this.storeService.menu$);
+  private readonly storedMenu = this.storeService.menu;
 
   /**
    * The route's menu, with an id on every category, item and variant.
@@ -119,14 +116,10 @@ export class MenuDataAccessService {
   }
 
   /** True while the route's menu has neither arrived nor been given up on. */
-  isMenuLoading = toSignal(this.storeService.isMenuLoading$, {
-    initialValue: true,
-  });
+  isMenuLoading = this.storeService.isMenuLoading;
 
   /** True once the read settled and there is no menu to show (#1382). */
-  isMenuUnavailable = toSignal(this.storeService.isMenuUnavailable$, {
-    initialValue: false,
-  });
+  isMenuUnavailable = this.storeService.isMenuUnavailable;
 
   /**
    * The restaurant comes from the **route parameter**, not from the loaded

@@ -267,7 +267,7 @@ describe(OrderQueueService.name, () => {
           useValue: {
             restaurantIdFromUrl: signal<string | undefined>('restaurant-1'),
             restaurantIdFromUrl$: restaurantId.asObservable(),
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout: jest.fn(),
           },
         },
@@ -869,7 +869,7 @@ describe('when the table numbers cannot be read', () => {
             restaurantIdFromUrl$: new BehaviorSubject<string | undefined>(
               'restaurant-1',
             ).asObservable(),
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout: jest.fn(),
           },
         },

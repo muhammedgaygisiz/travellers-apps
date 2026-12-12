@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection, signal } from '@angular/core';
+import {
+  provideZonelessChangeDetection,
+  signal,
+  WritableSignal,
+} from '@angular/core';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { BiteTribeApiService, ProfileApiService } from 'bite-tribe/api';
 import { NetworkStatusService } from 'common/networkstatus';
@@ -16,7 +20,6 @@ import type {
   Restaurant,
   UploadParams,
 } from 'model';
-import { BehaviorSubject, of } from 'rxjs';
 import {
   BITE_CONTENT_CHECK_TIMEOUT_MS,
   BiteDataAccessService,
@@ -71,8 +74,8 @@ describe(BiteDataAccessService.name, () => {
     loadRestaurantsNear: jest.Mock;
     loadMobileVendorsNear: jest.Mock;
   };
-  let position$: BehaviorSubject<Geopoint | undefined>;
-  let nearbyFromBites$: BehaviorSubject<NearbyRestaurant[] | undefined>;
+  let position: WritableSignal<Geopoint | undefined>;
+  let nearbyFromBites: WritableSignal<NearbyRestaurant[] | undefined>;
   let store: {
     saveNewBite: jest.Mock;
     savedNewBite: jest.Mock;
@@ -82,19 +85,17 @@ describe(BiteDataAccessService.name, () => {
     clearCachedBite: jest.Mock;
     setBiteTriedOutStatus: jest.Mock;
   };
-  let bucketlists$: BehaviorSubject<Bucketlist[]>;
+  let bucketlists: WritableSignal<Bucketlist[]>;
   let analytics: { logEvent: jest.Mock };
   let profileApi: { fetchFollowingWithDetails: jest.Mock };
-  let blockedUserIds$: BehaviorSubject<string[]>;
+  let blockedUserIds: WritableSignal<string[]>;
   const biteIdFromUrl = signal<string | undefined>(undefined);
-  let publicUser$: BehaviorSubject<Partial<PublicUser> | undefined>;
+  let publicUser: WritableSignal<Partial<PublicUser> | undefined>;
   const user = signal<{ uid: string } | undefined>(undefined);
 
   beforeEach(() => {
     biteIdFromUrl.set(undefined);
-    publicUser$ = new BehaviorSubject<Partial<PublicUser> | undefined>(
-      undefined,
-    );
+    publicUser = signal<Partial<PublicUser> | undefined>(undefined);
     user.set({ uid: 'leela' });
     // The stall watchdog is a timer, and every upload started in this file arms
     // one, so the clock is controlled for the whole suite.
@@ -129,14 +130,12 @@ describe(BiteDataAccessService.name, () => {
       clearCachedBite: jest.fn(),
       setBiteTriedOutStatus: jest.fn(),
     };
-    bucketlists$ = new BehaviorSubject<Bucketlist[]>([]);
+    bucketlists = signal<Bucketlist[]>([]);
     analytics = { logEvent: jest.fn() };
     profileApi = { fetchFollowingWithDetails: jest.fn().mockResolvedValue([]) };
-    blockedUserIds$ = new BehaviorSubject<string[]>([]);
-    position$ = new BehaviorSubject<Geopoint | undefined>(undefined);
-    nearbyFromBites$ = new BehaviorSubject<NearbyRestaurant[] | undefined>(
-      undefined,
-    );
+    blockedUserIds = signal<string[]>([]);
+    position = signal<Geopoint | undefined>(undefined);
+    nearbyFromBites = signal<NearbyRestaurant[] | undefined>(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -154,15 +153,15 @@ describe(BiteDataAccessService.name, () => {
           useValue: {
             ...store,
             biteIdFromUrl,
-            currencyFromSettings$: of(undefined),
-            favCurrenciesFromSettings$: of(undefined),
-            position$,
-            cachedBite$: of(undefined),
-            bucketlists$,
-            nearbyRestaurants$: nearbyFromBites$,
-            tagSuggestionsForEditingBite$: of(undefined),
-            publicUser$,
-            blockedUserIds$,
+            currencyFromSettings: signal(undefined),
+            favCurrenciesFromSettings: signal(undefined),
+            position,
+            cachedBite: signal(undefined),
+            bucketlists,
+            nearbyRestaurants: nearbyFromBites,
+            tagSuggestionsForEditingBite: signal(undefined),
+            publicUser,
+            blockedUserIds,
             user,
           },
         },
@@ -194,7 +193,7 @@ describe(BiteDataAccessService.name, () => {
     } as Restaurant;
 
     it('reads no restaurants until the guest has a position', async () => {
-      nearbyFromBites$.next([{ name: 'Zum Franziskaner' }]);
+      nearbyFromBites.set([{ name: 'Zum Franziskaner' }]);
       await settle();
 
       expect(api.loadRestaurantsNear).not.toHaveBeenCalled();
@@ -205,7 +204,7 @@ describe(BiteDataAccessService.name, () => {
 
     it('adds the stored restaurants near the guest, read once per kilometre', async () => {
       api.loadRestaurantsNear.mockResolvedValue([trattoria]);
-      position$.next({ latitude: 48.13712, longitude: 11.57619 });
+      position.set({ latitude: 48.13712, longitude: 11.57619 });
       await settle();
 
       expect(api.loadRestaurantsNear).toHaveBeenCalledWith(
@@ -216,7 +215,7 @@ describe(BiteDataAccessService.name, () => {
         expect.objectContaining({ restaurantId: 'qa-trattoria' }),
       ]);
 
-      position$.next({ latitude: 48.13714, longitude: 11.57621 });
+      position.set({ latitude: 48.13714, longitude: 11.57621 });
       await settle();
 
       expect(api.loadRestaurantsNear).toHaveBeenCalledTimes(1);
@@ -238,7 +237,7 @@ describe(BiteDataAccessService.name, () => {
         },
       } as Restaurant;
       api.loadMobileVendorsNear.mockResolvedValue([truck]);
-      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      position.set({ latitude: 48.1371, longitude: 11.5761 });
       await settle();
 
       expect(api.loadMobileVendorsNear).toHaveBeenCalledWith(
@@ -255,8 +254,8 @@ describe(BiteDataAccessService.name, () => {
 
     it('offers no vendor when the vendor read fails', async () => {
       api.loadMobileVendorsNear.mockRejectedValue(new Error('offline'));
-      nearbyFromBites$.next([{ name: 'Zum Franziskaner' }]);
-      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      nearbyFromBites.set([{ name: 'Zum Franziskaner' }]);
+      position.set({ latitude: 48.1371, longitude: 11.5761 });
       await settle();
 
       expect(service.nearbyRestaurants().map((entry) => entry.name)).toEqual([
@@ -266,8 +265,8 @@ describe(BiteDataAccessService.name, () => {
 
     it('keeps the Bite-derived list when the read fails', async () => {
       api.loadRestaurantsNear.mockRejectedValue(new Error('offline'));
-      nearbyFromBites$.next([{ name: 'Zum Franziskaner' }]);
-      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      nearbyFromBites.set([{ name: 'Zum Franziskaner' }]);
+      position.set({ latitude: 48.1371, longitude: 11.5761 });
       await settle();
 
       expect(service.nearbyRestaurants().map((entry) => entry.name)).toEqual([
@@ -295,7 +294,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('ticks the Bite off in every list that holds it', () => {
-      bucketlists$.next([
+      bucketlists.set([
         list('lisbon', ['sams-bite', 'other']),
         list('drinks', ['sams-bite']),
         list('unrelated', ['other']),
@@ -310,7 +309,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('leaves a list where the Bite is already ticked off alone', () => {
-      bucketlists$.next([list('lisbon', ['sams-bite'], ['sams-bite'])]);
+      bucketlists.set([list('lisbon', ['sams-bite'], ['sams-bite'])]);
 
       service.markTriedOutInBucketlists('sams-bite');
 
@@ -318,7 +317,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('does nothing when no list holds the Bite', () => {
-      bucketlists$.next([list('lisbon', ['other'])]);
+      bucketlists.set([list('lisbon', ['other'])]);
 
       service.markTriedOutInBucketlists('sams-bite');
 
@@ -346,7 +345,7 @@ describe(BiteDataAccessService.name, () => {
         profile('private-1', { public: false, displayName: '' }),
         profile('blocked-1'),
       ]);
-      blockedUserIds$.next(['blocked-1']);
+      blockedUserIds.set(['blocked-1']);
 
       TestBed.tick();
       await jest.advanceTimersByTimeAsync(0);
@@ -385,7 +384,7 @@ describe(BiteDataAccessService.name, () => {
 
   describe('hasOwnBites', () => {
     it('answers from the aggregate when it counts a Bite', async () => {
-      publicUser$.next({ userId: 'leela', biteCount: 4 });
+      publicUser.set({ userId: 'leela', biteCount: 4 });
 
       await expect(service.hasOwnBites()).resolves.toBe(true);
       expect(api.hasBitesByUser).not.toHaveBeenCalled();
@@ -395,7 +394,7 @@ describe(BiteDataAccessService.name, () => {
       ['no aggregate', undefined],
       ['an aggregate of zero', 0],
     ])('asks Firestore for a profile with %s', async (_, biteCount) => {
-      publicUser$.next({ userId: 'leela', biteCount });
+      publicUser.set({ userId: 'leela', biteCount });
       api.hasBitesByUser.mockResolvedValue(true);
 
       await expect(service.hasOwnBites()).resolves.toBe(true);

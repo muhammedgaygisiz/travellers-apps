@@ -29,7 +29,6 @@ import {
   Provider,
   Signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 export const provideBiteTribeShell = (
   environment: Environment,
@@ -69,7 +68,7 @@ export const provideBiteTribeShell = (
     // with it, and it is cleared with the session. See GitHub issue #1260.
     provide: SIGNED_IN_ACCOUNT,
     useFactory: (): Signal<SignedInAccount | undefined> => {
-      const profile = toSignal(inject(BiteTribeStoreService).publicUser$);
+      const profile = inject(BiteTribeStoreService).publicUser;
 
       return computed(() => {
         const user = profile();

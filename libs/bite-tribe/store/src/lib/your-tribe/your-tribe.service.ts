@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService } from 'bite-tribe/api';
-import type { Bite, Like } from 'model';
+import type { Bite } from 'model';
 import { haversineDistance, resourceFailed, resourceValue } from 'utils';
 import { BiteTribeStoreService } from '../bite-tribe-store.service';
 import { sortByCriteria } from '../bites/utils/sort-by-criteria';
@@ -25,17 +24,11 @@ export class YourTribeService {
   private readonly store = inject(BiteTribeStoreService);
   private readonly api = inject(BiteTribeApiService);
 
-  private readonly userId = toSignal(this.store.userId$);
-  private readonly position = toSignal(this.store.position$);
-  private readonly likes = toSignal(this.store.likes$, {
-    initialValue: [] as Like[],
-  });
-  private readonly exchangeRates = toSignal(this.store.exchangeRates$, {
-    initialValue: {} as Record<string, number>,
-  });
-  private readonly blockedUserIds = toSignal(this.store.blockedUserIds$, {
-    initialValue: [] as string[],
-  });
+  private readonly userId = this.store.userId;
+  private readonly position = this.store.position;
+  private readonly likes = this.store.likes;
+  private readonly exchangeRates = this.store.exchangeRates;
+  private readonly blockedUserIds = this.store.blockedUserIds;
 
   private readonly sortingState = signal('distance');
   readonly sorting = this.sortingState.asReadonly();

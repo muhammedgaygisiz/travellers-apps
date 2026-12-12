@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ProfileApiService, SettingsApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { getCurrentPosition, getLocationPermissionState } from 'geolocation';
@@ -38,14 +37,11 @@ export class FollowSuggestionsService {
   private readonly toast = inject(ToastService);
   private readonly celebration = inject(CelebrationService);
 
-  private readonly userId = toSignal(this.storeService.userId$);
-  private readonly profile = toSignal(this.storeService.publicUser$);
-  private readonly settings = toSignal(this.storeService.settings$);
-  private readonly storedPosition = toSignal(this.storeService.position$);
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly userId = this.storeService.userId;
+  private readonly profile = this.storeService.publicUser;
+  private readonly settings = this.storeService.settings;
+  private readonly storedPosition = this.storeService.position;
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   private readonly requested = signal(false);
   private readonly followedIds = signal<ReadonlySet<string>>(new Set());

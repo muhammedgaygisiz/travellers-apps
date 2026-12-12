@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   RestaurantStaffDataAccessService,
@@ -62,7 +61,7 @@ describe(RestaurantStaffService.name, () => {
         },
         {
           provide: BiteTribeStoreService,
-          useValue: { isAuthenticated$: of(true), logout: jest.fn() },
+          useValue: { isAuthenticated: signal(true), logout: jest.fn() },
         },
         { provide: ToastService, useValue: { present } },
       ],

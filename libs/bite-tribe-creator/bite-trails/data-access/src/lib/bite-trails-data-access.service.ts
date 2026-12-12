@@ -1,5 +1,4 @@
 import { inject, Injectable, resource, ResourceLoader } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { BiteTrail } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -60,9 +59,7 @@ export class BiteTrailsDataAccessService {
   /** Read guarded: `value()` throws once a read has failed (#1232). */
   biteTrailsValue = resourceValue(this.biteTrails, [] as BiteTrail[]);
 
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  isAuthenticated = this.storeService.isAuthenticated;
 
   /**
    * Deletes the trail for good (issue #2373). Only the document: its sells,

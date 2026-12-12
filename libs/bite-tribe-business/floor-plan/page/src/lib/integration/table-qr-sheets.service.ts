@@ -7,7 +7,6 @@ import {
   ResourceLoader,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { FloorPlanDataAccessService } from 'bite-tribe-business/floor-plan-data-access';
@@ -301,9 +300,7 @@ export class TableQrSheetsService {
     return this.visibleRows().filter((row) => selected.has(row.tableId));
   });
 
-  readonly isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  readonly isAuthenticated = this.storeService.isAuthenticated;
 
   setLayout(layout: TableQrSheetLayout): void {
     this.layoutChoice.set(layout);

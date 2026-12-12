@@ -10,11 +10,9 @@ import {
   DietaryFilterService,
   sortByCriteria,
 } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import type {
   Bite,
   DietaryFilterSource,
-  Like,
   LikeClick,
   Restaurant,
   WeekRange,
@@ -65,25 +63,15 @@ export class HomeDataAccessService {
    * applied after the store's own filters and order, which it keeps.
    */
   sortedHomeBites = this.dietaryFilter.filtered(
-    toSignal(this.storeService.sortedHomeBites$, {
-      initialValue: [] as Bite[],
-    }),
+    this.storeService.sortedHomeBites,
   );
   dietaryLabels = this.dietaryFilter.labels;
   dietarySettings = this.dietaryFilter.settings;
-  sorting = toSignal(this.storeService.homeSorting$, {
-    initialValue: 'distance',
-  });
-  myBites = toSignal(this.storeService.sortedMyBites$, {
-    initialValue: [] as Bite[],
-  });
-  myBitesSorting = toSignal(this.storeService.myBitesSorting$, {
-    initialValue: 'distance',
-  });
-  private readonly myProfile = toSignal(this.storeService.publicUser$);
-  private readonly allMyBites = toSignal(this.storeService.myProfileBites$, {
-    initialValue: [] as Bite[],
-  });
+  sorting = this.storeService.homeSorting;
+  myBites = this.storeService.sortedMyBites;
+  myBitesSorting = this.storeService.myBitesSorting;
+  private readonly myProfile = this.storeService.publicUser;
+  private readonly allMyBites = this.storeService.myProfileBites;
   /**
    * The total of the user's Bites, counted the way the profile header counts
    * them. It reads the unfiltered list on purpose: `myBites` drops the Bites a
@@ -92,30 +80,14 @@ export class HomeDataAccessService {
   myBiteCount = computed(() =>
     totalBiteCount(this.myProfile()?.biteCount, this.allMyBites().length),
   );
-  restaurantBitesSorting = toSignal(this.storeService.restaurantBitesSorting$, {
-    initialValue: 'createdAt',
-  });
-  weeklyBitesSorting = toSignal(this.storeService.weeklyBitesSorting$, {
-    initialValue: 'createdAt',
-  });
-  bitesBySelectedBucketlist = toSignal(
-    this.storeService.bitesBySelectedBucketlist$,
-    { initialValue: [] as Bite[] },
-  );
-  allTags = toSignal(this.storeService.allTags$, {
-    initialValue: [] as string[],
-  });
-  homeFilters = toSignal(this.storeService.homeFilters$, {
-    initialValue: [] as string[],
-  });
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
-  selectedBucketlist = toSignal(this.storeService.selectedBucketlist$, {
-    requireSync: true,
-  });
+  restaurantBitesSorting = this.storeService.restaurantBitesSorting;
+  weeklyBitesSorting = this.storeService.weeklyBitesSorting;
+  bitesBySelectedBucketlist = this.storeService.bitesBySelectedBucketlist;
+  allTags = this.storeService.allTags;
+  homeFilters = this.storeService.homeFilters;
+  userId = this.storeService.userId;
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
+  selectedBucketlist = this.storeService.selectedBucketlist;
   triedOutBiteIds = computed(() => {
     return (
       this.selectedBucketlist()?.triedOutBites?.map(
@@ -123,50 +95,24 @@ export class HomeDataAccessService {
       ) || []
     );
   });
-  selectedBucketlistTitle = toSignal(
-    this.storeService.selectedBucketlistTitle$,
-    {
-      requireSync: true,
-    },
-  );
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
-  isBitesLoading = toSignal(this.storeService.isBitesLoading$, {
-    initialValue: true,
-  });
+  selectedBucketlistTitle = this.storeService.selectedBucketlistTitle;
+  isAuthenticated = this.storeService.isAuthenticated;
+  isBitesLoading = this.storeService.isBitesLoading;
   /** My Bites' own read, apart from the feed's (GitHub issue #2073). */
-  isOwnBitesLoading = toSignal(this.storeService.isOwnBitesLoading$, {
-    initialValue: false,
-  });
-  homeDistance = toSignal(this.storeService.homeDistance$);
-  exchangeRates = toSignal(this.storeService.exchangeRates$, {
-    initialValue: {},
-  });
-  preferedCurrency = toSignal(this.storeService.preferedCurrency$, {
-    initialValue: 'EUR',
-  });
-  maxPriceHome = toSignal(this.storeService.maxPriceHome$, { initialValue: 0 });
-  isReloading = toSignal(this.storeService.isReloadingHome$, {
-    initialValue: false,
-  });
-  hasErrorLoadingGpsPosition = toSignal(
-    this.storeService.hasErrorLoadingGpsPosition$,
-    { initialValue: false },
-  );
-  hasErrorLoadingBites = toSignal(this.storeService.hasErrorLoadingBites$, {
-    initialValue: false,
-  });
-  locationPermissionState = toSignal(
-    this.storeService.locationPermissionState$,
-  );
-  biteById = toSignal(this.storeService.bite$);
+  isOwnBitesLoading = this.storeService.isOwnBitesLoading;
+  homeDistance = this.storeService.homeDistance;
+  exchangeRates = this.storeService.exchangeRates;
+  preferedCurrency = this.storeService.preferedCurrency;
+  maxPriceHome = this.storeService.maxPriceHome;
+  isReloading = this.storeService.isReloadingHome;
+  hasErrorLoadingGpsPosition = this.storeService.hasErrorLoadingGpsPosition;
+  hasErrorLoadingBites = this.storeService.hasErrorLoadingBites;
+  locationPermissionState = this.storeService.locationPermissionState;
+  biteById = this.storeService.bite;
   /** The route's restaurant, which names its Bites list without a Bite (#2320). */
-  routeRestaurant = toSignal(this.storeService.restaurant$);
-  private readonly gpsPosition = toSignal(this.storeService.position$);
-  private readonly likes = toSignal(this.storeService.likes$, {
-    initialValue: [] as Like[],
-  });
+  routeRestaurant = this.storeService.restaurant;
+  private readonly gpsPosition = this.storeService.position;
+  private readonly likes = this.storeService.likes;
 
   networkStatus = this.networkStatusService.status;
 

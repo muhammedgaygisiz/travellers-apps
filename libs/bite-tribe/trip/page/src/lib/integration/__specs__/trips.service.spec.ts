@@ -1,7 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { of } from 'rxjs';
 import type { Trip } from 'model';
 import { TripsService } from '../trips.service';
 
@@ -14,8 +14,8 @@ const trip: Trip = {
 
 describe(TripsService.name, () => {
   const store = {
-    sortedTrips$: of([trip]),
-    tripsLoaded$: of(true),
+    sortedTrips: signal([trip]),
+    tripsLoaded: signal(true),
     loadMyTrips: jest.fn(),
     createTrip: jest.fn(),
     updateTrip: jest.fn(),

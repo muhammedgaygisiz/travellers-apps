@@ -1,9 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { AnalyticsService, AuthService } from 'ta-firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
-import { BehaviorSubject } from 'rxjs';
 import type { PublicUser } from 'model';
 import { DeleteMyAccountService } from '../delete-my-account.service';
 
@@ -24,7 +24,7 @@ describe(DeleteMyAccountService.name, () => {
   const loginWithUsernameAndPassword = jest.fn();
   const getUser = jest.fn();
   const logEvent = jest.fn();
-  const publicUser$ = new BehaviorSubject<PublicUser | undefined>(undefined);
+  const publicUser = signal<PublicUser | undefined>(undefined);
 
   const setCurrentUser = (
     user: Record<string, unknown> | null = {
@@ -59,13 +59,13 @@ describe(DeleteMyAccountService.name, () => {
       photoUrl: null,
       providerData: [{ providerId: 'password' }],
     });
-    publicUser$.next(undefined);
+    publicUser.set(undefined);
     setCurrentUser();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTribeApiService, useValue: { deleteOwnAccount } },
-        { provide: BiteTribeStoreService, useValue: { publicUser$ } },
+        { provide: BiteTribeStoreService, useValue: { publicUser } },
         {
           provide: AuthService,
           useValue: {
@@ -96,7 +96,7 @@ describe(DeleteMyAccountService.name, () => {
     });
 
     it('prefers the profile name and photo the user recognizes', () => {
-      publicUser$.next({
+      publicUser.set({
         userId: 'user-1',
         displayName: 'Mia Fernandes',
         email: 'mia@example.com',
@@ -111,7 +111,7 @@ describe(DeleteMyAccountService.name, () => {
     });
 
     it('ignores a profile left over from another account', () => {
-      publicUser$.next({
+      publicUser.set({
         userId: 'someone-else',
         displayName: 'Someone Else',
         email: 'someone@example.com',

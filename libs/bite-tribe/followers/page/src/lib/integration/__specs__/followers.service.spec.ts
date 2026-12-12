@@ -4,7 +4,6 @@ import { FollowersService } from '../followers.service';
 import { FollowersDataAccessService } from 'bite-tribe/followers-data-access';
 import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { of } from 'rxjs';
 import { PATH } from 'utils';
 import { FollowSuggestion, PublicUser } from 'model';
 import { signal } from '@angular/core';
@@ -29,7 +28,7 @@ class MockFollowersDataAccessService {
 }
 
 class MockBiteTribeStoreService {
-  userId$ = of('test-user-id');
+  userId = signal('test-user-id');
   userIdFromUrl = userIdFromUrl;
 }
 

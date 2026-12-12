@@ -159,9 +159,7 @@ export class OrderQueueService {
    */
   readonly labelsFailed = resourceFailed(this.tables);
 
-  readonly isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  readonly isAuthenticated = this.storeService.isAuthenticated;
 
   /**
    * The open orders, pushed by Firestore rather than polled.

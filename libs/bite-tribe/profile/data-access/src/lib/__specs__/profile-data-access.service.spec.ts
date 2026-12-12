@@ -2,7 +2,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ProfileDataAccessService } from '../profile-data-access.service';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { Bite, LikeClick, PublicUser } from 'model';
@@ -12,22 +12,22 @@ import { ProfilePhotoUploadService } from '../profile-photo-upload.service';
 const photoUploadMock = { start: jest.fn(), retry: jest.fn() };
 
 /** The store's one loaded Bite list, of the profile loaded last. */
-const loadedBites$ = new BehaviorSubject<Bite[]>([]);
-const blockedUserIds$ = new BehaviorSubject<string[]>([]);
+const loadedBites = signal<Bite[]>([]);
+const blockedUserIds = signal<string[]>([]);
 
 class Mock {
-  isAuthenticated$ = of(true);
+  isAuthenticated = signal(true);
   bitesByUser$ = of([]);
-  publicUser$ = of({
+  publicUser = signal({
     userId: 'user-id',
     photoUrl: 'current-url',
   } as PublicUser);
-  bites$ = of([]);
-  userId$ = of('user-id');
-  isPublicProfile$ = of(true);
-  profileMetadata$ = of(true);
-  blockedUserIds$ = blockedUserIds$;
-  myProfileBites$ = loadedBites$;
+  bites = signal([]);
+  userId = signal('user-id');
+  isPublicProfile = signal(true);
+  profileMetadata = signal(true);
+  blockedUserIds = blockedUserIds;
+  myProfileBites = loadedBites;
   user = jest.fn();
   userIdFromUrl = jest.fn();
   logout = jest.fn();
@@ -84,8 +84,8 @@ describe('ProfileDataAccessService', () => {
     }).compileComponents();
 
     jest.clearAllMocks();
-    loadedBites$.next([]);
-    blockedUserIds$.next([]);
+    loadedBites.set([]);
+    blockedUserIds.set([]);
     storeService = TestBed.inject(BiteTribeStoreService);
   });
 
@@ -284,7 +284,7 @@ describe('ProfileDataAccessService', () => {
     it('lists only the Bites of the profile it was opened for', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice'), bite('a2', 'alice')]);
+        loadedBites.set([bite('a1', 'alice'), bite('a2', 'alice')]);
 
         expect(
           open(service)
@@ -297,11 +297,11 @@ describe('ProfileDataAccessService', () => {
     it('keeps its Bites while another profile’s are loaded on top', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         expect(profile.bites()).toHaveLength(1);
 
-        loadedBites$.next([bite('b1', 'bob')]);
+        loadedBites.set([bite('b1', 'bob')]);
 
         expect(profile.bites().map(({ id }) => id)).toEqual(['a1']);
       },
@@ -310,13 +310,13 @@ describe('ProfileDataAccessService', () => {
     it('takes its reloaded Bites when it is entered again', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         profile.bites();
-        loadedBites$.next([bite('b1', 'bob')]);
+        loadedBites.set([bite('b1', 'bob')]);
         profile.bites();
 
-        loadedBites$.next([bite('a1', 'alice'), bite('a3', 'alice')]);
+        loadedBites.set([bite('a1', 'alice'), bite('a3', 'alice')]);
 
         expect(profile.bites().map(({ id }) => id)).toEqual(['a1', 'a3']);
       },
@@ -325,11 +325,11 @@ describe('ProfileDataAccessService', () => {
     it('shows no Bites once the list is empty, as after deleting the last', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         profile.bites();
 
-        loadedBites$.next([]);
+        loadedBites.set([]);
 
         expect(profile.bites()).toEqual([]);
       },
@@ -368,7 +368,7 @@ describe('ProfileDataAccessService', () => {
       [ProfileDataAccessService],
       async (service: ProfileDataAccessService) => {
         jest.spyOn(service, 'userLoader').mockResolvedValue(MOCK_PUBLIC_USER);
-        blockedUserIds$.next([MOCK_PUBLIC_USER.userId]);
+        blockedUserIds.set([MOCK_PUBLIC_USER.userId]);
 
         const profile = open(service, MOCK_PUBLIC_USER.userId);
         await TestBed.inject(ApplicationRef).whenStable();
@@ -491,7 +491,7 @@ describe('ProfileDataAccessService pendingFollowRequestCount', () => {
         ProfileDataAccessService,
         {
           provide: BiteTribeStoreService,
-          useValue: Object.assign(new Mock(), { publicUser$: of(me) }),
+          useValue: Object.assign(new Mock(), { publicUser: signal(me) }),
         },
         { provide: BiteTribeApiService, useValue: ApiMock },
         { provide: ProfilePhotoUploadService, useValue: photoUploadMock },

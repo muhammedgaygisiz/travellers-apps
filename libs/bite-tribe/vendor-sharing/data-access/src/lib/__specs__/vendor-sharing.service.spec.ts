@@ -538,6 +538,59 @@ describe(VendorSharingService.name, () => {
 
       expect(VendorSharingNotification.showStopAction).not.toHaveBeenCalled();
     });
+
+    it('should not start the background watch when Stop came while the owner was asked', async () => {
+      let answer: (state: string) => void = () => undefined;
+      (requestBackgroundLocationPermission as jest.Mock).mockReturnValue(
+        new Promise((resolve) => (answer = resolve)),
+      );
+
+      const switching = service.setBackground(true, TEXT);
+      await service.setBackground(true, TEXT);
+      expect(service.backgroundStarting()).toBe(true);
+      await service.stop();
+      answer('granted');
+      await switching;
+
+      expect(requestBackgroundLocationPermission).toHaveBeenCalledTimes(1);
+      expect(watchPositionInBackground).not.toHaveBeenCalled();
+      expect(service.background()).toBe(false);
+      expect(service.backgroundStarting()).toBe(false);
+    });
+
+    it('should name the vendor in the notification and offer no Stop without its text', async () => {
+      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+      await service.setBackground(true);
+
+      onBackgroundFix(positionAt(10.7769));
+      await flush();
+
+      expect(watchPositionInBackground).toHaveBeenCalledWith(
+        { title: VENDOR.name, message: '' },
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(VendorSharingNotification.showStopAction).not.toHaveBeenCalled();
+    });
+
+    it('should keep sharing when the Android notification cannot offer Stop', async () => {
+      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      (VendorSharingNotification.showStopAction as jest.Mock).mockRejectedValue(
+        new Error('no notification permission'),
+      );
+      await service.setBackground(true, TEXT);
+
+      onBackgroundFix(positionAt(10.7769));
+      await flush();
+
+      expect(warn).toHaveBeenCalledWith(
+        'Vendor sharing could not offer Stop: ',
+        expect.any(Error),
+      );
+      expect(service.sharing()).toBeDefined();
+      expect(service.background()).toBe(true);
+    });
   });
 
   describe('the held mobile vendors', () => {

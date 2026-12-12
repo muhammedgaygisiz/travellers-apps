@@ -65,6 +65,16 @@ describe(getBackgroundLocationPermissionState.name, () => {
       expected,
     );
   });
+
+  it('should report a failed check as denied', async () => {
+    onPlatform('android');
+    plugin.checkPermissions.mockRejectedValue(new Error('boom'));
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await expect(getBackgroundLocationPermissionState()).resolves.toBe(
+      'denied',
+    );
+  });
 });
 
 describe(requestBackgroundLocationPermission.name, () => {
@@ -194,6 +204,34 @@ describe(watchPositionInBackground.name, () => {
       timestamp: 3,
     });
     expect(onError).toHaveBeenCalledWith(error);
+  });
+
+  it('should refuse a denied foreground access as denied', async () => {
+    plugin.checkPermissions.mockResolvedValue({ location: 'denied' });
+
+    await expect(
+      watchPositionInBackground(notification, jest.fn()),
+    ).rejects.toMatchObject({ permissionState: 'denied' });
+  });
+
+  it('should ignore an error without a handler and date a fix without a time', async () => {
+    plugin.checkPermissions.mockResolvedValue({ location: 'granted' });
+    plugin.start.mockResolvedValue(undefined);
+    const onPosition = jest.fn();
+    jest.spyOn(Date, 'now').mockReturnValue(42);
+
+    await watchPositionInBackground(notification, onPosition);
+    const callback = plugin.start.mock.calls[0][1];
+
+    expect(() =>
+      callback(undefined, new Error('no fix') as never),
+    ).not.toThrow();
+    callback({ latitude: 1, longitude: 2 } as never);
+
+    expect(onPosition).toHaveBeenCalledWith({
+      coords: { latitude: 1, longitude: 2 },
+      timestamp: 42,
+    });
   });
 
   it('should stop the plugin when the watch ends', async () => {

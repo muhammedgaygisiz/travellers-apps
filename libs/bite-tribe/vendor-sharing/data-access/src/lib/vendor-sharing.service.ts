@@ -17,8 +17,10 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   getCurrentPosition,
   getLocationPermissionState,
+  requestBackgroundLocationPermission,
   requestLocationPermission,
   watchPosition,
+  watchPositionInBackground,
   type StopWatchingPosition,
 } from 'geolocation';
 import { currentPositionAt, type Restaurant } from 'model';
@@ -29,6 +31,7 @@ import {
   MIN_REPORT_GAP_MS,
   type TimedPosition,
 } from './report-rule';
+import { VendorSharingNotification } from './sharing-notification';
 
 /**
  * Whether this build can share a vendor's position: the iOS and Android app
@@ -48,11 +51,22 @@ export interface SharedVendor {
 
 /**
  * Why sharing did not start or did not end cleanly, for the card to say:
- * location access refused, no position found, or the Stop write failed, which
- * leaves the last report showing until it goes stale.
+ * location access refused, no position found, the Stop write failed, which
+ * leaves the last report showing until it goes stale, or background access
+ * refused, which leaves sharing on while the app is open (GitHub issue #2347).
  */
 export type VendorSharingProblemReason =
-  'permission-denied' | 'no-fix' | 'stop-failed';
+  'permission-denied' | 'no-fix' | 'stop-failed' | 'background-refused';
+
+/**
+ * The words of the notification Android shows while sharing in the
+ * background, translated by the caller.
+ */
+export interface VendorSharingNotificationText {
+  title: string;
+  message: string;
+  stopLabel: string;
+}
 
 export interface VendorSharingProblem {
   restaurantId: string;
@@ -89,6 +103,13 @@ const toTimedPosition = ({
  * A watch that sends no fix for {@link MAX_FIX_AGE_MS} stops the reports, so
  * the owner is told through {@link stalled} and the watch is started again
  * (GitHub issue #2483).
+ *
+ * "Keep sharing in the background" ({@link background}, GitHub issue #2347)
+ * swaps the watch for one that runs on with the app in the background and the
+ * screen locked: a foreground service with a notification on Android, the
+ * location indicator on iOS. The reports, the stale time and Stop are the same.
+ * It asks for Always only when switched on; refused, sharing stays on in the
+ * foreground.
  */
 @Injectable({ providedIn: 'root' })
 export class VendorSharingService {
@@ -142,6 +163,15 @@ export class VendorSharingService {
    */
   readonly stalled = signal(false);
 
+  /**
+   * "Keep sharing in the background" is on: the watch runs on with the app in
+   * the background. Off again when sharing ends.
+   */
+  readonly background = signal(false);
+
+  /** Background access is being asked for, while it is. */
+  readonly backgroundStarting = signal(false);
+
   private sharedBy: string | undefined;
   private latestFix: TimedPosition | undefined;
   private lastReport: TimedPosition | undefined;
@@ -152,6 +182,9 @@ export class VendorSharingService {
   private reportTimer: ReturnType<typeof setInterval> | undefined;
   private appStateListener: Promise<PluginListenerHandle> | undefined;
   private inForeground = true;
+  private notification: VendorSharingNotificationText | undefined;
+  private stopOffered = false;
+  private stopRequestedListener: Promise<PluginListenerHandle> | undefined;
 
   constructor() {
     // Signed out, or signed in as somebody else: the account that shared can no
@@ -245,15 +278,68 @@ export class VendorSharingService {
   private async endLocally(): Promise<void> {
     this.sharing.set(undefined);
     this.stalled.set(false);
+    this.background.set(false);
     this.sharedBy = undefined;
     await this.pause();
     void this.appStateListener?.then((handle) => handle.remove());
     this.appStateListener = undefined;
+    void this.stopRequestedListener?.then((handle) => handle.remove());
+    this.stopRequestedListener = undefined;
     // A report still being written must land before Stop deletes the
     // position, or it would bring the vendor back for 15 minutes.
     await this.inFlight;
     this.latestFix = undefined;
     this.lastReport = undefined;
+  }
+
+  /**
+   * Switches "Keep sharing in the background" on or off while sharing. On asks
+   * for background access first, Always on iOS and "Allow all the time" on
+   * Android, and only from here. Refused, it stays off and sharing goes on
+   * while the app is open.
+   */
+  async setBackground(
+    on: boolean,
+    notification?: VendorSharingNotificationText,
+  ): Promise<void> {
+    const shared = this.sharing();
+
+    if (!shared || this.backgroundStarting() || on === this.background()) {
+      return;
+    }
+
+    this.problem.set(undefined);
+
+    if (!on) {
+      this.background.set(false);
+      await this.restartWatch();
+
+      return;
+    }
+
+    this.backgroundStarting.set(true);
+
+    try {
+      if ((await requestBackgroundLocationPermission()) !== 'granted') {
+        this.problem.set({
+          restaurantId: shared.restaurantId,
+          reason: 'background-refused',
+        });
+
+        return;
+      }
+
+      // Stopped, or another vendor started, while the owner was asked.
+      if (this.sharing() !== shared) {
+        return;
+      }
+
+      this.notification = notification;
+      this.background.set(true);
+      await this.restartWatch();
+    } finally {
+      this.backgroundStarting.set(false);
+    }
   }
 
   private async hasPermission(): Promise<boolean> {
@@ -274,14 +360,21 @@ export class VendorSharingService {
       'appStateChange',
       ({ isActive }) => {
         this.inForeground = isActive;
-        void (isActive ? this.resume() : this.pause());
+
+        // In the background the watch runs on, so the app state changes nothing.
+        if (!this.background()) {
+          void (isActive ? this.resume() : this.pause());
+        }
       },
     );
   }
 
-  /** Starts the watch and the report timer, in the foreground while sharing. */
+  /**
+   * Starts the watch and the report timer while sharing: in the foreground,
+   * or in the background too once {@link background} is on.
+   */
   private async resume(): Promise<void> {
-    if (!this.sharing() || !this.inForeground || this.stopWatching) {
+    if (!this.sharing() || !this.mayWatch() || this.stopWatching) {
       return;
     }
 
@@ -289,7 +382,7 @@ export class VendorSharingService {
     const watchStartedAt = Date.now();
 
     try {
-      stopWatching = await watchPosition(
+      stopWatching = await this.watch(
         (position) => {
           const fix = toTimedPosition(position);
 
@@ -301,6 +394,7 @@ export class VendorSharingService {
           if (fix.at >= watchStartedAt) {
             this.stalled.set(false);
           }
+          this.offerStopInNotification();
           void this.report();
         },
         (error) => console.warn('Vendor sharing watch failed: ', error),
@@ -323,7 +417,7 @@ export class VendorSharingService {
     }
 
     // Paused or stopped while the watch was starting.
-    if (!this.sharing() || !this.inForeground || this.stopWatching) {
+    if (!this.sharing() || !this.mayWatch() || this.stopWatching) {
       await stopWatching();
 
       return;
@@ -334,6 +428,64 @@ export class VendorSharingService {
     // A phone standing still may send no fix for minutes; the timer keeps
     // the 60-second report going from the latest one.
     this.reportTimer = setInterval(() => this.tick(), MIN_REPORT_GAP_MS);
+  }
+
+  private mayWatch(): boolean {
+    return this.inForeground || this.background();
+  }
+
+  /** The watch for the mode: the background one keeps going when locked. */
+  private watch(
+    onPosition: (position: PositionLike) => void,
+    onError: (error: unknown) => void,
+  ): Promise<StopWatchingPosition> {
+    const shared = this.sharing();
+
+    if (!this.background() || !shared) {
+      this.stopOffered = true;
+
+      return watchPosition(onPosition, onError);
+    }
+
+    this.stopOffered = false;
+
+    return watchPositionInBackground(
+      {
+        title: this.notification?.title ?? shared.name,
+        message: this.notification?.message ?? '',
+      },
+      onPosition,
+      onError,
+    );
+  }
+
+  /**
+   * Gives Android's sharing notification its Stop, once the service shows it:
+   * after the first fix of a background watch. Stop there ends sharing the
+   * way the in-app Stop does.
+   */
+  private offerStopInNotification(): void {
+    if (this.stopOffered || Capacitor.getPlatform() !== 'android') {
+      return;
+    }
+
+    this.stopOffered = true;
+
+    const notification = this.notification;
+    const shared = this.sharing();
+
+    if (!notification || !shared) {
+      return;
+    }
+
+    this.stopRequestedListener ??= VendorSharingNotification.addListener(
+      'stopRequested',
+      () => void this.stop(),
+    );
+    VendorSharingNotification.showStopAction(notification).catch(
+      (error: unknown) =>
+        console.warn('Vendor sharing could not offer Stop: ', error),
+    );
   }
 
   /**

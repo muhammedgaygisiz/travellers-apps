@@ -1278,6 +1278,8 @@ PODS:
     - Capacitor
   - CapawesomeCapacitorFilePicker (8.0.2):
     - Capacitor
+  - CapgoBackgroundGeolocation (8.6.5):
+    - Capacitor
   - FirebaseAnalytics/Core (12.7.0):
     - FirebaseCore (~> 12.7.0)
     - FirebaseInstallations (~> 12.7.0)
@@ -1577,6 +1579,7 @@ DEPENDENCIES:
   - "CapacitorSplashScreen (from `../../../../node_modules/@capacitor/splash-screen`)"
   - "CapacitorStatusBar (from `../../../../node_modules/@capacitor/status-bar`)"
   - "CapawesomeCapacitorFilePicker (from `../../../../node_modules/@capawesome/capacitor-file-picker`)"
+  - "CapgoBackgroundGeolocation (from `../../../../node_modules/@capgo/background-geolocation`)"
   - FirebaseMessaging
 
 SPEC REPOS:
@@ -1672,6 +1675,8 @@ EXTERNAL SOURCES:
     :path: "../../../../node_modules/@capacitor/status-bar"
   CapawesomeCapacitorFilePicker:
     :path: "../../../../node_modules/@capawesome/capacitor-file-picker"
+  CapgoBackgroundGeolocation:
+    :path: "../../../../node_modules/@capgo/background-geolocation"
 
 SPEC CHECKSUMS:
   abseil: a05cc83bf02079535e17169a73c5be5ba47f714b
@@ -1703,6 +1708,7 @@ SPEC CHECKSUMS:
   CapacitorSplashScreen: 7bf61c2001557ff9e195e601c6b87344480d3c65
   CapacitorStatusBar: eca7bc2b58d9f886f1ef9edb66e57a9b29c121af
   CapawesomeCapacitorFilePicker: eb29fb54c59614fede51e0e0fe25070dda9d024c
+  CapgoBackgroundGeolocation: 07809d2b099098129f072c07fdf67fbd43bc9f72
   FirebaseAnalytics: e423129866107aeacf6010a280b9c9829f9ea50d
   FirebaseAppCheck: ca32814649d879d81589ac925ef1c3f833f8453f
   FirebaseAppCheckInterop: d58366471f1dadf2ed998b15f85c658458a10142
@@ -1739,6 +1745,6 @@ SPEC CHECKSUMS:
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
 
-PODFILE CHECKSUM: ea8ba0e80277f1d24848e957ffe4dea1dac0499a
+PODFILE CHECKSUM: fd977467945c0951d65393c879826b31d6b5023d
 
 COCOAPODS: 1.16.2

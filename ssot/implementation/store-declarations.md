@@ -107,7 +107,7 @@ them out; on Apple they are the same `Other User Content` type:
 | -------------- | ----------------------------- | ---------------------------- | ------------------- |
 | Contact Info   | Name                          | App Functionality            | Name                |
 | Contact Info   | Email Address                 | App Functionality            | Email address       |
-| Location       | Precise Location              | App Functionality            | Precise location    |
+| Location       | Precise Location \*           | App Functionality            | Precise location \* |
 | User Content   | Photos or Videos              | App Functionality            | Photos              |
 | User Content   | Other User Content            | App Functionality            | –                   |
 | User Content   | Other User Content (pronouns) | App Functionality            | Other info          |
@@ -115,6 +115,11 @@ them out; on Apple they are the same `Other User Content` type:
 | Identifiers    | Device ID                     | App Functionality            | Device or other IDs |
 | Usage Data     | Product Interaction           | Analytics                    | App interactions    |
 | Diagnostics    | Crash Data                    | Analytics                    | Crash logs          |
+
+\* Also collected in the background while an owner shares a mobile vendor's position with
+"Keep sharing in the background" on ([#2347]). Neither form has a background question, so
+the row's answers stay; the background use is declared to Apple in the review notes and to
+Play in its location-permissions form. See below.
 
 Three answers that needed evidence rather than assumption:
 
@@ -253,21 +258,21 @@ two platform entries, both for detecting whether the apps are installed:
   `com.instagram.android` and `com.facebook.katana`. That is the narrow form
   Google Play expects; the app does not ask for `QUERY_ALL_PACKAGES`.
 
-### The Always Location Key Changes No Declaration
+### The Always Location Key
 
 `Info.plist` declares `NSLocationAlwaysAndWhenInUseUsageDescription` next to
-`NSLocationWhenInUseUsageDescription`, localized in every `InfoPlist.strings`
-with the same text as the when-in-use string (issue [#2070]). BiteTribe never
-asks for Always location: `@capacitor/geolocation` only requests
-`.whenInUse`. The key exists because the plugin's native library,
-`IONGeolocationLib`, contains a call to `requestAlwaysAuthorization`, and App
-Store Connect's binary scan flags that symbol whether it runs or not. Build 101
-(1.2.0) drew an `ITMS-90683: Missing purpose string` delivery issue for it.
+`NSLocationWhenInUseUsageDescription`, localized in every `InfoPlist.strings`.
+It was added with the when-in-use text in issue [#2070], when BiteTribe never
+asked for Always: `IONGeolocationLib`, the native library of
+`@capacitor/geolocation`, contains a call to `requestAlwaysAuthorization`, and
+App Store Connect's binary scan flags that symbol whether it runs or not. Build
+101 (1.2.0) drew an `ITMS-90683: Missing purpose string` delivery issue for it.
 
-Location is still used only while the app is open, to tag a Bite, show
-nearby Bites and share a mobile vendor's position (below), so the nutrition
-labels and Play's Data safety form stay as they are. If the key is removed, the
-next upload draws the same delivery issue.
+Since [#2347] the key has its own text in every variant, because BiteTribe now
+asks for Always, from one place only: "Keep sharing in the background" on a
+mobile vendor's card. It says that the location is used in the background only
+for that, until the owner stops sharing. See
+[Background Sharing Of A Vendor's Position](#background-sharing-of-a-vendors-position).
 
 ### Sharing A Mobile Vendor's Position Changes No Declaration
 
@@ -277,8 +282,7 @@ the table rather than assumed:
 
 - **No new permission.** It uses the when-in-use grant the app already asks
   for, and the watch stops when the app goes to the background. Background
-  sharing ([#2347]) is the change that needs the Always permission and Play's
-  background-location declaration.
+  sharing ([#2347]), the next section, is what added the Always permission.
 - **Nothing new collected.** Precise Location is already declared under App
   Functionality. The stored value is the vendor's current position, which goes
   stale 15 minutes after the last report and is deleted by Stop.
@@ -289,6 +293,43 @@ the table rather than assumed:
   `InfoPlist.strings` variant now add that a mobile vendor's location is shown
   to guests while it is shared, and the privacy policy's location section says
   the same in every published language.
+
+### Background Sharing Of A Vendor's Position
+
+Since [#2347] an owner who shares a mobile vendor's position can turn on "Keep
+sharing in the background", and the reports go on with the app in the background
+and the screen locked, until Stop. Checked against the table rather than assumed:
+
+- **New permissions.** iOS: Always, asked only from that switch, with its own
+  purpose string (above) and `UIBackgroundModes` `location`; the system shows
+  its location indicator while it runs. Android: `ACCESS_BACKGROUND_LOCATION`,
+  asked only from that switch, and a foreground service of type `location`
+  (`FOREGROUND_SERVICE_LOCATION`) whose notification stays up with Stop. The
+  plugin's geofencing receivers are removed from the merged manifest, so
+  nothing of it starts on its own after a reboot.
+- **Nothing new collected.** The same Precise Location, for the same App
+  Functionality, stored the same way: stale 15 minutes after the last report and
+  deleted by Stop. Not shared, as above.
+- **The privacy policy** says location is used in the background only where it
+  says so, and its vendor item says sharing goes on in the background when the
+  owner turns that on, in every published language.
+
+**The console answers below are not given yet**, and Play's must be accepted
+before a build with background sharing rolls out:
+
+| Store | Surface                                                    | Answer                                                                                                                                                                                                                                                        |
+| ----- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple | Nutrition label, `Location - Precise Location`             | Unchanged: App Functionality, linked to identity, not tracking. The label has no background question                                                                                                                                                          |
+| Apple | App Review notes                                           | Background location is used only while a mobile vendor's owner shares its position with "Keep sharing in the background" on, until Stop; Always is asked only from that switch (guidelines 5.1.1 and 2.5.4). Name a review account that holds a mobile vendor |
+| Play  | Data safety, `Location - Precise location`                 | Unchanged: collected, not shared, not ephemeral, optional, App functionality                                                                                                                                                                                  |
+| Play  | App content, `Location permissions` (background location)  | Core feature: a street vendor's owner shares where the vendor stands so guests can find it, also with the phone locked, until they stop. A video showing the switch, the system prompt, the notification with Stop, and the vendor on a guest's map           |
+| Play  | App content, `Foreground service permissions` (`location`) | User-initiated location sharing for a mobile vendor, shown in an ongoing notification with Stop and ended by Stop. The same video                                                                                                                             |
+
+The disclosure Play asks for before the permission is the switch's own hint,
+"Keeps sharing with the phone locked or another app open. Your phone asks to use
+your location always.", which the owner reads before turning it on. If Play's
+review asks for a separate disclosure screen, it goes before
+`requestBackgroundLocationPermission` in `VendorSharingService.setBackground`.
 
 ### Measuring The Share Funnel Changes No Declaration
 

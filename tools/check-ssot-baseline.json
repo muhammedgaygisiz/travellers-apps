@@ -27,6 +27,7 @@
     "@capacitor/splash-screen",
     "@capacitor/status-bar",
     "@capawesome/capacitor-file-picker",
+    "@capgo/background-geolocation",
     "@ionic/angular",
     "@jsverse/transloco",
     "@ngrx/effects",

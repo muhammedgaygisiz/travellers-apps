@@ -2,6 +2,7 @@ import { VendorSharingService } from 'bite-tribe/vendor-sharing-data-access';
 import { ContentRefusedError } from 'utils';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import { ProfileService } from '../profile.service';
 import { ProfileDataAccessService } from 'bite-tribe/profile-data-access';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
@@ -62,7 +63,10 @@ const vendorSharingMock = {
   starting: signal(undefined),
   problem: signal(undefined),
   stalled: signal(false),
+  background: signal(false),
+  backgroundStarting: signal(false),
   reloadMobileVendors: jest.fn(),
+  setBackground: jest.fn().mockResolvedValue(undefined),
   start: jest.fn().mockResolvedValue(undefined),
   stop: jest.fn().mockResolvedValue(undefined),
 };
@@ -94,6 +98,10 @@ describe(ProfileService.name, () => {
         { provide: ToastService, useValue: toastServiceMock },
         { provide: AnalyticsService, useValue: { logEvent } },
         { provide: VendorSharingService, useValue: vendorSharingMock },
+        {
+          provide: TranslocoService,
+          useValue: { translate: jest.fn((key: string): string => key) },
+        },
         provideMockStore(),
         provideRouter([]),
       ],
@@ -751,6 +759,25 @@ describe(ProfileService.name, () => {
       service.changeVendorSharing({ vendor, share: false });
 
       expect(vendorSharingMock.stop).toHaveBeenCalled();
+    });
+
+    it('should keep sharing in the background with the notification words', () => {
+      service.changeVendorBackground({ vendor, share: true });
+
+      expect(vendorSharingMock.setBackground).toHaveBeenCalledWith(true, {
+        title: expect.any(String),
+        message: expect.any(String),
+        stopLabel: expect.any(String),
+      });
+    });
+
+    it('should switch background sharing off', () => {
+      service.changeVendorBackground({ vendor, share: false });
+
+      expect(vendorSharingMock.setBackground).toHaveBeenCalledWith(
+        false,
+        expect.anything(),
+      );
     });
 
     it('should read the held vendors again on entry', () => {

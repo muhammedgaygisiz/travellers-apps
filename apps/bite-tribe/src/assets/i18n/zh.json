@@ -760,10 +760,10 @@
   "privacy-policy-content-location": "与Bite关联的位置数据",
   "privacy-policy-content-note": "这些内容会被存储，用于提供本应用的核心功能。",
   "privacy-policy-location-title": "1.3 位置数据",
-  "privacy-policy-location-intro": "位置数据仅在应用打开期间用于：",
+  "privacy-policy-location-intro": "位置数据在应用打开期间用于以下用途，仅在下文注明的情况下在后台使用：",
   "privacy-policy-location-attach": "为Bite添加位置",
   "privacy-policy-location-nearby": "显示附近的美食动态",
-  "privacy-policy-location-vendor": "在你共享位置期间，向顾客显示你的流动摊位在哪里",
+  "privacy-policy-location-vendor": "在你共享位置期间，向顾客显示你的流动摊位在哪里。如果你开启“在后台继续共享”，在你停止之前，应用处于后台或手机锁屏时也会继续",
   "privacy-policy-location-note": "位置访问是可选的，并由你的设备权限控制。",
   "privacy-policy-location-photo": "如果你添加到Bite的照片包含位置，即使你为该Bite选择了其他位置，我们也会将该位置与Bite一起保存，以便你在编辑时切换回它。只有你能看到它，它会随Bite或你的账户一起删除。",
   "privacy-policy-usage-title": "1.4 使用数据",
@@ -1171,5 +1171,10 @@
   "vendor-sharing-banner": "正在共享 {{vendor}} 的位置",
   "vendor-sharing-banner-stalled": "你的位置未能传达给顾客",
   "vendor-sharing-hint-stalled": "你的手机已有 2 分钟找不到你的位置。顾客最多会在 15 分钟内看到最后的位置。请检查定位是否已开启，或移到开阔处。",
-  "vendor-sharing-stop": "停止"
+  "vendor-sharing-stop": "停止",
+  "vendor-sharing-background-toggle": "在后台继续共享",
+  "vendor-sharing-background-hint": "手机锁屏或打开其他应用时也会继续共享。手机会请求始终使用你的位置。",
+  "vendor-sharing-hint-background": "即使应用在后台，也会约每分钟共享一次，直到你停止。",
+  "vendor-sharing-background-refused": "后台共享需要始终允许访问位置。请在手机设置中允许。应用打开期间会继续共享。",
+  "vendor-sharing-notification-message": "在你停止之前，顾客可以看到你的位置。"
 }

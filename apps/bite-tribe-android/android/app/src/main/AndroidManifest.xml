@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
 
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <!--
+    Sharing a mobile vendor's position with the app in the background (issue
+    #2347). Asked for only from "Keep sharing in the background", and declared
+    in Play Console's location permissions form; see
+    ssot/implementation/store-declarations.md. The sharing runs as a foreground
+    service of type location, which shows its notification with Stop.
+  -->
+  <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <!--
+    @capgo/background-geolocation also brings geofencing, which BiteTribe does
+    not use (geofencing is out of scope of issue #2347). Its receivers are
+    removed below, so nothing of it restarts after a reboot.
+    RECEIVE_BOOT_COMPLETED stays: WorkManager declares it too and needs it.
+  -->
 
   <!--
     The two apps a share image is handed to directly (issue #1730). Android 11
@@ -124,6 +141,13 @@
           android:scheme="https" />
       </intent-filter>
     </activity>
+
+    <receiver
+      android:name="com.capgo.capacitor_background_geolocation.GeofenceBroadcastReceiver"
+      tools:node="remove" />
+    <receiver
+      android:name="com.capgo.capacitor_background_geolocation.GeofenceBootReceiver"
+      tools:node="remove" />
 
     <provider
       android:name="androidx.core.content.FileProvider"

@@ -100,4 +100,68 @@ describe(VendorSharingCard.name, () => {
     expect(emitted).toEqual([true]);
     expect(target.checked).toBe(false);
   });
+
+  describe('keep sharing in the background', () => {
+    it('should offer the switch only while sharing', () => {
+      fixture.detectChanges();
+      expect(query('vendor-sharing-background-toggle')).toBeNull();
+
+      compRef.setInput('sharing', true);
+      fixture.detectChanges();
+      expect(query('vendor-sharing-background-toggle')).not.toBeNull();
+    });
+
+    it('should say sharing goes on in the background while it does', () => {
+      compRef.setInput('sharing', true);
+      compRef.setInput('background', true);
+      fixture.detectChanges();
+
+      expect(hint()).toBe('vendor-sharing-hint-background');
+      expect(
+        (
+          query(
+            'vendor-sharing-background-toggle',
+          ) as HTMLIonToggleElement | null
+        )?.checked,
+      ).toBe(true);
+    });
+
+    it('should show it is asking for background access', () => {
+      compRef.setInput('sharing', true);
+      compRef.setInput('backgroundStarting', true);
+      fixture.detectChanges();
+
+      expect(query('vendor-sharing-background-starting')).not.toBeNull();
+    });
+
+    it('should say why when background access was refused', () => {
+      compRef.setInput('sharing', true);
+      compRef.setInput('problem', 'background-refused');
+      fixture.detectChanges();
+
+      expect(query('vendor-sharing-problem')?.textContent?.trim()).toBe(
+        'vendor-sharing-background-refused',
+      );
+      expect(hint()).toBe('vendor-sharing-hint-on');
+    });
+
+    it('should emit the flip and show only what is true', () => {
+      compRef.setInput('sharing', true);
+      fixture.detectChanges();
+      const emitted: boolean[] = [];
+      fixture.componentInstance.backgroundChange.subscribe((value) =>
+        emitted.push(value),
+      );
+      const toggle = query(
+        'vendor-sharing-background-toggle',
+      ) as HTMLIonToggleElement;
+
+      toggle.dispatchEvent(
+        new CustomEvent('ionChange', { detail: { checked: true } }),
+      );
+
+      expect(emitted).toEqual([true]);
+      expect(toggle.checked).toBe(false);
+    });
+  });
 });

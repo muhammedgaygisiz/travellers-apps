@@ -59,6 +59,16 @@
     margin-top: 0.5rem;
   }
 
+  .vendor-sharing-card__background {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ion-color-light-shade);
+
+    .vendor-sharing-card__switch {
+      margin-top: 0;
+    }
+  }
+
   .vendor-sharing-card__label {
     flex: 1 1 auto;
   }

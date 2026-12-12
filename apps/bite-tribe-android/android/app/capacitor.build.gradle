@@ -32,6 +32,7 @@ dependencies {
     implementation project(':capawesome-capacitor-file-picker')
     implementation project(':capacitor-share')
     implementation project(':capacitor-network')
+    implementation project(':capgo-background-geolocation')
 
 }
 

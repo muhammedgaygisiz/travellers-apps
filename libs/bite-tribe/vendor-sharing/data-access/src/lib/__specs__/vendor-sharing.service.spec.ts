@@ -2,25 +2,38 @@ import { TestBed } from '@angular/core/testing';
 import { ErrorHandler } from '@angular/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   getCurrentPosition,
   getLocationPermissionState,
+  requestBackgroundLocationPermission,
   requestLocationPermission,
   watchPosition,
+  watchPositionInBackground,
 } from 'geolocation';
 import {
   VENDOR_SHARING_SUPPORTED,
   VendorSharingService,
 } from '../vendor-sharing.service';
 import { MAX_FIX_AGE_MS, REPORT_EVERY_MS } from '../report-rule';
+import { VendorSharingNotification } from '../sharing-notification';
 
 jest.mock('geolocation', () => ({
   getCurrentPosition: jest.fn(),
   getLocationPermissionState: jest.fn(),
+  requestBackgroundLocationPermission: jest.fn(),
   requestLocationPermission: jest.fn(),
   watchPosition: jest.fn(),
+  watchPositionInBackground: jest.fn(),
+}));
+
+jest.mock('../sharing-notification', () => ({
+  VendorSharingNotification: {
+    showStopAction: jest.fn(),
+    addListener: jest.fn(),
+  },
 }));
 
 jest.mock('@capacitor/app', () => ({
@@ -364,6 +377,166 @@ describe(VendorSharingService.name, () => {
 
       expect(service.sharing()).toBeUndefined();
       expect(api.saveCurrentPositionForRestaurant).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('keep sharing in the background', () => {
+    const TEXT = {
+      title: 'Sharing Bánh Mì Cart',
+      message: 'Guests see where you are until you stop.',
+      stopLabel: 'Stop',
+    };
+    let onBackgroundFix: (position: FakePosition) => void;
+    let stopBackgroundWatch: jest.Mock;
+    let onStopRequested: () => void;
+
+    beforeEach(async () => {
+      stopBackgroundWatch = jest.fn().mockResolvedValue(undefined);
+      (requestBackgroundLocationPermission as jest.Mock).mockResolvedValue(
+        'granted',
+      );
+      (watchPositionInBackground as jest.Mock).mockImplementation(
+        async (_notification, callback) => {
+          onBackgroundFix = callback;
+
+          return stopBackgroundWatch;
+        },
+      );
+      (VendorSharingNotification.showStopAction as jest.Mock).mockResolvedValue(
+        { shown: true },
+      );
+      (VendorSharingNotification.addListener as jest.Mock).mockImplementation(
+        (_event, callback) => {
+          onStopRequested = callback;
+
+          return Promise.resolve({ remove: jest.fn() });
+        },
+      );
+      setUp();
+      await service.start(VENDOR);
+      api.saveCurrentPositionForRestaurant.mockClear();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should not ask for background access when sharing starts', () => {
+      expect(requestBackgroundLocationPermission).not.toHaveBeenCalled();
+      expect(watchPositionInBackground).not.toHaveBeenCalled();
+    });
+
+    it('should ask for it and swap to the background watch', async () => {
+      await service.setBackground(true, TEXT);
+
+      expect(requestBackgroundLocationPermission).toHaveBeenCalled();
+      expect(stopWatching).toHaveBeenCalled();
+      expect(watchPositionInBackground).toHaveBeenCalledWith(
+        { title: TEXT.title, message: TEXT.message },
+        expect.any(Function),
+        expect.any(Function),
+      );
+      expect(service.background()).toBe(true);
+    });
+
+    it('should keep reporting with the app in the background', async () => {
+      await service.setBackground(true, TEXT);
+
+      onAppState({ isActive: false });
+      await flush();
+      jest.setSystemTime(NOW + REPORT_EVERY_MS);
+      onBackgroundFix(positionAt(10.7769));
+      await flush();
+
+      expect(stopBackgroundWatch).not.toHaveBeenCalled();
+      expect(api.saveCurrentPositionForRestaurant).toHaveBeenCalledWith(
+        'cart-1',
+        expect.objectContaining({
+          mode: 'tracked',
+          staleAtTimestamp: NOW + REPORT_EVERY_MS + 15 * 60 * 1000,
+        }),
+      );
+    });
+
+    it('should keep foreground sharing when background access is refused', async () => {
+      (requestBackgroundLocationPermission as jest.Mock).mockResolvedValue(
+        'denied',
+      );
+
+      await service.setBackground(true, TEXT);
+
+      expect(service.background()).toBe(false);
+      expect(service.problem()).toEqual({
+        restaurantId: 'cart-1',
+        reason: 'background-refused',
+      });
+      expect(service.sharing()).toBeDefined();
+      expect(stopWatching).not.toHaveBeenCalled();
+      expect(watchPositionInBackground).not.toHaveBeenCalled();
+    });
+
+    it('should go back to the foreground watch when switched off', async () => {
+      await service.setBackground(true, TEXT);
+      await service.setBackground(false);
+
+      expect(stopBackgroundWatch).toHaveBeenCalled();
+      expect(watchPosition).toHaveBeenCalledTimes(2);
+      expect(service.background()).toBe(false);
+      expect(service.sharing()).toBeDefined();
+    });
+
+    it('should end background sharing and delete the position on Stop', async () => {
+      await service.setBackground(true, TEXT);
+
+      await service.stop();
+
+      expect(stopBackgroundWatch).toHaveBeenCalled();
+      expect(service.background()).toBe(false);
+      expect(api.saveCurrentPositionForRestaurant).toHaveBeenCalledWith(
+        'cart-1',
+        undefined,
+      );
+    });
+
+    it('should do nothing while not sharing', async () => {
+      await service.stop();
+      (requestBackgroundLocationPermission as jest.Mock).mockClear();
+
+      await service.setBackground(true, TEXT);
+
+      expect(requestBackgroundLocationPermission).not.toHaveBeenCalled();
+      expect(service.background()).toBe(false);
+    });
+
+    it('should offer Stop in the Android notification, which deletes the position', async () => {
+      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+      await service.setBackground(true, TEXT);
+
+      onBackgroundFix(positionAt(10.7769));
+      await flush();
+
+      expect(VendorSharingNotification.showStopAction).toHaveBeenCalledWith(
+        TEXT,
+      );
+
+      onStopRequested();
+      await flush();
+
+      expect(service.sharing()).toBeUndefined();
+      expect(api.saveCurrentPositionForRestaurant).toHaveBeenLastCalledWith(
+        'cart-1',
+        undefined,
+      );
+    });
+
+    it('should not touch the Android notification on iOS', async () => {
+      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      await service.setBackground(true, TEXT);
+
+      onBackgroundFix(positionAt(10.7769));
+      await flush();
+
+      expect(VendorSharingNotification.showStopAction).not.toHaveBeenCalled();
     });
   });
 

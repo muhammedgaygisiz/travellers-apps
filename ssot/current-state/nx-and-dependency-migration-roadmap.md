@@ -88,12 +88,12 @@ Status: complete (issue [#1030]). The steps below are done; keep them for contex
 
 Package-tree audit under Node `24.18.0` records the following non-official Nx / older-Devkit loaders and their keep/upgrade/remove decisions:
 
-| Package                  | Installed | Older generation it loads                                                                                                                    | Decision                                                                                                                                                                       |
-| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@nxext/capacitor`       | removed   | —                                                                                                                                            | Removed in issue [#2443]: it had no Nx 24 release; the Capacitor targets run through `tools/cap.mjs`.                                                                          |
-| `@ionic/angular-toolkit` | `13.0.0`  | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                    | Upgraded with Ionic 9 (issue [#2441]); until then v12 nested `@angular-devkit/core@20`. Schematics-only, not an application runtime dependency.                                |
-| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@24.1.1` (issue [#1039]) | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation.                                   |
-| `nx-mcp`                 | `0.3.0`   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                            | Kept pinned at `0.3.0` in issue [#1039]; intended use is unverified, so it was not upgraded merely because `0.25.0` exists, and it adds no dependency or Nx-generation impact. |
+| Package                  | Installed | Older generation it loads                                                                                                                    | Decision                                                                                                                                     |
+| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@nxext/capacitor`       | removed   | —                                                                                                                                            | Removed in issue [#2443]: it had no Nx 24 release; the Capacitor targets run through `tools/cap.mjs`.                                        |
+| `@ionic/angular-toolkit` | removed   | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                    | Upgraded with Ionic 9 (issue [#2441]), then removed in issue [#2453]: schematics only, and nothing in the repository runs them.              |
+| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@24.1.1` (issue [#1039]) | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation. |
+| `nx-mcp`                 | removed   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                            | Removed in issue [#2453]: no MCP config or script ever used it.                                                                              |
 
 After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loaded an older generation; its v13 with Ionic 9 (issue [#2441]) removed that too. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
 
@@ -101,6 +101,26 @@ Two declared dependencies that the upgrades carried without any use were removed
 
 - `@angular/animations` — deprecated by Angular 22, imported nowhere, and no app registers `provideAnimations`, `provideNoopAnimations` or `BrowserAnimationsModule`. It is only an optional peer of `@angular/platform-browser` and `@storybook/angular`, and Angular Material 22 no longer uses it. Storybook's Angular preset checks whether the package resolves and skips its animations modules when it does not. A future feature that needs animation uses `animate.enter` / `animate.leave`, which need no package.
 - `@ngrx/component-store` — never imported. The workspace keeps state in the global `@ngrx/store` and in Angular `resource()`.
+
+After the winter 2026 round (epic [#2437]), issue [#2453] removed what nothing imports, configures or runs:
+
+- **Root, never used:**
+  - `@angular/pwa`: an `ng add` schematic; the service worker comes from `@angular/service-worker`.
+  - `@rxjs-insights/devtools`: never imported or configured.
+  - `jasmine-marbles`: no spec uses marbles.
+  - `@types/graphql`: a stub; `graphql` ships its own types.
+- **Storybook, not registered:** `@storybook/addon-docs`, `@chromatic-com/storybook` and `remark-gfm`. The host's `addons` list is empty and there are no MDX pages.
+- **Functions test kit, never imported:** `firebase-functions-test`, in the root and in the Functions package. `apps/bite-tribe-firebase/functions/.npmrc` keeps `legacy-peer-deps=true`, although its comment names this package as the reason. Dropping it was tried: the lockfile resolves, but npm then installs the non-optional peers it skipped (about 700 lockfile lines), which changes the deployed tree. Left for its own change.
+- **`graphql`:** an optional peer of `firebase-functions` for Data Connect, which the project does not use; removed from both package files.
+- **`jest-util`:** already a dependency of `jest-preset-angular`; the root pin was a leftover of the Jest set.
+- **Run by hand only, removed by decision on 9 December 2026:** `@ngrx/schematics`, `@ionic/angular-toolkit`, `@angular/language-service` (editor extensions ship their own) and `nx-mcp`. Reinstall a generator package for the run that needs it.
+
+Packages that look unused but are kept:
+
+- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js` and `ts-node` for `jest.config.ts`.
+- Ambient types for imported untyped libraries: `@types/canvas-confetti`, `@types/memoizee`, `@types/topojson-client`.
+- Loaded by name, not imported: `jest-environment-node` and `jest-environment-jsdom`, `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
+- `@angular-devkit/build-angular` and `@typescript-eslint/eslint-plugin`, which carry the `overrides` entries.
 
 ### Phase 0 validation gate
 
@@ -718,6 +738,7 @@ The roadmap is complete when:
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
+[#2453]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2453
 [#2474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2474
 [#2452]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2452
 [#2446]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2446

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ErrorHandler } from '@angular/core';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { ErrorHandler, signal, type WritableSignal } from '@angular/core';
+import { of, throwError } from 'rxjs';
 import { App } from '@capacitor/app';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -55,7 +55,7 @@ describe(VendorSharingService.name, () => {
     saveCurrentPositionForRestaurant: jest.Mock;
     loadMobileVendorsHeldBy: jest.Mock;
   };
-  let userId$: BehaviorSubject<string>;
+  let userId$: WritableSignal<string>;
   let onFix: (position: FakePosition) => void;
   let onAppState: (state: { isActive: boolean }) => void;
   let stopWatching: jest.Mock;
@@ -65,7 +65,7 @@ describe(VendorSharingService.name, () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTribeApiService, useValue: api },
-        { provide: BiteTribeStoreService, useValue: { userId$ } },
+        { provide: BiteTribeStoreService, useValue: { userId: userId$ } },
         { provide: VENDOR_SHARING_SUPPORTED, useValue: supported },
         { provide: ErrorHandler, useValue: { handleError: jest.fn() } },
       ],
@@ -83,7 +83,7 @@ describe(VendorSharingService.name, () => {
       saveCurrentPositionForRestaurant: jest.fn().mockResolvedValue(undefined),
       loadMobileVendorsHeldBy: jest.fn().mockResolvedValue([]),
     };
-    userId$ = new BehaviorSubject('owner-1');
+    userId$ = signal('owner-1');
     stopWatching = jest.fn().mockResolvedValue(undefined);
     removeListener = jest.fn();
     (getLocationPermissionState as jest.Mock).mockResolvedValue('granted');
@@ -358,7 +358,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should end sharing when the account signs out', async () => {
-      userId$.next('');
+      userId$.set('');
       TestBed.tick();
       await flush();
 

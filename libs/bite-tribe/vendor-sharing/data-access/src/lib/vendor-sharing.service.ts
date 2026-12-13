@@ -1,4 +1,5 @@
 import {
+  computed,
   effect,
   ErrorHandler,
   inject,
@@ -8,7 +9,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { App } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { lastValueFrom } from 'rxjs';
@@ -99,9 +99,7 @@ export class VendorSharingService {
   /** Whether this build offers sharing at all. */
   readonly supported = inject(VENDOR_SHARING_SUPPORTED);
 
-  private readonly userId = toSignal(this.storeService.userId$, {
-    initialValue: '',
-  });
+  private readonly userId = computed(() => this.storeService.userId() ?? '');
 
   /**
    * The mobile vendors the signed-in account holds. Never read on the web

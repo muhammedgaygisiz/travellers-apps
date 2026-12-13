@@ -35,7 +35,9 @@ import { OnboardingService } from './onboarding.service';
     [followSuggestions]="followSuggestions.suggestions()"
     [followSuggestionsPending]="followSuggestions.pendingIds()"
     [followSuggestionsLoading]="followSuggestions.isLoading()"
+    [firstBitePrompt]="service.firstBitePrompt()"
     (next)="service.next()"
+    (shareFirstBite)="service.shareFirstBite()"
     (back)="service.back()"
     (identityChange)="service.updateIdentity($event)"
     (checkDisplayName)="service.checkDisplayNameAvailability($event)"
@@ -64,10 +66,12 @@ export class OnboardingContainerComponent {
 
   constructor() {
     // Asked for on reaching the finish step rather than on entry, so a user
-    // who never gets that far costs no call (issue #1708).
+    // who never gets that far costs no call (issue #1708). Reaching it is also
+    // when the first-Bite prompt counts as shown (issue #2496).
     effect(() => {
       if (this.service.currentStep()?.id === 'finish') {
         this.followSuggestions.request();
+        this.service.markFirstBitePromptShown();
       }
     });
   }

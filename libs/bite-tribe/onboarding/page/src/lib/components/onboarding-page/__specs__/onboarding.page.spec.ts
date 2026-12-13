@@ -159,4 +159,63 @@ describe(OnboardingPage.name, () => {
       });
     });
   });
+
+  describe('the first-Bite prompt (issue #2496)', () => {
+    const FINISH_STEP_INDEX = ONBOARDING_STEPS.length - 1;
+
+    const button = (testId: string): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `[data-testid="${testId}"]`,
+      );
+
+    // `fill` is bound as a property, which the Ionic element reads.
+    const fillOf = (testId: string): string | undefined =>
+      (button(testId) as (HTMLElement & { fill?: string }) | null)?.fill;
+
+    const showFinish = (firstBitePrompt: boolean): void => {
+      fixture.componentRef.setInput('currentIndex', FINISH_STEP_INDEX);
+      fixture.componentRef.setInput('canAdvance', true);
+      fixture.componentRef.setInput('firstBitePrompt', firstBitePrompt);
+      fixture.detectChanges();
+    };
+
+    it('offers Share above Back and Explore on the finish step', () => {
+      showFinish(true);
+
+      const share = button('onboarding-share-first-bite');
+      const nav = shell().querySelector('.onboarding-shell__nav');
+
+      expect(share).not.toBeNull();
+      expect(nav?.firstElementChild).toBe(share);
+      expect(fillOf('onboarding-next')).toBe('outline');
+    });
+
+    it('emits shareFirstBite from Share and next from Explore', () => {
+      const shared = vi.fn();
+      const advanced = vi.fn();
+      fixture.componentInstance.shareFirstBite.subscribe(shared);
+      fixture.componentInstance.next.subscribe(advanced);
+      showFinish(true);
+
+      button('onboarding-share-first-bite')?.click();
+      button('onboarding-next')?.click();
+
+      expect(shared).toHaveBeenCalledTimes(1);
+      expect(advanced).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the plain Finish when the prompt does not apply', () => {
+      showFinish(false);
+
+      expect(button('onboarding-share-first-bite')).toBeNull();
+      expect(fillOf('onboarding-next')).toBe('solid');
+    });
+
+    it('shows no Share action before the finish step', () => {
+      fixture.componentRef.setInput('firstBitePrompt', true);
+      fixture.detectChanges();
+
+      expect(button('onboarding-share-first-bite')).toBeNull();
+    });
+  });
 });

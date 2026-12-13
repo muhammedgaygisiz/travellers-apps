@@ -73,12 +73,20 @@ with an answer - including a declined one.
 - The finish step offers a few people to follow (issue [#1708]). It stays optional and
   never holds Finish back; who is offered, and why, is `Follow Suggestions` in
   [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md).
+- For a member with no Bite yet, the finish step is also the first-Bite prompt
+  (issue [#2496]). It asks for a first Bite instead of listing what the app
+  offers, and **Share my first Bite** sits above **Back** and **Explore first**.
+  Both complete onboarding the same way; Share then opens Create Bite, and
+  Explore enters the app as Finish does. A member who has already posted, such
+  as an existing account sent through a later onboarding release, keeps the
+  plain Finish. Between 30 November and 13 December 2026, 13 of 15 new members
+  never opened Create Bite, and the assistant ended without asking them to.
 - Completion is marked on the user profile; the assistant never shows again.
 - Arriving is celebrated: once the completion write succeeds, `finish()` celebrates
   `onboarding-finished` - a short confetti burst and `Welcome to the tribe!` - and
   enters the app without waiting for it. The burst is drawn on the document body, so it
-  keeps playing across the root navigation to Home or to the shared Bite the user came
-  in through. A failed write keeps the user on the finish step and celebrates nothing.
+  keeps playing across the root navigation to Home, to the shared Bite the user came
+  in through, or to Create Bite from the first-Bite prompt. A failed write keeps the user on the finish step and celebrates nothing.
   See GitHub issue [#1798] and the Celebration Rule in
   [Implementation - Ionic Patterns](../implementation/ionic-patterns.md).
 - After the assistant, must-dismiss coach marks teach the essential features on first visit: home feed, home menu, home feed controls, create-Bite button, Bite details, map, bucket lists, bucket list swipe, leaderboard.
@@ -91,7 +99,9 @@ with an answer - including a declined one.
 - The bucket list swipe mark (issue [#812]) teaches the swipe-to-tick gesture inside a bucket list. It is anchored to the first Bite of the list and stays back while the list is empty, because there is nothing to swipe yet.
 - The assistant reports its own funnel. `onboarding_assistant_started` is logged when it
   opens, `onboarding_step_completed` as each step is finished, and
-  `onboarding_assistant_completed` at the end (issue [#1017]). These are app-interaction
+  `onboarding_assistant_completed` at the end (issue [#1017]). The first-Bite prompt adds
+  `first_bite_prompt_shown`, `first_bite_prompt_accepted` and
+  `first_bite_prompt_skipped` (issue [#2496]). These are app-interaction
   events, declared with the rest in [Implementation - Store Declarations](../implementation/store-declarations.md).
 
 ## Follow-Up Mail Contract
@@ -268,7 +278,9 @@ permission surface, so the purpose strings are read here before any other screen
 - `onboardingCompletedAt` and `onboardingCompletedAtTimestamp` on the user profile, written by
   `completeOnboarding`.
 - `AnalyticsEvent.OnboardingAssistantStarted`, `OnboardingStepCompleted` and
-  `OnboardingAssistantCompleted`, logged from `OnboardingService`.
+  `OnboardingAssistantCompleted`, logged from `OnboardingService`, with
+  `FirstBitePromptShown`, `FirstBitePromptAccepted` and `FirstBitePromptSkipped`
+  for the first-Bite prompt.
 - The follow-up mail: `users/send-new-user-follow-ups.ts`,
   `users/new-user-follow-up-picks.ts`, `users/new-user-follow-up-email.ts`,
   `users/email-opt-out.ts` and `users/handle-email-unsubscribe.ts` in
@@ -293,6 +305,8 @@ permission surface, so the purpose strings are read here before any other screen
 - Issue [#1707] (the follow-up mail the day after sign-up), with the consent
   decision in [#989]
 - Issue [#1708] (people to follow on the finish step)
+- Issue [#2496] (the finish step asks a member with no Bite for a first one),
+  building on [#2382]
 - Issue [#1874] (the day-7 mail to new users who did not come back), part of
   epic [#907], from the analytics check on [#914]
 - Issue [#1894] (the day-30 mail to new users who are not active), part of epic
@@ -354,3 +368,5 @@ permission surface, so the purpose strings are read here before any other screen
 [#1883]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1883
 [#1894]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1894
 [#1903]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1903
+[#2382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2382
+[#2496]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2496

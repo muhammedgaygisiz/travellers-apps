@@ -552,6 +552,132 @@ describe('OnboardingService', () => {
       );
     });
 
+    describe('first-Bite prompt (issue #2496)', () => {
+      const toFinish = ONBOARDING_STEPS.slice(0, -1).map((step) => step.id);
+
+      it('asks a member with no Bite yet', async () => {
+        setup(toFinish, { biteCount: 0 });
+        await service.initialize();
+
+        expect(service.firstBitePrompt()).toBe(true);
+      });
+
+      it('keeps the plain Finish for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 3 });
+        await service.initialize();
+
+        expect(service.firstBitePrompt()).toBe(false);
+      });
+
+      it('logs the prompt as shown once per session', async () => {
+        setup(toFinish);
+        await service.initialize();
+
+        service.markFirstBitePromptShown();
+        service.markFirstBitePromptShown();
+
+        expect(
+          logEvent.mock.calls.filter(
+            ([name]) => name === AnalyticsEvent.FirstBitePromptShown,
+          ),
+        ).toHaveLength(1);
+      });
+
+      it('logs nothing as shown for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 1 });
+        await service.initialize();
+
+        service.markFirstBitePromptShown();
+
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptShown,
+        );
+      });
+
+      it('completes onboarding and opens Create Bite on share', async () => {
+        setup(toFinish);
+        TestBed.inject(RequestedUrlService).remember('/bite/shared-123');
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(completeOnboarding).toHaveBeenCalledTimes(1);
+        expect(dismissForSession).toHaveBeenCalledTimes(1);
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.OnboardingAssistantCompleted,
+        );
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(navigateRoot).toHaveBeenCalledTimes(1);
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.NEW_BITE}`);
+        // The member chose Create Bite, so the remembered URL is dropped
+        // rather than left to hijack a later navigation.
+        expect(TestBed.inject(RequestedUrlService).consume()).toBeUndefined();
+      });
+
+      it('logs a skip and enters the app as Finish does on explore', async () => {
+        setup(toFinish);
+        await service.initialize();
+
+        await service.next();
+
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptSkipped,
+        );
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.HOME}`);
+      });
+
+      it('logs no prompt choice for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 2 });
+        await service.initialize();
+
+        await service.next();
+
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptSkipped,
+        );
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.HOME}`);
+      });
+
+      it('ignores share where the prompt does not apply', async () => {
+        setup(toFinish, { biteCount: 2 });
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(completeOnboarding).not.toHaveBeenCalled();
+        expect(navigateRoot).not.toHaveBeenCalled();
+      });
+
+      it('ignores share before the finish step', async () => {
+        setup(['identity']);
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(saveCompletedSteps).not.toHaveBeenCalled();
+        expect(service.currentStep().id).not.toBe('finish');
+      });
+
+      it('keeps the member on the finish step when the write fails on share', async () => {
+        setup(toFinish);
+        completeOnboarding.mockRejectedValue(new Error('offline'));
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(navigateRoot).not.toHaveBeenCalled();
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(service.currentStep().id).toBe('finish');
+      });
+    });
+
     it('covers the persisting step with a loading overlay', async () => {
       setup(['identity']);
       await service.initialize();

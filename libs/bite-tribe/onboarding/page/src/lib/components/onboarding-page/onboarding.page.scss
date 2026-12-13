@@ -27,6 +27,7 @@
     bottom: 0;
     z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     align-items: center;
     margin-top: auto;
@@ -36,6 +37,13 @@
 
   &__next {
     margin-left: auto;
+  }
+
+  // The first-Bite prompt's primary action takes a row of its own above Back
+  // and Explore, inside the sticky footer so it stays in reach (issue #2496).
+  &__first-bite {
+    flex: 1 0 100%;
+    margin: 0;
   }
 
   // With the keyboard up the visible area ends just below the focused input,
@@ -70,6 +78,11 @@
       ion-button {
         flex: 1;
         min-width: 0;
+      }
+
+      // Back and Explore share a row; Share keeps its own above them.
+      .onboarding-shell__first-bite {
+        flex-basis: 100%;
       }
     }
 

@@ -8,8 +8,8 @@ on top of the whole stack, [#2454] included. It checks that the upgraded
 Angular, Ionic, Capacitor plugins and Firebase still carry the native paths
 no browser test reaches: permissions, camera, keyboard, sheets, splash and push.
 
-**Result: every native path checked passes. Three app defects were filed
-([#2489] P0, [#2490], [#2491]); none of them comes from the upgrades. iOS was
+**Result: every native path checked works, except that a push arriving while the app is open shows nothing. Four app defects were filed
+([#2489] P0, [#2490], [#2491], [#2493]); none of them comes from the upgrades. iOS was
 not run in this pass.**
 
 ## Summary
@@ -45,14 +45,14 @@ listening on `0.0.0.0`.
 the bite-tribe-qa Android app by the maintainer. Signed in as the seeded
 `qa-guest`; `qa-friend` acted from the QA web app.
 
-| Check                               | Result                                                                     |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| App Check with the debug provider   | Pass once the secret was registered; rejected before, as expected          |
-| Push token registration             | Pass                                                                       |
-| Push with the app open              | Pass: a follow request from `qa-friend` reached `pushNotificationReceived` |
-| Push with the app in the background | Pass: "New follow request" in the shade                                    |
-| Tapping the notification            | Pass: opens the follow requests page                                       |
-| Feed photos on scroll ([#2450])     | Pass: all 17 photos loaded lazily while scrolling, none broken             |
+| Check                               | Result                                                                                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App Check with the debug provider   | Pass once the secret was registered; rejected before, as expected                                                                                                                       |
+| Push token registration             | Pass                                                                                                                                                                                    |
+| Push with the app open              | Delivered, but nothing is shown: the plugin reports it to `pushNotificationReceived`, which only logs it, and no app sets `presentationOptions`. No banner, no in-app message ([#2493]) |
+| Push with the app in the background | Pass: "New follow request" in the shade                                                                                                                                                 |
+| Tapping the notification            | Pass: opens the follow requests page                                                                                                                                                    |
+| Feed photos on scroll ([#2450])     | Pass: all 17 photos loaded lazily while scrolling, none broken                                                                                                                          |
 
 The follow request was withdrawn afterwards, so QA ended as it started. No
 Bite was posted, changed or deleted on QA: its Bites back the blog demos.
@@ -67,6 +67,8 @@ Bite was posted, changed or deleted on QA: its Bites back the blog demos.
   itself for them, so the fallback name is never used.
 - [#2491]: the language picker opens without a header; the currency picker
   has one.
+- [#2493]: a push that arrives while the app is open shows nothing. No app
+  sets `presentationOptions`, and the listener only logs it.
 
 ## Observations Not Filed
 
@@ -96,5 +98,6 @@ Bite was posted, changed or deleted on QA: its Bites back the blog demos.
 [#2489]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2489
 [#2490]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2490
 [#2491]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2491
+[#2493]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2493
 
 Part of [Test Runs](README.md).

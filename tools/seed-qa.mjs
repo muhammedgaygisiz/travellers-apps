@@ -6,6 +6,13 @@
 // Idempotent: run it again to put everything back the way a run expects it.
 // Accounts are created or updated in place, documents are overwritten.
 //
+//   npm run seed:qa -- --emulator
+//
+// --emulator seeds the local emulators instead, started for the same project
+// (`firebase emulators:start --project bite-tribe-qa`), so an emulator run of a
+// launch test works on the same accounts and documents as its QA run. The
+// accounts then get the emulator's shared password and no file is written.
+//
 // Credentials: GOOGLE_APPLICATION_CREDENTIALS when set (CI, the QA deploy
 // account), otherwise the gcloud CLI's own login. Both work through the admin
 // REST APIs, which App Check does not gate.
@@ -22,6 +29,9 @@ import { resolve } from 'node:path';
 import { geohashForLocation } from 'geofire-common';
 
 const PROJECT = 'bite-tribe-qa';
+const EMULATOR = process.argv.includes('--emulator');
+/** The password every emulator account shares; see the E2E test users. */
+const EMULATOR_PASSWORD = 'Test4711';
 const ACCOUNTS_FILE = resolve('apps/bite-tribe-firebase/.qa-accounts.env');
 
 /**
@@ -97,6 +107,11 @@ const TABLE_TOKEN = 'QAQAQAQAQAQAQAQAQAQAQAQA01';
 // --- credentials ----------------------------------------------------------
 
 const accessToken = async () => {
+  if (EMULATOR) {
+    // The emulators accept this as an admin credential.
+    return 'owner';
+  }
+
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     const { GoogleAuth } = await import('google-auth-library');
     const auth = new GoogleAuth({
@@ -112,6 +127,12 @@ const accessToken = async () => {
 };
 
 const passwords = () => {
+  if (EMULATOR) {
+    return Object.fromEntries(
+      ACCOUNTS.map(({ key }) => [key, EMULATOR_PASSWORD]),
+    );
+  }
+
   const fromEnv = Object.fromEntries(
     ACCOUNTS.map(({ key }) => [key, process.env[`QA_${key}_PASSWORD`]]),
   );
@@ -178,8 +199,15 @@ const call = async (url, body, method = 'POST') => {
   return text ? JSON.parse(text) : {};
 };
 
-const IDENTITY = `https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}`;
-const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const IDENTITY = EMULATOR
+  ? `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJECT}`
+  : `https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}`;
+const FIRESTORE = `${
+  EMULATOR ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'
+}/v1/projects/${PROJECT}/databases/(default)/documents`;
+const STORAGE = EMULATOR
+  ? 'http://127.0.0.1:9199'
+  : 'https://storage.googleapis.com';
 
 const value = (v) => {
   if (typeof v === 'boolean') return { booleanValue: v };
@@ -220,6 +248,9 @@ const merge = (path, doc) =>
     },
     'PATCH',
   );
+
+/** Deletes a document; deleting one that is not there succeeds. */
+const remove = (path) => call(`${FIRESTORE}/${path}`, undefined, 'DELETE');
 
 /** Whether a document exists; the admin REST API answers 404 when not. */
 const exists = async (path) => {
@@ -556,7 +587,7 @@ const uploadPhoto = async (folder, id, photo = BITE_PHOTO) => {
     Buffer.from(`\r\n--${boundary}--\r\n`),
   ]);
   const response = await fetch(
-    `https://storage.googleapis.com/upload/storage/v1/b/${BUCKET}/o?uploadType=multipart`,
+    `${STORAGE}/upload/storage/v1/b/${BUCKET}/o?uploadType=multipart`,
     {
       method: 'POST',
       headers: {
@@ -613,6 +644,112 @@ const seedFriendBites = async () => {
       createdAtTimestamp: at,
     });
     await uploadPhoto('bites', id);
+  }
+};
+
+// --- mobile vendor ----------------------------------------------------------
+
+const VENDOR_ID = 'qa-taco-truck';
+const VENDOR_NAME = 'QA Taco Truck';
+
+/**
+ * A food truck held by qa-owner, for the mobile-venues launch test (issue
+ * #2349). It is mobile with its fixed address in Schwabing and no current
+ * position, so the run sets one by hand or by tracking. Four of qa-friend's
+ * Bites name it: two linked to it, eaten in two places far apart (Munich's
+ * Olympiapark and Augsburg), which its page and the owner's dashboard count;
+ * and two linked to nothing, which Guest Bites offers the owner to link or
+ * dismiss. A re-run unlinks those two again and clears the dismissals.
+ */
+const seedMobileVendor = async () => {
+  const now = Date.now();
+  const fixed = { latitude: 48.162, longitude: 11.5866 };
+
+  await put(`restaurants/${VENDOR_ID}`, {
+    id: VENDOR_ID,
+    name: VENDOR_NAME,
+    description: 'The QA mobile vendor. Reset by npm run seed:qa.',
+    ownerUserIds: ['qa-owner'],
+    claimStatus: 'claimed',
+    categories: ['food-truck'],
+    mobile: true,
+    position: fixed,
+    address: {
+      street: 'Leopoldstraße 50',
+      postcode: '80802',
+      city: 'München',
+      country: 'Germany',
+    },
+    // A fresh stamp, so keepRestaurantGeohash runs; see seedRestaurant.
+    updatedAt: new Date(now).toISOString(),
+    updatedAtTimestamp: now,
+  });
+
+  const bites = [
+    // [id, dish, linked, place on the globe, city]
+    [
+      'qa-vendor-bite-olympia',
+      'Birria Taco',
+      true,
+      [48.1755, 11.5518],
+      'München',
+    ],
+    [
+      'qa-vendor-bite-augsburg',
+      'Al Pastor',
+      true,
+      [48.3705, 10.8978],
+      'Augsburg',
+    ],
+    [
+      'qa-vendor-bite-unlinked-1',
+      'Carnitas',
+      false,
+      [48.1351, 11.582],
+      'München',
+    ],
+    [
+      'qa-vendor-bite-unlinked-2',
+      'Quesadilla',
+      false,
+      [48.1486, 11.5675],
+      'München',
+    ],
+  ];
+
+  for (const [
+    index,
+    [id, name, linked, [latitude, longitude], city],
+  ] of bites.entries()) {
+    const at = now - (index + 1) * 86_400_000;
+
+    await put(`bites/${id}`, {
+      id,
+      userId: 'qa-friend',
+      name,
+      description: 'Seeded by npm run seed:qa.',
+      place: VENDOR_NAME,
+      // '' is how a Bite posted without a restaurant says so, and the
+      // only value listUnlinkedBitesForRestaurant reads.
+      restaurantId: linked ? VENDOR_ID : '',
+      price: 4.5,
+      currency: 'EUR',
+      rating: 4,
+      position: { latitude, longitude },
+      geohash: geohashForLocation([latitude, longitude]),
+      city,
+      country: 'Germany',
+      countryCode: 'DE',
+      tags: ['mexican'],
+      taggedUserIds: [],
+      createdAt: new Date(at).toISOString(),
+      createdAtTimestamp: at,
+    });
+    await uploadPhoto('bites', id);
+
+    if (!linked) {
+      await remove(`restaurants/${VENDOR_ID}/dismissedBiteLinks/${id}`);
+    }
   }
 };
 
@@ -1164,11 +1301,17 @@ for (const account of ACCOUNTS) {
 
 await seedRestaurant();
 await seedFriendBites();
+await seedMobileVendor();
 for (const demo of DEMOS) {
   await seedBlogDemo(demo);
 }
 
 console.log(`restaurant ${RESTAURANT_ID}, menu ${MENU_ID}, table ${TABLE_ID}`);
+console.log(`mobile vendor ${VENDOR_ID}`);
+if (EMULATOR) {
+  console.log(`Emulator accounts share the password ${EMULATOR_PASSWORD}.`);
+  process.exit(0);
+}
 console.log('Consumer menu: https://bite-tribe-qa.web.app/m/qa-trattoria');
 console.log(`Table 1:       https://bite-tribe-qa.web.app/t/${TABLE_TOKEN}`);
 console.log('Business:      https://bite-tribe-qa-business.web.app');

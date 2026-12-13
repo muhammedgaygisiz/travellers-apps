@@ -201,6 +201,8 @@ describe('business ROUTES', () => {
       'restaurant/:restaurantId/menu/:menuId',
       // Guest Bites (issue #2216): the owner's, like the menu editor.
       'restaurant/:restaurantId/menu/:menuId/guest-bites',
+      // A mobile vendor's without a menu (issue #2479).
+      'restaurant/:restaurantId/guest-bites',
       'restaurant/:restaurantId/staff',
       'restaurant/:restaurantId/floor-plan',
       'restaurant/:restaurantId/floor-plan/qr-codes',
@@ -464,6 +466,7 @@ describe('business ROUTES', () => {
         'restaurant/:restaurantId/edit/:section',
         'restaurant/:restaurantId/menu/:menuId',
         'restaurant/:restaurantId/menu/:menuId/guest-bites',
+        'restaurant/:restaurantId/guest-bites',
         'restaurant/:restaurantId/staff',
       ])(
         'sends that staff account from %s back to its tables',

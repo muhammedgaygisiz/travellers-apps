@@ -6,13 +6,16 @@
 
 This page is what `UC-VRC` names as the owner of
 `bite.restaurantId`'s writers outside its own verification transaction (`R-8`), tracked,
-alongside dismissal and duplicate resolution, under epic [#1495]. `R-8` names four
+alongside dismissal and duplicate resolution, under epic [#1495]. `R-8` names five
 writers in total: `V23` inside candidate verification, owned by `UC-VRC`; the Bite form,
 persisted unconditionally on create and on edit, which sets `bite.restaurantId` when the
 Bite Creator picks a verified nearby Restaurant and clears it otherwise - the same write
 is `UC-DRC`'s detach mechanism (`E6`); and the Admin App's Candidate-free
 `saveNewRestaurant` path, which links the unassigned Bites behind a place name when an
-Operator creates a Restaurant from it. The last two are owned by this page. The
+Operator creates a Restaurant from it. Those two are owned by this page. The fifth,
+`linkBiteToRestaurant` ([#2346]), lets the owner of a `mobile` Restaurant link an earlier
+Bite that names it, and is owned by
+[UC - Find And Run A Mobile Vendor](uc-find-and-run-a-mobile-vendor.md). The
 Candidate-free writer was dormant until [#1631], because `bitePlacesLoader` discarded the
 Bite ids before the write ever saw them.
 
@@ -84,3 +87,4 @@ location permission behind that list belongs to [UC - Create And Maintain Person
 
 [#1495]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1495
 [#1631]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1631
+[#2346]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2346

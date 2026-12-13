@@ -321,6 +321,14 @@ export class RestaurantOverviewComponent {
 
   protected readonly hasMenu = computed(() => !!this.restaurant()?.menuId);
 
+  /**
+   * Guest Bites has something for a restaurant with a menu, and for a mobile
+   * vendor without one: the Bites naming it (GitHub issue #2479).
+   */
+  protected readonly hasGuestBites = computed(
+    () => this.hasMenu() || this.restaurant()?.mobile === true,
+  );
+
   /** The menu's row: the editor for a menu there is, else a new menu. */
   protected openMenu(): void {
     if (this.hasMenu()) {

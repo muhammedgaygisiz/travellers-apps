@@ -11,6 +11,7 @@ import {
   isBiteVisibleTo,
   PlaceDetails,
   ReportBiteResult,
+  TimelineBite,
   WeekRange,
   WeeklyBites,
 } from 'model';
@@ -34,7 +35,11 @@ import {
 } from './utils/bite-photo-position';
 import { loadBiteById } from './utils/load-bite-by-id';
 import { loadBitesByBucketlist } from './utils/load-bites-by-bucketlist';
-import { loadTimelineBites } from './utils/load-timeline-bites';
+import {
+  loadTimeline,
+  loadTimelineBites,
+  markTimelineBiteViewed,
+} from './utils/load-timeline-bites';
 import { deleteFileInFirebaseStorage } from './utils/delete-file-in-firebasestorage';
 import { Observable, retry, timer } from 'rxjs';
 import { toBite } from '../utils/to-bite';
@@ -343,6 +348,34 @@ export class BiteApiService {
     }
 
     return loadTimelineBites(uid);
+  }
+
+  /**
+   * The signed-in member's timeline with when they opened each Bite (GitHub
+   * issue #2470). A failure is thrown, as for {@link loadTimelineBites}.
+   */
+  async loadTimeline(): Promise<TimelineBite[]> {
+    const uid = this.authService.getUser()?.uid;
+
+    if (!uid) {
+      return [];
+    }
+
+    return loadTimeline(uid);
+  }
+
+  /** Marks a timeline Bite opened by the signed-in member (issue #2470). */
+  async markTimelineBiteViewed(
+    biteId: string,
+    viewedAt: string,
+  ): Promise<void> {
+    const uid = this.authService.getUser()?.uid;
+
+    if (!uid) {
+      return;
+    }
+
+    await markTimelineBiteViewed(uid, biteId, viewedAt);
   }
 
   /**

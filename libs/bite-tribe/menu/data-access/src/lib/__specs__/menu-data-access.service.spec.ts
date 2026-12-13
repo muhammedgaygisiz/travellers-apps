@@ -33,6 +33,9 @@ describe(MenuDataAccessService.name, () => {
     loadBitesForMenuItem: jest.Mock;
     loadBitesForRestaurant: jest.Mock;
     linkBiteToMenuItem: jest.Mock;
+    listUnlinkedBitesForRestaurant: jest.Mock;
+    linkBiteToRestaurant: jest.Mock;
+    dismissUnlinkedBite: jest.Mock;
     dietaryLabelTallies$: jest.Mock;
     loadOwnDietaryVotes: jest.Mock;
     voteDietaryLabel: jest.Mock;
@@ -73,6 +76,9 @@ describe(MenuDataAccessService.name, () => {
       loadBitesForMenuItem: jest.fn().mockResolvedValue([]),
       loadBitesForRestaurant: jest.fn().mockResolvedValue([]),
       linkBiteToMenuItem: jest.fn().mockResolvedValue({}),
+      listUnlinkedBitesForRestaurant: jest.fn().mockResolvedValue([]),
+      linkBiteToRestaurant: jest.fn().mockResolvedValue({}),
+      dismissUnlinkedBite: jest.fn().mockResolvedValue({}),
       dietaryLabelTallies$: jest.fn().mockReturnValue(of({})),
       loadOwnDietaryVotes: jest.fn().mockResolvedValue({ m1: {} }),
       voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
@@ -365,6 +371,28 @@ describe(MenuDataAccessService.name, () => {
       expect(apiMock.linkBiteToMenuItem).toHaveBeenCalledWith({
         biteId: 'b1',
         notOnMenu: true,
+      });
+    });
+
+    it("reads the unlinked Bites naming the route's vendor (issue #2346)", async () => {
+      await service.listUnlinkedBitesForRestaurant();
+
+      expect(apiMock.listUnlinkedBitesForRestaurant).toHaveBeenCalledWith(
+        'restaurant-1',
+      );
+    });
+
+    it("links and dismisses an earlier Bite for the route's vendor", async () => {
+      await service.linkBiteToRestaurant('b1');
+      await service.dismissUnlinkedBite('b2');
+
+      expect(apiMock.linkBiteToRestaurant).toHaveBeenCalledWith({
+        biteId: 'b1',
+        restaurantId: 'restaurant-1',
+      });
+      expect(apiMock.dismissUnlinkedBite).toHaveBeenCalledWith({
+        biteId: 'b2',
+        restaurantId: 'restaurant-1',
       });
     });
   });

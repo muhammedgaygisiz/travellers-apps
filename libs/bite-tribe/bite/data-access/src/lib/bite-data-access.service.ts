@@ -11,6 +11,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { NetworkStatusService } from 'common/networkstatus';
+import { currentPositionOf } from 'model';
 import type {
   Bite,
   CreateAndUploadImageCallbackParams,
@@ -190,15 +191,26 @@ export class BiteDataAccessService {
         .catch(() => []),
   });
 
+  /** Bumped by {@link refreshMobileVendorsNear} to read the vendors again. */
+  private readonly vendorsRead = signal(0);
+
   /**
    * Mobile vendors standing near the guest now, at their current position
    * (#2344). A failed read offers none.
+   *
+   * Unlike the stored restaurants, a vendor moves, so the read is not kept for
+   * the session: Create Bite asks for a new one each time it opens (#2478).
+   * A new read offers no vendor until it answers, rather than the old answer.
    */
   private readonly vendorsNear = resource({
-    params: () => this.nearbyCenter(),
+    params: () => {
+      const center = this.nearbyCenter();
+
+      return center ? { center, read: this.vendorsRead() } : undefined;
+    },
     loader: ({ params }) =>
       this.api
-        .loadMobileVendorsNear(params, NEARBY_RESTAURANT_RADIUS_IN_M)
+        .loadMobileVendorsNear(params.center, NEARBY_RESTAURANT_RADIUS_IN_M)
         .catch(() => []),
   });
 
@@ -220,6 +232,50 @@ export class BiteDataAccessService {
   tagSuggestionsForEditingBite = toSignal(
     this.storeService.tagSuggestionsForEditingBite$,
   );
+
+  /**
+   * Reads the mobile vendors near the guest again, so Create Bite offers each
+   * where it stands now and none that has moved off or gone unknown since the
+   * last read (#2478). The stored restaurants are not read again: they do not
+   * move, and GPS jitter alone must not read them (#2308).
+   */
+  refreshMobileVendorsNear(): void {
+    this.vendorsRead.update((read) => read + 1);
+  }
+
+  /**
+   * The Bite as it may be posted: its link to a mobile vendor dropped when the
+   * vendor's position is unknown by now (#2478). Create Bite offered the vendor
+   * where it stood when the list was read; the owner may have cleared it, or it
+   * gone stale, before the guest posts. The Bite keeps its name and position
+   * and goes up unlinked, which Guest Bites lets the owner link later (#2345).
+   *
+   * A link to a fixed restaurant is kept. When the vendor cannot be read, the
+   * link is dropped only if it named a vendor offered now, so a Bite at a fixed
+   * restaurant posted offline keeps its link.
+   */
+  async withVendorLinkChecked<T extends Partial<Bite>>(
+    bite: T,
+    now: number = Date.now(),
+  ): Promise<T> {
+    const restaurantId = bite.restaurantId;
+
+    if (!restaurantId) {
+      return bite;
+    }
+
+    const restaurant = await this.api
+      .loadRestaurant(restaurantId)
+      .catch(() => null);
+    const unknownVendor =
+      restaurant === null
+        ? (this.vendorsNear.hasValue() ? this.vendorsNear.value() : []).some(
+            (vendor) => vendor.id === restaurantId,
+          )
+        : !!restaurant?.mobile && !currentPositionOf(restaurant, now);
+
+    return unknownVendor ? { ...bite, restaurantId: '' } : bite;
+  }
 
   private readonly myProfile = toSignal(this.storeService.publicUser$);
 

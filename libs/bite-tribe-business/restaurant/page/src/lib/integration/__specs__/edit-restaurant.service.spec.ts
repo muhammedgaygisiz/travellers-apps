@@ -53,6 +53,9 @@ describe('EditRestaurantService', () => {
       submitCurrentPosition: jest.fn(),
       locateDevice: jest.fn(),
       submitTableOrderingSettings: jest.fn(),
+      countBitesAwaitingMenuLink: jest.fn().mockResolvedValue(0),
+      countUnlinkedBitesNaming: jest.fn().mockResolvedValue(0),
+      isMenuBuiltFromBites: jest.fn().mockResolvedValue(false),
     } as unknown as jest.Mocked<RestaurantDataAccessService>;
 
     navControllerMock = { navigateForward: jest.fn(), navigateBack: jest.fn() };
@@ -164,6 +167,98 @@ describe('EditRestaurantService', () => {
 
       expect(dataAccessMock.submitPosition).toHaveBeenCalledTimes(2);
       expect(navControllerMock.navigateBack).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  /** GitHub issues #2216 and #2479. */
+  describe('gotoGuestBites', () => {
+    it('opens Guest Bites under the menu', () => {
+      service.gotoGuestBites('rest1', 'menu1');
+
+      expect(navControllerMock.navigateForward).toHaveBeenCalledWith([
+        'restaurant',
+        'rest1',
+        'menu',
+        'menu1',
+        'guest-bites',
+      ]);
+    });
+
+    it('opens Guest Bites on its own for a restaurant without a menu', () => {
+      service.gotoGuestBites('rest1', undefined);
+
+      expect(navControllerMock.navigateForward).toHaveBeenCalledWith([
+        'restaurant',
+        'rest1',
+        'guest-bites',
+      ]);
+    });
+  });
+
+  /** GitHub issues #2216 and #2479. */
+  describe('guestBitesToLink', () => {
+    const settle = async (): Promise<void> => {
+      for (let round = 0; round < 5; round += 1) {
+        TestBed.tick();
+        await Promise.resolve();
+      }
+    };
+    const restaurant = (fields: object): void =>
+      (dataAccessMock.restaurant as ReturnType<typeof signal>).set({
+        id: 'rest1',
+        name: 'Taco Rodante',
+        ...fields,
+      });
+
+    beforeEach(() => {
+      dataAccessMock.countBitesAwaitingMenuLink.mockResolvedValue(3);
+      dataAccessMock.countUnlinkedBitesNaming.mockResolvedValue(2);
+    });
+
+    it('counts the Bites waiting for a dish on a fixed restaurant', async () => {
+      restaurant({ menuId: 'menu1' });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(3);
+      expect(dataAccessMock.countUnlinkedBitesNaming).not.toHaveBeenCalled();
+    });
+
+    it('counts only the Bites naming a mobile vendor without a menu', async () => {
+      restaurant({ mobile: true });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(2);
+      expect(dataAccessMock.countUnlinkedBitesNaming).toHaveBeenCalledWith(
+        'rest1',
+      );
+      expect(dataAccessMock.countBitesAwaitingMenuLink).not.toHaveBeenCalled();
+    });
+
+    it('adds both on a mobile vendor with a menu', async () => {
+      restaurant({ mobile: true, menuId: 'menu1' });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(5);
+    });
+
+    it('counts a failed read as none', async () => {
+      dataAccessMock.countUnlinkedBitesNaming.mockRejectedValue(
+        new Error('offline'),
+      );
+      restaurant({ mobile: true, menuId: 'menu1' });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(3);
+    });
+
+    it('counts a failed dish read as none, keeping the Bites naming the vendor', async () => {
+      dataAccessMock.countBitesAwaitingMenuLink.mockRejectedValue(
+        new Error('offline'),
+      );
+      restaurant({ mobile: true, menuId: 'menu1' });
+      await settle();
+
+      expect(service.guestBitesToLink.value()).toBe(2);
     });
   });
 

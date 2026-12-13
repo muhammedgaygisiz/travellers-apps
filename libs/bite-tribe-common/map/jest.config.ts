@@ -4,6 +4,7 @@ const NODE_MODULES_TO_IGNORE = [
   '@ionic',
   '@stencil',
   '@jsverse',
+  'leaflet.markercluster',
 ].join('|');
 
 export default {

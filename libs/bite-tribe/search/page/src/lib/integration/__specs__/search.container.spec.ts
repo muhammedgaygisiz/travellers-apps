@@ -7,6 +7,8 @@ import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { signal } from '@angular/core';
 import type { SearchCategory, SearchResult } from 'model';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { SearchPage } from '../../components/search-page/search.page';
 import { SearchContainer } from '../search.container';
 import { SearchService } from '../search.service';
 
@@ -84,6 +86,30 @@ describe(SearchContainer.name, () => {
 
     expect(MockSearchService.selectCategory).toHaveBeenCalledWith('country');
     expect(MockSearchService.selectCountry).toHaveBeenCalledWith('BA');
+  });
+
+  // GitHub issue #2473: the empty follow suggestions open people search.
+  it('should open people search, ready to type, from a ?category=user link', () => {
+    route.snapshot.queryParamMap = convertToParamMap({ category: 'user' });
+    const page = fixture.debugElement.query(By.directive(SearchPage))
+      .componentInstance as SearchPage;
+    const focusSearch = jest.spyOn(page, 'focusSearch');
+
+    component.ionViewWillEnter();
+    component.ionViewDidEnter();
+
+    expect(MockSearchService.selectCategory).toHaveBeenCalledWith('user');
+    expect(focusSearch).toHaveBeenCalled();
+  });
+
+  it('should not focus the field without a people link', () => {
+    const page = fixture.debugElement.query(By.directive(SearchPage))
+      .componentInstance as SearchPage;
+    const focusSearch = jest.spyOn(page, 'focusSearch');
+
+    component.ionViewDidEnter();
+
+    expect(focusSearch).not.toHaveBeenCalled();
   });
 
   it('should leave the search as it is without a link', () => {

@@ -7,13 +7,9 @@
   "implicitDependencies": ["bite-tribe", "bite-tribe-firebase"],
   "targets": {
     "e2e": {
-      "executor": "@nx/playwright:playwright",
       "outputs": ["{workspaceRoot}/dist/.playwright/apps/bite-tribe-e2e"],
-      "options": {
-        "config": "apps/bite-tribe-e2e/playwright.config.ts",
-        "skipInstall": true
-      },
-      "dependsOn": ["bite-tribe-firebase:firebase-build"]
+      "dependsOn": ["bite-tribe-firebase:firebase-build"],
+      "cache": false
     }
   }
 }

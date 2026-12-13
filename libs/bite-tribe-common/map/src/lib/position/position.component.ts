@@ -61,13 +61,14 @@ export class PositionComponent implements ControlValueAccessor {
 
   /**
    * The value as the map's geopoint list. The marker carries an id only so the
-   * colour can be addressed; the empty value is still passed through as-is, so
-   * a map without a position behaves exactly as before.
+   * colour can be addressed. Without a position the list is empty, which the
+   * map treats exactly like the single empty entry it used to receive: it
+   * drops falsy points before drawing.
    */
   markerGeopoints = computed<Geopoint[]>(() => {
     const value = this.value();
 
-    return [value ? { ...value, id: POSITION_MARKER_ID } : value!];
+    return value ? [{ ...value, id: POSITION_MARKER_ID }] : [];
   });
 
   markerColors = computed<Record<string, MarkerColor>>(() => {

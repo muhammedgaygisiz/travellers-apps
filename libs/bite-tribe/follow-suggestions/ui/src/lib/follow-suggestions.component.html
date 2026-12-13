@@ -1,4 +1,4 @@
-@if (loading() || suggestions().length > 0) {
+@if (loading() || suggestions().length > 0 || showEmpty()) {
   <section
     class="follow-suggestions"
     [class.follow-suggestions--centered]="centered()"
@@ -27,82 +27,104 @@
       }
     </header>
 
-    <ul class="follow-suggestions__list">
-      @if (loading() && suggestions().length === 0) {
-        @for (card of skeletonCards; track card) {
-          <li class="follow-suggestions__card" aria-hidden="true">
-            <ion-skeleton-text
-              [animated]="true"
-              class="follow-suggestions__avatar"
-            />
-            <ion-skeleton-text
-              [animated]="true"
-              class="follow-suggestions__line"
-            />
-            <ion-skeleton-text
-              [animated]="true"
-              class="follow-suggestions__line follow-suggestions__line--short"
-            />
-          </li>
-        }
-      } @else {
-        @for (suggestion of suggestions(); track suggestion.userId) {
-          @let pending = pendingIds().has(suggestion.userId);
-          <li
-            class="follow-suggestions__card"
-            data-testid="follow-suggestion"
-            [attr.data-user-id]="suggestion.userId"
-          >
-            <button
-              type="button"
-              class="follow-suggestions__person"
-              [disabled]="!linkable()"
-              (click)="openProfile.emit(suggestion.userId)"
+    @if (!loading() && suggestions().length === 0) {
+      <div
+        class="follow-suggestions__empty"
+        data-testid="follow-suggestions-empty"
+      >
+        <p class="follow-suggestions__empty-text">
+          {{ 'follow-suggestions-empty' | transloco }}
+        </p>
+        <button
+          type="button"
+          class="follow-suggestions__search"
+          data-testid="follow-suggestions-search"
+          (click)="searchPeople.emit()"
+        >
+          <ion-icon name="search-outline" aria-hidden="true" />
+          <span>{{ 'follow-suggestions-search-people' | transloco }}</span>
+        </button>
+      </div>
+    } @else {
+      <ul class="follow-suggestions__list">
+        @if (loading() && suggestions().length === 0) {
+          @for (card of skeletonCards; track card) {
+            <li class="follow-suggestions__card" aria-hidden="true">
+              <ion-skeleton-text
+                [animated]="true"
+                class="follow-suggestions__avatar"
+              />
+              <ion-skeleton-text
+                [animated]="true"
+                class="follow-suggestions__line"
+              />
+              <ion-skeleton-text
+                [animated]="true"
+                class="follow-suggestions__line follow-suggestions__line--short"
+              />
+            </li>
+          }
+        } @else {
+          @for (suggestion of suggestions(); track suggestion.userId) {
+            @let pending = pendingIds().has(suggestion.userId);
+            <li
+              class="follow-suggestions__card"
+              data-testid="follow-suggestion"
+              [attr.data-user-id]="suggestion.userId"
             >
-              <span class="follow-suggestions__avatar">
-                @if (
-                  suggestion.photoUrl && !erroredImages().has(suggestion.userId)
-                ) {
-                  <img
-                    [src]="suggestion.photoUrl"
-                    alt=""
-                    (error)="onImageError(suggestion.userId)"
-                  />
+              <button
+                type="button"
+                class="follow-suggestions__person"
+                [disabled]="!linkable()"
+                (click)="openProfile.emit(suggestion.userId)"
+              >
+                <span class="follow-suggestions__avatar">
+                  @if (
+                    suggestion.photoUrl &&
+                    !erroredImages().has(suggestion.userId)
+                  ) {
+                    <img
+                      [src]="suggestion.photoUrl"
+                      alt=""
+                      (error)="onImageError(suggestion.userId)"
+                    />
+                  } @else {
+                    <ion-icon name="person-circle-outline" />
+                  }
+                </span>
+                <span class="follow-suggestions__name">
+                  {{ suggestion.displayName }}
+                </span>
+                <span class="follow-suggestions__meta">
+                  {{
+                    'follow-suggestions-reason-' + suggestion.reason
+                      | transloco: { km: suggestion.distanceInKm }
+                  }}
+                </span>
+                <span class="follow-suggestions__meta">
+                  {{
+                    'follow-suggestions-bite-count'
+                      | transloco: { count: suggestion.biteCount }
+                  }}
+                </span>
+              </button>
+              <ion-button
+                size="small"
+                expand="block"
+                data-testid="follow-suggestion-follow"
+                [disabled]="pending"
+                (click)="follow.emit(suggestion)"
+              >
+                @if (pending) {
+                  <ion-spinner name="dots" />
                 } @else {
-                  <ion-icon name="person-circle-outline" />
+                  {{ 'follow' | transloco }}
                 }
-              </span>
-              <span class="follow-suggestions__name">
-                {{ suggestion.displayName }}
-              </span>
-              <span class="follow-suggestions__meta">
-                {{
-                  'follow-suggestions-reason-' + suggestion.reason | transloco
-                }}
-              </span>
-              <span class="follow-suggestions__meta">
-                {{
-                  'follow-suggestions-bite-count'
-                    | transloco: { count: suggestion.biteCount }
-                }}
-              </span>
-            </button>
-            <ion-button
-              size="small"
-              expand="block"
-              data-testid="follow-suggestion-follow"
-              [disabled]="pending"
-              (click)="follow.emit(suggestion)"
-            >
-              @if (pending) {
-                <ion-spinner name="dots" />
-              } @else {
-                {{ 'follow' | transloco }}
-              }
-            </ion-button>
-          </li>
+              </ion-button>
+            </li>
+          }
         }
-      }
-    </ul>
+      </ul>
+    }
   </section>
 }

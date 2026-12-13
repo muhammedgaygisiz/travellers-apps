@@ -23,6 +23,10 @@ import {
   Link,
   LinkBiteToMenuItemRequest,
   LinkBiteToMenuItemResult,
+  DismissUnlinkedBiteResult,
+  LinkBiteToRestaurantResult,
+  UnlinkedBite,
+  UnlinkedBiteRequest,
   Menu,
   PlaceDetails,
   PublicUser,
@@ -44,6 +48,7 @@ import {
   SaveMenuDietaryLabelsResult,
   Settings,
   TableOrderingSettings,
+  TimelineBite,
   UserReportReason,
   VoteDietaryLabelRequest,
   VoteDietaryLabelResult,
@@ -54,6 +59,7 @@ import {
 } from 'model';
 import { loadRestaurantsNear } from './restaurant-api/utils/load-restaurants-near';
 import { loadMobileVendorsNear } from './restaurant-api/utils/load-mobile-vendors-near';
+import { loadMobileVendorsHeldBy } from './restaurant-api/utils/load-mobile-vendors-held-by';
 import {
   followRestaurant,
   isFollowingRestaurant,
@@ -314,6 +320,11 @@ export class BiteTribeApiService {
     return loadRestaurantsNear(center, radiusInM);
   }
 
+  /** The mobile vendors the account holds (GitHub issue #2345). */
+  loadMobileVendorsHeldBy(userId: string): Promise<Restaurant[]> {
+    return loadMobileVendorsHeldBy(userId);
+  }
+
   /**
    * The mobile vendors near a position, at their current position, leaving
    * out every one whose position is unknown right now (issue #2343).
@@ -465,6 +476,27 @@ export class BiteTribeApiService {
     request: LinkBiteToMenuItemRequest,
   ): Promise<LinkBiteToMenuItemResult> {
     return this.menuApiService.linkBiteToMenuItem(request);
+  }
+
+  /** The unlinked Bites naming a mobile vendor (issue #2346). */
+  listUnlinkedBitesForRestaurant(
+    restaurantId: string,
+  ): Promise<UnlinkedBite[]> {
+    return this.menuApiService.listUnlinkedBitesForRestaurant(restaurantId);
+  }
+
+  /** Links an earlier Bite to a mobile vendor (issue #2346). */
+  linkBiteToRestaurant(
+    request: UnlinkedBiteRequest,
+  ): Promise<LinkBiteToRestaurantResult> {
+    return this.menuApiService.linkBiteToRestaurant(request);
+  }
+
+  /** Says an earlier Bite is not a mobile vendor's (issue #2346). */
+  dismissUnlinkedBite(
+    request: UnlinkedBiteRequest,
+  ): Promise<DismissUnlinkedBiteResult> {
+    return this.menuApiService.dismissUnlinkedBite(request);
   }
 
   saveMenu(menu: Menu, restaurantId: string | undefined): Promise<void> {
@@ -807,6 +839,19 @@ export class BiteTribeApiService {
   /** The Bites of the people the member follows (GitHub issue #2387). */
   async timelineBites(): Promise<Bite[]> {
     return this.biteApiService.loadTimelineBites();
+  }
+
+  /** The timeline with when the member opened each Bite (issue #2470). */
+  async timeline(): Promise<TimelineBite[]> {
+    return this.biteApiService.loadTimeline();
+  }
+
+  /** Marks a timeline Bite opened (issue #2470). */
+  async markTimelineBiteViewed(
+    biteId: string,
+    viewedAt: string,
+  ): Promise<void> {
+    return this.biteApiService.markTimelineBiteViewed(biteId, viewedAt);
   }
 
   async deleteBite(bite: Bite): Promise<Bite> {

@@ -14,6 +14,11 @@ map view has the "Food trucks" layer, and a vendor's page says where it is now, 
 is unknown, measuring its distance only to its current position. Create Bite and matching
 by link ([#2344]) are built: Create Bite offers a vendor where it stands now, and its page
 and the owner's dashboard count only the Bites linked to it.
+Sharing from the phone app while it is open ([#2345]) is built: the owner's own profile has
+a "Your mobile vendor" card with "Share my location" for each held mobile vendor, in the iOS
+and Android app only, and a banner with Stop shows on every page while it is on.
+Linking earlier Bites ([#2346]) is built: Guest Bites in the business app has a "Bites
+naming <vendor>" section on a mobile vendor, with or without a menu ([#2479]).
 
 ## Goal
 
@@ -26,7 +31,8 @@ BiteTribe where it is.
 - **Bite Creator** - acts: finds a mobile vendor on the map, opens its page, picks it when
   posting a Bite, follows it.
 - **Restaurant Owner** - acts: marks a held restaurant mobile, sets its current position by
-  hand in the business app, or shares it from the BiteTribe phone app.
+  hand in the business app, or shares it from the BiteTribe phone app, and links the earlier
+  Bites that name it.
 
 ## Mobile Vendor Contract
 
@@ -38,19 +44,49 @@ BiteTribe where it is.
     day: a tap on the map or the browser's location. It is stale at the end of the day in
     the owner's local time; setting it again replaces it, and clearing it ends the day early;
   - by tracking from the BiteTribe phone app ([#2345]), for vendors on the move most of the
-    time, such as bicycle vendors in Vietnam. It reports about once a minute while the app is
-    open and is stale 15 minutes after the last report.
+    time, such as bicycle vendors in Vietnam. Switching it on writes the position at once and
+    replaces a hand-set one. It then reports when 60 seconds have passed or the phone moved 50
+    metres, never more than once every 15 seconds, only while the app is open, and each report
+    is stale 15 minutes after it. Stop deletes the position, so the vendor reads as unknown at
+    once. Sharing is held in memory: it survives the background, where no report is written,
+    and is off once the app is killed. One vendor is shared at a time from a phone, and when
+    several phones share the same vendor the last report wins. When no position reaches the
+    phone for 2 minutes nothing is reported, so the banner turns amber and says the location
+    isn't reaching guests, the card says what to check, and the phone starts watching again
+    until a position taken since then arrives ([#2483]). The phone's last known position,
+    handed back when watching starts again, does not count ([#2485]).
 - **Stale means unknown.** A current position past its stale time reads as "location unknown
   right now" everywhere.
 - **The map** shows a mobile vendor at its current position and hides it while that is
   unknown ([#2343]). Its page still opens, says where it is now or that this is unknown, and
   shows its fixed address apart from it.
 - **Bites are matched by link only** ([#2344]). Create Bite offers a mobile vendor at its
-  current position, and picking it links the Bite. Its page, rating, Bites list and the
+  current position, and picking it links the Bite. The vendors are read again each time
+  Create Bite opens, so a vendor that moved is offered where it stands now and one whose
+  position was cleared or went stale is not offered ([#2478]); the fixed restaurants keep
+  their read, which GPS jitter does not repeat ([#2308]). The vendor is read once more when
+  the Bite is posted: if its position is unknown by then, the Bite goes up unlinked, with its
+  name and position, for the owner to link from Guest Bites. The list does not change while
+  Create Bite is open. Its page, rating, Bites list and the
   owner's dashboard ([#2133]) count the Bites linked to it, wherever they were eaten; distance
   and name do not count for it. Linked Bites are already left out of restaurant candidate
-  clustering ([#1523]). Earlier unlinked Bites can be linked by the owner from Guest Bites
-  ([#2346]).
+  clustering ([#1523]).
+- **Earlier Bites are linked by the owner** ([#2346]). A Bite posted without the link, or
+  before the restaurant was mobile, counts for nothing until its owner links it. On a mobile
+  vendor, Guest Bites in the business app lists, above the dish linking, the Bites that name
+  the vendor and are linked to no restaurant, from anywhere, newest first: at most 100, found
+  among the newest 3000 unlinked Bites, by the name rule `matchRestaurantBites` applies to a
+  fixed restaurant. A Bite not visible to guests, or one the owner dismissed, is left out.
+  Link sets the Bite's `restaurantId`, so it counts for the vendor at once and moves down
+  among the Bites waiting for a dish; it also leaves its pending restaurant candidate, which
+  is deleted once empty. "Not ours", after a confirmation, records the Bite under the
+  restaurant's `dismissedBiteLinks` and it does not come back; the Bite itself is unchanged.
+  A vendor without a menu reaches Guest Bites too, from its overview beside "Create menu",
+  with this section alone and the number of Bites naming it on the button ([#2479]).
+  The three callables, `listUnlinkedBitesForRestaurant`, `linkBiteToRestaurant` and
+  `dismissUnlinkedBite`, admit only an account holding the restaurant, or an operator, and
+  only a mobile restaurant. The list matches by name only, so a Bite that names the vendor
+  differently is not found, and an unlinked Bite older than the newest 3000 is not read.
 - **Following** works as for any restaurant ([#2132]). Followers get no push about a new
   location, as no follower gets a push about a restaurant ([#2318]).
 
@@ -61,8 +97,9 @@ and P5 behind the restaurant-owner features of epic [#2123].
 
 ## App Store Review Area
 
-Relevant from [#2345]. Tracking uses the existing when-in-use location permission and runs
-only while the app is open, so the store declarations stay as they are; that PR records it in
+Relevant since [#2345]. Tracking uses the existing when-in-use location permission and runs
+only while the app is open, so the store declarations stay as they are; the iOS purpose string
+and the privacy policy name the new use, as recorded in
 [Implementation - Store Declarations](../implementation/store-declarations.md). Background
 tracking ([#2347], P5) needs the Always permission on iOS and Play's background-location
 declaration with its review video, and updates the declarations in the same change.
@@ -80,6 +117,15 @@ declaration with its review video, and updates the declarations in the same chan
   the map and page, [#2344] Create Bite and matching by link, [#2345] tracking while the app is
   open, [#2346] linking earlier Bites, [#2347] background tracking, and [#2349] the launch-readiness
   test, on the emulator until it has no findings and then on QA, never production.
+- Issue [#2479], found in the first run of [#2349], opens Guest Bites to a vendor without a
+  menu: only the Bites naming it, reached from the overview beside "Create menu", with their
+  count.
+- Issue [#2478], found in the first run of [#2349], reads the vendors again each time Create
+  Bite opens and checks the vendor again when the Bite is posted.
+- Issue [#2483], found in the second run of [#2349], keeps tracking going after a location
+  error on iOS, and tells the owner when no position reaches guests.
+- Issue [#2485], found in the third run of [#2349], keeps the warning when the phone hands
+  back its last known position on watching again, so it shows after 2 minutes, not about 4.
 
 ## Related Domains
 
@@ -101,6 +147,7 @@ declaration with its review video, and updates the declarations in the same chan
 [#2132]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2132
 [#2133]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2133
 [#2134]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2134
+[#2308]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2308
 [#2318]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2318
 [#2340]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2340
 [#2341]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2341
@@ -111,3 +158,7 @@ declaration with its review video, and updates the declarations in the same chan
 [#2346]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2346
 [#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2349]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2349
+[#2478]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2478
+[#2479]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2479
+[#2483]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2483
+[#2485]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2485

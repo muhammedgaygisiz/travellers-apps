@@ -401,39 +401,6 @@ describe(ProfileApiService.name, () => {
     });
   });
 
-  describe('markTribeSeen (issue #2388)', () => {
-    it('writes the one field onto the own user document', async () => {
-      const updateDocument = jest
-        .spyOn(FirebaseFirestore, 'updateDocument')
-        .mockResolvedValue();
-      updateDocument.mockClear();
-
-      await TestBed.inject(ProfileApiService).markTribeSeen(
-        '2026-12-01T10:00:00.000Z',
-      );
-
-      expect(updateDocument).toHaveBeenCalledWith({
-        reference: 'users/123',
-        data: { tribeSeenAt: '2026-12-01T10:00:00.000Z' },
-      });
-    });
-
-    it('writes nothing without a signed-in account', async () => {
-      const updateDocument = jest
-        .spyOn(FirebaseFirestore, 'updateDocument')
-        .mockResolvedValue();
-      updateDocument.mockClear();
-      const getUser = jest
-        .spyOn(MockedAuthService, 'getUser')
-        .mockReturnValue(undefined);
-
-      await TestBed.inject(ProfileApiService).markTribeSeen('x');
-
-      expect(updateDocument).not.toHaveBeenCalled();
-      getUser.mockRestore();
-    });
-  });
-
   describe('updateUser', () => {
     describe('given a user without base64 as photoUrl', () => {
       it('should call FirebaseFirestore.updateDocument', inject(

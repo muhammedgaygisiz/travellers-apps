@@ -65,6 +65,7 @@ describe(CreateBiteContainer.name, () => {
             setEditingBite: (): jest.Mock => jest.fn(),
             clearCachedBite: jest.fn(),
             determineCurrencyForPosition: jest.fn(),
+            refreshMobileVendorsNear: jest.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
@@ -88,6 +89,15 @@ describe(CreateBiteContainer.name, () => {
       .componentInstance as BitePage;
 
     expect(page.titleKey()).toBe('create-bite');
+  });
+
+  // GitHub issue #2478: a vendor is offered where it stands when the form opens.
+  describe('ionViewWillEnter', () => {
+    it('reads the mobile vendors again', () => {
+      component.ionViewWillEnter();
+
+      expect(biteServiceMock.refreshMobileVendorsNear).toHaveBeenCalled();
+    });
   });
 
   describe('ionViewDidEnter', () => {

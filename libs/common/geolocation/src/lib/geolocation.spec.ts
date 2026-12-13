@@ -6,6 +6,7 @@ import {
   LocationReadTimeoutError,
   openLocationSettings,
   requestLocationPermission,
+  watchPosition,
 } from './geolocation';
 import { AppLauncher } from '@capacitor/app-launcher';
 
@@ -264,4 +265,91 @@ describe(openLocationSettings.name, () => {
       expect(AppLauncher.openUrl).not.toHaveBeenCalled();
     },
   );
+});
+
+describe(watchPosition.name, () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
+    // The automock leaves the plugin's watch methods out.
+    Geolocation.watchPosition = jest.fn().mockResolvedValue('watch-1');
+    Geolocation.clearWatch = jest.fn().mockResolvedValue(undefined);
+  });
+
+  it('should refuse to watch without a grant, rather than prompt', async () => {
+    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      location: 'prompt',
+    });
+
+    await expect(watchPosition(jest.fn())).rejects.toMatchObject({
+      permissionState: 'prompt',
+    });
+    expect(Geolocation.watchPosition).not.toHaveBeenCalled();
+  });
+
+  it('should watch with high accuracy and pass on every fix', async () => {
+    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      location: 'granted',
+    });
+    const onPosition = jest.fn();
+    const onError = jest.fn();
+
+    await watchPosition(onPosition, onError);
+    const [options, callback] = (Geolocation.watchPosition as jest.Mock).mock
+      .calls[0];
+    callback(mockPosition);
+    callback(null, new Error('no fix'));
+
+    expect(options).toMatchObject({ enableHighAccuracy: true });
+    expect(onPosition).toHaveBeenCalledWith(mockPosition);
+    expect(onError).toHaveBeenCalledWith(new Error('no fix'));
+  });
+
+  it('should watch on the web without a permission check', async () => {
+    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
+
+    await watchPosition(jest.fn());
+
+    expect(Geolocation.checkPermissions).not.toHaveBeenCalled();
+    expect(Geolocation.watchPosition).toHaveBeenCalled();
+  });
+
+  it('should pass on nothing for an empty callback', async () => {
+    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      location: 'granted',
+    });
+    const onPosition = jest.fn();
+    const onError = jest.fn();
+
+    await watchPosition(onPosition, onError);
+    const [, callback] = (Geolocation.watchPosition as jest.Mock).mock.calls[0];
+    callback(null);
+
+    expect(onPosition).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('should ignore a watch failure when no error handler is given', async () => {
+    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      location: 'granted',
+    });
+    const onPosition = jest.fn();
+
+    await watchPosition(onPosition);
+    const [, callback] = (Geolocation.watchPosition as jest.Mock).mock.calls[0];
+
+    expect(() => callback(null, new Error('no fix'))).not.toThrow();
+    expect(onPosition).not.toHaveBeenCalled();
+  });
+
+  it('should clear the watch it started', async () => {
+    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      location: 'granted',
+    });
+
+    const stop = await watchPosition(jest.fn());
+    await stop();
+
+    expect(Geolocation.clearWatch).toHaveBeenCalledWith({ id: 'watch-1' });
+  });
 });

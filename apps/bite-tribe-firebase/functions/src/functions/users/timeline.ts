@@ -50,6 +50,12 @@ export interface TimelineEntry {
   longitude?: number;
   geohash?: string;
   city?: string;
+  /**
+   * ISO 8601, when the member opened this Bite's detail page (GitHub issue
+   * #2470). The one field a client writes, on its own entries; the triggers
+   * merge, so a rewrite keeps it.
+   */
+  viewedAt?: string;
 }
 
 /** The position fields an entry copies from its Bite. */
@@ -102,6 +108,33 @@ export const toTimelineEntry = (
     ...(createdAt ? { createdAt } : {}),
     ...(createdAtTimestamp !== undefined ? { createdAtTimestamp } : {}),
     ...timelinePositionOf(bite),
+  };
+};
+
+/** The fields an entry copies from its Bite and may lose when the Bite does. */
+const OPTIONAL_COPIED_FIELDS = [
+  'createdAt',
+  'createdAtTimestamp',
+  ...POSITION_FIELDS,
+] as const;
+
+/**
+ * An entry as the triggers write it, for a `set` with `merge` (GitHub issue
+ * #2470): every copied field the Bite no longer has is deleted, so the entry
+ * matches the Bite as a plain `set` would, while `viewedAt`, which the member
+ * writes, is kept.
+ */
+export const toTimelineWrite = (
+  biteId: string,
+  bite: DocumentData,
+): DocumentData => {
+  const entry: DocumentData = toTimelineEntry(biteId, bite);
+
+  return {
+    ...Object.fromEntries(
+      OPTIONAL_COPIED_FIELDS.map((field) => [field, FieldValue.delete()]),
+    ),
+    ...entry,
   };
 };
 
@@ -193,12 +226,12 @@ export const fanOutBiteToTimelines = async (
   }
 
   const receivers = await loadBiteReceiverUids(db, authorUid, author);
-  const entry = toTimelineEntry(biteId, bite);
+  const entry = toTimelineWrite(biteId, bite);
 
   await writeInBatches(
     db,
     receivers.map((uid) => db.doc(timelineEntryPath(uid, biteId))),
-    (batch, ref) => batch.set(ref, entry),
+    (batch, ref) => batch.set(ref, entry, { merge: true }),
   );
 
   return receivers.length;
@@ -289,7 +322,8 @@ export const writeTimelineEntries = async (
   await writeInBatches(db, writes, (batch, { followerUid, bite }) =>
     batch.set(
       db.doc(timelineEntryPath(followerUid, bite.id)),
-      toTimelineEntry(bite.id, bite.data),
+      toTimelineWrite(bite.id, bite.data),
+      { merge: true },
     ),
   );
 

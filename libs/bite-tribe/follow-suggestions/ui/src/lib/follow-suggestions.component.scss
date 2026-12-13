@@ -177,3 +177,37 @@
     margin-inline-end: auto;
   }
 }
+
+// The list the member opened with nobody in it (issue #2473): say so, and
+// offer a people search that looks like the field it opens.
+.follow-suggestions__empty {
+  padding: 0 var(--follow-suggestions-inset, 16px);
+}
+
+.follow-suggestions__empty-text {
+  margin: 12px 0;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+.follow-suggestions__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ion-color-step-150, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  background: var(--ion-item-background, var(--ion-background-color));
+  color: var(--ion-color-medium);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: start;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 1.2rem;
+  }
+}

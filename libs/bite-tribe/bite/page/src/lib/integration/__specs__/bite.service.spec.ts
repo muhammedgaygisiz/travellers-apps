@@ -8,6 +8,7 @@ import { ToastService } from 'toast';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { CelebrationService } from 'celebration';
 import { SoundsService } from 'sounds';
+import type { Bite } from 'model';
 
 const Mock = {
   navigateBack: jest.fn(),
@@ -27,6 +28,8 @@ const Mock = {
   markTriedOutInBucketlists: jest.fn(),
   generateDescription: jest.fn(),
   checkBiteContent: jest.fn(),
+  withVendorLinkChecked: jest.fn(),
+  refreshMobileVendorsNear: jest.fn(),
 };
 
 const LoadingMock = {
@@ -63,6 +66,8 @@ describe('BiteService', () => {
     jest.clearAllMocks();
     Mock.hasOwnBites.mockResolvedValue(true);
     Mock.checkBiteContent.mockResolvedValue('allowed');
+    Mock.withVendorLinkChecked.mockImplementation(async (bite: Bite) => bite);
+    Mock.cachedBite.mockReturnValue(undefined);
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteDataAccessService, useValue: Mock },
@@ -130,6 +135,62 @@ describe('BiteService', () => {
         },
         undefined,
       );
+    });
+  });
+
+  /** GitHub issue #2478. */
+  describe('a Bite at a mobile vendor', () => {
+    const truckBite = {
+      id: '',
+      name: 'Birria Taco',
+      place: 'QA Taco Truck',
+      restaurantId: 'qa-taco-truck',
+    };
+
+    it('posts unlinked when the vendor is unknown by now, with the dish link dropped', async () => {
+      Mock.cachedBite.mockReturnValue({
+        restaurantId: 'qa-taco-truck',
+        menuItemId: 'birria',
+      });
+      Mock.withVendorLinkChecked.mockImplementation(async (bite: Bite) => ({
+        ...bite,
+        restaurantId: '',
+      }));
+
+      await service.submitNewBite(truckBite);
+
+      expect(Mock.withVendorLinkChecked).toHaveBeenCalledWith({
+        name: 'Birria Taco',
+        place: 'QA Taco Truck',
+        restaurantId: 'qa-taco-truck',
+      });
+      expect(Mock.submitNewBite).toHaveBeenCalledWith(
+        { name: 'Birria Taco', place: 'QA Taco Truck', restaurantId: '' },
+        undefined,
+      );
+    });
+
+    it('keeps the link and the dish when the vendor still stands somewhere', async () => {
+      Mock.cachedBite.mockReturnValue({
+        restaurantId: 'qa-taco-truck',
+        menuItemId: 'birria',
+      });
+
+      await service.submitNewBite(truckBite);
+
+      expect(Mock.submitNewBite).toHaveBeenCalledWith(
+        expect.objectContaining({
+          restaurantId: 'qa-taco-truck',
+          menuItemId: 'birria',
+        }),
+        undefined,
+      );
+    });
+
+    it('reads the vendors again on request', () => {
+      service.refreshMobileVendorsNear();
+
+      expect(Mock.refreshMobileVendorsNear).toHaveBeenCalled();
     });
   });
 

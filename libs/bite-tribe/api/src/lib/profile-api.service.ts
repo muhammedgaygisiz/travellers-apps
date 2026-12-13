@@ -394,24 +394,6 @@ export class ProfileApiService {
   }
 
   /**
-   * Records that the home tribe slot's rail was on screen (GitHub issue
-   * #2388): Bites created after `seenAt` are the ones marked `New` on the
-   * next home load. One field, so it never carries a stale profile along.
-   */
-  async markTribeSeen(seenAt: string): Promise<void> {
-    const uid = this.authService.getUser()?.uid;
-
-    if (!uid) {
-      return;
-    }
-
-    await FirebaseFirestore.updateDocument({
-      reference: `${USERS_COLLECTION}/${uid}`,
-      data: { tribeSeenAt: seenAt },
-    });
-  }
-
-  /**
    * The user-owned fields a profile update may write, for both the plain and the
    * upload path.
    *

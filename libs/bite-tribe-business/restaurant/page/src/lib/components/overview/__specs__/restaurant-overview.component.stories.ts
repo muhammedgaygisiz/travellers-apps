@@ -130,3 +130,21 @@ export const MobileVendor: Story = {
     } as Restaurant,
   },
 };
+
+/**
+ * A food truck without a menu (GitHub issue #2479): Guest Bites is there
+ * beside Create menu, with the Bites naming it that wait for a link.
+ */
+export const MobileVendorWithoutMenu: Story = {
+  args: {
+    guestBitesToLink: 2,
+    restaurant: {
+      ...trattoria,
+      name: 'Taco Rodante',
+      categories: ['food-truck'],
+      mobile: true,
+      menuId: undefined,
+      menuReviewedAtTimestamp: undefined,
+    } as Restaurant,
+  },
+};

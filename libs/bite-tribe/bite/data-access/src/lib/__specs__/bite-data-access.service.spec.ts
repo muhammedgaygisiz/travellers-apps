@@ -277,7 +277,7 @@ describe(BiteDataAccessService.name, () => {
       beforeEach(async () => {
         api.loadRestaurantsNear.mockResolvedValue([trattoria]);
         api.loadMobileVendorsNear.mockResolvedValue([truckAt(48.1372)]);
-        position$.next({ latitude: 48.1371, longitude: 11.5761 });
+        position.set({ latitude: 48.1371, longitude: 11.5761 });
         await settle();
       });
 
@@ -418,7 +418,7 @@ describe(BiteDataAccessService.name, () => {
 
     it('drops a link it cannot read that names a vendor offered now', async () => {
       api.loadMobileVendorsNear.mockResolvedValue([truck(standing)]);
-      position$.next({ latitude: 48.1371, longitude: 11.5761 });
+      position.set({ latitude: 48.1371, longitude: 11.5761 });
       for (let round = 0; round < 5; round += 1) {
         TestBed.tick();
         await Promise.resolve();

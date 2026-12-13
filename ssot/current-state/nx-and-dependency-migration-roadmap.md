@@ -655,6 +655,15 @@ On 9 December 2026 the Storybook host moved from the webpack-based `@storybook/a
 - **The Loki shim** treats Storybook 11's story-store proxy, which throws on every read until the index is ready, as not ready yet. Before, the dev server logged an uncaught error from the shim.
 - **Validation:** On the same commit, two uncached builds took 19 s and 16 s on webpack and 18 s and 17 s on Vite, so build time is unchanged; the output went from 133 MB to 109 MB. All 745 stories are in the index, as before. Loki matches all 1252 references with no story skipped. `Pages/Profile/Bite Search Without Matches` (laptop) differed once by an invisible 595 pixels and passed on re-run, as it has flaked since Ionic 9 on the webpack build too. The dev server starts, and stories with flags and app-release values render without console errors.
 
+### Large screens (issue [#2452])
+
+Capacitor 9's large-screen support waits on the Capacitor 9 upgrade (issue [#2446]). On 9 December 2026 there was still no 9.x of `@capacitor-firebase` (8.7.0) or of `@capawesome/capacitor-file-picker` (8.1.1). Their npm peer range reads `>=8.0.0`, but their native code is built against Capacitor 8. This part only pins a setting and records the Capacitor 8 baseline.
+
+- **The Android splash fade is set explicitly.** `launchFadeOutDuration: 200` in `apps/bite-tribe-android/capacitor.config.ts` is the fade the Android 12 splash screen API plays today, Capacitor 8's default. Capacitor 9 changes the default to 0, so the app keeps its fade across the upgrade, and nothing changes now.
+- **Native fill on Capacitor 8.** The iOS app is universal (`TARGETED_DEVICE_FAMILY = "1,2"`) and allows all four iPad orientations, and the Android activity locks no orientation. The QA builds filled the iPad Pro 11-inch (M5) simulator and a 2560 × 1600 Android tablet emulator in portrait and landscape, and Android reported no letterboxing. Both builds stopped at the App Check gate, which a simulator passes only with a registered debug token, so no screen past it was seen natively.
+- **Content at tablet size.** One story per page, 36 in all, rendered at 1194 × 834 and 834 × 1194: nothing is cut off and nothing scrolls sideways. In landscape most pages keep the phone-width centre column with wide margins. The layout question is issue [#2474], kept out of this upgrade.
+- **Still open:** checking the signed-in screens natively on both tablets, after the Capacitor 9 upgrade and with the device checks at the end of epic [#2437], and the 9.1 foldable API if it has shipped by then.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -709,6 +718,9 @@ The roadmap is complete when:
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
+[#2474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2474
+[#2452]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2452
+[#2446]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2446
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
 [#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449

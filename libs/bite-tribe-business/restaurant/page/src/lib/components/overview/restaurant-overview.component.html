@@ -106,7 +106,19 @@
         <ion-button data-testid="restaurant-edit-menu" (click)="gotoEditMenu()">
           {{ 'restaurant-overview-edit-menu' | transloco }}
         </ion-button>
-        <!-- Bites guests wrote that are linked to no dish yet (#2216). -->
+      } @else {
+        <ion-button
+          data-testid="restaurant-create-menu"
+          (click)="createMenu.emit()"
+        >
+          {{ 'restaurant-overview-create-menu' | transloco }}
+        </ion-button>
+      }
+      <!--
+        Bites guests wrote that are linked to no dish yet (#2216), and on a
+        mobile vendor those naming it, which need no menu (#2479).
+      -->
+      @if (hasGuestBites()) {
         <ion-button
           fill="outline"
           data-testid="restaurant-guest-bites"
@@ -121,13 +133,6 @@
               }}
             </span>
           }
-        </ion-button>
-      } @else {
-        <ion-button
-          data-testid="restaurant-create-menu"
-          (click)="createMenu.emit()"
-        >
-          {{ 'restaurant-overview-create-menu' | transloco }}
         </ion-button>
       }
       <ion-button

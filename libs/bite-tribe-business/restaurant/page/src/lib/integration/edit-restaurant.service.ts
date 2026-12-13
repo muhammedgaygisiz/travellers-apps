@@ -108,15 +108,36 @@ export class EditRestaurantService {
   readonly tableOrderingAvailable = inject(TABLE_ORDERING_AVAILABLE);
 
   /**
-   * The Bites waiting for a link to a dish (GitHub issue #2216). Read again
-   * whenever the restaurant changes, so coming back from Guest Bites shows
-   * what is left. A failed read shows no count rather than an error: the
-   * button still works.
+   * The Bites waiting on Guest Bites: those waiting for a link to a dish
+   * (GitHub issue #2216), and on a mobile vendor those naming it that are
+   * linked to no restaurant (#2479). Read again whenever the restaurant
+   * changes, so coming back from Guest Bites shows what is left. A failed
+   * read counts none rather than showing an error: the button still works.
    */
   readonly guestBitesToLink = resource({
-    params: () => this.restaurant()?.id,
-    loader: ({ params }) =>
-      this.dataAccess.countBitesAwaitingMenuLink(params).catch(() => 0),
+    params: () => {
+      const restaurant = this.restaurant();
+
+      return restaurant?.id
+        ? {
+            id: restaurant.id,
+            hasMenu: !!restaurant.menuId,
+            mobile: restaurant.mobile === true,
+          }
+        : undefined;
+    },
+    loader: async ({ params }) => {
+      const [toDish, naming] = await Promise.all([
+        params.hasMenu
+          ? this.dataAccess.countBitesAwaitingMenuLink(params.id).catch(() => 0)
+          : 0,
+        params.mobile
+          ? this.dataAccess.countUnlinkedBitesNaming(params.id).catch(() => 0)
+          : 0,
+      ]);
+
+      return toDish + naming;
+    },
   });
 
   /**
@@ -200,16 +221,16 @@ export class EditRestaurantService {
     }
   }
 
+  /**
+   * Guest Bites under the menu, or, for a mobile vendor without one, on its
+   * own: the Bites naming the vendor need no menu (GitHub issue #2479).
+   */
   gotoGuestBites(restaurantId: string, menuId: string | undefined): void {
-    if (menuId) {
-      void this.navController.navigateForward([
-        'restaurant',
-        restaurantId,
-        'menu',
-        menuId,
-        'guest-bites',
-      ]);
-    }
+    void this.navController.navigateForward(
+      menuId
+        ? ['restaurant', restaurantId, 'menu', menuId, 'guest-bites']
+        : ['restaurant', restaurantId, 'guest-bites'],
+    );
   }
 
   gotoStaff(): void {

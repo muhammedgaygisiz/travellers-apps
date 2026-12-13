@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { SearchPage } from '../components/search-page/search.page';
@@ -30,6 +35,7 @@ import { SearchService } from './search.service';
 export class SearchContainer {
   readonly service = inject(SearchService);
   private readonly route = inject(ActivatedRoute);
+  private readonly page = viewChild(SearchPage);
 
   ionViewWillEnter(): void {
     // The country leaderboard opens a country's Bites as `?country=BA`
@@ -40,9 +46,18 @@ export class SearchContainer {
       this.service.selectCategory('country');
       this.service.selectCountry(country.toUpperCase());
     }
+
+    // The empty follow suggestions open people search (issue #2473).
+    if (this.route.snapshot.queryParamMap.get('category') === 'user') {
+      this.service.selectCategory('user');
+    }
   }
 
   ionViewDidEnter(): void {
+    if (this.route.snapshot.queryParamMap.get('category') === 'user') {
+      this.page()?.focusSearch();
+    }
+
     void FirebaseAnalytics.setCurrentScreen({
       screenName: 'Search',
     });

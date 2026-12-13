@@ -1,5 +1,11 @@
 import type { Bite, Menu } from 'model';
-import { menuDishes, suggestedDish, unlinkedBites } from '../guest-bites';
+import {
+  menuDishes,
+  suggestedDish,
+  unlinkedBitePlace,
+  unlinkedBites,
+  vendorBiteFailure,
+} from '../guest-bites';
 
 const bite = (overrides: Partial<Bite>): Bite =>
   ({ id: 'b', name: 'Carbonara', ...overrides }) as Bite;
@@ -70,5 +76,41 @@ describe('guest bites', () => {
   it('suggests nothing without a name or a menu', () => {
     expect(suggestedDish(bite({ name: '  ' }), MENU)).toBeUndefined();
     expect(suggestedDish(bite({}), undefined)).toBeUndefined();
+  });
+});
+
+/** The "Bites naming <vendor>" section (GitHub issue #2346). */
+describe('vendorBiteFailure', () => {
+  const refusal = (code: string): Error =>
+    Object.assign(new Error(''), { code: `functions/${code}` });
+
+  it.each([
+    ['failed-precondition', 'already-linked'],
+    ['invalid-argument', 'not-mobile'],
+    ['permission-denied', 'not-assigned'],
+    ['not-found', 'bite-gone'],
+    ['unavailable', 'unknown'],
+  ])('reads %s as %s', (code, failure) => {
+    expect(vendorBiteFailure(refusal(code))).toBe(failure);
+  });
+});
+
+describe('unlinkedBitePlace', () => {
+  it('names the place the guest typed, and the city when known', () => {
+    expect(
+      unlinkedBitePlace({
+        id: 'b',
+        name: 'Pork banh mi',
+        place: 'Banh Mi Bike',
+        city: 'Hanoi',
+      }),
+    ).toBe('Banh Mi Bike · Hanoi');
+    expect(
+      unlinkedBitePlace({
+        id: 'b',
+        name: 'Pork banh mi',
+        place: 'Banh Mi Bike',
+      }),
+    ).toBe('Banh Mi Bike');
   });
 });

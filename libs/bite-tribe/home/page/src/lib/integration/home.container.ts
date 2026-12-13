@@ -62,6 +62,8 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [followSuggestions]="service.homeSuggestions()"
       [followSuggestionsPending]="service.followSuggestionsPending()"
       [followSuggestionsLoading]="service.homeSuggestionsLoading()"
+      [followSuggestionsShowEmpty]="service.homeSuggestionsShowEmpty()"
+      (searchPeople)="service.openPeopleSearch()"
       (followSuggestion)="service.followSuggestion($event)"
       (followSuggestionsShown)="service.trackFollowSuggestionsShown($event)"
       (followSuggestionsDismiss)="service.dismissHomeSuggestions()"
@@ -69,7 +71,6 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [tribeSlot]="service.tribeSlot()"
       (tribeSeeAll)="service.onTribeSeeAll()"
       (tribeFindPeople)="service.openTribeSuggestions()"
-      (tribeRailSeen)="service.markTribeRailSeen()"
     />
 
     <bt-coach-mark

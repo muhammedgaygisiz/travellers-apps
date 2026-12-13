@@ -1,6 +1,7 @@
 import { Component, ComponentRef, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { By } from '@angular/platform-browser';
+import { IonSearchbar, provideIonicAngular } from '@ionic/angular/standalone';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import type { SearchbarInputEventDetail } from '@ionic/core';
@@ -53,6 +54,18 @@ describe(SearchPage.name, () => {
     expect(component.selectedCategory()).toBe('user');
     expect(component.isLoading()).toBe(false);
     expect(component.hasSearched()).toBe(false);
+  });
+
+  // GitHub issue #2473: people search opens ready to type.
+  it('should put the cursor in the searchbar on request', () => {
+    fixture.detectChanges();
+    const searchbar = fixture.debugElement.query(By.directive(IonSearchbar))
+      .componentInstance as IonSearchbar;
+    const setFocus = jest.spyOn(searchbar, 'setFocus').mockResolvedValue();
+
+    component.focusSearch();
+
+    expect(setFocus).toHaveBeenCalled();
   });
 
   it('should run the header progress bar while a search is loading', () => {

@@ -73,6 +73,7 @@
     "zone.js"
   ],
   "hostnames": [
+    "127.0.0.1",
     "apps.apple.com",
     "bitetribe.app",
     "console.firebase.google.com",

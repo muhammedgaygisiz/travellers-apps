@@ -1,4 +1,5 @@
 import type { Bite } from '../bite';
+import type { TimelineBite } from '../timeline';
 import {
   biteCreatedAtMs,
   decideTribeSlot,
@@ -7,151 +8,223 @@ import {
 } from '../tribe-slot';
 
 const HERE = { latitude: 47.37, longitude: 8.54 };
+const HOUR_MS = 60 * 60 * 1000;
+const NOW = Date.parse('2026-12-08T12:00:00Z');
 
-/** A Bite `km` north of {@link HERE}, created at `createdAt`. */
-const bite = (
+/** A timeline Bite `km` north of {@link HERE}, posted `hoursAgo` before NOW. */
+const entry = (
   id: string,
   km: number,
-  createdAt: string,
+  hoursAgo: number,
   userId = `author-${id}`,
-  extra: Partial<Bite> = {},
-): Bite =>
-  ({
-    id,
-    name: id,
-    userId,
-    createdAt,
-    position: {
-      latitude: HERE.latitude + km / 111.2,
-      longitude: HERE.longitude,
-    },
-    ...extra,
-  }) as Bite;
+  extra: Partial<Bite> & { viewedAt?: string } = {},
+): TimelineBite => {
+  const { viewedAt, ...biteExtra } = extra;
+
+  return {
+    bite: {
+      id,
+      name: id,
+      userId,
+      createdAt: new Date(NOW - hoursAgo * HOUR_MS).toISOString(),
+      position: {
+        latitude: HERE.latitude + km / 111.2,
+        longitude: HERE.longitude,
+      },
+      ...biteExtra,
+    } as Bite,
+    ...(viewedAt ? { viewedAt } : {}),
+  };
+};
 
 describe('decideTribeSlot', () => {
   it('is empty without a timeline Bite', () => {
-    expect(decideTribeSlot({ bites: [], position: HERE })).toEqual({
+    expect(decideTribeSlot({ bites: [], position: HERE, now: NOW })).toEqual({
       state: 'empty',
     });
   });
 
-  it('shows the rail when a nearby Bite is newer than the seen marker, nearest first', () => {
+  it('rails the unopened Bites of the last 24 hours from anywhere, newest first', () => {
     const slot = decideTribeSlot({
       bites: [
-        bite('old-near', 1, '2026-11-01T00:00:00Z'),
-        bite('new-nearer', 0.5, '2026-11-20T00:00:00Z'),
-        bite('new-far', 50, '2026-11-25T00:00:00Z'),
+        entry('near-5h', 1, 5),
+        entry('far-1h', 900, 1),
+        entry('near-30h', 1, 30),
       ],
       position: HERE,
-      seenAt: '2026-11-10T00:00:00Z',
+      now: NOW,
     });
 
     expect(slot.state).toBe('rail');
     if (slot.state !== 'rail') return;
-    expect(slot.newCount).toBe(1);
     expect(slot.bites.map(({ bite }) => bite.id)).toEqual([
-      'new-nearer',
-      'old-near',
+      'far-1h',
+      'near-5h',
     ]);
-    expect(slot.bites.map(({ isNew }) => isNew)).toEqual([true, false]);
-    expect(slot.bites[0].distanceInM).toBeGreaterThan(400);
-    expect(slot.bites[0].distanceInM).toBeLessThan(600);
+    expect(slot.newCount).toBe(2);
   });
 
-  it('counts every nearby Bite as new before the member has seen the rail', () => {
+  it('gives a nearby Bite its distance and a far one none', () => {
     const slot = decideTribeSlot({
-      bites: [bite('a', 1, '2026-11-01T00:00:00Z')],
+      bites: [entry('near', 1, 3), entry('far', 900, 4)],
       position: HERE,
+      now: NOW,
     });
 
-    expect(slot).toMatchObject({ state: 'rail', newCount: 1 });
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites[0].distanceInM).toBeCloseTo(1000, -2);
+    expect(slot.bites[1]).not.toHaveProperty('distanceInM');
   });
 
-  it('holds ten Bites at most while counting every new one', () => {
-    const bites = Array.from({ length: 12 }, (_, index) =>
-      bite(`b${index}`, index * 0.5, '2026-11-20T00:00:00Z'),
-    );
-    const slot = decideTribeSlot({ bites, position: HERE });
+  it('marks a Bite new for its first 2 hours only', () => {
+    const slot = decideTribeSlot({
+      bites: [entry('fresh', 1, 1.9), entry('older', 1, 2.1)],
+      position: HERE,
+      now: NOW,
+    });
 
-    expect(slot).toMatchObject({ state: 'rail', newCount: 12 });
-    if (slot.state !== 'rail') return;
-    expect(slot.bites).toHaveLength(TRIBE_RAIL_MAX_BITES);
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites.map(({ isNew }) => isNew)).toEqual([true, false]);
   });
 
-  it('shows one nearby line with up to three distinct authors when nothing is new', () => {
+  it('gives each rail Bite the share of its 24 hours left', () => {
+    const slot = decideTribeSlot({
+      bites: [entry('a', 1, 0), entry('b', 1, 6), entry('c', 1, 23)],
+      position: HERE,
+      now: NOW,
+    });
+
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites.map(({ timeLeft }) => timeLeft)).toEqual([
+      1,
+      0.75,
+      expect.closeTo(1 / 24, 5),
+    ]);
+    expect(slot.bites[1].ageMs).toBe(6 * HOUR_MS);
+  });
+
+  it('leaves out a Bite exactly 24 hours old', () => {
+    const slot = decideTribeSlot({
+      bites: [entry('expired', 1, 24)],
+      position: HERE,
+      now: NOW,
+    });
+
+    expect(slot.state).toBe('nearby');
+  });
+
+  it('leaves out a Bite opened before the read and one opened since', () => {
     const slot = decideTribeSlot({
       bites: [
-        bite('a', 1, '2026-11-01T00:00:00Z', 'ana'),
-        bite('b', 2, '2026-11-01T00:00:00Z', 'ana'),
-        bite('c', 3, '2026-11-01T00:00:00Z', 'ben'),
-        bite('d', 4, '2026-11-01T00:00:00Z', 'chloe'),
-        bite('e', 5, '2026-11-01T00:00:00Z', 'dev'),
+        entry('read-before', 1, 1, 'ana', {
+          viewedAt: '2026-12-08T11:30:00Z',
+        }),
+        entry('read-since', 1, 2),
+        entry('unopened', 1, 3),
       ],
       position: HERE,
-      seenAt: '2026-11-10T00:00:00Z',
-      authors: new Map([['ana', { userId: 'ana', displayName: 'Ana' }]]),
+      now: NOW,
+      viewedIds: new Set(['read-since']),
+    });
+
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites.map(({ bite }) => bite.id)).toEqual(['unopened']);
+    expect(slot.newCount).toBe(1);
+  });
+
+  it('holds ten Bites at most while counting every one', () => {
+    const slot = decideTribeSlot({
+      bites: Array.from({ length: 12 }, (_, index) =>
+        entry(`b${index}`, 1, index + 0.5),
+      ),
+      position: HERE,
+      now: NOW,
+    });
+
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites).toHaveLength(TRIBE_RAIL_MAX_BITES);
+    expect(slot.newCount).toBe(12);
+  });
+
+  it('shows one nearby line with up to three distinct authors once all are opened', () => {
+    const slot = decideTribeSlot({
+      bites: [
+        entry('a', 1, 1, 'ana', { viewedAt: '2026-12-08T11:30:00Z' }),
+        entry('b', 2, 30, 'ana'),
+        entry('c', 3, 40, 'ben'),
+        entry('d', 4, 50, 'cem'),
+        entry('e', 5, 60, 'dev'),
+      ],
+      position: HERE,
+      now: NOW,
     });
 
     expect(slot).toEqual({
       state: 'nearby',
       count: 5,
-      authors: [
-        { userId: 'ana', displayName: 'Ana' },
-        { userId: 'ben' },
-        { userId: 'chloe' },
-      ],
+      authors: [{ userId: 'ana' }, { userId: 'ben' }, { userId: 'cem' }],
     });
   });
 
   it('names the most recent Bite when the tribe is only far away', () => {
     const slot = decideTribeSlot({
-      bites: [
-        bite('older', 50, '2026-11-01T00:00:00Z', 'ana'),
-        bite('latest', 900, '2026-11-25T00:00:00Z', 'tom'),
-      ],
+      bites: [entry('older', 900, 50, 'tom'), entry('newer', 800, 30, 'tom')],
       position: HERE,
+      now: NOW,
       authors: new Map([['tom', { userId: 'tom', displayName: 'Tom' }]]),
     });
 
-    expect(slot).toMatchObject({
+    expect(slot).toEqual({
       state: 'far',
-      bite: { id: 'latest' },
-      author: { displayName: 'Tom' },
+      bite: expect.objectContaining({ id: 'newer' }),
+      author: { userId: 'tom', displayName: 'Tom' },
     });
   });
 
-  it('skips both nearby states without a position', () => {
+  it('still rails recent Bites without a position, with no distances', () => {
     const slot = decideTribeSlot({
-      bites: [bite('near', 0.1, '2026-11-25T00:00:00Z')],
-      position: undefined,
+      bites: [entry('a', 1, 1)],
+      position: null,
+      now: NOW,
     });
 
-    expect(slot).toMatchObject({ state: 'far', bite: { id: 'near' } });
+    if (slot.state !== 'rail') throw new Error(slot.state);
+    expect(slot.bites[0]).not.toHaveProperty('distanceInM');
   });
 
-  it('leaves a Bite without a position or a creation time out of the nearby and new counts', () => {
+  it('names the far line without a position once nothing is recent', () => {
+    expect(
+      decideTribeSlot({
+        bites: [entry('a', 1, 30)],
+        position: null,
+        now: NOW,
+      }).state,
+    ).toBe('far');
+  });
+
+  it('leaves a Bite without a creation time out of the rail', () => {
     const slot = decideTribeSlot({
       bites: [
-        bite('no-time', 1, '', 'ana', { createdAt: undefined }),
         {
-          ...bite('no-place', 1, '2026-11-25T00:00:00Z'),
-          position: undefined,
-        } as unknown as Bite,
+          bite: {
+            id: 'undated',
+            userId: 'ana',
+            position: HERE,
+          } as Bite,
+        },
       ],
       position: HERE,
-      seenAt: '2026-11-10T00:00:00Z',
+      now: NOW,
     });
 
-    expect(slot).toMatchObject({ state: 'nearby', count: 1 });
+    expect(slot.state).toBe('nearby');
   });
 
   it('lists the uids each state names', () => {
     const rail = decideTribeSlot({
-      bites: [
-        bite('a', 1, '2026-11-20T00:00:00Z', 'ana'),
-        bite('b', 2, '2026-11-20T00:00:00Z', 'ana'),
-      ],
+      bites: [entry('a', 1, 1, 'ana'), entry('b', 900, 2, 'ana')],
       position: HERE,
+      now: NOW,
     });
 
     expect(tribeSlotAuthorIds(rail)).toEqual(['ana']);
@@ -159,17 +232,18 @@ describe('decideTribeSlot', () => {
     expect(
       tribeSlotAuthorIds(
         decideTribeSlot({
-          bites: [bite('a', 900, '2026-11-20T00:00:00Z', 'tom')],
+          bites: [entry('a', 900, 30, 'tom')],
           position: HERE,
+          now: NOW,
         }),
       ),
     ).toEqual(['tom']);
     expect(
       tribeSlotAuthorIds(
         decideTribeSlot({
-          bites: [bite('a', 1, '2026-11-01T00:00:00Z', 'ben')],
+          bites: [entry('a', 1, 30, 'ben')],
           position: HERE,
-          seenAt: '2026-11-10T00:00:00Z',
+          now: NOW,
         }),
       ),
     ).toEqual(['ben']);

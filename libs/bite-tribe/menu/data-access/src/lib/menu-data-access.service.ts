@@ -23,6 +23,9 @@ import type {
   DietaryOwnVotes,
   LinkBiteToMenuItemRequest,
   LinkBiteToMenuItemResult,
+  DismissUnlinkedBiteResult,
+  LinkBiteToRestaurantResult,
+  UnlinkedBite,
   Menu,
   DietaryRestorationDraft,
   DietaryRestorationOutcome,
@@ -293,6 +296,32 @@ export class MenuDataAccessService {
     request: LinkBiteToMenuItemRequest,
   ): Promise<LinkBiteToMenuItemResult> {
     return this.api.linkBiteToMenuItem(request);
+  }
+
+  /**
+   * The unlinked Bites naming the route's restaurant, a mobile vendor (GitHub
+   * issue #2346), newest first.
+   */
+  listUnlinkedBitesForRestaurant(): Promise<UnlinkedBite[]> {
+    return this.api.listUnlinkedBitesForRestaurant(
+      this.storeService.restaurantIdFromUrl() ?? '',
+    );
+  }
+
+  /** Links an earlier Bite to the route's mobile vendor (issue #2346). */
+  linkBiteToRestaurant(biteId: string): Promise<LinkBiteToRestaurantResult> {
+    return this.api.linkBiteToRestaurant({
+      biteId,
+      restaurantId: this.storeService.restaurantIdFromUrl() ?? '',
+    });
+  }
+
+  /** Says an earlier Bite is not the route's vendor's (issue #2346). */
+  dismissUnlinkedBite(biteId: string): Promise<DismissUnlinkedBiteResult> {
+    return this.api.dismissUnlinkedBite({
+      biteId,
+      restaurantId: this.storeService.restaurantIdFromUrl() ?? '',
+    });
   }
 
   loadBitesForMenuItem(menuItemId: string): Promise<Bite[]> {

@@ -17,7 +17,11 @@ import { deleteFileInFirebaseStorage } from '../utils/delete-file-in-firebasesto
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { ErrorHandler } from '@angular/core';
 import { loadBitesByBucketlist } from '../utils/load-bites-by-bucketlist';
-import { loadTimelineBites } from '../utils/load-timeline-bites';
+import {
+  loadTimeline,
+  loadTimelineBites,
+  markTimelineBiteViewed,
+} from '../utils/load-timeline-bites';
 import { BITE_COLLECTION } from '../../utils/constants';
 import { uploadBase64ToFirebaseStorage } from '../../utils/upload-base64-to-firebase-storage';
 import {
@@ -61,7 +65,9 @@ jest.mock('../utils/delete-file-in-firebasestorage', () => ({
 jest.mock('@capacitor-firebase/firestore');
 
 jest.mock('../utils/load-timeline-bites', () => ({
+  loadTimeline: jest.fn(),
   loadTimelineBites: jest.fn(),
+  markTimelineBiteViewed: jest.fn(),
 }));
 
 jest.mock('../utils/load-bites-by-bucketlist', () => ({
@@ -132,6 +138,39 @@ describe(BiteApiService.name, () => {
       await expect(service.loadTimelineBites()).rejects.toThrow(
         'permission-denied',
       );
+    });
+  });
+
+  /** The tribe slot's read and write (GitHub issue #2470). */
+  describe('the timeline with what was opened', () => {
+    afterEach(() => {
+      signedInUser = mockedUser;
+    });
+
+    it("reads and marks the signed-in member's own timeline", async () => {
+      (loadTimeline as jest.Mock).mockResolvedValue([]);
+
+      await service.loadTimeline();
+      await service.markTimelineBiteViewed('b1', '2026-12-08T10:00:00.000Z');
+
+      expect(loadTimeline).toHaveBeenCalledWith('123');
+      expect(markTimelineBiteViewed).toHaveBeenCalledWith(
+        '123',
+        'b1',
+        '2026-12-08T10:00:00.000Z',
+      );
+    });
+
+    it('reads and writes nothing for nobody signed in', async () => {
+      signedInUser = null;
+      (loadTimeline as jest.Mock).mockClear();
+      (markTimelineBiteViewed as jest.Mock).mockClear();
+
+      await expect(service.loadTimeline()).resolves.toEqual([]);
+      await service.markTimelineBiteViewed('b1', 'x');
+
+      expect(loadTimeline).not.toHaveBeenCalled();
+      expect(markTimelineBiteViewed).not.toHaveBeenCalled();
     });
   });
 

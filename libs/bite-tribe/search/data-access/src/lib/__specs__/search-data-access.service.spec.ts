@@ -4,7 +4,6 @@ import { SearchDataAccessService } from '../search-data-access.service';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { signal } from '@angular/core';
 import type { ActiveDietaryFilter, RestaurantDietaryEvidence } from 'model';
-import { BehaviorSubject } from 'rxjs';
 
 jest.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
@@ -12,7 +11,7 @@ jest.mock('@capacitor-firebase/functions', () => ({
   },
 }));
 
-const blockedUserIds$ = new BehaviorSubject<string[]>([]);
+const blockedUserIds = signal<string[]>([]);
 
 const dietaryFilter = {
   labels: signal([]),
@@ -27,7 +26,7 @@ const dietaryFilter = {
 describe(SearchDataAccessService.name, () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    blockedUserIds$.next([]);
+    blockedUserIds.set([]);
     dietaryFilter.active.set(undefined);
     dietaryFilter.restaurants.set({});
     jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: [] });
@@ -37,7 +36,7 @@ describe(SearchDataAccessService.name, () => {
     TestBed.configureTestingModule({
       providers: [
         SearchDataAccessService,
-        { provide: BiteTribeStoreService, useValue: { blockedUserIds$ } },
+        { provide: BiteTribeStoreService, useValue: { blockedUserIds } },
         { provide: DietaryFilterService, useValue: dietaryFilter },
       ],
     });
@@ -196,7 +195,7 @@ describe(SearchDataAccessService.name, () => {
 
     expect(service.visibleResults()).toHaveLength(3);
 
-    blockedUserIds$.next(['blocked']);
+    blockedUserIds.set(['blocked']);
 
     expect(service.visibleResults().map((result) => result.value.id)).toEqual([
       'kept',

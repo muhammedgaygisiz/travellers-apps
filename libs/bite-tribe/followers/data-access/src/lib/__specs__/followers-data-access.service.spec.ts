@@ -3,17 +3,15 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { FollowersDataAccessService } from '../followers-data-access.service';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ProfileApiService } from 'bite-tribe/api';
-import { BehaviorSubject, of } from 'rxjs';
 import { PublicUser } from 'model';
 import { signal } from '@angular/core';
 
 type UsersLoaderArg = Parameters<FollowersDataAccessService['usersLoader']>[0];
 
-const blockedUserIds$ = new BehaviorSubject<string[]>([]);
+const blockedUserIds = signal<string[]>([]);
 
 class MockBiteTribeStoreService {
-  blockedUserIds$ = blockedUserIds$;
-  type$ = of('followers');
+  blockedUserIds = blockedUserIds;
   userIdFromUrl = signal<string | null>(null);
   type = signal<string | null>(null);
 }
@@ -230,7 +228,7 @@ describe('FollowersDataAccessService', () => {
 
   // GitHub issue #1609.
   describe('given the signed-in user blocked an account on the list', () => {
-    afterEach(() => blockedUserIds$.next([]));
+    afterEach(() => blockedUserIds.set([]));
 
     it('leaves the blocked account out', inject(
       [FollowersDataAccessService, BiteTribeStoreService],
@@ -246,7 +244,7 @@ describe('FollowersDataAccessService', () => {
           ]);
         store.userIdFromUrl.set('user1');
         store.type.set('followers');
-        blockedUserIds$.next(['blocked']);
+        blockedUserIds.set(['blocked']);
 
         TestBed.flushEffects();
         for (let tick = 0; tick < 20; tick++) {

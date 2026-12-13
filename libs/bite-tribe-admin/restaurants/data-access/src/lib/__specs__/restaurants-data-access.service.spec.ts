@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
@@ -42,7 +43,7 @@ type FirestoreDocument = Awaited<
 describe(RestaurantsDataAccessService.name, () => {
   let service: RestaurantsDataAccessService;
   let storeServiceMock: {
-    restaurantToCreate$: ReturnType<typeof of<undefined>>;
+    restaurantToCreate: ReturnType<typeof of<undefined>>;
     logout: jest.Mock;
     selectRestaurantToCreate: jest.Mock;
     saveNewRestaurant: jest.Mock;
@@ -60,7 +61,7 @@ describe(RestaurantsDataAccessService.name, () => {
     jest.clearAllMocks();
 
     storeServiceMock = {
-      restaurantToCreate$: of(undefined),
+      restaurantToCreate: signal(undefined),
       logout: jest.fn(),
       selectRestaurantToCreate: jest.fn(),
       saveNewRestaurant: jest.fn(),

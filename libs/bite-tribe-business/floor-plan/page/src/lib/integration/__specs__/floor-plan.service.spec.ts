@@ -14,7 +14,6 @@ import {
   MIN_ITEM_SIDE,
 } from 'bite-tribe-business/floor-plan-ui';
 import { FloorPlanDraft, FloorPlanObject, RestaurantTable, Room } from 'model';
-import { of } from 'rxjs';
 import { ToastRequest, ToastService } from 'toast';
 import {
   DRAFT_AUTOSAVE_DELAY_MS,
@@ -219,7 +218,7 @@ describe(FloorPlanService.name, () => {
           provide: BiteTribeStoreService,
           useValue: {
             restaurantIdFromUrl: restaurantId,
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout: jest.fn(),
           },
         },

@@ -31,8 +31,8 @@ type FirestoreCollection = Awaited<
 >;
 describe(DashboardDataAccessService.name, () => {
   let storeServiceMock: {
-    isAuthenticated$: ReturnType<typeof of<boolean>>;
-    position$: ReturnType<typeof of<null>>;
+    isAuthenticated: ReturnType<typeof of<boolean>>;
+    position: ReturnType<typeof of<null>>;
     user: ReturnType<typeof signal<{ uid: string } | undefined>>;
     logout: jest.Mock;
   };
@@ -41,8 +41,8 @@ describe(DashboardDataAccessService.name, () => {
     jest.clearAllMocks();
 
     storeServiceMock = {
-      isAuthenticated$: of(false),
-      position$: of(null),
+      isAuthenticated: signal(false),
+      position: signal(null),
       user: signal<{ uid: string } | undefined>(undefined),
       logout: jest.fn(),
     };

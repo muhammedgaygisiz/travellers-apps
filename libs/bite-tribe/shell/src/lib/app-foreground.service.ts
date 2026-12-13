@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { AuthService } from 'ta-firestore';
 import { NavController } from '@ionic/angular';
@@ -15,15 +14,10 @@ export class AppForegroundService {
   private lastBackgroundTimestamp: number | null = null;
   private wasDisconnected = false;
 
-  private readonly isAuthenticated = toSignal(
-    this.storeService.isAuthenticated$,
-    { initialValue: false },
-  );
+  private readonly isAuthenticated = this.storeService.isAuthenticated;
 
-  private readonly hasErrorLoadingGpsPosition = toSignal(
-    this.storeService.hasErrorLoadingGpsPosition$,
-    { initialValue: false },
-  );
+  private readonly hasErrorLoadingGpsPosition =
+    this.storeService.hasErrorLoadingGpsPosition;
 
   handleAppStateChange(isActive: boolean): void {
     if (isActive) {

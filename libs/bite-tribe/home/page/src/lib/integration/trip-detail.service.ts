@@ -30,7 +30,7 @@ export class TripDetailService {
    */
   private readonly reloadPending = signal(false);
 
-  readonly loaded = toSignal(this.store.tripsLoaded$, { initialValue: false });
+  readonly loaded = this.store.tripsLoaded;
 
   readonly trip = toSignal(
     toObservable(this.tripId).pipe(

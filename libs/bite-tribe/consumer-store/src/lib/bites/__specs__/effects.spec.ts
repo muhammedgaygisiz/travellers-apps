@@ -41,7 +41,7 @@ const Mock = {
   saveTagsToExistingBite: jest.fn(),
   deleteBite: jest.fn(),
   getUserByBiteId: jest.fn(),
-  bucketlist: (): WritableSignal<string> => signal(''),
+  selectedBucketlist: (): WritableSignal<string> => signal(''),
   user: jest.fn(),
   latestBites$: (): ReturnType<BiteTribeApiService['latestBites$']> =>
     of([]) as unknown as ReturnType<BiteTribeApiService['latestBites$']>,
@@ -381,9 +381,11 @@ describe(BiteEffects.name, () => {
     describe('given no bucketlist', () => {
       beforeEach(() => {
         jest
-          .spyOn(storeService, 'bucketlist')
+          .spyOn(storeService, 'selectedBucketlist')
           .mockReturnValue(
-            undefined as unknown as ReturnType<typeof storeService.bucketlist>,
+            undefined as unknown as ReturnType<
+              typeof storeService.selectedBucketlist
+            >,
           );
       });
 

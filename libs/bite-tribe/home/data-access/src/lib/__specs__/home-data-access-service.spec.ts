@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
 import { HomeDataAccessService } from '../home-data-access.service';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -63,41 +64,41 @@ const createLoaderParams = (
 });
 
 class StoreMock {
-  blockedUserIds$ = of([]);
-  sortedHomeBites$ = of([]);
-  homeSorting$ = of('distance');
+  blockedUserIds = signal([]);
+  sortedHomeBites = signal([]);
+  homeSorting = signal('distance');
   mybites$ = of([]);
   imageUploads$ = of([]);
-  sortedMyBites$ = of<Bite[]>([]);
-  myProfileBites$ = of<Bite[]>([]);
-  publicUser$ = of<PublicUser | undefined>(undefined);
-  myBitesSorting$ = of('distance');
-  sortedRestaurantBites$ = of([]);
-  restaurantBitesSorting$ = of('createdAt');
-  weeklyBitesSorting$ = of('createdAt');
+  sortedMyBites = signal<Bite[]>([]);
+  myProfileBites = signal<Bite[]>([]);
+  publicUser = signal<PublicUser | undefined>(undefined);
+  myBitesSorting = signal('distance');
+  sortedRestaurantBites = signal([]);
+  restaurantBitesSorting = signal('createdAt');
+  weeklyBitesSorting = signal('createdAt');
   bitesBySelectedBucketlist$ = of([]);
-  allTags$ = of([]);
-  homeFilters$ = of([]);
-  userId$ = of('test-user-id');
-  selectedBucketlist$ = of(null);
-  selectedBucketlistTitle$ = of('');
-  isAuthenticated$ = of(false);
-  isBitesLoading$ = of(true);
-  isOwnBitesLoading$ = of(false);
-  homeDistance$ = of(null);
-  exchangeRates$ = of({});
-  preferedCurrency$ = of('EUR');
-  maxPriceHome$ = of(0);
-  isReloadingHome$ = of(false);
-  hasErrorLoadingGpsPosition$ = of(false);
-  hasErrorLoadingBites$ = of(false);
-  locationPermissionState$ = of(undefined);
-  position$ = of(undefined);
+  allTags = signal([]);
+  homeFilters = signal([]);
+  userId = signal('test-user-id');
+  selectedBucketlist = signal(null);
+  selectedBucketlistTitle = signal('');
+  isAuthenticated = signal(false);
+  isBitesLoading = signal(true);
+  isOwnBitesLoading = signal(false);
+  homeDistance = signal(null);
+  exchangeRates = signal({});
+  preferedCurrency = signal('EUR');
+  maxPriceHome = signal(0);
+  isReloadingHome = signal(false);
+  hasErrorLoadingGpsPosition = signal(false);
+  hasErrorLoadingBites = signal(false);
+  locationPermissionState = signal(undefined);
+  position = signal(undefined);
   biteIdFromUrl = (): string | undefined => undefined;
   restaurantIdFromUrl = (): string | undefined => undefined;
   weekRangeFromUrl = (): { weekStart: number; weekEnd: number } | undefined =>
     undefined;
-  likes$ = of([]);
+  likes = signal([]);
   logout = (): null => null;
   submitLikeClick = (): null => null;
   notifyLikesLoaded = jest.fn();
@@ -112,8 +113,8 @@ class StoreMock {
   reloadGPSPosition = (): null => null;
   clearGpsError = (): null => null;
   setBiteTriedOutStatus = (): null => null;
-  bite$ = of(undefined);
-  restaurant$ = of(undefined);
+  bite = signal(undefined);
+  restaurant = signal(undefined);
 }
 
 const ApiMock = {
@@ -459,8 +460,8 @@ describe('HomeDataAccessService', () => {
 
     it('should report the aggregate when fewer Bites are loaded than it counts', () => {
       const service = givenStore({
-        publicUser$: of({ biteCount: 42 } as PublicUser),
-        myProfileBites$: of(bites(3)),
+        publicUser: signal({ biteCount: 42 } as PublicUser),
+        myProfileBites: signal(bites(3)),
       });
 
       expect(service.myBiteCount()).toBe(42);
@@ -468,8 +469,8 @@ describe('HomeDataAccessService', () => {
 
     it('should raise a stale aggregate to the loaded Bites', () => {
       const service = givenStore({
-        publicUser$: of({ biteCount: 2 } as PublicUser),
-        myProfileBites$: of(bites(3)),
+        publicUser: signal({ biteCount: 2 } as PublicUser),
+        myProfileBites: signal(bites(3)),
       });
 
       expect(service.myBiteCount()).toBe(3);
@@ -477,8 +478,8 @@ describe('HomeDataAccessService', () => {
 
     it('should count the Bites a filter hides from the list', () => {
       const service = givenStore({
-        myProfileBites$: of(bites(3)),
-        sortedMyBites$: of(bites(1)),
+        myProfileBites: signal(bites(3)),
+        sortedMyBites: signal(bites(1)),
       });
 
       expect(service.myBiteCount()).toBe(3);
@@ -1000,7 +1001,7 @@ describe('HomeDataAccessService', () => {
       beforeEach(inject(
         [BiteTribeStoreService],
         (storeService: BiteTribeStoreService) => {
-          storeService.position$ = of({
+          storeService.position = signal({
             latitude: 48.2,
             longitude: 16.37,
           });
@@ -1038,7 +1039,7 @@ describe('HomeDataAccessService', () => {
       beforeEach(inject(
         [BiteTribeStoreService],
         (storeService: BiteTribeStoreService) => {
-          storeService.likes$ = of([like]);
+          storeService.likes = signal([like]);
         },
       ));
 
@@ -1173,7 +1174,7 @@ describe('HomeDataAccessService', () => {
       beforeEach(inject(
         [BiteTribeStoreService],
         (storeService: BiteTribeStoreService) => {
-          storeService.likes$ = of([like]);
+          storeService.likes = signal([like]);
         },
       ));
 

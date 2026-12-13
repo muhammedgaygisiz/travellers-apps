@@ -20,7 +20,7 @@ type FirestoreCollection = Awaited<
 
 describe(BiteTrailsDataAccessService.name, () => {
   let storeServiceMock: {
-    isAuthenticated$: ReturnType<typeof of<boolean>>;
+    isAuthenticated: ReturnType<typeof of<boolean>>;
     user: ReturnType<typeof signal<{ uid: string } | undefined>>;
     logout: jest.Mock;
   };
@@ -29,7 +29,7 @@ describe(BiteTrailsDataAccessService.name, () => {
     jest.clearAllMocks();
 
     storeServiceMock = {
-      isAuthenticated$: of(false),
+      isAuthenticated: signal(false),
       user: signal<{ uid: string } | undefined>(undefined),
       logout: jest.fn(),
     };

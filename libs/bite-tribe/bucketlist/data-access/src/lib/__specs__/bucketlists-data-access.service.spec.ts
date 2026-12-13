@@ -1,5 +1,5 @@
 import { BucketlistsDataAccessService } from '../bucketlists-data-access.service';
-import { ErrorHandler } from '@angular/core';
+import { ErrorHandler, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { of } from 'rxjs';
@@ -21,10 +21,10 @@ jest.mock('@capacitor-firebase/firestore', () => ({
 }));
 
 const Mock = {
-  sortedBucketlists$: of(undefined),
-  selectedBucketlist$: of(undefined),
+  sortedBucketlists: signal(undefined),
+  selectedBucketlist: signal(undefined),
   bitesBySelectedBucketlist$: of([]),
-  userId$: of('user-123'),
+  userId: signal('user-123'),
   createBucketList: createBucketListMock,
   navigateForward: navigateForwardMock,
   deleteBucketlist: deleteBucketlistMock,

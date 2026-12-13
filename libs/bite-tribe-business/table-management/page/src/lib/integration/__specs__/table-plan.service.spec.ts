@@ -291,7 +291,7 @@ describe(TablePlanService.name, () => {
           useValue: {
             restaurantIdFromUrl: currentRestaurantId,
             restaurantIdFromUrl$: restaurantId.asObservable(),
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout,
           },
         },

@@ -363,9 +363,7 @@ export class TablePlanService {
     () => this.roomsFailed() || this.tablesFailed(),
   );
 
-  readonly isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  readonly isAuthenticated = this.storeService.isAuthenticated;
 
   readonly restaurantName = computed(() => this.restaurantValue()?.name ?? '');
 

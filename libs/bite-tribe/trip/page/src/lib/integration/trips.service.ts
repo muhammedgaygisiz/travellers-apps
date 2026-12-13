@@ -1,5 +1,4 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { PATH } from 'utils';
@@ -11,10 +10,8 @@ export class TripsService {
   private readonly store = inject(BiteTribeStoreService);
   private readonly navController = inject(NavController);
 
-  readonly trips = toSignal(this.store.sortedTrips$, {
-    initialValue: [] as Trip[],
-  });
-  readonly loaded = toSignal(this.store.tripsLoaded$, { initialValue: false });
+  readonly trips = this.store.sortedTrips;
+  readonly loaded = this.store.tripsLoaded;
 
   /** Re-read on every visit, so a trip that has just started reads as ongoing. */
   readonly today = signal(tripDateOf(new Date()));

@@ -1,5 +1,4 @@
 import { inject, Injectable, resource, ResourceLoader } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Restaurant } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
@@ -271,10 +270,8 @@ export class DashboardDataAccessService {
     new Map() as ReadonlyMap<string, RestaurantFigures>,
   );
 
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
-  gpsPosition = toSignal(this.storeService.position$);
+  isAuthenticated = this.storeService.isAuthenticated;
+  gpsPosition = this.storeService.position;
 
   logout(): void {
     this.storeService.logout();

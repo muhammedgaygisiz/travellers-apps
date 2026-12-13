@@ -7,7 +7,6 @@ import {
   IssueTableQrTokensResult,
 } from 'bite-tribe-business/floor-plan-data-access';
 import { RestaurantTable, Room } from 'model';
-import { of } from 'rxjs';
 import { ToastService } from 'toast';
 import { ALL_ROOMS, TableQrSheetsService } from '../table-qr-sheets.service';
 
@@ -138,7 +137,7 @@ describe(TableQrSheetsService.name, () => {
           provide: BiteTribeStoreService,
           useValue: {
             restaurantIdFromUrl: restaurantId,
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout: jest.fn(),
           },
         },

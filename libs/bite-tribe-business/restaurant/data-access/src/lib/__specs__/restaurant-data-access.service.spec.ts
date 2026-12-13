@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 jest.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: jest.fn(),
 }));
@@ -24,8 +25,8 @@ describe('RestaurantDataAccessService', () => {
     jest.clearAllMocks();
 
     storeServiceMock = {
-      restaurant$: of(undefined),
-      position$: of(undefined),
+      restaurant: signal(undefined),
+      position: signal(undefined),
     } as unknown as jest.Mocked<BiteTribeStoreService>;
     apiMock = {
       createMenuForRestaurant: jest.fn().mockResolvedValue('menu-1'),

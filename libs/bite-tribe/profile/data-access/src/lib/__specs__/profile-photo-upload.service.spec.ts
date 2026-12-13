@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { CreateAndUploadImageCallbackParams, PublicUser } from 'model';
@@ -38,19 +38,19 @@ const failure = (): CreateAndUploadImageCallbackParams => ({
 describe(ProfilePhotoUploadService.name, () => {
   let service: ProfilePhotoUploadService;
   let callback: Callback;
-  const publicUser$ = new BehaviorSubject<PublicUser | undefined>(PROFILE);
+  const publicUser = signal<PublicUser | undefined>(PROFILE);
 
   const api = {
     uploadProfilePhoto: jest.fn(),
     setProfilePhotoStatus: jest.fn(),
     findLocalProfilePhoto: jest.fn(),
   };
-  const store = { publicUser$, notifySavedProfile: jest.fn() };
+  const store = { publicUser, notifySavedProfile: jest.fn() };
 
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    publicUser$.next(PROFILE);
+    publicUser.set(PROFILE);
 
     api.uploadProfilePhoto.mockImplementation(
       async (_uid: string, _photo: string, cb: Callback) => {
@@ -149,7 +149,7 @@ describe(ProfilePhotoUploadService.name, () => {
       // Transferred, but still waiting for the check's verdict.
       expect(service.pendingPhoto()).toBe(PHOTO);
 
-      publicUser$.next({ ...PROFILE, photoStatus: 'uploaded' });
+      publicUser.set({ ...PROFILE, photoStatus: 'uploaded' });
       TestBed.tick();
 
       expect(service.pendingPhoto()).toBeUndefined();
@@ -159,7 +159,7 @@ describe(ProfilePhotoUploadService.name, () => {
       service.start(PROFILE, PHOTO);
       callback(progress(true));
 
-      publicUser$.next({ ...PROFILE, photoStatus: 'refused' });
+      publicUser.set({ ...PROFILE, photoStatus: 'refused' });
       TestBed.tick();
 
       expect(service.pendingPhoto()).toBeUndefined();
@@ -175,7 +175,7 @@ describe(ProfilePhotoUploadService.name, () => {
 
     it('reads the copy on this device after a reload', async () => {
       api.findLocalProfilePhoto.mockResolvedValue('data:local-copy');
-      publicUser$.next({ ...PROFILE, photoStatus: 'failed' });
+      publicUser.set({ ...PROFILE, photoStatus: 'failed' });
 
       TestBed.tick();
       await jest.runOnlyPendingTimersAsync();
@@ -188,7 +188,7 @@ describe(ProfilePhotoUploadService.name, () => {
       service.start(PROFILE, PHOTO);
       callback(failure());
 
-      publicUser$.next({
+      publicUser.set({
         ...PROFILE,
         userId: 'user-2',
         photoStatus: undefined,
@@ -237,7 +237,7 @@ describe(ProfilePhotoUploadService.name, () => {
 
     it('never sends a refused photo again, and has the user choose another', async () => {
       api.findLocalProfilePhoto.mockResolvedValue('data:refused-copy');
-      publicUser$.next({ ...PROFILE, photoStatus: 'refused' });
+      publicUser.set({ ...PROFILE, photoStatus: 'refused' });
       TestBed.tick();
 
       await expect(service.retry()).resolves.toBe(false);

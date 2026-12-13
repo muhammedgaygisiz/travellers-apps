@@ -206,7 +206,7 @@ describe(BiteTribeApiService.name, () => {
     },
   ));
 
-  describe('settings$', () => {
+  describe('settings', () => {
     const classListSpy = jest.spyOn(
       document.documentElement.classList,
       'toggle',

@@ -45,6 +45,15 @@ The four apps - consumer, business, admin and creator - share one store: every s
 
 An effect goes into `bite-tribe/store` only when a business, admin or creator surface reads what it loads. Everything else belongs in `bite-tribe/consumer-store`. A tool app that one day needs an effect of its own gets its own store library, registered by its own shell the same way. The slices and `BiteTribeStoreService` are not split: a tool app still registers every slice, and a slice no effect fills only holds its initial state.
 
+## Components Read The Store As Signals
+
+`BiteTribeStoreService` gives every selector as a signal made with `store.selectSignal(...)`: `storeService.userId()`, `storeService.position()`, and so on. A component, page service or data-access service reads those and never wraps a store stream in `toSignal` (issue [#2454]).
+
+- **The type is the selector's own.** `toSignal` without `requireSync` adds `undefined` to the type, although the store hands over its current value on subscription, and that brought `initialValue`s and `?.` guards into the callers. A guard that remains reads a selector that can really be empty, such as settings or a profile that has not loaded yet.
+- **Nothing is subscribed until it is read.** `selectSignal` is a `computed` over the store's state, which runs only while something reads it. A `toSignal` in a root service subscribed at construction and kept the selector running for the session (see [Performance Guidelines](../implementation/performance-guidelines.md)).
+- **A stream stays only for an RxJS pipeline.** The facade keeps `bite$` (the route title resolver), `publicUser$` (onboarding's `take(1)`), `restaurantIdFromUrl$` (the table services' `switchMap` onto a restaurant's live queues) and the `tripById$` / `tripBites$` factories. Effects keep `store.select`.
+- **Specs mock signals.** A spec that provides a stand-in facade gives it `signal(...)` values and drives them with `.set(...)`. A stand-in that returns nothing must hold the value the real store would hold, not `undefined` by default: `toSignal`'s `initialValue` no longer fills it.
+
 ## Route-Driven Effects
 
 An effect that reacts to `routerNavigatedAction` decides which route it is on from the parsed route parameters in `libs/bite-tribe/store/src/lib/router/selectors.ts`, never by searching the URL text.
@@ -134,3 +143,4 @@ apps/bite-tribe-firebase/functions/src/functions/bites/load-bites-by-location.ts
 [#2016]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2016
 [#2148]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2148
 [#2427]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2427
+[#2454]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2454

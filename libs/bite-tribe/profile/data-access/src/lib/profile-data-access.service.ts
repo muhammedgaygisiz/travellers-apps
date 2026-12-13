@@ -8,7 +8,6 @@ import {
   ResourceRef,
   Signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { BiteTribeApiService, loadVisibleProfile } from 'bite-tribe/api';
 import { ProfilePhotoUploadService } from './profile-photo-upload.service';
@@ -45,19 +44,13 @@ export class ProfileDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly photoUpload = inject(ProfilePhotoUploadService);
 
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  isAuthenticated = this.storeService.isAuthenticated;
 
-  myUser = toSignal(this.storeService.publicUser$);
+  myUser = this.storeService.publicUser;
 
-  myBites = toSignal(this.storeService.myProfileBites$, {
-    initialValue: [] as Bite[],
-  });
+  myBites = this.storeService.myProfileBites;
 
-  private bites = toSignal(this.storeService.bites$, {
-    initialValue: [] as Bite[],
-  });
+  private bites = this.storeService.bites;
 
   userLoader: ResourceLoader<PublicUser | undefined, ProfileResourceParams> =
     async ({ params }) => {
@@ -82,16 +75,13 @@ export class ProfileDataAccessService {
   // See GitHub issue #1232.
   userValue = resourceValue(this.user);
 
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
+  userId = this.storeService.userId;
 
-  isPublicProfile = toSignal(this.storeService.isPublicProfile$);
+  isPublicProfile = this.storeService.isPublicProfile;
 
-  profileMetadata = toSignal(this.storeService.profileMetadata$);
+  profileMetadata = this.storeService.profileMetadata;
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   /**
    * A profile page's user and Bites, for the id the page was opened with.

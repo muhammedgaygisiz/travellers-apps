@@ -6,7 +6,6 @@ import {
   ResourceLoader,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import {
@@ -48,10 +47,7 @@ export class SearchDataAccessService {
   readonly dietaryLabels = this.dietaryFilter.labels;
   readonly dietarySettings = this.dietaryFilter.settings;
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   readonly searchText = signal('');
   readonly searchCategory = signal<SearchCategory>('user');

@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import type { DietaryChoice, Settings } from 'model';
 import { BiteTribeApiService, SettingsApiService } from 'bite-tribe/api';
 import { Preferences } from '@capacitor/preferences';
@@ -41,9 +40,9 @@ export class SettingsDataAccessService {
   private readonly haptics = inject(HapticsService);
   private readonly sounds = inject(SoundsService);
 
-  user = toSignal(this.storeService.user$);
-  settings = toSignal(this.storeService.settings$);
-  publicUser = toSignal(this.storeService.publicUser$);
+  user = this.storeService.user;
+  settings = this.storeService.settings;
+  publicUser = this.storeService.publicUser;
 
   /**
    * Whether this device plays the app's haptic feedback. A device setting, not

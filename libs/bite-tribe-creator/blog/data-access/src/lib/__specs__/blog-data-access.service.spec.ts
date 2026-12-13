@@ -1,9 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { TripApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { of } from 'rxjs';
 import { AuthService } from 'ta-firestore';
 import { BlogDataAccessService } from '../blog-data-access.service';
 
@@ -24,7 +24,7 @@ const UID = 'creator-uid';
 describe(BlogDataAccessService.name, () => {
   const auth = { getUser: jest.fn(() => ({ uid: UID })) };
   const tripApi = { loadMyTrips: jest.fn(), loadTripBites: jest.fn() };
-  const store = { isAuthenticated$: of(true), logout: jest.fn() };
+  const store = { isAuthenticated: signal(true), logout: jest.fn() };
   let service: BlogDataAccessService;
 
   beforeEach(() => {

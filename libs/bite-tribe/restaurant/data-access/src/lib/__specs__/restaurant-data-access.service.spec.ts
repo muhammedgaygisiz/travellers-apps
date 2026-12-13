@@ -1,4 +1,8 @@
-import { provideZonelessChangeDetection, signal } from '@angular/core';
+import {
+  provideZonelessChangeDetection,
+  signal,
+  WritableSignal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
@@ -8,7 +12,6 @@ import type {
   Restaurant,
   RestaurantDietaryEvidence,
 } from 'model';
-import { BehaviorSubject, of } from 'rxjs';
 import { RestaurantDataAccessService } from '../restaurant-data-access.service';
 
 const RESTAURANT = { id: 'r-1', name: 'Trattoria' } as Restaurant;
@@ -37,8 +40,8 @@ const flush = async (): Promise<void> => {
 
 /** GitHub issue #2132. */
 describe('RestaurantDataAccessService follow', () => {
-  let userId$: BehaviorSubject<string | undefined>;
-  let restaurant$: BehaviorSubject<Restaurant | undefined>;
+  let userId: WritableSignal<string | undefined>;
+  let restaurant: WritableSignal<Restaurant | undefined>;
   let api: {
     isFollowingRestaurant: jest.Mock;
     followRestaurant: jest.Mock;
@@ -55,12 +58,12 @@ describe('RestaurantDataAccessService follow', () => {
           provide: BiteTribeStoreService,
           useValue: {
             ...store,
-            bite$: of(undefined),
+            bite: signal(undefined),
             biteIdFromUrl: (): undefined => undefined,
-            bitesByRestaurant$: of([]),
-            userId$,
-            restaurant$,
-            restaurantNotFound$: of(false),
+            bitesByRestaurant: signal([]),
+            userId,
+            restaurant,
+            restaurantNotFound: signal(false),
           },
         },
         { provide: DietaryFilterService, useValue: dietaryFilter },
@@ -71,8 +74,8 @@ describe('RestaurantDataAccessService follow', () => {
   };
 
   beforeEach(() => {
-    userId$ = new BehaviorSubject<string | undefined>('guest-1');
-    restaurant$ = new BehaviorSubject<Restaurant | undefined>(RESTAURANT);
+    userId = signal<string | undefined>('guest-1');
+    restaurant = signal<Restaurant | undefined>(RESTAURANT);
     api = {
       isFollowingRestaurant: jest.fn().mockResolvedValue(false),
       followRestaurant: jest.fn().mockResolvedValue(undefined),
@@ -96,13 +99,13 @@ describe('RestaurantDataAccessService follow', () => {
   });
 
   it('asks nothing when signed out or on a place that is not stored', async () => {
-    userId$.next(undefined);
+    userId.set(undefined);
     const service = setUp();
     await flush();
     expect(service.following()).toBeUndefined();
 
-    userId$.next('guest-1');
-    restaurant$.next({ ...RESTAURANT, unsaved: true });
+    userId.set('guest-1');
+    restaurant.set({ ...RESTAURANT, unsaved: true });
     await flush();
     expect(service.following()).toBeUndefined();
     expect(api.isFollowingRestaurant).not.toHaveBeenCalled();
@@ -158,7 +161,7 @@ describe('RestaurantDataAccessService follow', () => {
   it('keeps one read for the same restaurant re-emitted', async () => {
     setUp();
     await flush();
-    restaurant$.next({ ...RESTAURANT });
+    restaurant.set({ ...RESTAURANT });
     await flush();
 
     expect(api.isFollowingRestaurant).toHaveBeenCalledTimes(1);
@@ -208,7 +211,7 @@ describe('RestaurantDataAccessService follow', () => {
     };
 
     it('reads nothing and counts nothing without a filter in force', async () => {
-      restaurant$.next(WITH_MENU);
+      restaurant.set(WITH_MENU);
       const service = setUp();
       await flush();
 
@@ -217,7 +220,7 @@ describe('RestaurantDataAccessService follow', () => {
     });
 
     it('reads the menu, and the Bites once the filter reaches reports', async () => {
-      restaurant$.next(WITH_MENU);
+      restaurant.set(WITH_MENU);
       dietaryFilter.active.set({ labels: ['vegan'], source: 'reported' });
       setUp();
       await flush();
@@ -227,7 +230,7 @@ describe('RestaurantDataAccessService follow', () => {
     });
 
     it('counts the dishes that fit, and by whose claim', async () => {
-      restaurant$.next(WITH_MENU);
+      restaurant.set(WITH_MENU);
       dietaryFilter.active.set({ labels: ['vegan'], source: 'reported' });
       dietaryFilter.restaurants.set({ 'r-1': evidence });
       dietaryFilter.dishReports.mockReturnValue({ burger: ['vegan'] });

@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -44,7 +44,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            restaurantToCreate$: of(undefined),
+            restaurantToCreate: signal(undefined),
             logout: jest.fn(),
             selectRestaurantToCreate: jest.fn(),
             saveNewRestaurant: jest.fn(),

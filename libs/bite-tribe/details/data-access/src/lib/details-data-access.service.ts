@@ -182,7 +182,7 @@ export class DetailsDataAccessService {
   private readonly router = inject(Router);
   private readonly tribeSlot = inject(TribeSlotService);
 
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
+  userId = this.storeService.userId;
 
   biteLoader: ResourceLoader<Bite | undefined, BiteRequest | undefined> =
     async ({ params }) => {
@@ -350,25 +350,19 @@ export class DetailsDataAccessService {
    * The flat list is not exposed: every reader of the compartment now needs the
    * threads, and two shapes of the same data would drift (issue #1283).
    */
-  reviewThreads = toSignal(this.storeService.reviewThreads$, {
-    initialValue: [],
-  });
+  reviewThreads = this.storeService.reviewThreads;
 
   /**
    * The thread a tapped reply notification asked for, if the page was reached
    * that way. The compartment opens and highlights it instead of leaving the
    * reply somewhere below the fold (issue #1283).
    */
-  highlightedThreadId = toSignal(this.storeService.highlightedThreadIdFromUrl$);
+  highlightedThreadId = this.storeService.highlightedThreadIdFromUrl;
 
-  bucketlists = toSignal(this.storeService.bucketlists$, {
-    initialValue: [],
-  });
-  exchangeRates = toSignal(this.storeService.exchangeRates$);
-  preferredCurrency = toSignal(this.storeService.preferedCurrency$);
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  bucketlists = this.storeService.bucketlists;
+  exchangeRates = this.storeService.exchangeRates;
+  preferredCurrency = this.storeService.preferedCurrency;
+  isAuthenticated = this.storeService.isAuthenticated;
 
   biteCreatorId = computed(() => {
     const bite = this.biteValue();
@@ -424,10 +418,7 @@ export class DetailsDataAccessService {
    */
   biteCreatorValue = resourceValue(this.biteCreator);
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   private readonly taggedUserIds = computed(
     () => this.biteValue()?.taggedUserIds ?? [],

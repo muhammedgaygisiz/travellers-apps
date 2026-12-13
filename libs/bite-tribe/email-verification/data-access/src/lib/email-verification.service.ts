@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
@@ -19,7 +18,7 @@ export class EmailVerificationService {
   private readonly analytics = inject(AnalyticsService);
   private readonly toast = inject(ToastService);
 
-  private readonly publicUser = toSignal(this.storeService.publicUser$);
+  private readonly publicUser = this.storeService.publicUser;
   private readonly resendRunningState = signal(false);
 
   readonly promptVisible = computed(() =>

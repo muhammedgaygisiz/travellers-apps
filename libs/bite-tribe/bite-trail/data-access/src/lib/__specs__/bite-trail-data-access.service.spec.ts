@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { BiteTrailDataAccessService } from '../bite-trail-data-access.service';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
 import type { Bite, BiteTrail, Bucketlist, Geopoint } from 'model';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 
@@ -10,10 +9,10 @@ const biteTrailIdSignal = signal<string | undefined>(undefined);
 
 const mockStoreService = {
   biteTrailIdFromUrl: biteTrailIdSignal,
-  userId$: of('user-1'),
-  isAuthenticated$: of(true),
-  position$: of({ latitude: 47.3769, longitude: 8.5417 }),
-  bucketlists$: of([]),
+  userId: signal('user-1'),
+  isAuthenticated: signal(true),
+  position: signal({ latitude: 47.3769, longitude: 8.5417 }),
+  bucketlists: signal([]),
   saveBiteTrailAsBucketList: jest.fn(),
 };
 

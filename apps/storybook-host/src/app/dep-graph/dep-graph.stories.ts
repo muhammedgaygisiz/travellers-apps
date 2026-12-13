@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { DEFAULT_VIEWPORT } from 'storybook/viewport';
 
 const meta: Meta<object> = {

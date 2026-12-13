@@ -46,6 +46,14 @@ const attachLokiRaw = (): boolean => {
     return false;
   }
 
+  // Until the index is ready the store is a proxy that throws on every read
+  // (Storybook 11 dev server, issue #2451), so keep polling.
+  try {
+    void store.raw;
+  } catch {
+    return false;
+  }
+
   if (typeof store.raw !== 'function') {
     store.raw = (): LokiStory[] => {
       try {

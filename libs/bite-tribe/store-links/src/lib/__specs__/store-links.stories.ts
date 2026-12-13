@@ -1,4 +1,4 @@
-import { applicationConfig, StoryObj } from '@storybook/angular';
+import { applicationConfig, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { StoreLinksComponent } from '../store-links.component';

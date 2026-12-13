@@ -73,10 +73,10 @@ import { AppCheckReadinessService } from '../app-check-readiness.service';
   `,
   styles: `
     /*
-     * The gate is rendered directly under \`ion-app\` in place of the router
-     * outlet, so nothing gives it the size that \`.ion-page\` gives a routed
-     * page. Without it \`ion-content\` collapses to zero height, the panel's
-     * \`min-height: 100%\` resolves against nothing, and the centring goes
+     * The gate is rendered directly under 'ion-app' in place of the router
+     * outlet, so nothing gives it the size that '.ion-page' gives a routed
+     * page. Without it 'ion-content' collapses to zero height, the panel's
+     * 'min-height: 100%' resolves against nothing, and the centring goes
      * inert. See GitHub issue #1411.
      */
     :host {
@@ -87,7 +87,7 @@ import { AppCheckReadinessService } from '../app-check-readiness.service';
     }
 
     /*
-     * A fullscreen content with no \`ion-header\` starts at y = 0, behind the
+     * A fullscreen content with no 'ion-header' starts at y = 0, behind the
      * status bar. Ionic mirrors the platform insets onto these custom
      * properties, so the gate carries them itself.
      */

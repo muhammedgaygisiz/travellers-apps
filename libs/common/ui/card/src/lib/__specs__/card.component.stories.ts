@@ -4,7 +4,7 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { getIonicConfig } from 'utils';
 import {
   IonCardContent,

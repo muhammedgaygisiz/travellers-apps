@@ -4,7 +4,7 @@ import {
   componentWrapperDecorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { Room, TABLE_STATUSES, TableStatus } from 'model';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { FloorPlanCanvasComponent } from '../floor-plan-canvas.component';

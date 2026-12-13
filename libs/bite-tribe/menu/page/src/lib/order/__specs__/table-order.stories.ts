@@ -6,7 +6,7 @@ import {
   Decorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import {
   BiteTribeApiService,
   TableAssistanceApiService,

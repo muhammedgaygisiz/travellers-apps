@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonCard } from '@ionic/angular/standalone';
+import { IonCard } from '@ionic/angular';
 
 @Component({
   selector: 'ta-card',

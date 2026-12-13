@@ -1,4 +1,4 @@
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   applicationConfig,
   componentWrapperDecorator,

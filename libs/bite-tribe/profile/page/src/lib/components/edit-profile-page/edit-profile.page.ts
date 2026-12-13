@@ -28,14 +28,14 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+  ToggleChangeEventDetail,
+} from '@ionic/angular';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { PublicUser } from 'model';
 import { normalizePronouns, PRONOUNS_MAX_LENGTH } from 'model';
 import type { IonToggleCustomEvent, OverlayEventDetail } from '@ionic/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { ToggleChangeEventDetail } from '@ionic/angular';
 import { ImageUploadComponent } from 'image-upload';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { photoRefusalReasonKey } from 'bite-tribe-common/bite';

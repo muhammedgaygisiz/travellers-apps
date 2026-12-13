@@ -27,7 +27,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { PublicUser } from 'model';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';

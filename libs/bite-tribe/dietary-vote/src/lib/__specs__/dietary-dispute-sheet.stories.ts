@@ -5,7 +5,7 @@ import {
   StoryObj,
 } from '@storybook/angular';
 import { AfterViewInit, Component, input, viewChild } from '@angular/core';
-import { IonApp, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import type {
   DietaryDisputeReason,
   DietaryLabel,

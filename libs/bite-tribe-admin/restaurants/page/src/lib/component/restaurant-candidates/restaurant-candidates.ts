@@ -15,7 +15,7 @@ import {
   IonLabel,
   IonList,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { AdminRestaurantCandidate } from 'bite-tribe-admin/restaurants-data-access';

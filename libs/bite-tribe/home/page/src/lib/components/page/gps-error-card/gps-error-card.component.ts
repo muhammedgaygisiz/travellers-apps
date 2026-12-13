@@ -5,12 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonButton, IonCard, IonCardContent, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { LocationPermissionState } from 'geolocation';
 

@@ -14,8 +14,8 @@ import {
   IonItemOptions,
   IonItemSliding,
   IonText,
-} from '@ionic/angular/standalone';
-import { InfiniteScrollCustomEvent } from '@ionic/angular';
+  InfiniteScrollCustomEvent,
+} from '@ionic/angular';
 import type { Bite, LikeClick } from 'model';
 import {
   BiteComponent,

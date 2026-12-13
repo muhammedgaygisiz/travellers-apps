@@ -1,6 +1,6 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { RegistrationComponent } from '../../../components/registration/registration.component';
 
 addNecessaryIcons();

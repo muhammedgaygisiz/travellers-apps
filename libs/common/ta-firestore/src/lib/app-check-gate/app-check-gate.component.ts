@@ -4,7 +4,7 @@ import {
   computed,
   inject,
 } from '@angular/core';
-import { IonButton, IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonSpinner } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppCheckReadinessService } from '../app-check-readiness.service';
 

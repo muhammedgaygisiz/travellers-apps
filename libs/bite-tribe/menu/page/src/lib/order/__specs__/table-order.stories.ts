@@ -1,6 +1,6 @@
 /* eslint-disable @nx/enforce-module-boundaries -- see the note below */
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { NavController, provideIonicAngular } from '@ionic/angular/standalone';
+import { NavController, provideIonicAngular } from '@ionic/angular';
 import {
   applicationConfig,
   Decorator,

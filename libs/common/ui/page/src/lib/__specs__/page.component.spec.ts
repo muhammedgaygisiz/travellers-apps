@@ -9,7 +9,7 @@ import {
   SIGNED_IN_ACCOUNT,
   SignedInAccount,
 } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   ComponentRef,
   provideZonelessChangeDetection,

@@ -91,11 +91,11 @@ Package-tree audit under Node `24.18.0` records the following non-official Nx / 
 | Package                  | Installed | Older generation it loads                                                                                                                            | Decision                                                                                                                                                                       |
 | ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `@nxext/capacitor`       | `23.0.0`  | none nested; depends on `@nx/devkit@^23` and `nx@^23`, satisfied by the hoisted `23.1.0`, so `@nxext/common@23.0.0` no longer carries a nested Nx 21 | Upgraded to `@nxext/capacitor@23` in Phase 2 (issue [#1033]); the workspace now runs a single Nx 23 generation.                                                                |
-| `@ionic/angular-toolkit` | `12.3.0`  | nested `@angular-devkit/core@20.3.20` (peer `@angular-devkit/*@^20`), one generation behind the workspace's `21.0.4`                                 | Keep; schematics-only, not an application runtime dependency. Validate generators before any Angular major bump; do not upgrade blindly.                                       |
+| `@ionic/angular-toolkit` | `13.0.0`  | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                            | Upgraded with Ionic 9 (issue [#2441]); until then v12 nested `@angular-devkit/core@20`. Schematics-only, not an application runtime dependency.                                |
 | `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@23.1.0` (issue [#1039])         | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation.                                   |
 | `nx-mcp`                 | `0.3.0`   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                                    | Kept pinned at `0.3.0` in issue [#1039]; intended use is unverified, so it was not upgraded merely because `0.25.0` exists, and it adds no dependency or Nx-generation impact. |
 
-After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loads an older generation, and it has an explicit follow-up decision. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
+After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loaded an older generation; its v13 with Ionic 9 (issue [#2441]) removed that too. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
 
 Two declared dependencies that the upgrades carried without any use were removed in issue [#1380]:
 
@@ -561,6 +561,18 @@ ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026;
 - `eslint-config-google` and `eslint-plugin-import` were removed. No config has referenced either since the functions project moved to the root flat config.
 - ESLint 10 adds `no-useless-assignment` to `recommended`. It found one place: `OnboardingService.next()` kept an `advanceToNextStep` flag that was `true` on every path reaching its check, so the flag is gone and the step index advances unconditionally after the re-entry guard is released.
 
+### Ionic 9 (issue [#2441])
+
+`@ionic/angular` moved from 8.8.21 to 9.0.15 and `@ionic/angular-toolkit` from 12.3.0 to 13.0.0 on 8 December 2026. `npx @ionic/migrate` performed the import move; everything it flagged for review was checked by hand.
+
+- **Entry points.** The standalone build is now `@ionic/angular`, and the old lazy build moved to `@ionic/angular/lazy`. All 521 files that imported `@ionic/angular/standalone` now import `@ionic/angular`. The migrator moved the former `@ionic/angular` imports (`NavController`, `Platform`, `IonicRouteStrategy`, event types) to `@ionic/angular/lazy`; they were pointed back at `@ionic/angular`, which exports them too, and `AngularDelegate`, the one name the standalone entry does not re-export, now comes from `@ionic/angular/common`. The `no-restricted-imports` rule that guards against the overlay-controller hang of issue [#1219] now bans `@ionic/angular/lazy` outright; see [Current State - Known Issues](known-issues.md).
+- **Elements a story never imports stay undefined.** On Ionic 8 the `Components/Card` story rendered `ion-card-header`, `ion-card-title`, `ion-card-subtitle` and `ion-card-content` although nothing in it imported them; on Ionic 9 they stay undefined and render as plain text. Application templates cannot hit this (Angular's compiler rejects an unknown element), but story templates are compiled at runtime. A check of all 745 stories for undefined `ion-*` elements found only that story, which now imports its card parts.
+- **`ion-item` moves its `aria-label`.** A clickable `ion-item` puts the host's `aria-label` on its native button inside the shadow root and keeps it in sync. The accessible name is unchanged; a spec that read the label from the host now reads it from the native button.
+- **Behaviour Ionic 9 changes, kept as Ionic ships it.** The handle of the three sheet modals (guest Bites, dietary filter, dietary dispute) is now focusable and cycles the breakpoints when tapped (`handleBehavior` defaults to `cycle`). A floating label next to slotted content (the price fields with the currency symbol in the category extras) floats only on focus or a value.
+- **Not affected.** No `autocorrect` attribute, legacy picker, `ion-nav`, `IonicModule` or `~` CSS import exists in the workspace. Every `ion-select` with an `ionChange` handler uses the `popover` or `modal` interface, which already fired only on a real change. `ion-img` is deprecated in Ionic 9 and is replaced in issue [#2450].
+- The consumer app's initial bundle fell from 3.07 MB to 2.97 MB (626 kB to 614 kB transferred).
+- **Loki:** 100 references adopted, all from Ionic's changed form internals: the md-mode `ion-textarea` minimum height of 72px (review composers, dietary dispute note, order cancel reason, blog and dish editors) and a one-pixel shift of the text inside `ion-input` and `ion-select`.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -597,6 +609,7 @@ The roadmap is complete when:
 [#1038]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1038
 [#1039]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1039
 [#1040]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1040
+[#1219]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1219
 [#1374]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1374
 [#1375]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1375
 [#1378]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1378
@@ -608,5 +621,7 @@ The roadmap is complete when:
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
 [#2439]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2439
 [#2440]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2440
+[#2441]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2441
 [#2442]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2442
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
+[#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450

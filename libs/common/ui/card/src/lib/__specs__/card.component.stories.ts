@@ -1,12 +1,28 @@
 import { CardComponent } from '../card.component';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import {
+  applicationConfig,
+  Meta,
+  moduleMetadata,
+  StoryObj,
+} from '@storybook/angular';
 import { getIonicConfig } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import {
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
+  provideIonicAngular,
+} from '@ionic/angular';
 
 export default {
   title: 'Components/Card',
   component: CardComponent,
   decorators: [
+    // The template projects Ionic's card parts into `ta-card`, so the story
+    // imports them itself; on Ionic 9 nothing else defines them (issue #2441).
+    moduleMetadata({
+      imports: [IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent],
+    }),
     applicationConfig({
       providers: [provideIonicAngular(getIonicConfig())],
     }),

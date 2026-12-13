@@ -14,7 +14,7 @@ import {
   IonLabel,
   IonSkeletonText,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { appRelease } from 'utils';
 import { StoreLinksComponent } from 'bite-tribe/store-links';

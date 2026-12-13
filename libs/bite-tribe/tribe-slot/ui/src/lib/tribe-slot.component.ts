@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonBadge, IonButton, IonIcon } from '@ionic/angular/standalone';
+import { IonBadge, IonButton, IonIcon } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { GetImagePipe } from 'bite-tribe-common/bite';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';

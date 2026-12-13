@@ -180,40 +180,31 @@ export default [
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@typescript-eslint/explicit-function-return-type': 'error',
-      // Both apps bootstrap through `provideIonicAngular` from
-      // `@ionic/angular/standalone`. In that build a custom element only exists
-      // once something calls its `defineCustomElement`, which the standalone
-      // controllers do in their constructor and the identically named lazy
-      // exports below do not. `createOverlay` then awaits
-      // `customElements.whenDefined(tag)` forever, so `await create()` hangs
-      // with no error and no rejection - this silently blocked registration for
-      // a whole release (issue #1219). `MenuController` is listed because the
-      // two entry points wrap different `menuController` singletons, so the
-      // lazy one addresses an empty menu registry. Everything else exported
-      // from `@ionic/angular` (`NavController`, `Platform`,
-      // `IonicRouteStrategy`, `AngularDelegate`, event-detail types) is
-      // re-exported from `@ionic/angular/common` by both entry points and is
-      // safe. Specs are deliberately not exempt: a mock provided against the
-      // lazy token is never injected into code that resolves the standalone
-      // one. See [[Current State - Known Issues]].
+      // The apps bootstrap through `provideIonicAngular` from `@ionic/angular`,
+      // which since Ionic 9 is the standalone build (issue #2441; before that
+      // it was `@ionic/angular/standalone`). In that build a custom element
+      // only exists once something calls its `defineCustomElement`, which the
+      // standalone controllers do in their constructor and the identically
+      // named exports of `@ionic/angular/lazy` do not. `createOverlay` then
+      // awaits `customElements.whenDefined(tag)` forever, so `await create()`
+      // hangs with no error and no rejection - this silently blocked
+      // registration for a whole release (issue #1219). `MenuController` was
+      // affected too, because the two entry points wrap different
+      // `menuController` singletons. Nothing in the workspace needs the lazy
+      // build, so the whole entry point is banned rather than a list of names;
+      // the one shared service the standalone entry does not re-export,
+      // `AngularDelegate`, comes from `@ionic/angular/common`. Specs are
+      // deliberately not exempt: a mock provided against the lazy token is
+      // never injected into code that resolves the standalone one. See
+      // [[Current State - Known Issues]].
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
           paths: [
             {
-              name: '@ionic/angular',
-              importNames: [
-                'ActionSheetController',
-                'AlertController',
-                'LoadingController',
-                'MenuController',
-                'ModalController',
-                'PickerController',
-                'PopoverController',
-                'ToastController',
-              ],
+              name: '@ionic/angular/lazy',
               message:
-                "Import Ionic controllers from '@ionic/angular/standalone'. The '@ionic/angular' versions never define their custom element, so create() never resolves and the caller hangs forever (issue #1219).",
+                "Import from '@ionic/angular' (the standalone build). The lazy build's controllers never define their custom element, so create() never resolves and the caller hangs forever (issue #1219).",
               allowTypeImports: true,
             },
             // Toasts go through `ToastService` in `libs/common/toast`, which
@@ -231,7 +222,7 @@ export default [
             // not exempt: a spec that provides a `ToastController` mock is
             // asserting options no call site builds any more.
             {
-              name: '@ionic/angular/standalone',
+              name: '@ionic/angular',
               importNames: ['ToastController'],
               message:
                 "Raise toasts through `ToastService` from 'toast'. It owns position, colour, duration and the translation lookup, so every toast encodes its outcome visually (issue #1305).",

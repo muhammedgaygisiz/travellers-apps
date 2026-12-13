@@ -4,7 +4,7 @@ import {
   AlertController,
   AlertOptions,
   provideIonicAngular,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { provideRouter } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AdminUser } from 'bite-tribe-admin/user-management-data-access';

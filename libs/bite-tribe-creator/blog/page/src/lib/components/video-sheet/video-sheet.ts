@@ -15,7 +15,7 @@ import {
   IonInput,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { addIcons } from 'ionicons';
 import { close, logoYoutube } from 'ionicons/icons';

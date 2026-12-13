@@ -18,7 +18,7 @@ import {
   IonIcon,
   IonModal,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ImageViewerComponent, ImageViewerImage } from 'common/ui/image-viewer';
 import { PageComponent } from 'common/ui/page';

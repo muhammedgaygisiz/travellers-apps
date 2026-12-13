@@ -1,7 +1,7 @@
 import { EditProfilePage } from '../edit-profile.page';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, signal } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { PublicUser } from 'model';
 import type { OverlayEventDetail } from '@ionic/core';

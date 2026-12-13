@@ -5,7 +5,7 @@ import {
   OnInit,
   output,
 } from '@angular/core';
-import { IonInput } from '@ionic/angular/standalone';
+import { IonInput } from '@ionic/angular';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';

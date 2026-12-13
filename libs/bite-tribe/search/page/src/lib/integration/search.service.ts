@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { SearchDataAccessService } from 'bite-tribe/search-data-access';
 import type { DietaryFilterSource, SearchCategory, SearchResult } from 'model';
 import { PATH } from 'utils';

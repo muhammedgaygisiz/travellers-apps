@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   CountryBoard,

@@ -21,8 +21,8 @@ import {
   IonTitle,
   IonToolbar,
   PopoverController,
-} from '@ionic/angular/standalone';
-import { AngularDelegate } from '@ionic/angular';
+} from '@ionic/angular';
+import { AngularDelegate } from '@ionic/angular/common';
 import { AppMenuComponent } from './menu/app-menu.component';
 import {
   DEFAULT_PAGE_CHROME_CONFIG,

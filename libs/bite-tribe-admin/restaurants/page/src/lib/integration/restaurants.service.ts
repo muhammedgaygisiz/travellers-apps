@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { Restaurant } from 'model';
 import {
   AdminRestaurantCandidate,

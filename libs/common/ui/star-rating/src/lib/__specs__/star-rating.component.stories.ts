@@ -1,6 +1,6 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { getIonicConfig } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { StarRatingComponent } from '../star-rating.component';
 import { addIcons } from 'ionicons';
 import { star, starOutline } from 'ionicons/icons';

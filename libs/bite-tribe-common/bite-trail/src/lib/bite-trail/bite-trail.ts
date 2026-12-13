@@ -16,7 +16,7 @@ import {
   IonCardTitle,
   IonIcon,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   DecimalPipe,
   getNumberOfCurrencyDigits,

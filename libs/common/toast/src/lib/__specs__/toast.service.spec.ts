@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 // The service under test is the one thing allowed to inject the controller, so
 // its spec has to provide the token. See the rule in `eslint.config.mjs`.
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { HapticsService } from 'haptics';
 import {

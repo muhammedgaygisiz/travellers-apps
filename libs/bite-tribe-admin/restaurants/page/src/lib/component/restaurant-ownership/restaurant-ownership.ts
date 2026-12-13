@@ -25,7 +25,7 @@ import {
   IonRadioGroup,
   IonSearchbar,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Restaurant, RestaurantClaimStatus, restaurantOwnerIds } from 'model';
 import { PageComponent } from 'common/ui/page';

@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
-import { InfiniteScrollCustomEvent } from '@ionic/angular';
+import { provideIonicAngular, InfiniteScrollCustomEvent } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import type { SearchResult } from 'model';

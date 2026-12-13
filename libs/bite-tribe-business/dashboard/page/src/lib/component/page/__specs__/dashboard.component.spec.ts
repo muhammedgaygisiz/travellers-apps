@@ -7,7 +7,7 @@ import {
   PipeTransform,
   input,
 } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Geopoint, Restaurant } from 'model';
 import { MapComponent } from 'bite-tribe-common/map';

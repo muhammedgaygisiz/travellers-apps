@@ -9,7 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonIcon, IonLabel } from '@ionic/angular/standalone';
+import { IonIcon, IonLabel } from '@ionic/angular';
 import { IsFilledPipe } from './pipes/is-filled.pipe';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { HapticsService } from 'haptics';

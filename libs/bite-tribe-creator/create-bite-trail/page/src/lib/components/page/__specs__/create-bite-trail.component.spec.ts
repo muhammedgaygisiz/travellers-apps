@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateBiteTrailComponent } from '../create-bite-trail.component';
-import { IonModal, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonModal, provideIonicAngular } from '@ionic/angular';
 import { Bite, BiteTrail, PublicUser } from 'model';
 import { ComponentRef } from '@angular/core';
 import { addNecessaryIcons } from 'utils';

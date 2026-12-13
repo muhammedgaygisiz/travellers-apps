@@ -24,7 +24,7 @@ import {
   IonItem,
   IonLabel,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Review, ReviewThread } from 'model';
 import { TimeAgoPipe } from '../details-page/pipes/time-ago.pipe';

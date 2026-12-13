@@ -39,7 +39,7 @@ import {
   ActionSheetController,
   ModalController,
   NavController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { isContentRefused, PATH } from 'utils';
 import { ToastService } from 'toast';
 import { DietaryDisputeService } from 'bite-tribe/dietary-vote';

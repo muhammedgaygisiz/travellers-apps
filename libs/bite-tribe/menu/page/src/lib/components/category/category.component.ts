@@ -8,7 +8,7 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
-import { IonReorderGroup } from '@ionic/angular/standalone';
+import { IonReorderGroup } from '@ionic/angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { formatMoney } from 'utils';

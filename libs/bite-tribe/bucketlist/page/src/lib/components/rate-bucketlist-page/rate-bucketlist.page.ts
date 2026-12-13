@@ -11,12 +11,7 @@ import { BiteTrailRating, Bucketlist } from 'model';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StarRatingComponent } from 'common/ui/star-rating';
 import { TranslocoPipe } from '@jsverse/transloco';
-import {
-  IonButton,
-  IonContent,
-  IonTextarea,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonTextarea, IonText } from '@ionic/angular';
 
 @Component({
   selector: 'rate-bucketlist-page',

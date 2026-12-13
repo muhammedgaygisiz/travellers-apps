@@ -14,7 +14,7 @@ import {
   IonCheckbox,
   IonRadio,
   IonRadioGroup,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   dietaryLabelClass,
   hasMenuItemSignal,

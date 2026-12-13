@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BiteTrailContainerComponent } from '../bite-trail.container';
 import { BiteTrailService } from '../bite-trail.service';
 import { signal } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { of } from 'rxjs';

@@ -22,7 +22,7 @@ import {
   IonSpinner,
   IonText,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   FormArray,
   FormBuilder,

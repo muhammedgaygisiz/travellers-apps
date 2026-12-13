@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   AnalyticsEvent,

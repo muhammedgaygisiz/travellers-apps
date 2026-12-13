@@ -10,7 +10,7 @@ import {
   RestaurantDataAccessService,
   RestaurantImageUploadService,
 } from 'bite-tribe-business/restaurant-data-access';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { Address, Geopoint, Restaurant } from 'model';

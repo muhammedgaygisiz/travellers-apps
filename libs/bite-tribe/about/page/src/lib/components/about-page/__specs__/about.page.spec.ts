@@ -1,6 +1,6 @@
 import { Component, input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 import { GlobeComponent } from 'bite-tribe-common/map/globe';
 import { StoreLinksComponent } from 'bite-tribe/store-links';

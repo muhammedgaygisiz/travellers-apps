@@ -10,7 +10,7 @@ import {
   IonRouterOutlet,
   NavController,
   Platform,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   AnalyticsService,
   AppCheckGateComponent,

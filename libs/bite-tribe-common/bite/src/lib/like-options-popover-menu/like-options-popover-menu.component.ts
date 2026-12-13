@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonBadge, IonChip } from '@ionic/angular/standalone';
+import { IonBadge, IonChip } from '@ionic/angular';
 import { LikeType } from 'model';
 import { likeTypes } from '../utils/like-counts';
 import type { LikeCounts } from '../utils/like-counts';

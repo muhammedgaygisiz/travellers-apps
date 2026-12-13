@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonInput, IonNote } from '@ionic/angular/standalone';
+import { IonInput, IonNote } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ChipComponent } from 'common/ui/chip';
 import type { PublicUser } from 'model';

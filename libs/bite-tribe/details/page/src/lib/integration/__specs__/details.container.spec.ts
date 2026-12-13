@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DetailsContainer } from '../details.container';
 import { DetailsService } from '../details.service';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';

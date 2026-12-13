@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
-import { AlertController } from '@ionic/angular/standalone';
+import { provideIonicAngular, AlertController } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { getIonicConfig } from 'utils';
 import type { DeleteAccountIdentity } from 'bite-tribe/account-data-access';

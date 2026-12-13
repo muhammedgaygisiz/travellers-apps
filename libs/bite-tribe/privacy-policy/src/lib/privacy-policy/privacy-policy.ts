@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { PageComponent } from 'common/ui/page';
-import { IonButton, IonContent } from '@ionic/angular/standalone';
+import { IonButton, IonContent } from '@ionic/angular';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {

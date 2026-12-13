@@ -6,8 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { IonIcon, IonNote } from '@ionic/angular/standalone';
-import { Platform } from '@ionic/angular';
+import { IonIcon, IonNote, Platform } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({

@@ -1,7 +1,7 @@
 import { Component, ComponentRef, input, output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { IonSearchbar, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonSearchbar, provideIonicAngular } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import type { SearchbarInputEventDetail } from '@ionic/core';

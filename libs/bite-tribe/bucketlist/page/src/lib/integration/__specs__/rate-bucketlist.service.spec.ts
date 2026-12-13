@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BucketlistsDataAccessService } from 'bite-tribe/bucketlist-data-access';
 import { Bucketlist } from 'model';
 import { RateBucketlistService } from '../rate-bucketlist.service';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 
 const getOwnBiteTrailRatingMock = jest.fn();

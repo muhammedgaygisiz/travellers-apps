@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SearchDataAccessService } from 'bite-tribe/search-data-access';
 import { signal } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import type { SearchCategory, SearchResult } from 'model';
 import { SearchService } from '../search.service';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';

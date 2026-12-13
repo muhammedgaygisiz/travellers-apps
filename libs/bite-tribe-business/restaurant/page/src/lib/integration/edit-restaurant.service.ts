@@ -14,7 +14,7 @@ import {
   RestaurantSection,
   TableOrderingSettings,
 } from 'model';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService } from 'toast';
 import { isContentRefused, TABLE_ORDERING_AVAILABLE } from 'utils';

@@ -20,7 +20,7 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { NgTemplateOutlet } from '@angular/common';
 import { getSimilarityScore, haversineDistance, normalize } from 'utils';
 import { TranslocoPipe } from '@jsverse/transloco';

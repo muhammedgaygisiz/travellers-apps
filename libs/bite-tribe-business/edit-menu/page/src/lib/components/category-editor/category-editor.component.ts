@@ -10,12 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {
-  AlertController,
-  IonButton,
-  IonIcon,
-  IonInput,
-} from '@ionic/angular/standalone';
+import { AlertController, IonButton, IonIcon, IonInput } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { Category } from 'model';
 import { BusinessCategoryExtrasComponent } from '../business-category-extras/business-category-extras.component';

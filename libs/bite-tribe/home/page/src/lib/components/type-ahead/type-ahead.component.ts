@@ -24,7 +24,7 @@ import {
   IonSearchbar,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { getSimilarityScore, normalize } from 'utils';
 import { IsCheckedPipe } from './pipes/is-checked.pipe';

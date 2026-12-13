@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { ComponentRef } from '@angular/core';
 import { BiteSkeletonListComponent } from '../bite-skeleton-list.component';
 

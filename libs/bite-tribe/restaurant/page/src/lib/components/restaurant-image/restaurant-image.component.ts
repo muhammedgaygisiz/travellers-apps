@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { IonCard, IonImg, IonSkeletonText } from '@ionic/angular/standalone';
+import { IonCard, IonImg, IonSkeletonText } from '@ionic/angular';
 import { Restaurant } from 'model';
 
 @Component({

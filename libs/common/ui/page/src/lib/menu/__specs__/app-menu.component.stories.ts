@@ -1,6 +1,6 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import { addNecessaryIcons, AppUpdateService, getIonicConfig } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { AppMenuComponent } from '../app-menu.component';
 
 addNecessaryIcons();

@@ -18,7 +18,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TRIP_TITLE_MAX_LENGTH, tripDraftError } from 'model';
 import type { Trip, TripDraft } from 'model';

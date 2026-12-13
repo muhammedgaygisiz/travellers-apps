@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DashboardService } from '../dashboard.service';
 import { DashboardDataAccessService } from 'bite-tribe-business/dashboard-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { Restaurant, SetupItem } from 'model';
 import { DashboardSection } from '../../component/page/dashboard.component';

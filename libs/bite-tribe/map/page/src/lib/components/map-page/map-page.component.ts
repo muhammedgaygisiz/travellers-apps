@@ -14,7 +14,7 @@ import {
   IonFabButton,
   IonIcon,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { MapComponent, MapSelectionComponent } from 'bite-tribe-common/map';
 import {
   DEFAULT_DIETARY_FILTER_SETTINGS,

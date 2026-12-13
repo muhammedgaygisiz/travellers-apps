@@ -2,7 +2,7 @@ import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType, rootEffectsInit } from '@ngrx/effects';
 import { switchMap, tap } from 'rxjs';
 import { SwUpdate } from '@angular/service-worker';
-import { Platform } from '@ionic/angular/standalone';
+import { Platform } from '@ionic/angular';
 import { AppUpdateService } from 'utils';
 
 @Injectable()

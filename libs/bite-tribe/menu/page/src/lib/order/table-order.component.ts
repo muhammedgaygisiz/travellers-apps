@@ -14,14 +14,14 @@ import {
   IonInput,
   IonSpinner,
   IonToolbar,
-} from '@ionic/angular/standalone';
+  NavController,
+} from '@ionic/angular';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
 import { PageComponent } from 'common/ui/page';
-import { NavController } from '@ionic/angular/standalone';
 import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { PATH, formatMoney } from 'utils';

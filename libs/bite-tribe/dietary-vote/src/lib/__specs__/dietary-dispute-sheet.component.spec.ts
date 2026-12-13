@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Pipe, PipeTransform, Type } from '@angular/core';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DietaryDisputeSheetComponent } from '../dietary-dispute-sheet.component';
 

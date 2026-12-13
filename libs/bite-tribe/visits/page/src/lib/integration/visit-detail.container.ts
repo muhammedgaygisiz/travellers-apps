@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { ActivatedRoute } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import {
   MyVisitsService,
   biteFromOrderLine,

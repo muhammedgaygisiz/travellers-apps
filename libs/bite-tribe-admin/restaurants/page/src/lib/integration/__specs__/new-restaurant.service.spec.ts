@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { NewRestaurantService } from '../new-restaurant.service';
 import { RestaurantsDataAccessService } from 'bite-tribe-admin/restaurants-data-access';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { Bite, GooglePlace, PlaceDetails, Restaurant } from 'model';
 import { TranslocoService } from '@jsverse/transloco';

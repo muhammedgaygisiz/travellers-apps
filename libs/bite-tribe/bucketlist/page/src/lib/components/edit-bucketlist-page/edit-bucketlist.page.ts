@@ -18,7 +18,7 @@ import {
   IonLabel,
   IonList,
   IonListHeader,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { OverlayEventDetail } from '@ionic/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';

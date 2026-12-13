@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonIcon, IonSpinner, IonToggle } from '@ionic/angular/standalone';
+import { IonIcon, IonSpinner, IonToggle } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { VendorSharingProblemReason } from 'bite-tribe/vendor-sharing-data-access';
 

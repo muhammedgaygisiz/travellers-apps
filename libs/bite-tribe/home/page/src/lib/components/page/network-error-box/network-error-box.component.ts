@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-  IonCard,
-  IonCardContent,
-  IonIcon,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonCard, IonCardContent, IonIcon, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({

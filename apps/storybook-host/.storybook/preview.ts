@@ -124,11 +124,6 @@ const parameters = {
       [GALAXY_A5]: GALAXY_A5_VIEWPORT,
     },
   },
-  options: {
-    storySort: {
-      order: ['Pages', 'Components', 'Admin', 'Business', 'Tech'],
-    },
-  },
 };
 
 // Registered per story render so Loki waits for deferred content (Angular

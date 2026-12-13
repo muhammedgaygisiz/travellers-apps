@@ -7,3 +7,5 @@ export {
   AppForegroundService,
   FOREGROUND_REFRESH_THRESHOLD_MS,
 } from './lib/app-foreground.service';
+// The app-wide banner while a mobile vendor's position is shared (#2345).
+export { VendorSharingSlot } from './lib/vendor-sharing-slot';

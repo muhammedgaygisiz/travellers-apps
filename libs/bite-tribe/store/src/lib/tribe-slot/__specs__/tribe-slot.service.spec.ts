@@ -1,36 +1,44 @@
-import { ApplicationRef, signal, WritableSignal } from '@angular/core';
+import { ApplicationRef, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService, ProfileApiService } from 'bite-tribe/api';
-import type { Bite, Geopoint, PublicUser } from 'model';
+import type { Bite, Geopoint, PublicUser, TimelineBite } from 'model';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { TribeSlotService } from '../tribe-slot.service';
 
 const HERE: Geopoint = { latitude: 47.37, longitude: 8.54 };
+const HOUR_MS = 60 * 60 * 1000;
+const hoursAgo = (hours: number): string =>
+  new Date(Date.now() - hours * HOUR_MS).toISOString();
 
+/** Posted an hour ago, 1 km away: in the rail until opened. */
 const near: Bite = {
   id: 'near',
   name: 'Ramen',
   userId: 'ana',
-  createdAt: '2026-11-20T12:00:00.000Z',
+  createdAt: hoursAgo(1),
   position: { latitude: 47.38, longitude: 8.54 },
 } as Bite;
+/** Posted 30 hours ago in Vienna: never in the rail. */
 const far: Bite = {
   id: 'far',
   name: 'Pho',
   userId: 'tom',
   city: 'Vienna',
-  createdAt: '2026-11-25T12:00:00.000Z',
+  createdAt: hoursAgo(30),
   position: { latitude: 48.21, longitude: 16.37 },
 } as Bite;
 
+const timeline = (...bites: Bite[]): TimelineBite[] =>
+  bites.map((bite) => ({ bite }));
+
 describe(TribeSlotService.name, () => {
-  let userId: WritableSignal<string | undefined>;
-  let profileSignal: WritableSignal<Partial<PublicUser> | undefined>;
-  let position: WritableSignal<Geopoint | undefined>;
-  let blockedSignal: WritableSignal<string[]>;
-  let api: { timelineBites: jest.Mock };
-  let profileApi: { getUserById: jest.Mock; markTribeSeen: jest.Mock };
+  let userId$: WritableSignal<string | undefined>;
+  let profile$: WritableSignal<Partial<PublicUser> | undefined>;
+  let position$: WritableSignal<Geopoint | undefined>;
+  let blocked$: WritableSignal<string[]>;
+  let api: { timeline: jest.Mock; markTimelineBiteViewed: jest.Mock };
+  let profileApi: { getUserById: jest.Mock };
   let analytics: { logEvent: jest.Mock };
   let service: TribeSlotService;
 
@@ -42,13 +50,16 @@ describe(TribeSlotService.name, () => {
   };
 
   beforeEach(() => {
-    userId = signal<string | undefined>('me');
-    profileSignal = signal<Partial<PublicUser> | undefined>({
+    userId$ = signal<string | undefined>('me');
+    profile$ = signal<Partial<PublicUser> | undefined>({
       userId: 'me',
     });
-    position = signal<Geopoint | undefined>(HERE);
-    blockedSignal = signal<string[]>([]);
-    api = { timelineBites: jest.fn().mockResolvedValue([far, near]) };
+    position$ = signal<Geopoint | undefined>(HERE);
+    blocked$ = signal<string[]>([]);
+    api = {
+      timeline: jest.fn().mockResolvedValue(timeline(far, near)),
+      markTimelineBiteViewed: jest.fn().mockResolvedValue(undefined),
+    };
     profileApi = {
       getUserById: jest.fn((userId: string) =>
         Promise.resolve(
@@ -59,7 +70,6 @@ describe(TribeSlotService.name, () => {
               : undefined,
         ),
       ),
-      markTribeSeen: jest.fn().mockResolvedValue(undefined),
     };
     analytics = { logEvent: jest.fn() };
 
@@ -68,10 +78,10 @@ describe(TribeSlotService.name, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            userId,
-            publicUser: profileSignal,
-            position,
-            blockedUserIds: blockedSignal,
+            userId: userId$,
+            publicUser: profile$,
+            position: position$,
+            blockedUserIds: blocked$,
           },
         },
         { provide: BiteTribeApiService, useValue: api },
@@ -90,10 +100,10 @@ describe(TribeSlotService.name, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            userId,
-            publicUser: profileSignal,
-            position,
-            blockedUserIds: blockedSignal,
+            userId: userId$,
+            publicUser: profile$,
+            position: position$,
+            blockedUserIds: blocked$,
           },
         },
         { provide: BiteTribeApiService, useValue: api },
@@ -104,10 +114,10 @@ describe(TribeSlotService.name, () => {
     TestBed.inject(TribeSlotService);
     await settle();
 
-    expect(api.timelineBites).not.toHaveBeenCalled();
+    expect(api.timeline).not.toHaveBeenCalled();
   });
 
-  it('shows the rail with the named author when a nearby Bite is new', async () => {
+  it('rails the unopened recent Bite with its named author', async () => {
     await settle();
 
     expect(service.slot()).toMatchObject({
@@ -125,58 +135,150 @@ describe(TribeSlotService.name, () => {
   });
 
   it('waits for the profile before reading, and reads once per load', async () => {
-    profileSignal.set(undefined);
+    profile$.set(undefined);
     await settle();
 
-    expect(api.timelineBites).not.toHaveBeenCalled();
+    expect(api.timeline).not.toHaveBeenCalled();
     expect(service.slot()).toBeUndefined();
 
-    profileSignal.set({ userId: 'me' });
+    profile$.set({ userId: 'me' });
     await settle();
-    profileSignal.set({ userId: 'me', tribeSeenAt: '2026-12-01T00:00:00Z' });
+    profile$.set({ userId: 'me', displayName: 'Me' });
     await settle();
 
-    expect(api.timelineBites).toHaveBeenCalledTimes(1);
-    // The marker written during this load does not clear its New marks.
-    expect(service.slot()?.state).toBe('rail');
+    expect(api.timeline).toHaveBeenCalledTimes(1);
   });
 
-  it('picks up the seen marker on the next load', async () => {
-    await settle();
-    profileSignal.set({ userId: 'me', tribeSeenAt: '2026-12-01T00:00:00Z' });
-
-    service.reload();
+  it('leaves a Bite the member had opened out of the rail', async () => {
+    api.timeline.mockResolvedValue([
+      { bite: far },
+      { bite: near, viewedAt: hoursAgo(0.5) },
+    ]);
     await settle();
 
     expect(service.slot()).toMatchObject({ state: 'nearby', count: 1 });
-    expect(api.timelineBites).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a Bite from the rail as soon as it is opened, and writes viewedAt', async () => {
+    await settle();
+
+    service.markViewed('near');
+    service.markViewed('near');
+    await settle();
+
+    expect(service.slot()).toMatchObject({ state: 'nearby', count: 1 });
+    expect(api.markTimelineBiteViewed).toHaveBeenCalledTimes(1);
+    const [biteId, viewedAt] = api.markTimelineBiteViewed.mock.calls[0];
+    expect(biteId).toBe('near');
+    expect(Date.parse(viewedAt)).not.toBeNaN();
+  });
+
+  it('writes nothing for a Bite outside the timeline or already opened', async () => {
+    api.timeline.mockResolvedValue([{ bite: near, viewedAt: hoursAgo(0.5) }]);
+    await settle();
+
+    service.markViewed('near');
+    service.markViewed('stranger-bite');
+
+    expect(api.markTimelineBiteViewed).not.toHaveBeenCalled();
+  });
+
+  it('marks a Bite opened before the timeline was read once it is', async () => {
+    profile$.set(undefined);
+    await settle();
+
+    service.markViewed('near');
+    profile$.set({ userId: 'me' });
+    await settle();
+
+    expect(api.markTimelineBiteViewed).toHaveBeenCalledWith(
+      'near',
+      expect.any(String),
+    );
+    expect(service.slot()?.state).toBe('nearby');
+  });
+
+  it('keeps the Bite out of the rail when the viewedAt write fails', async () => {
+    api.markTimelineBiteViewed.mockRejectedValue(new Error('offline'));
+    const warn = jest
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+    await settle();
+
+    service.markViewed('near');
+    await settle();
+
+    expect(service.slot()?.state).toBe('nearby');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('lets a Bite age out of the rail when the app is visible again', async () => {
+    await settle();
+    expect(service.slot()?.state).toBe('rail');
+
+    const later = Date.now() + 24 * HOUR_MS;
+    const now = jest.spyOn(Date, 'now').mockReturnValue(later);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+
+    expect(service.slot()?.state).toBe('nearby');
+    now.mockRestore();
+  });
+
+  it('keeps one clock, stops it while hidden, and drops it when destroyed', async () => {
+    const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
+    const clearIntervalSpy = jest.spyOn(globalThis, 'clearInterval');
+    const removeListener = jest.spyOn(document, 'removeEventListener');
+    await settle();
+
+    service.request();
+    expect(setIntervalSpy).not.toHaveBeenCalled();
+
+    const later = Date.now() + 24 * HOUR_MS;
+    const now = jest.spyOn(Date, 'now').mockReturnValue(later);
+    const hidden = jest
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+
+    expect(service.slot()?.state).toBe('rail');
+
+    TestBed.resetTestingModule();
+
+    expect(clearIntervalSpy).toHaveBeenCalled();
+    expect(removeListener).toHaveBeenCalledWith(
+      'visibilitychange',
+      expect.any(Function),
+    );
+    [setIntervalSpy, clearIntervalSpy, removeListener, now, hidden].forEach(
+      (spy) => spy.mockRestore(),
+    );
   });
 
   it('reads the timeline again once the member follows or unfollows someone', async () => {
-    profileSignal.set({ userId: 'me', followingCount: 2 });
+    profile$.set({ userId: 'me', followingCount: 2 });
     await settle();
-    expect(api.timelineBites).toHaveBeenCalledTimes(1);
+    expect(api.timeline).toHaveBeenCalledTimes(1);
 
-    api.timelineBites.mockResolvedValue([far]);
-    profileSignal.set({ userId: 'me', followingCount: 1 });
+    api.timeline.mockResolvedValue(timeline(far));
+    profile$.set({ userId: 'me', followingCount: 1 });
     await settle();
 
-    expect(api.timelineBites).toHaveBeenCalledTimes(2);
+    expect(api.timeline).toHaveBeenCalledTimes(2);
     expect(service.slot()).toMatchObject({ state: 'far', bite: { id: 'far' } });
 
-    // Any other profile write, such as the seen marker, reads nothing.
-    profileSignal.set({
-      userId: 'me',
-      followingCount: 1,
-      tribeSeenAt: '2026-12-02T00:00:00Z',
-    });
+    // Any other profile write reads nothing.
+    profile$.set({ userId: 'me', followingCount: 1, displayName: 'Me' });
     await settle();
 
-    expect(api.timelineBites).toHaveBeenCalledTimes(2);
+    expect(api.timeline).toHaveBeenCalledTimes(2);
   });
 
-  it('names the most recent Bite without a position', async () => {
-    position.set(undefined);
+  it('names the most recent Bite without a position once nothing is recent', async () => {
+    api.timeline.mockResolvedValue(timeline(far));
+    position$.set(undefined);
     await settle();
 
     expect(service.slot()).toMatchObject({
@@ -187,7 +289,7 @@ describe(TribeSlotService.name, () => {
   });
 
   it('leaves out an author blocked since the read', async () => {
-    blockedSignal.set(['ana', 'tom']);
+    blocked$.set(['ana', 'tom']);
     await settle();
 
     expect(service.slot()).toEqual({ state: 'empty' });
@@ -204,50 +306,10 @@ describe(TribeSlotService.name, () => {
   });
 
   it('falls back to the suggestions card when the timeline cannot be read', async () => {
-    api.timelineBites.mockRejectedValue(new Error('offline'));
+    api.timeline.mockRejectedValue(new Error('offline'));
     await settle();
 
     expect(service.slot()).toEqual({ state: 'empty' });
-  });
-
-  it('marks the rail seen once per load, at the time of the read', async () => {
-    await settle();
-
-    await service.markRailSeen();
-    await service.markRailSeen();
-
-    expect(profileApi.markTribeSeen).toHaveBeenCalledTimes(1);
-    const [seenAt] = profileApi.markTribeSeen.mock.calls[0];
-    expect(Date.parse(seenAt)).not.toBeNaN();
-
-    service.reload();
-    await settle();
-    await service.markRailSeen();
-
-    expect(profileApi.markTribeSeen).toHaveBeenCalledTimes(2);
-  });
-
-  it('tries again after a failed marker write', async () => {
-    profileApi.markTribeSeen.mockRejectedValueOnce(new Error('offline'));
-    const warn = jest
-      .spyOn(console, 'warn')
-      .mockImplementation(() => undefined);
-    await settle();
-
-    await service.markRailSeen();
-    await service.markRailSeen();
-
-    expect(profileApi.markTribeSeen).toHaveBeenCalledTimes(2);
-    warn.mockRestore();
-  });
-
-  it('writes no marker outside the rail', async () => {
-    position.set(undefined);
-    await settle();
-
-    await service.markRailSeen();
-
-    expect(profileApi.markTribeSeen).not.toHaveBeenCalled();
   });
 
   it('tracks each shown state once per load, and See all', async () => {

@@ -43,6 +43,9 @@ class RestaurantApiMock {
 class MenuApiMock {
   loadMenu = jest.fn();
   loadBitesForRestaurant = jest.fn();
+  listUnlinkedBitesForRestaurant = jest.fn();
+  linkBiteToRestaurant = jest.fn();
+  dismissUnlinkedBite = jest.fn();
   saveMenu = jest.fn();
   saveMenuDietaryLabels = jest.fn();
   requestDietaryLabelRestoration = jest.fn();
@@ -105,6 +108,8 @@ class BiteApiMock {
   loadBitesByBucketlist = jest.fn();
   latestBites$ = jest.fn();
   loadTimelineBites = jest.fn().mockResolvedValue([]);
+  loadTimeline = jest.fn().mockResolvedValue([]);
+  markTimelineBiteViewed = jest.fn().mockResolvedValue(undefined);
   getTotalNumberOfBites = jest.fn();
   uploadImage = jest.fn();
   setImageStatus = jest.fn();
@@ -307,6 +312,20 @@ describe(BiteTribeApiService.name, () => {
       await service.timelineBites();
 
       expect(biteApiService.loadTimelineBites).toHaveBeenCalled();
+    },
+  ));
+
+  it('reads the timeline and marks a Bite opened through BiteApiService', inject(
+    [BiteTribeApiService, BiteApiService],
+    async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
+      await service.timeline();
+      await service.markTimelineBiteViewed('b1', '2026-12-08T10:00:00.000Z');
+
+      expect(biteApiService.loadTimeline).toHaveBeenCalled();
+      expect(biteApiService.markTimelineBiteViewed).toHaveBeenCalledWith(
+        'b1',
+        '2026-12-08T10:00:00.000Z',
+      );
     },
   ));
 
@@ -642,6 +661,39 @@ describe(BiteTribeApiService.name, () => {
         const restaurantId = 'restaurant-id';
         service.loadRestaurant(restaurantId);
         expect(loadRestaurantSpy).toHaveBeenCalledWith(restaurantId);
+      },
+    ));
+  });
+
+  /** A mobile vendor's earlier Bites (issue #2346). */
+  describe('earlier Bites of a mobile vendor', () => {
+    it('passes the list, the link and the dismissal through to the menu api', inject(
+      [BiteTribeApiService, MenuApiService],
+      async (service: BiteTribeApiService, menuApi: MenuApiService) => {
+        const request = { biteId: 'b1', restaurantId: 'truck' };
+        jest
+          .mocked(menuApi.listUnlinkedBitesForRestaurant)
+          .mockResolvedValue([]);
+        jest
+          .mocked(menuApi.linkBiteToRestaurant)
+          .mockResolvedValue({ ...request, candidateIds: [] });
+        jest.mocked(menuApi.dismissUnlinkedBite).mockResolvedValue(request);
+
+        await expect(
+          service.listUnlinkedBitesForRestaurant('truck'),
+        ).resolves.toEqual([]);
+        await expect(service.linkBiteToRestaurant(request)).resolves.toEqual({
+          ...request,
+          candidateIds: [],
+        });
+        await expect(service.dismissUnlinkedBite(request)).resolves.toEqual(
+          request,
+        );
+        expect(menuApi.listUnlinkedBitesForRestaurant).toHaveBeenCalledWith(
+          'truck',
+        );
+        expect(menuApi.linkBiteToRestaurant).toHaveBeenCalledWith(request);
+        expect(menuApi.dismissUnlinkedBite).toHaveBeenCalledWith(request);
       },
     ));
   });

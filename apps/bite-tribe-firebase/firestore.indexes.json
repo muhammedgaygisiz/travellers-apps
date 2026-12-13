@@ -75,6 +75,20 @@
       ]
     },
     {
+      "collectionGroup": "bites",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "restaurantId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAtTimestamp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "restaurantCandidates",
       "queryScope": "COLLECTION",
       "fields": [

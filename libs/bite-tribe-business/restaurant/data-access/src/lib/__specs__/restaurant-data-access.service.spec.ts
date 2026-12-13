@@ -30,6 +30,9 @@ describe('RestaurantDataAccessService', () => {
     } as unknown as jest.Mocked<BiteTribeStoreService>;
     apiMock = {
       createMenuForRestaurant: jest.fn().mockResolvedValue('menu-1'),
+      listUnlinkedBitesForRestaurant: jest
+        .fn()
+        .mockResolvedValue([{ id: 'b1' }, { id: 'b2' }]),
       loadBitesForRestaurant: jest
         .fn()
         .mockResolvedValue([
@@ -223,5 +226,13 @@ describe('RestaurantDataAccessService', () => {
   it('counts the Bites still waiting for a link to a dish', async () => {
     await expect(service.countBitesAwaitingMenuLink('rest-1')).resolves.toBe(1);
     expect(apiMock.loadBitesForRestaurant).toHaveBeenCalledWith('rest-1');
+  });
+
+  /** The count on a mobile vendor's Guest Bites button (GitHub issue #2479). */
+  it('counts the unlinked Bites naming a mobile vendor', async () => {
+    await expect(service.countUnlinkedBitesNaming('truck-1')).resolves.toBe(2);
+    expect(apiMock.listUnlinkedBitesForRestaurant).toHaveBeenCalledWith(
+      'truck-1',
+    );
   });
 });

@@ -24,6 +24,7 @@ import {
   AppForegroundService,
   logBlogPostArrival,
   logCityPageArrival,
+  VendorSharingSlot,
 } from 'bite-tribe/shell';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
@@ -41,6 +42,7 @@ import { NetworkStatusService } from 'common/networkstatus';
       } @else if (authStorageHealth.isStuck()) {
         <bite-auth-storage-gate />
       } @else {
+        <bt-vendor-sharing-slot />
         <ion-router-outlet />
       }
       <bite-stage-ribbon />
@@ -53,6 +55,7 @@ import { NetworkStatusService } from 'common/networkstatus';
     AppCheckGateComponent,
     AuthStorageGateComponent,
     StageRibbonComponent,
+    VendorSharingSlot,
   ],
 })
 export class AppComponent implements OnInit, OnDestroy {

@@ -25,4 +25,17 @@ describe('bucketlistProgress', () => {
   it('is 0 when nothing is tried out yet', () => {
     expect(bucketlistProgress({ biteIds: ['a'] })).toBe(0);
   });
+
+  it('counts spots, with the tried ones the caller found (issue #2500)', () => {
+    const list = {
+      biteIds: ['a'],
+      triedOutBites: [{}],
+      spots: [{}, {}, {}],
+    };
+
+    expect(bucketlistProgress(list)).toBe(1 / 4);
+    expect(bucketlistProgress(list, 1)).toBe(2 / 4);
+    expect(bucketlistProgress(list, 9)).toBe(1);
+    expect(bucketlistProgress({ spots: [{}] }, 1)).toBe(1);
+  });
 });

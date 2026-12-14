@@ -46,6 +46,8 @@ export type * from './lib/create-and-save-to-bucket-list-params';
 export type * from './lib/create-bucket-list-from-bite-trail-params';
 export type * from './lib/remove-bite-from-bucketlist-params';
 export type * from './lib/bucketlist';
+/** A value export: `spotOf` builds a spot from a picked place (#2500). */
+export * from './lib/spot';
 /** A value export: the trip's date rules are read by the API and the trip pages (#2352). */
 export * from './lib/trip';
 /** A value export: the blog post rules are read by the creator app and copied to Functions (#2400). */

@@ -327,6 +327,11 @@ beforeEach(async () => {
       name: 'Munich',
       biteIds: [],
     });
+    await setDoc(doc(db, 'bucketlists', 'stranger-list'), {
+      userId: STRANGER,
+      name: 'Lisbon',
+      biteIds: [],
+    });
     await setDoc(doc(db, 'trips', 'consumer-trip'), {
       userId: CONSUMER,
       title: 'Southeast Asia',
@@ -3968,6 +3973,52 @@ describe('bucket lists', () => {
       }),
     );
   });
+
+  describe('spots (issue #2500)', () => {
+    const spot = {
+      placeId: 'place-1',
+      name: 'Khao Soi Mae Manee',
+      address: 'Chang Phueak, Chiang Mai',
+      position: { latitude: 18.81, longitude: 98.98 },
+      addedAt: '2026-12-14T10:00:00.000Z',
+      addedAtTimestamp: 1797242400000,
+    };
+
+    it('lets the owner add and remove spots', async () => {
+      const list = doc(asConsumer(), 'bucketlists', 'consumer-list');
+
+      await assertSucceeds(updateDoc(list, { spots: [spot] }));
+      await assertSucceeds(updateDoc(list, { spots: [] }));
+    });
+
+    it('lets an account create a list that holds spots', async () => {
+      await assertSucceeds(
+        addDoc(collection(asConsumer(), 'bucketlists'), {
+          userId: CONSUMER,
+          name: 'Chiang Mai',
+          biteIds: [],
+          spots: [spot],
+        }),
+      );
+    });
+
+    it("refuses spots on another account's list", async () => {
+      await assertFails(
+        updateDoc(doc(asStranger(), 'bucketlists', 'consumer-list'), {
+          spots: [spot],
+        }),
+      );
+    });
+
+    it('refuses spots that are not a list, or too many', async () => {
+      const list = doc(asConsumer(), 'bucketlists', 'consumer-list');
+
+      await assertFails(updateDoc(list, { spots: spot }));
+      await assertFails(
+        updateDoc(list, { spots: Array.from({ length: 301 }, () => spot) }),
+      );
+    });
+  });
 });
 
 describe('trips (issue #2352)', () => {
@@ -4055,6 +4106,68 @@ describe('trips (issue #2352)', () => {
         ...change,
       }),
     );
+  });
+
+  describe('the plan, a Bucket List (issue #2500)', () => {
+    it('lets the owner link and unlink their own Bucket List', async () => {
+      await assertSucceeds(
+        updateDoc(tripDoc(asConsumer()), { bucketlistId: 'consumer-list' }),
+      );
+      await assertSucceeds(
+        updateDoc(tripDoc(asConsumer()), { bucketlistId: deleteField() }),
+      );
+    });
+
+    it('lets a trip be created with its plan', async () => {
+      await assertSucceeds(
+        addDoc(collection(asConsumer(), 'trips'), {
+          userId: CONSUMER,
+          title: 'Bukhara',
+          startDate: '2027-04-01',
+          bucketlistId: 'consumer-list',
+        }),
+      );
+    });
+
+    it("refuses linking another account's Bucket List, or one that does not exist", async () => {
+      await assertFails(
+        updateDoc(tripDoc(asConsumer()), { bucketlistId: 'stranger-list' }),
+      );
+      await assertFails(
+        updateDoc(tripDoc(asConsumer()), { bucketlistId: 'no-such-list' }),
+      );
+      await assertFails(
+        addDoc(collection(asConsumer(), 'trips'), {
+          userId: CONSUMER,
+          title: 'Lisbon',
+          startDate: '2027-04-01',
+          bucketlistId: 'stranger-list',
+        }),
+      );
+    });
+
+    it('refuses a malformed link', async () => {
+      await assertFails(updateDoc(tripDoc(asConsumer()), { bucketlistId: '' }));
+      await assertFails(updateDoc(tripDoc(asConsumer()), { bucketlistId: 7 }));
+    });
+
+    it('keeps a trip editable after its linked list was deleted', async () => {
+      await assertSucceeds(
+        updateDoc(tripDoc(asConsumer()), { bucketlistId: 'consumer-list' }),
+      );
+      await assertSucceeds(
+        deleteDoc(doc(asConsumer(), 'bucketlists', 'consumer-list')),
+      );
+      await assertSucceeds(
+        updateDoc(tripDoc(asConsumer()), { title: 'Southeast Asia 2026/2027' }),
+      );
+    });
+
+    it("refuses another account changing the trip's plan", async () => {
+      await assertFails(
+        updateDoc(tripDoc(asStranger()), { bucketlistId: 'stranger-list' }),
+      );
+    });
   });
 
   it('accepts a one-day trip and an ongoing one', async () => {

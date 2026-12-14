@@ -111,6 +111,29 @@ export const matchRestaurantBites = <T extends RestaurantBiteLike>(
   return closeBites;
 };
 
+/** What the tried rule reads of a spot, a place to try (issue #2500). */
+export interface SpotLike {
+  name: string;
+  position: Point;
+  restaurantId?: string;
+}
+
+/**
+ * The Bites eaten at a spot: close to it and linked to its restaurant or named
+ * like it, by the same rule a restaurant's Bites are found with. A spot is
+ * tried once this has one of the owner's Bites; pass only the owner's Bites,
+ * since another member's Bite there says nothing about the owner's plan.
+ */
+export const spotBites = <T extends RestaurantBiteLike>(
+  bites: T[],
+  spot: SpotLike,
+): T[] =>
+  matchRestaurantBites(
+    closeTo(bites, spot.position),
+    { id: spot.restaurantId, name: spot.name },
+    spot.name,
+  );
+
 /** The Bites that carry a rating; 0 and a missing one do not count. */
 export const ratedBitesOf = <T extends RestaurantBiteLike>(
   bites: T[],

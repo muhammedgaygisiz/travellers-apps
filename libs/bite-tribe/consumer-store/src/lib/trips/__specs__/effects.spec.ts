@@ -28,6 +28,7 @@ describe(TripEffects.name, () => {
     updateTrip: vi.fn(),
     deleteTrip: vi.fn(),
     loadTripBites: vi.fn(),
+    setTripPlan: vi.fn(),
   };
   const errorHandler = { handleError: vi.fn() };
   const analytics = { logEvent: vi.fn() };
@@ -170,6 +171,36 @@ describe(TripEffects.name, () => {
     expect(toast.present).toHaveBeenCalledWith({
       messageKey,
       outcome: 'failure',
+    });
+  });
+
+  describe('the plan (issue #2500)', () => {
+    it('links a Bucket List and hands on the stored trip', async () => {
+      const linked = { ...trip, bucketlistId: 'list-1' };
+      api.setTripPlan.mockResolvedValue(linked);
+      actions$ = of(TripActions.setTripPlan({ trip, bucketlistId: 'list-1' }));
+
+      expect(await firstValueFrom(effects.setTripPlan$)).toEqual(
+        TripActions.setTripPlanSucceeded({ trip: linked }),
+      );
+      expect(api.setTripPlan).toHaveBeenCalledWith(trip, 'list-1');
+    });
+
+    it('reports a failed link and tells the user', async () => {
+      api.setTripPlan.mockRejectedValue(failure);
+      actions$ = of(TripActions.setTripPlan({ trip }));
+
+      expect(await firstValueFrom(effects.setTripPlan$)).toEqual(
+        TripActions.setTripPlanFailed(),
+      );
+      expect(errorHandler.handleError).toHaveBeenCalledWith(failure);
+
+      actions$ = of(TripActions.setTripPlanFailed());
+      effects.reportFailedWrites$.subscribe();
+      expect(toast.present).toHaveBeenCalledWith({
+        messageKey: 'trip-save-failed',
+        outcome: 'failure',
+      });
     });
   });
 });

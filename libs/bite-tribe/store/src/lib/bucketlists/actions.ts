@@ -5,6 +5,7 @@ import type {
   CreateBucketListFromBiteTrailParams,
   RemoveBiteFromBucketlistParams,
   SaveToBucketListParams,
+  Spot,
 } from 'model';
 
 export const BucketlistActions = createActionGroup({
@@ -37,5 +38,14 @@ export const BucketlistActions = createActionGroup({
     'Save Bite Trail as Bucket List':
       props<CreateBucketListFromBiteTrailParams>(),
     'Saved Bite Trail as Bucket List': emptyProps(),
+    'Add Spot to Bucketlist': props<{ bucketlistId: string; spot: Spot }>(),
+    'Added Spot to Bucketlist': props<{ bucketlistId: string }>(),
+    'Add Spot to Bucketlist Failed': emptyProps(),
+    'Remove Spot from Bucketlist': props<{
+      bucketlistId: string;
+      placeId: string;
+    }>(),
+    'Removed Spot from Bucketlist': props<{ bucketlistId: string }>(),
+    'Remove Spot from Bucketlist Failed': emptyProps(),
   },
 });

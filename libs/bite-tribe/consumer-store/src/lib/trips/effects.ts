@@ -82,6 +82,21 @@ export class TripEffects {
     ),
   );
 
+  setTripPlan$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TripActions.setTripPlan),
+      mergeMap(({ trip, bucketlistId }) =>
+        from(this.api.setTripPlan(trip, bucketlistId)).pipe(
+          map((saved) => TripActions.setTripPlanSucceeded({ trip: saved })),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(TripActions.setTripPlanFailed());
+          }),
+        ),
+      ),
+    ),
+  );
+
   loadTripBites$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TripActions.loadTripBites),
@@ -132,6 +147,7 @@ export class TripEffects {
           TripActions.createTripFailed,
           TripActions.updateTripFailed,
           TripActions.deleteTripFailed,
+          TripActions.setTripPlanFailed,
         ),
         tap(({ type }) => {
           void this.toast.present({

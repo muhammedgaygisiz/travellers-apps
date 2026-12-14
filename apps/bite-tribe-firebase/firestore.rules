@@ -1360,10 +1360,24 @@ service cloud.firestore {
 
     // ----------------------------------------------------------- bucket lists
 
+    /**
+     * Spots, the places to try next to a list's Bites (issue #2500), are a
+     * list of a bounded size. Their entries are shaped by the client; the
+     * rules cannot loop over them.
+     */
+    function hasValidSpots(data) {
+      return !('spots' in data)
+        || (data.spots is list && data.spots.size() <= 300);
+    }
+
     match /bucketlists/{bucketlistId} {
       allow read: if isMember();
-      allow create: if owns(request.resource.data, 'userId');
-      allow update, delete: if isOperator() || owns(resource.data, 'userId');
+      allow create: if owns(request.resource.data, 'userId')
+        && hasValidSpots(request.resource.data);
+      allow update: if isOperator()
+        || (owns(resource.data, 'userId')
+          && hasValidSpots(request.resource.data));
+      allow delete: if isOperator() || owns(resource.data, 'userId');
     }
 
     // ------------------------------------------------------------------ trips
@@ -1383,9 +1397,30 @@ service cloud.firestore {
       return value is string && value.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
     }
 
+    /**
+     * The Bucket List that is the trip's plan (issue #2500). Linking one needs
+     * it to be the caller's own; an unchanged link is kept even after its list
+     * was deleted, which reads as no plan, so the trip stays editable.
+     */
+    function ownsBucketlist(bucketlistId) {
+      return exists(/databases/$(database)/documents/bucketlists/$(bucketlistId))
+        && get(/databases/$(database)/documents/bucketlists/$(bucketlistId)).data.userId == uid();
+    }
+
+    function hasValidTripPlan(data, before) {
+      return !('bucketlistId' in data)
+        || (data.bucketlistId is string
+          && data.bucketlistId.size() > 0
+          && data.bucketlistId.size() <= 128
+          && ((before != null
+              && before.get('bucketlistId', null) == data.bucketlistId)
+            || ownsBucketlist(data.bucketlistId)));
+    }
+
     function isValidTrip(data) {
       return data.keys().hasOnly(['userId', 'title', 'startDate', 'endDate',
-            'createdAt', 'createdAtTimestamp', 'updatedAt', 'updatedAtTimestamp'])
+            'bucketlistId', 'createdAt', 'createdAtTimestamp', 'updatedAt',
+            'updatedAtTimestamp'])
         && data.title is string
         && data.title.size() > 0
         && data.title.size() <= 100
@@ -1398,11 +1433,13 @@ service cloud.firestore {
       allow read, delete: if isMember() && owns(resource.data, 'userId');
       allow create: if isMember()
         && owns(request.resource.data, 'userId')
-        && isValidTrip(request.resource.data);
+        && isValidTrip(request.resource.data)
+        && hasValidTripPlan(request.resource.data, null);
       allow update: if isMember()
         && owns(resource.data, 'userId')
         && owns(request.resource.data, 'userId')
-        && isValidTrip(request.resource.data);
+        && isValidTrip(request.resource.data)
+        && hasValidTripPlan(request.resource.data, resource.data);
     }
 
     // ------------------------------------------------------------- blog posts

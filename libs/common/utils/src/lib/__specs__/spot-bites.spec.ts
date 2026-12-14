@@ -1,0 +1,41 @@
+import { spotBites } from '../restaurant-bites';
+
+/** Which of the owner's Bites settle a spot (issue #2500). */
+describe('spotBites', () => {
+  const maeManee = { latitude: 18.8073, longitude: 98.9835 };
+  const spot = { name: 'Khao Soi Mae Manee', position: maeManee };
+
+  it('finds a Bite named like the spot at the place', () => {
+    const bite = { place: 'Khao Soi Mae Manee', position: maeManee };
+
+    expect(spotBites([bite], spot)).toEqual([bite]);
+  });
+
+  it('finds a Bite linked to the spot restaurant, whatever its name', () => {
+    const bite = {
+      place: 'Mae Manee',
+      restaurantId: 'mae-manee',
+      position: { latitude: 18.8074, longitude: 98.9836 },
+    };
+
+    expect(spotBites([bite], { ...spot, restaurantId: 'mae-manee' })).toEqual([
+      bite,
+    ]);
+  });
+
+  it('ignores a Bite of that name more than 200 m away, a branch elsewhere', () => {
+    const elsewhere = {
+      place: 'Khao Soi Mae Manee',
+      position: { latitude: 18.79, longitude: 98.99 },
+    };
+
+    expect(spotBites([elsewhere], spot)).toEqual([]);
+  });
+
+  it('ignores a Bite at the place under another name, and one with no position', () => {
+    const neighbour = { place: 'Mango Tango', position: maeManee };
+    const unplaced = { place: 'Khao Soi Mae Manee' };
+
+    expect(spotBites([neighbour, unplaced], spot)).toEqual([]);
+  });
+});

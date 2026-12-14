@@ -6,9 +6,11 @@ import {
   CoachMarkComponent,
   CoachMarkStateService,
 } from 'bite-tribe/coach-mark';
-import type { Bite } from 'model';
+import type { Bite, Bucketlist } from 'model';
 import { of } from 'rxjs';
 import { BiteTribeHomeComponent } from '../../components/page/home.component';
+import { AddSpotSheetComponent } from '../add-spot-sheet.component';
+import { SpotListComponent } from '../../components/spot-list/spot-list.component';
 import { BucketListContainer } from '../bucket-list.container';
 import { HomeService } from '../home.service';
 
@@ -23,6 +25,7 @@ const bitesBySelectedBucketlist = signal<Bite[]>([]);
 const MockHomeService = {
   bitesBySelectedBucketlist,
   selectedBucketlistTitle: signal('My list'),
+  selectedBucketlist: signal<Bucketlist | undefined>(undefined),
   triedOutBiteIds: signal<string[]>([]),
   userId: signal('user-1'),
   isAuthenticated: signal(true),
@@ -67,7 +70,13 @@ describe(BucketListContainer.name, () => {
         { provide: TranslocoService, useValue: MockTranslocoService },
       ],
     }).overrideComponent(BucketListContainer, {
-      remove: { imports: [BiteTribeHomeComponent] },
+      remove: {
+        imports: [
+          AddSpotSheetComponent,
+          BiteTribeHomeComponent,
+          SpotListComponent,
+        ],
+      },
       add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
 
@@ -89,5 +98,26 @@ describe(BucketListContainer.name, () => {
     fixture.detectChanges();
 
     expect(coachMark().enabled()).toBe(true);
+  });
+
+  it('shows the open list\'s spots and opens "Add spot" (issue #2502)', () => {
+    MockHomeService.selectedBucketlist.set({
+      id: 'list-1',
+      spots: [],
+    } as unknown as Bucketlist);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const sheet = root.querySelector('bt-add-spot-sheet') as unknown as {
+      bucketlistId: string;
+    };
+
+    root
+      .querySelector('bt-spot-list')
+      ?.dispatchEvent(new CustomEvent('addSpot'));
+    fixture.detectChanges();
+
+    expect(root.querySelector('bt-spot-list')).not.toBeNull();
+    expect(sheet).not.toBeNull();
+    MockHomeService.selectedBucketlist.set(undefined);
   });
 });

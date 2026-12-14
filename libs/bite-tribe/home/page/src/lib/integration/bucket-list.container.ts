@@ -3,11 +3,14 @@ import {
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { CoachMarkComponent } from 'bite-tribe/coach-mark';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { AddSpotSheetComponent } from './add-spot-sheet.component';
+import { SpotListComponent } from '../components/spot-list/spot-list.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +44,21 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       (enableLocation)="service.enableLocation()"
       (triedOutChange)="service.toggleTriedOut($event)"
       (rateNowClick)="service.rateNowClicked($event)"
+    >
+      @if (service.selectedBucketlist(); as bucketlist) {
+        <bt-spot-list
+          home-tabs
+          class="bucketlist-spots"
+          [spots]="bucketlist.spots"
+          (addSpot)="addSpotOpen.set(true)"
+        />
+      }
+    </bt-home>
+
+    <bt-add-spot-sheet
+      [bucketlistId]="service.selectedBucketlist()?.id"
+      [open]="addSpotOpen()"
+      (closed)="addSpotOpen.set(false)"
     />
 
     <bt-coach-mark
@@ -51,10 +69,23 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [enabled]="hasBites()"
     />
   `,
-  imports: [BiteTribeHomeComponent, CoachMarkComponent],
+  styles: `
+    .bucketlist-spots {
+      margin-bottom: 16px;
+    }
+  `,
+  imports: [
+    AddSpotSheetComponent,
+    BiteTribeHomeComponent,
+    CoachMarkComponent,
+    SpotListComponent,
+  ],
 })
 export class BucketListContainer {
   service = inject(HomeService);
+
+  /** "Add spot" collects places to try next to the Bites (issue #2502). */
+  protected readonly addSpotOpen = signal(false);
 
   /**
    * The swipe mark teaches a gesture that needs something to swipe, so it waits

@@ -34,13 +34,22 @@ export const EmptyPlan: Story = {
   args: { plan: null },
 };
 
-/** A linked plan, one of four tried. Its rows follow in #2503. */
+/** A linked plan, one of four tried, with its spot (#2502). Bites follow in #2503. */
 export const LinkedPlan: Story = {
   args: {
     plan: {
       ...list('thai', 'Thailand street food', 3),
       triedOutBites: [{ biteId: 'thai-0' }],
-      spots: [{ placeId: 'jay-fai' }],
+      spots: [
+        {
+          placeId: 'jay-fai',
+          name: 'Jay Fai',
+          address: 'Maha Chai Rd, Bangkok',
+          position: { latitude: 13.75, longitude: 100.5 },
+          addedAt: '2026-12-14T10:00:00.000Z',
+          addedAtTimestamp: 1797242400000,
+        },
+      ],
     } as Bucketlist,
   },
 };

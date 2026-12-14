@@ -50,6 +50,13 @@ Once a trip is saved:
   after the trip and links it, and "Use a Bucket List", a sheet of the user's own lists.
   A linked plan shows its name and how much of it was tried, and can be switched to
   another list or unlinked; unlinking keeps the list.
+- On a linked plan, and on the Bucket List page, "Add spot" ([#2502]) opens the Create Bite
+  restaurant search titled "Add spot", by the typed text only, without the device position.
+  Known BiteTribe restaurants around the Google results show above them. The results show as
+  a List or on a Map centred on them, with the device's dot only when it is in view; a pin
+  shows the place and "Add as spot". A pick adds the spot, closes the search and the spot
+  shows first in the list. A typed name alone is not offered, and a place already on the
+  list is not added twice.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.
@@ -104,7 +111,8 @@ asks for no location permission.
 - Issue [#2355] - the trip map and its route.
 - Issue [#2350] - the end-to-end test of the journey.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
-- Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs.
+- Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs;
+  issue [#2502] - adding a spot by search, as a list or on a map.
 
 ## Related Domains
 
@@ -127,3 +135,4 @@ asks for no location permission.
 [#2358]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2358
 [#2499]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2499
 [#2501]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2501
+[#2502]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2502

@@ -9,6 +9,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
 import { IonModal, NavController } from '@ionic/angular';
+import { AddSpotSheetComponent } from './add-spot-sheet.component';
 import { TripPlanComponent } from '../components/trip-plan/trip-plan.component';
 import { BucketlistPickerComponent } from '../components/trip-plan/bucketlist-picker.component';
 import {
@@ -69,6 +70,7 @@ import { PATH } from 'utils';
           (createPlan)="detail.createPlan()"
           (choosePlan)="pickerOpen.set(true)"
           (unlinkPlan)="detail.setPlan(undefined)"
+          (addSpot)="addSpotOpen.set(true)"
         />
       }
     </bt-home>
@@ -86,8 +88,14 @@ import { PATH } from 'utils';
         />
       </ng-template>
     </ion-modal>
+    <bt-add-spot-sheet
+      [bucketlistId]="detail.plan()?.id"
+      [open]="addSpotOpen()"
+      (closed)="addSpotOpen.set(false)"
+    />
   `,
   imports: [
+    AddSpotSheetComponent,
     BiteTribeHomeComponent,
     BucketlistPickerComponent,
     IonModal,
@@ -103,6 +111,7 @@ export class TripContainer {
 
   protected readonly tab = signal<TripTab>('plan');
   protected readonly pickerOpen = signal(false);
+  protected readonly addSpotOpen = signal(false);
 
   protected linkPlan(bucketlistId: string): void {
     this.detail.setPlan(bucketlistId);

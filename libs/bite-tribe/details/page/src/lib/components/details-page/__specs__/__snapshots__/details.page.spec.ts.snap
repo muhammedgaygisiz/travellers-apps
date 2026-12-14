@@ -2,4 +2,3 @@
 
 exports[`DetailsPage > should initialize with default review threads 1`] = `Array []`;
 
-exports[`DetailsPage should initialize with default review threads 1`] = `Array []`;

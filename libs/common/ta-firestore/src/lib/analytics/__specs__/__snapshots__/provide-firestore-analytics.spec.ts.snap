@@ -17,19 +17,3 @@ Array [
 ]
 `;
 
-exports[`provideFirestoreAnalytics should provide FIREBASE_ANALYTICS and ErrorHandler 1`] = `
-Array [
-  Object {
-    "provide": InjectionToken {
-      "_desc": "FIREBASE_ANALYTICS",
-      "ngMetadataName": "InjectionToken",
-      "ɵprov": undefined,
-    },
-    "useFactory": [Function],
-  },
-  Object {
-    "provide": [Function],
-    "useClass": [Function],
-  },
-]
-`;

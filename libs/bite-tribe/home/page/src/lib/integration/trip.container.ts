@@ -57,6 +57,8 @@ import { PATH } from 'utils';
       (refresh)="detail.reload()"
       (openMapView)="openMap()"
     >
+      <!-- One node per @if: Angular projects only a block's single root into
+           a named slot, and bt-home has no default slot to catch the rest. -->
       @if (detail.trip()) {
         <bt-trip-tabs
           home-tabs
@@ -64,6 +66,8 @@ import { PATH } from 'utils';
           [eatenCount]="detail.bites()?.length"
           (tabChange)="tab.set($event)"
         />
+      }
+      @if (detail.trip()) {
         <bt-trip-plan
           home-alt-content
           [plan]="detail.plan()"

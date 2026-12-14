@@ -2,7 +2,8 @@ import { setupZoneTestEnv } from '../../../../../tools/vitest/setup-env/zone';
 
 // A no-op Worker stub so image-upload's compression/cropper deps load under jsdom.
 /* eslint-disable @typescript-eslint/no-empty-function */
-(globalThis as typeof globalThis & { Worker?: unknown }).Worker ??= class {
+// Typed as unknown: the stub is not a DOM Worker, and jsdom has none to replace.
+(globalThis as { Worker?: unknown }).Worker ??= class {
   postMessage(): void {}
   terminate(): void {}
   addEventListener(): void {}

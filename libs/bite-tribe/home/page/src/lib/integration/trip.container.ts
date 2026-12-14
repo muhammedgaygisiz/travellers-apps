@@ -41,7 +41,7 @@ import { PATH } from 'utils';
       [showFooter]="false"
       [showFilters]="false"
       [showMap]="detail.hasRoute()"
-      [showBiteList]="tab() === 'eaten'"
+      [showBiteList]="!detail.trip() || tab() === 'eaten'"
       [showSorting]="false"
       [enableBackButton]="true"
       [showAddButton]="false"

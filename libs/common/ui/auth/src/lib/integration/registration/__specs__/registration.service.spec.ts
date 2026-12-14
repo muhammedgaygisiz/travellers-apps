@@ -6,7 +6,7 @@ import {
   AlertController,
   LoadingController,
   NavController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ToastService } from 'toast';
 
 const translations: Record<string, string> = {

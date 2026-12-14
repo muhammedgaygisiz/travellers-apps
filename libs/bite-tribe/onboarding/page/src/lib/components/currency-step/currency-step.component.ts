@@ -7,13 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonModal,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonIcon, IonItem, IonLabel, IonModal, IonText } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CurrencySelectorComponent } from 'currency-selector';
 import { currencyCodes, getLocalizedCurrencyName } from 'utils';

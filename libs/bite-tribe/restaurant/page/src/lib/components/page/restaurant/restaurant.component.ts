@@ -16,7 +16,7 @@ import {
   IonIcon,
   IonLabel,
   IonSkeletonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   Bite,
   DEFAULT_DIETARY_FILTER_SETTINGS,

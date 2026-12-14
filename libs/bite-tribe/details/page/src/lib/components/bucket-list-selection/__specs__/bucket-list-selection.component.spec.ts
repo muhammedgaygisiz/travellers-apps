@@ -2,12 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BucketListSelectionComponent } from '../bucket-list-selection.component';
 import { Bite, Bucketlist } from 'model';
 import { GetBucketlistIconPipe } from '../../../pipes/get-bucketlist-icon.pipe';
-import {
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonList,
-} from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonItem, IonList } from '@ionic/angular';
 import { ComponentRef } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 

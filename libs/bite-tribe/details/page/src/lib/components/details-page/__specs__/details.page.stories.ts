@@ -1,8 +1,8 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { DetailsPage } from '../details.page';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { Bite, Like, PublicUser, ReviewThread } from 'model';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import type { Position } from '@capacitor/geolocation';
 
 addNecessaryIcons();

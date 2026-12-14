@@ -4,9 +4,9 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { TranslocoService } from '@jsverse/transloco';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { ImageUploadComponent } from '../image-upload.component';

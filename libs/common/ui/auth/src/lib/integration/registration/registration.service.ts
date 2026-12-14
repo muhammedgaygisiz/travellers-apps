@@ -6,7 +6,7 @@ import {
   AlertController,
   LoadingController,
   NavController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { AuthErrorCodes } from 'firebase/auth';
 import { ToastService } from 'toast';
 import { PATH } from 'utils';

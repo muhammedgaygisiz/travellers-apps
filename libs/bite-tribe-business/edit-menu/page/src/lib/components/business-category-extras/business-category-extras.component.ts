@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonButton, IonIcon, IonInput } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonInput } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Category, ExtraItem } from 'model';
 import { createEntityId } from 'utils';

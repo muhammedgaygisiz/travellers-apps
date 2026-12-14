@@ -24,7 +24,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Bite, LikeClick } from 'model';
 import { LikesComponent } from './likes/likes.component';
 import { getLikeCounts, getUserLikeType } from './utils/like-counts';

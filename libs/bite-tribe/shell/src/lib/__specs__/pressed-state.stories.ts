@@ -12,7 +12,7 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import {
   IonAlert,
   IonButton,
@@ -25,7 +25,7 @@ import {
   IonLabel,
   IonList,
   provideIonicAngular,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { PRESS_FEEDBACK_ROOT_CLASS, PRESSED_CLASS } from '../press-feedback';
 

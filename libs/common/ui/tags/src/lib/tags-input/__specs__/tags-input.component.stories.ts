@@ -1,7 +1,7 @@
 import { TagsInputComponent } from '../tags-input.component';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { getIonicConfig } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addCircleOutline, closeCircle } from 'ionicons/icons';
 

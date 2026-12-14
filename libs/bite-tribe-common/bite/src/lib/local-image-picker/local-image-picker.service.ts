@@ -1,6 +1,6 @@
 import { EventEmitter, inject, Injectable, signal } from '@angular/core';
 import { FileInfo, Filesystem } from '@capacitor/filesystem';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import {
   LOCAL_IMAGE_DIRECTORY,
   localImageDirectory,

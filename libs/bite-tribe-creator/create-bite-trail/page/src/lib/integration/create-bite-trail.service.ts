@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { CreateBiteTrailDataAccessService } from 'bite-tribe-creator/create-bite-trail-data-access';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import type { BiteTrail, BiteTrailEdit, FolderPhotoVerdict } from 'model';
 import { ToastService } from 'toast';
 import { TranslocoService } from '@jsverse/transloco';

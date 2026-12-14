@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BiteTrailDataAccessService } from 'bite-tribe/bite-trail-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import type { Bite } from 'model';
 import { PATH } from 'utils';
 

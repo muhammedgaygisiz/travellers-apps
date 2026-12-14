@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+import { IonSelect, IonSelectOption } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SHIPPED_LANGUAGES, type ShippedLanguage } from 'utils';
 

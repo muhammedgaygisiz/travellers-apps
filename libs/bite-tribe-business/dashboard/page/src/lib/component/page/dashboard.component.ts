@@ -15,7 +15,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   Geopoint,
   Restaurant,

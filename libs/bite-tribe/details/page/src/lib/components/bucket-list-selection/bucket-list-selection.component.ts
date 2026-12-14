@@ -4,12 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import {
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonList,
-} from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonItem, IonList } from '@ionic/angular';
 import { Bite, Bucketlist, RemoveBiteFromBucketlistParams } from 'model';
 import { GetBucketlistIconPipe } from '../../pipes/get-bucketlist-icon.pipe';
 

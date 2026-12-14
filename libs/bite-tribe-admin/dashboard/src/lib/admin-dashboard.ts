@@ -10,7 +10,7 @@ import {
   IonItem,
   IonLabel,
   IonList,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { BiteTribeStoreService } from 'bite-tribe/store';

@@ -8,7 +8,7 @@ The component can be used in a modal to provide a searchable restaurant selectio
 
 ```typescript
 import { RestaurantSelectorComponent } from 'restaurant-selector';
-import { IonModal } from '@ionic/angular/standalone';
+import { IonModal } from '@ionic/angular';
 
 // In your component template:
 <ion-modal trigger="restaurant-trigger" #restaurantModal>

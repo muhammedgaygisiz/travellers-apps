@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonIcon, IonInput } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonInput } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { Bold } from '@tiptap/extension-bold';

@@ -12,12 +12,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import {
-  IonButton,
-  IonContent,
-  IonInput,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonInput, IonText } from '@ionic/angular';
 import { PageComponent } from 'common/ui/page';
 
 interface ForgotPasswordFields {

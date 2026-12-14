@@ -18,7 +18,7 @@ import {
   IonRadioGroup,
   IonText,
   IonToggle,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   DEFAULT_DIETARY_FILTER_SETTINGS,

@@ -24,22 +24,22 @@ The goal is to improve project-graph reliability and keep the toolchain supporte
 
 ## Current Baseline
 
-As of 7 December 2026:
+As of 8 December 2026:
 
-| Area                | Current State                                                                                       | Migration Relevance                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Nx                  | `23.3.3` across the official top-level packages (issues [#1033], [#2438])                           | Phase 2 complete; Nx 23 carried Angular 22 without a version change.                            |
-| Angular             | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                  | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
-| TypeScript          | `6.0.3` (issue [#1037])                                                                             | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
-| Node.js             | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`   | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
-| NgRx                | `22.0.1` (issues [#1037], [#2438])                                                                  | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
-| Capacitor Nx plugin | `@nxext/capacitor@23.0.0`                                                                           | Loads Nx 23 (issue [#1033]); the nested Nx 21 generation is gone.                               |
-| Visual regression   | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                            | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
-| E2E                 | Playwright consumer suite; legacy Cypress business project removed                                  | Cypress removed; place all E2E coverage in Playwright.                                          |
-| Jest task wiring    | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issue [#1379])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
-| Lint task wiring    | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issue [#1379]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
+| Area              | Current State                                                                                                 | Migration Relevance                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                            | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
+| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                            | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
+| TypeScript        | `6.0.3` (issue [#1037])                                                                                       | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
+| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`             | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
+| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                            | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
+| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                         | No third-party Nx plugin pins the Nx version any more.                                          |
+| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                      | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
+| E2E               | Playwright consumer suite; legacy Cypress business project removed                                            | Cypress removed; place all E2E coverage in Playwright.                                          |
+| Jest task wiring  | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issues [#1379], [#2443])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
+| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
 
-The installed dependency tree now contains a single Nx generation. `@nxext/capacitor@23` loads Nx 23 (issue [#1033]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
+The installed dependency tree now contains a single Nx generation. `@nxext/capacitor` was removed with Nx 24 (issue [#2443]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
 
 ## Migration Principles
 
@@ -88,19 +88,39 @@ Status: complete (issue [#1030]). The steps below are done; keep them for contex
 
 Package-tree audit under Node `24.18.0` records the following non-official Nx / older-Devkit loaders and their keep/upgrade/remove decisions:
 
-| Package                  | Installed | Older generation it loads                                                                                                                            | Decision                                                                                                                                                                       |
-| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@nxext/capacitor`       | `23.0.0`  | none nested; depends on `@nx/devkit@^23` and `nx@^23`, satisfied by the hoisted `23.1.0`, so `@nxext/common@23.0.0` no longer carries a nested Nx 21 | Upgraded to `@nxext/capacitor@23` in Phase 2 (issue [#1033]); the workspace now runs a single Nx 23 generation.                                                                |
-| `@ionic/angular-toolkit` | `12.3.0`  | nested `@angular-devkit/core@20.3.20` (peer `@angular-devkit/*@^20`), one generation behind the workspace's `21.0.4`                                 | Keep; schematics-only, not an application runtime dependency. Validate generators before any Angular major bump; do not upgrade blindly.                                       |
-| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@23.1.0` (issue [#1039])         | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation.                                   |
-| `nx-mcp`                 | `0.3.0`   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                                    | Kept pinned at `0.3.0` in issue [#1039]; intended use is unverified, so it was not upgraded merely because `0.25.0` exists, and it adds no dependency or Nx-generation impact. |
+| Package                  | Installed | Older generation it loads                                                                                                                    | Decision                                                                                                                                     |
+| ------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@nxext/capacitor`       | removed   | —                                                                                                                                            | Removed in issue [#2443]: it had no Nx 24 release; the Capacitor targets run through `tools/cap.mjs`.                                        |
+| `@ionic/angular-toolkit` | removed   | none nested; v13 resolves the workspace's own Angular Devkit (`>=21 <23`)                                                                    | Upgraded with Ionic 9 (issue [#2441]), then removed in issue [#2453]: schematics only, and nothing in the repository runs them.              |
+| `nx-stylelint`           | `19.0.0`  | none nested; v19 declares `@nx/devkit@^22` as a direct dependency, so an override pins it to the hoisted `@nx/devkit@24.1.1` (issue [#1039]) | Upgraded to `nx-stylelint@19` with Stylelint 17 in the dedicated Stylelint batch (issue [#1039]); the override keeps a single Nx generation. |
+| `nx-mcp`                 | removed   | none (no `nx`/`@nx` dependency; no repository MCP config or script references it)                                                            | Removed in issue [#2453]: no MCP config or script ever used it.                                                                              |
 
-After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loads an older generation, and it has an explicit follow-up decision. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
+After Phase 2 (issue [#1033]), only `@ionic/angular-toolkit` (Angular Devkit 20) still loaded an older generation; its v13 with Ionic 9 (issue [#2441]) removed that too. The `@nxext/capacitor` Nx 21 nesting that drove the documented multi-generation project-graph risk is resolved: the tree now carries a single Nx 23 generation.
 
 Two declared dependencies that the upgrades carried without any use were removed in issue [#1380]:
 
 - `@angular/animations` — deprecated by Angular 22, imported nowhere, and no app registers `provideAnimations`, `provideNoopAnimations` or `BrowserAnimationsModule`. It is only an optional peer of `@angular/platform-browser` and `@storybook/angular`, and Angular Material 22 no longer uses it. Storybook's Angular preset checks whether the package resolves and skips its animations modules when it does not. A future feature that needs animation uses `animate.enter` / `animate.leave`, which need no package.
 - `@ngrx/component-store` — never imported. The workspace keeps state in the global `@ngrx/store` and in Angular `resource()`.
+
+After the winter 2026 round (epic [#2437]), issue [#2453] removed what nothing imports, configures or runs:
+
+- **Root, never used:**
+  - `@angular/pwa`: an `ng add` schematic; the service worker comes from `@angular/service-worker`.
+  - `@rxjs-insights/devtools`: never imported or configured.
+  - `jasmine-marbles`: no spec uses marbles.
+  - `@types/graphql`: a stub; `graphql` ships its own types.
+- **Storybook, not registered:** `@storybook/addon-docs`, `@chromatic-com/storybook` and `remark-gfm`. The host's `addons` list is empty and there are no MDX pages.
+- **Functions test kit, never imported:** `firebase-functions-test`, in the root and in the Functions package. `apps/bite-tribe-firebase/functions/.npmrc` keeps `legacy-peer-deps=true`, although its comment names this package as the reason. Dropping it was tried: the lockfile resolves, but npm then installs the non-optional peers it skipped (about 700 lockfile lines), which changes the deployed tree. Left for its own change.
+- **`graphql`:** an optional peer of `firebase-functions` for Data Connect, which the project does not use; removed from both package files.
+- **`jest-util`:** already a dependency of `jest-preset-angular`; the root pin was a leftover of the Jest set.
+- **Run by hand only, removed by decision on 9 December 2026:** `@ngrx/schematics`, `@ionic/angular-toolkit`, `@angular/language-service` (editor extensions ship their own) and `nx-mcp`. Reinstall a generator package for the run that needs it.
+
+Packages that look unused but are kept:
+
+- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js` and `ts-node` for `jest.config.ts`.
+- Ambient types for imported untyped libraries: `@types/canvas-confetti`, `@types/memoizee`, `@types/topojson-client`.
+- Loaded by name, not imported: `jest-environment-node` and `jest-environment-jsdom`, `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
+- `@angular-devkit/build-angular` and `@typescript-eslint/eslint-plugin`, which carry the `overrides` entries.
 
 ### Phase 0 validation gate
 
@@ -457,7 +477,7 @@ Status: complete (issue [#1038]). The Capacitor 8 family was moved off its mixed
 
 The eight `@capacitor-firebase/*` plugins were the only real drift risk: they were spread across `8.0.0`, `8.0.1`, and `8.3.0`, and are now on one release family (`8.3.0`). `@capacitor-firebase/*@8.3.0` peers `@capacitor/core >=8.0.0` (satisfied by `8.4.2`) and `firebase ^12.6.0`; the installed `firebase@12.6.0` and the existing `overrides` that pin `firebase` to `12.6.0` for the Firebase plugins both stay valid, so no `firebase` change was needed on this track (that is the separate issue [#1034] backend/client track).
 
-Version pins live only in the root `package.json`; both wrapper `package.json` files (`apps/bite-tribe-android`, `apps/bite-tribe-ios`) reference the root `node_modules` by path, and the committed native manifests (`capacitor.settings.gradle`, `capacitor.build.gradle`, `Podfile`) reference each plugin by path rather than by version. Because no plugin was added or removed, a version-only bump within the Capacitor 8 family produces no native manifest diff.
+Version pins live only in the root `package.json`; both wrapper `package.json` files (`apps/bite-tribe-android`, `apps/bite-tribe-ios`) reference the root `node_modules` by path, and the committed native manifests (`capacitor.settings.gradle`, `capacitor.build.gradle`, and the `Podfile` until issue [#2445] replaced it with `CapApp-SPM/Package.swift`) reference each plugin by path rather than by version. Because no plugin was added or removed, a version-only bump within the Capacitor 8 family produces no native manifest diff.
 
 One source-level adaptation was required. `@capacitor/geolocation@8.2.0` added four fields to `Position.coords` (`magneticHeading`, `trueHeading`, `headingAccuracy`, `course`, each `number | null | undefined`, populated only during `watchPosition`). The details page Storybook story (`libs/bite-tribe/details/page/.../details.page.stories.ts`) builds a mock position with `satisfies Position`, so the missing keys failed the Storybook build with a `TS2739` compile error, which in turn failed the Loki visual-regression CI job that consumes that build. Added the four keys as `null` (correct for a static, non-watch position); no visual reference changed. Production code was unaffected because `libs/bite-tribe/home/data-access/src/lib/home-data-access.service.ts` constructs its geolocation object with an `as GeolocationPosition` cast, and the `.spec.ts` position mocks are not type-checked by the Storybook build.
 
@@ -551,15 +571,125 @@ Every `overrides` entry in the root `package.json` and why it exists:
 Critical and high findings left open on 7 December 2026, none in the production dependencies of either project (the root workspace keeps one moderate production finding and about 70 moderate development ones):
 
 - **`tar` (critical, development only).** The advisory covers every 7.x release and the first fixed version is `8.0.2`. tar 8 is a new API (promises instead of Node streams, no `sync` option), and `@capacitor/cli`, `firebase-tools` and `node-gyp` all declare `^7`, so an override would break them. It closes when those tools move to tar 8.
-- **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** They close with `@capacitor/assets` 4 (issue [#2444]).
+- **`sharp`, and the `@capacitor/cli` 5 nested in `@capacitor/assets` 3 (high, development only).** Closed by `@capacitor/assets` 4 (issue [#2444]).
 - **`webpack-dev-middleware` 6 in `@storybook/builder-webpack5` (high, development only).** It closes with Storybook 11 (issue [#2442]).
+
+### ESLint 10 (issue [#2440])
+
+ESLint moved from 9.39 to 10.16.0 and `@eslint/js` to 10.0.1 on 7 December 2026; ESLint 9 reached end of life on 6 August 2026. Every plugin the workspace uses accepts ESLint 10 (angular-eslint 22.8 and typescript-eslint 8.75 name it in their peer range, the others have an open lower bound or no ESLint peer), and the flat configs load unchanged.
+
+- `eslint-config-google` and `eslint-plugin-import` were removed. No config has referenced either since the functions project moved to the root flat config.
+- ESLint 10 adds `no-useless-assignment` to `recommended`. It found one place: `OnboardingService.next()` kept an `advanceToNextStep` flag that was `true` on every path reaching its check, so the flag is gone and the step index advances unconditionally after the re-entry guard is released.
+
+### Ionic 9 (issue [#2441])
+
+`@ionic/angular` moved from 8.8.21 to 9.0.15 and `@ionic/angular-toolkit` from 12.3.0 to 13.0.0 on 8 December 2026. `npx @ionic/migrate` performed the import move; everything it flagged for review was checked by hand.
+
+- **Entry points.** The standalone build is now `@ionic/angular`, and the old lazy build moved to `@ionic/angular/lazy`. All 521 files that imported `@ionic/angular/standalone` now import `@ionic/angular`. The migrator moved the former `@ionic/angular` imports (`NavController`, `Platform`, `IonicRouteStrategy`, event types) to `@ionic/angular/lazy`; they were pointed back at `@ionic/angular`, which exports them too, and `AngularDelegate`, the one name the standalone entry does not re-export, now comes from `@ionic/angular/common`. The `no-restricted-imports` rule that guards against the overlay-controller hang of issue [#1219] now bans `@ionic/angular/lazy` outright; see [Current State - Known Issues](known-issues.md).
+- **Elements a story never imports stay undefined.** On Ionic 8 the `Components/Card` story rendered `ion-card-header`, `ion-card-title`, `ion-card-subtitle` and `ion-card-content` although nothing in it imported them; on Ionic 9 they stay undefined and render as plain text. Application templates cannot hit this (Angular's compiler rejects an unknown element), but story templates are compiled at runtime. A check of all 745 stories for undefined `ion-*` elements found only that story, which now imports its card parts.
+- **`ion-item` moves its `aria-label`.** A clickable `ion-item` puts the host's `aria-label` on its native button inside the shadow root and keeps it in sync. The accessible name is unchanged; a spec that read the label from the host now reads it from the native button.
+- **Behaviour Ionic 9 changes, kept as Ionic ships it.** The handle of the three sheet modals (guest Bites, dietary filter, dietary dispute) is now focusable and cycles the breakpoints when tapped (`handleBehavior` defaults to `cycle`). A floating label next to slotted content (the price fields with the currency symbol in the category extras) floats only on focus or a value.
+- **Not affected.** No `autocorrect` attribute, legacy picker, `ion-nav`, `IonicModule` or `~` CSS import exists in the workspace. Every `ion-select` with an `ionChange` handler uses the `popover` or `modal` interface, which already fired only on a real change. `ion-img` is deprecated in Ionic 9 and is replaced in issue [#2450].
+- The consumer app's initial bundle fell from 3.07 MB to 2.97 MB (626 kB to 614 kB transferred).
+- **Loki:** 100 references adopted, all from Ionic's changed form internals: the md-mode `ion-textarea` minimum height of 72px (review composers, dietary dispute note, order cancel reason, blog and dish editors) and a one-pixel shift of the text inside `ion-input` and `ion-select`.
+
+### Storybook 11 and jest-preset-angular 17 (issue [#2442])
+
+`storybook`, `@storybook/angular`, `@storybook/addon-docs` and `eslint-plugin-storybook` moved from 10.6.10 to 11.0.3, and `jest-preset-angular` from 16.2.0 to 17.0.3, on 8 December 2026. The Storybook host stays on the webpack-based `@storybook/angular` builder; the Vite-based builder is issue [#2451].
+
+- **Sidebar order.** Storybook 11 no longer reads `parameters.options.storySort` from the preview. The order (Pages, Components, Admin, Business, Tech) moved to `storySorts` in `apps/storybook-host/.storybook/main.ts`.
+- **`@nx/storybook` peer range.** No `@nx/storybook` release, including the 24.x line and its canaries as of 8 December 2026, declares Storybook 11 in its peer range (`>=8.0.0 <11.0.0`). It installs because the workspace sets `legacy-peer-deps`, and `storybook doctor` reports the mismatch. The Storybook targets run through `@storybook/angular`'s own builders, and the build and Loki run are green on it. Re-check the peer range with Nx 24 (issue [#2443]).
+- **`storybook/no-uninstalled-addons` path.** `apps/storybook-host/eslint.config.mjs` pointed the rule at `../../package.json`, which the rule resolves against the working directory. That is right for the inferred `lint` target (run from the project root) but points outside the repository when lint-staged runs ESLint from the workspace root, and the pre-commit hook crashed on the first commit that staged `main.ts`. The path is now absolute, built from the config file's own location.
+- **jest-preset-angular 17** drops the `ngJest` Jest-globals option, the `provideExperimentalZonelessChangeDetection` fallback and the `@angular/platform-browser-dynamic` peer; the workspace used none of them. It also deprecates `globalThis.ngJest` test-environment options, which `libs/bite-tribe/shell` still set; that setup now passes them to `setupZoneTestEnv()` like every other library.
+- **Not affected.** No story or preview uses an API Storybook 11 removed (`parameters.viewport.defaultViewport`, `globalTypes` or `argTypes` `defaultValue`, `componentSubtitle`, `context.argTypes`, `kind`/`story`, `Story.story` annotations), and no story imports `@testing-library/*` directly. The Loki story-enumeration shim and the settle gate work unchanged.
+- **Audit.** `@storybook/builder-webpack5` 11 brings `webpack-dev-middleware` 8.6, which closes the finding left open in issue [#2439]: the root workspace goes from 78 findings (1 critical, 6 high) to 75 (1 critical, 3 high), and no Storybook package is reported as high any more.
+- **Loki:** the full suite passed against the existing references; no reference changed.
+
+### Nx 24 (issue [#2443])
+
+`nx` and every `@nx/*` package moved from 23.3.3 to 24.1.1 on 8 December 2026, and the `nx-stylelint` override of `@nx/devkit` moved with them. `nx migrate 24.1.1` ran 22 migrations through its migrate run; each change was reviewed:
+
+- **`@nxext/capacitor` removed.** It has no Nx 24 release and declared `nx ^23`. Its `cap` executor ran the Capacitor CLI for the `cap`, `copy`, `open`, `run`, `sync`, `update` and `doctor` targets of `bite-tribe-ios` and `bite-tribe-android`; those are now `nx:run-commands` targets calling `tools/cap.mjs`, which does the same three steps (install in the app folder, `cap <command>`, remove that `node_modules`). Target names, default commands, the `ios-dev` configuration and the `--cmd` override are unchanged. The executor's "build first when `dist` is missing" step is gone: it ran the shells' `build` target, an `nx:noop`. The plugin's inferred `add` target, used nowhere, went with it. See [Architecture - Nx Workspace](../architecture/nx-workspace.md).
+- **Removed executors.** Nx 24 drops `@nx/eslint:lint`, `@nx/jest:jest` and `@nx/playwright:playwright`. `visits-page` and `visit-summary` still used the first two (issue [#1379] converted every other project). Their explicit targets are gone and they take the inferred `lint` and `test` and the shared `targetDefaults` like every other library; the migration's extra ESLint plugin registration and project-filtered Jest defaults for those two were dropped. The four e2e projects now use the inferred `e2e` target (`playwright test` in the project root); the leftover `skipInstall` option was dropped, because `nx:run-commands` would pass it to Playwright, and `cache: false` keeps a cache hit from skipping e2e in CI.
+- **Leftover eslintrc files.** `libs/common/geolocation`, `image-compression` and `utils` still carried an `.eslintrc.json` that extended a root `.eslintrc.json` that no longer exists. ESLint already linted them with the root flat config; the file only made the plugin infer their `lint` target. Each is now an `eslint.config.mjs` that re-exports the root config, with identical findings.
+- **`affected.legacy: true`.** Nx 24's `nx affected` selects only the tasks a change reaches; the migration keeps the project-level selection CI relies on. Switching is a separate decision.
+- **`readyWhen`** was added to the apps' `serve` and `serve-static` targets and to the Storybook dev server. Nothing depends on them with `waitFor: 'ready'` yet.
+- **`@nx/storybook` 24.1.1** still declares `storybook >=8.0.0 <11.0.0`, so the Storybook 11 peer mismatch noted for issue [#2442] stays open.
+
+### Independent majors (issue [#2444])
+
+The dependencies no framework constrains moved to their latest major on 8 December 2026, one commit each:
+
+| Package                                   | From             | To               | Notes                                                                                                                                                                                                                                                                            |
+| ----------------------------------------- | ---------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@google-analytics/admin`                 | `9.2.0`          | `10.3.0`         | No code change. `analytics:report`, `analytics:digest`, `analytics:provision` (dry run), `analytics:bigquery --status` and `analytics:query` produced byte-identical output before and after, on the same day.                                                                   |
+| `@google-analytics/data`                  | `6.1.0`          | `7.4.0`          | As above.                                                                                                                                                                                                                                                                        |
+| `google-auth-library`                     | `9.15.1`         | `11.4.0`         | No code change. The BigQuery CLIs, `firestore:assert-indexes-ready` and `seed:qa` use only `GoogleAuth`, `getClient()`, `getAccessToken()` and `request()`. The functions resolve their own copy through `firebase-admin`.                                                       |
+| `uuid`                                    | `11.1.1`         | `14.0.3`         | ES modules only, with its own types: `@types/uuid` was removed, and the unit tests use a root `__mocks__/uuid` (see [Implementation - Testing](../implementation/testing.md)).                                                                                                   |
+| `commitizen`, `cz-conventional-changelog` | `4.3.2`, `3.3.0` | `5.0.1`, `4.0.0` | `npx cz` walked through every prompt and committed in a scratch repository. These are the newest releases that support the pinned Node 24.18.0: every later one (commitizen 5.0.2 to 6.0.0, cz-conventional-changelog 4.0.1 to 6.1.1) needs Node 24.22.3.                        |
+| `@capacitor/assets`                       | `3.0.5`          | `4.0.0`          | No images are committed. Generated from the same sources, the iOS images are byte-identical; the Android launcher icons differ from the 3.0.5 output by at most 3 of 255 per channel (resampling in the newer `sharp`). Neither version reproduces the committed Android images. |
+| `@types/node`                             | `22.20.7`        | `24.19.4`        | Root and functions (which were on 25), matching the pinned Node 24.                                                                                                                                                                                                              |
+| `leaflet.markercluster`                   | `1.5.3`          | `2.0.0`          | See below.                                                                                                                                                                                                                                                                       |
+
+- **`leaflet.markercluster` 2** is an ES module that exports `MarkerClusterGroup` instead of adding `L.markerClusterGroup`, and it drops `MarkerCluster.css` (its animations no longer use CSS), so the four apps import only `MarkerCluster.Default.css`. Its own types are written for Leaflet 2; for Leaflet 1.9 its README keeps `@types/leaflet.markercluster`, so the map library builds the group in `createMarkerClusterGroup()` and types it from there. A page bundled with esbuild from the same Leaflet 1.9 and that function clustered 40 markers into one "40" bubble and split them again on zoom, and the zero-radius group kept its markers apart.
+- **`ink` removed instead of upgraded.** It has been a root dev dependency since the Stylelint setup of November 2023 and nothing imports it; Loki brings its own `ink` 3. `ink` 8 would need React 19.3.
+- **`graphql` stays on 16.** It is only an optional peer of `firebase-functions` (for Data Connect, which the functions do not use), and `firebase-functions` 7.4 declares `^16.12.0`.
+- **Audit.** The root workspace goes from 72 findings to 69, with no critical finding and `tar` as the only high one (see issue [#2439]); the functions project keeps its 2 moderate findings.
+- **Loki:** the full suite passed against the existing references; no reference changed. The map stories stay skipped (their markers never paint in the Loki container).
+
+### iOS from CocoaPods to Swift Package Manager (issue [#2445])
+
+CocoaPods trunk went read-only on 2 December 2026, so on 8 December 2026 the iOS wrapper moved to Swift Package Manager with `cap spm-migration-assistant` (Capacitor CLI 8.6.3) and the manual steps after it. Every plugin in use ships a `Package.swift` at its current version. The setup is described in [Architecture - Capacitor](../architecture/capacitor.md).
+
+- **Removed:** `Podfile`, `Podfile.lock`, `App.xcworkspace` and the CocoaPods build phases and xcconfigs. The release workflow, `tools/run-ios-simulator.mjs` and the documented commands build `App.xcodeproj`.
+- **Added:** `CapApp-SPM` (generated by every sync and linked to the app target), `debug.xcconfig` with `CAPACITOR_DEBUG`, and `Package.resolved`, the lockfile Xcode resolves against.
+- **Kept:** bundle identifier, signing, entitlements, `PrivacyInfo.xcprivacy`, the build settings, and the Firebase backend selection phase. The Crashlytics dSYM phase runs `run` from the Firebase SDK checkout. The project-level deployment target moved from 14.0 to the app target's 15.6, because the sync takes the package's platform from it.
+- **Resolved versions.** SwiftPM resolves the newest release each plugin allows, so the Firebase Apple SDK moved from 12.7.0 (the last CocoaPods resolution) to 12.19.3, GoogleSignIn from 9.0.0 to 9.2.0 and AppCheckCore from 11.2.0 to 11.3.2, all within their majors. The Analytics product with IDFA support also links `GoogleAdsOnDeviceConversion` 3.7.0, which the CocoaPods build did not; its effect on the App Store privacy report is part of the TestFlight check.
+- **Validation:** a simulator build that launches to the sign-in screen, and a signed Release archive and App Store export with the push, Sign in with Apple, associated-domains and App Attest entitlements unchanged. The SDKs' privacy manifests are in the bundle and scanned into the privacy report. The TestFlight checks (sign-in, a Bite with a photo, a push notification, a Crashlytics report, App Check) run with the device checks at the end of epic [#2437].
+
+### Angular template checks (issue [#2449])
+
+Angular 22.2 and 22.3 added two opt-in template checks. On 8 December 2026 one of them was turned on.
+
+- **`strictUnknownElements: true`** sits next to `strictTemplates: true` in every `angularCompilerOptions` block (127 tsconfigs). Before, an unknown tag that carried an attribute directive, such as `<bt-misspelled-tag routerLink="/">`, built without a word, because the directive matched it. Now it fails the build with NG8001. Turning it on reported nothing in the four apps.
+- **`strictUnclaimedEventNames` stays off.** It fails a build on a camelCase event binding that no directive on the element declares as an output. Ionic's standalone components (9.0.15, and the 9.0.16 nightly of the same day) declare no Angular outputs. They re-emit `ionInput`, `ionChange`, `didDismiss` and the rest as DOM events at runtime. Turning the check on gave 132 NG8030 errors across the four apps, every one an Ionic event, and Angular's documentation advises against the option in this case. As a result, a misspelled output on one of our own components still builds, because the compiler treats it as a DOM event listener. Revisit when `@ionic/angular` declares its events as outputs: count the NG8030 errors with the option on, and turn it on if none are left.
+- **Validation:** the four production builds and Storybook build clean, and lint and tests pass for every project. A deliberate unknown tag with `routerLink` fails `nx run bite-tribe:build:production` with the option on and builds with it off.
+
+### Ionic 9 components (issue [#2450])
+
+On 8 December 2026 the app was checked against three Ionic 9 changes. One was adopted.
+
+- **`ion-img` is gone.** Ionic 9 deprecates it. The restaurant photo and the menu header photo now use a plain `<img loading="lazy" decoding="async">` with an empty `alt`, as `ion-img` rendered it. The browser defers loading, as `ion-img`'s IntersectionObserver did. The issue named two more templates in the business app, but they did not exist. The Loki settle step now waits only on plain `<img>` elements.
+- **Flags stay `flag-icons` spans.** Ionic 9's `ion-icon` can wrap content in its default slot, but its host is a 1em square and the flags are 4:3. Every flag would have needed its width overridden to look the same as before. Its RTL handling mirrors directional icons, and a flag must never be mirrored, so wrapping gives the flags nothing.
+- **The `ion-select` options stay plain text.** An image in an option's `start` slot renders only with the global `innerHTMLTemplatesEnabled: true`. That switch would also render every alert, toast and loading message as sanitised HTML. A flag also fits a language poorly: `en`, `ar`, `es`, `pt` and `zh` have no single country. A `description` adds nothing to the language selects, because each option already shows the language's own name in every locale. The other selects (theme, country, currency, table and dish choices) have nothing an image or description would add.
+
+### Storybook on the Vite builder (issue [#2451])
+
+On 9 December 2026 the Storybook host moved from the webpack-based `@storybook/angular` to `@storybook/angular-vite` 11.0.3, with its peer `@analogjs/vite-plugin-angular` 3.0.1. The 99 story files import from `@storybook/angular-vite`, the `storybook` and `build-storybook` targets run its builders, and `@storybook/angular` is uninstalled. The switch was taken without waiting for Loki to prove as stable as before, because Loki is to be replaced by Vitest Browser Mode.
+
+- **Inline styles are SCSS.** `inlineStylesExtension: 'scss'` matches the `inlineStyleLanguage` every app sets. Read as plain CSS, nested rules such as the Dietary Dispute Sheet's counts lost their colour.
+- **JIT stays on.** Story templates are compiled at runtime, so `jit: false` stops every story with "JIT compiler unavailable". The JIT inline-style module fails to parse an escaped backtick in an inline `styles` string, so the comments in the App Check and auth storage gates quote with `'` instead.
+- **`process.env` is defined as `{}`** in `viteFinal`. The production build leaves no `process` reference, but the dev server did, and every story importing `app-release.ts` threw `process is not defined` under `nx storybook`.
+- **Flags are served at `/flags/`.** `flag-icons` builds its `url()`s from a Sass variable, which the Vite build neither rewrites nor copies.
+- **A dead declaration went.** `likes.component.scss` set `background-color: var(#2d333c)`, which browsers drop. The Vite minifier rejects it, so the line was removed; nothing renders differently.
+- **The Loki shim** treats Storybook 11's story-store proxy, which throws on every read until the index is ready, as not ready yet. Before, the dev server logged an uncaught error from the shim.
+- **Validation:** On the same commit, two uncached builds took 19 s and 16 s on webpack and 18 s and 17 s on Vite, so build time is unchanged; the output went from 133 MB to 109 MB. All 745 stories are in the index, as before. Loki matches all 1252 references with no story skipped. `Pages/Profile/Bite Search Without Matches` (laptop) differed once by an invisible 595 pixels and passed on re-run, as it has flaked since Ionic 9 on the webpack build too. The dev server starts, and stories with flags and app-release values render without console errors.
+
+### Large screens (issue [#2452])
+
+Capacitor 9's large-screen support waits on the Capacitor 9 upgrade (issue [#2446]). On 9 December 2026 there was still no 9.x of `@capacitor-firebase` (8.7.0) or of `@capawesome/capacitor-file-picker` (8.1.1). Their npm peer range reads `>=8.0.0`, but their native code is built against Capacitor 8. This part only pins a setting and records the Capacitor 8 baseline.
+
+- **The Android splash fade is set explicitly.** `launchFadeOutDuration: 200` in `apps/bite-tribe-android/capacitor.config.ts` is the fade the Android 12 splash screen API plays today, Capacitor 8's default. Capacitor 9 changes the default to 0, so the app keeps its fade across the upgrade, and nothing changes now.
+- **Native fill on Capacitor 8.** The iOS app is universal (`TARGETED_DEVICE_FAMILY = "1,2"`) and allows all four iPad orientations, and the Android activity locks no orientation. The QA builds filled the iPad Pro 11-inch (M5) simulator and a 2560 × 1600 Android tablet emulator in portrait and landscape, and Android reported no letterboxing. Both builds stopped at the App Check gate, which a simulator passes only with a registered debug token, so no screen past it was seen natively.
+- **Content at tablet size.** One story per page, 36 in all, rendered at 1194 × 834 and 834 × 1194: nothing is cut off and nothing scrolls sideways. In landscape most pages keep the phone-width centre column with wide margins. The layout question is issue [#2474], kept out of this upgrade.
+- **Still open:** checking the signed-in screens natively on both tablets, after the Capacitor 9 upgrade and with the device checks at the end of epic [#2437], and the 9.1 foldable API if it has shipped by then.
 
 ## Completion Criteria
 
 The roadmap is complete when:
 
 - Nx 23 and every official `@nx/*` package are aligned.
-- `@nxext/capacitor` is aligned with Nx 23.
+- `@nxext/capacitor` is aligned with Nx 23. Superseded: it was removed in issue [#2443].
 - Cypress and the legacy Cypress project are gone.
 - Playwright owns all E2E coverage.
 - `nx-loki` is gone and direct `oblador/loki` commands own visual regression.
@@ -590,6 +720,7 @@ The roadmap is complete when:
 [#1038]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1038
 [#1039]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1039
 [#1040]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1040
+[#1219]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1219
 [#1374]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1374
 [#1375]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1375
 [#1378]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1378
@@ -600,5 +731,18 @@ The roadmap is complete when:
 [#2437]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2437
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
 [#2439]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2439
+[#2440]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2440
+[#2441]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2441
 [#2442]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2442
+[#2443]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2443
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
+[#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
+[#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
+[#2453]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2453
+[#2474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2474
+[#2452]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2452
+[#2446]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2446
+[#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
+[#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
+[#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449
+[#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450

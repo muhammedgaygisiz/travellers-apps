@@ -8,7 +8,7 @@ The component can be used in a modal to provide a searchable currency selection 
 
 ```typescript
 import { CurrencySelectorComponent } from 'currency-selector';
-import { IonModal } from '@ionic/angular/standalone';
+import { IonModal } from '@ionic/angular';
 
 // In your component template:
 <ion-modal trigger="currency-trigger" #currencyModal>

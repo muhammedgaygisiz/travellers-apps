@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { IonChip } from '@ionic/angular/standalone';
+import { IonChip } from '@ionic/angular';
 
 @Component({
   selector: 'tags',

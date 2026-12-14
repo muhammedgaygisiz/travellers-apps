@@ -8,7 +8,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BucketListEffect } from '../effects';
 import SpyInstance = jest.SpyInstance;
 import { AuthService } from 'ta-firestore';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { ToastService } from 'toast';
 import type { Action } from '@ngrx/store';
 import type { Bucketlist } from 'model';

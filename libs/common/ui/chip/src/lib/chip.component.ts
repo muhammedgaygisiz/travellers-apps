@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { IonChip, IonIcon, IonLabel } from '@ionic/angular/standalone';
+import { IonChip, IonIcon, IonLabel } from '@ionic/angular';
 
 @Component({
   selector: 'bt-chip',

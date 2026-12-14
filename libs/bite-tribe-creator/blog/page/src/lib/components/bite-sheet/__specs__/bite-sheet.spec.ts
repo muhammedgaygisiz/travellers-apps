@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Bite } from 'model';
 import { BiteSheetComponent } from '../bite-sheet';

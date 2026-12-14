@@ -1,10 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Pipe, PipeTransform } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  AlertController,
-  provideIonicAngular,
-} from '@ionic/angular/standalone';
+import { AlertController, provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { addNecessaryIcons } from 'utils';
 import { of, throwError } from 'rxjs';
@@ -336,7 +333,7 @@ describe(MenuPage.name, () => {
     });
 
     it('should show the restaurant photo', () => {
-      expect(query('ion-img')).toBeTruthy();
+      expect(query('img.place-image')).toBeTruthy();
     });
   });
 
@@ -389,7 +386,7 @@ describe(MenuPage.name, () => {
       componentRef.setInput('menu', MENU);
       fixture.detectChanges();
 
-      expect(query('ion-img')).toBeNull();
+      expect(query('img.place-image')).toBeNull();
     });
   });
 

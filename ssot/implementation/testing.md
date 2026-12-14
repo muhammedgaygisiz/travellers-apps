@@ -45,6 +45,13 @@ Two consequences for validation:
 
 Its specs are compile-time assertions: `ts-jest` type-checks the spec, so a shape the model can no longer express fails the run before any expectation is evaluated. A coverage run collects nothing, which the 80% threshold in `jest.preset.js` tolerates because there is no instrumented file to measure.
 
+### Node Module Mocks
+
+Because the workspace `__mocks__` directory is one of every project's roots, a folder in it named after a package replaces that package in every unit test without a `jest.mock()` call (`leaflet`, `swiper`, `memoizee` and others). Two of them stand in for packages that ship only ES modules, which the transform skips in `node_modules` (issue [#2444]):
+
+- `uuid` answers `v4` with Node's `randomUUID`. A spec that needs a fixed id still mocks `uuid` itself.
+- `leaflet.markercluster` exports a `MarkerClusterGroup` mock. `position-camera.spec.ts` runs the real plugin; the map library's `transformIgnorePatterns` lets Jest transform it, and the spec stubs `matchMedia` and `Element.getAnimations`, which the plugin calls and jsdom lacks.
+
 ## Direct Jest Fallback
 
 Find the touched project's `jest.config.ts` or `jest.config.cts` in its root, then run it directly.
@@ -161,12 +168,13 @@ npx loki update
 
 Expose these through repository scripts and use those scripts in CI. Do not register `nx-loki`, infer Loki targets, or route Loki through `nx run-many`. Preserve the existing reference-update pull-request workflow when replacing the invocation.
 
-Two boundary details keep direct Loki working against the Angular Storybook 10 host; do not remove them without a replacement:
+Two boundary details keep direct Loki working against the Angular Storybook 11 host; do not remove them without a replacement:
 
 - `tools/loki.mjs` serves the built Storybook and points Loki at `host.docker.internal`, so the same `loki:*` script works locally and in CI regardless of the machine's network interfaces.
 - `apps/storybook-host/.storybook/loki-getstories-shim.ts` re-exposes the `storyStore.raw()` method that Loki 0.35's story enumeration expects but Storybook 10 removed. Without it, `loki test`/`loki update` fail with "Unable to get stories".
 - `apps/storybook-host/src/assets/fonts/noto-color-emoji-subset.woff2` is a self-hosted Noto Color Emoji subset loaded only in Storybook (via `.storybook/preview-head.html`), so references show consistent colour emoji regardless of the Docker Chrome's installed fonts. `'Noto Color Emoji'` is listed in the app emoji font stack (`theme/variables.scss`); production ships no `@font-face` for it, so production emoji rendering is unchanged. Extend the subset (see the font folder README) if a new story renders a new emoji.
 - Outfit, the apps' typeface, is the copy bundled in `libs/bite-tribe-common/assets/fonts/`, which `.storybook/main.ts` serves at `/assets/fonts/` as the app builds do, so references render in Outfit with no request leaving the served build.
+- `.storybook/main.ts` serves `flag-icons`' SVGs at `/flags/`. The Vite builder does not copy the files a Sass-variable `url()` points at, and every story with a flag fails on the missing requests without it (issue [#2451]).
 - `loki.config.js` sets `fetchFailIgnore` to ignore failed requests from every host except the served Storybook build. Loki fails a story on any failed request, and stories legitimately load third-party resources (OpenStreetMap tiles, remote images) that visual references must not depend on. A genuinely missing bundled asset (same origin) still fails. Note: references stay deterministic only while those external resources render consistently; mock them in stories if that becomes flaky.
 
 ### Operating Loki
@@ -311,3 +319,5 @@ differs, compare the PNG sizes before calling it a regression.
 [#1952]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1952
 [#2230]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2230
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
+[#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
+[#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451

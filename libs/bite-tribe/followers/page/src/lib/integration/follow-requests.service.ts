@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { FollowRequestsDataAccessService } from 'bite-tribe/followers-data-access';
 import type { PendingFollowRequest } from 'model';
 import { ToastService } from 'toast';

@@ -3,8 +3,8 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
-import { IonApp, provideIonicAngular } from '@ionic/angular/standalone';
+} from '@storybook/angular-vite';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import { TRANSLOCO_LOADER, Translation } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';

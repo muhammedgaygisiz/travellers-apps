@@ -1,4 +1,8 @@
-import { componentWrapperDecorator, Meta, StoryObj } from '@storybook/angular';
+import {
+  componentWrapperDecorator,
+  Meta,
+  StoryObj,
+} from '@storybook/angular-vite';
 import { MapComponent } from '../map.component';
 import { MarkerColor } from '../model/marker-color.enum';
 

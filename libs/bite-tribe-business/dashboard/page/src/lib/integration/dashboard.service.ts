@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { DashboardDataAccessService } from 'bite-tribe-business/dashboard-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { Restaurant } from 'model';
 import {
   DashboardSection,

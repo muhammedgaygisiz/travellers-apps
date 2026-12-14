@@ -1,12 +1,12 @@
 /* eslint-disable @nx/enforce-module-boundaries -- see the note below */
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   applicationConfig,
   Decorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { AuthService } from 'ta-firestore';
 import {
   TableSessionApiService,

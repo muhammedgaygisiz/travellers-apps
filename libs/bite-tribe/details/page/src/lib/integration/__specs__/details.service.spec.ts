@@ -21,7 +21,7 @@ import {
   ActionSheetController,
   ModalController,
   NavController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { ShareImageComposerComponent } from 'bite-tribe/share-image-ui';
 import { BiteExplanationComponent } from '../../components/bite-explanation/bite-explanation.component';

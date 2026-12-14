@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CreateBiteTrailService } from '../create-bite-trail.service';
 import { CreateBiteTrailDataAccessService } from 'bite-tribe-creator/create-bite-trail-data-access';
-import { LoadingController, NavController } from '@ionic/angular/standalone';
+import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { BiteTrail } from 'model';
 import { ToastService } from 'toast';

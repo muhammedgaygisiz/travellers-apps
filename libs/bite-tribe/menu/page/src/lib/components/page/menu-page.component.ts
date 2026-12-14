@@ -14,10 +14,9 @@ import {
   AlertController,
   IonContent,
   IonIcon,
-  IonImg,
   IonNote,
   IonSkeletonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { DishBitesComponent } from '../dish-bites/dish-bites.component';
 import {
   DEFAULT_DIETARY_FILTER_SETTINGS,
@@ -50,7 +49,6 @@ import {
     PageComponent,
     IonContent,
     IonIcon,
-    IonImg,
     IonNote,
     IonSkeletonText,
     MenuComponent,

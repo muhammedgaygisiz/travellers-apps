@@ -31,9 +31,9 @@ import {
   IonTextarea,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+  Platform,
+} from '@ionic/angular';
 import { RestaurantSelectorComponent } from 'restaurant-selector';
-import { Platform } from '@ionic/angular';
 import { AlertButton } from '@ionic/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';

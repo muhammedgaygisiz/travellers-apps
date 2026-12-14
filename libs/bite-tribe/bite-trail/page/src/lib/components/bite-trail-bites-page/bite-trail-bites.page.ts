@@ -16,7 +16,7 @@ import {
   IonContent,
   IonIcon,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import type { Bite } from 'model';
 import { BiteComponent } from 'bite-tribe-common/bite';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';

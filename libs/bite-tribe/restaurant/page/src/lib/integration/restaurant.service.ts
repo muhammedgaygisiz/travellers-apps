@@ -8,7 +8,7 @@ import {
   LikeClick,
   Restaurant,
 } from 'model';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { PATH } from 'utils';
 import { ToastService } from 'toast';
 

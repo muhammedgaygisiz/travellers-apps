@@ -13,7 +13,7 @@ import {
   IonNote,
   IonSpinner,
   IonToggle,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import type { AssistanceRow } from '../integration/assistance-rows';

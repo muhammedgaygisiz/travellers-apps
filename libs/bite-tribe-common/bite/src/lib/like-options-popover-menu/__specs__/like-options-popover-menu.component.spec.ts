@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonChip } from '@ionic/angular/standalone';
+import { IonChip } from '@ionic/angular';
 import { LikeOptionsPopoverMenuComponent } from '../like-options-popover-menu.component';
 
 describe('LikeOptionsPopoverMenuComponent', () => {

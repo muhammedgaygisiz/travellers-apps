@@ -6,8 +6,8 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+} from '@storybook/angular-vite';
+import { provideIonicAngular } from '@ionic/angular';
 import { APP_TITLE, getIonicConfig } from 'utils';
 import type { PublicUser } from 'model';
 

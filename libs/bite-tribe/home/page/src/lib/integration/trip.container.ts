@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { TripDetailService } from 'bite-tribe/store';
 import { PATH } from 'utils';
 

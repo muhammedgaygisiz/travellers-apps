@@ -1,5 +1,5 @@
 // `@ionic/core` ships untranspiled ESM, and the toast controller pulls it in
-// through `@ionic/angular/standalone`. Without these entries Jest parses the
+// through `@ionic/angular`. Without these entries Jest parses the
 // bundle as CommonJS and fails on its first `export`.
 const NODE_MODULES_TO_IGNORE = [
   '.*.mjs$',

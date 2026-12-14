@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonButton, IonContent } from '@ionic/angular/standalone';
+import { IonButton, IonContent } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
@@ -37,7 +37,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   `,
   styles: `
     /*
-     * In place of the router outlet inside \`ion-app\`, whose \`.ion-page\` hands
+     * In place of the router outlet inside 'ion-app', whose '.ion-page' hands
      * its children no height: the host takes the whole app itself.
      */
     :host {

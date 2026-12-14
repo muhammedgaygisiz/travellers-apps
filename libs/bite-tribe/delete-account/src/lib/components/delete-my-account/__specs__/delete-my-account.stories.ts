@@ -1,7 +1,7 @@
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 import { DeleteMyAccountComponent } from '../delete-my-account.component';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
+import { provideIonicAngular } from '@ionic/angular';
 import type { DeleteAccountIdentity } from 'bite-tribe/account-data-access';
 
 addNecessaryIcons();

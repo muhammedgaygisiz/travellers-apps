@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IonButton, IonSpinner, IonText } from '@ionic/angular/standalone';
+import { IonButton, IonSpinner, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ImageUploadComponent } from 'image-upload';
 import {

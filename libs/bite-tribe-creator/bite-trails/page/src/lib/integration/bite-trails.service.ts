@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { BiteTrailsDataAccessService } from 'bite-tribe-creator/bite-trails-data-access';
 import { ToastService } from 'toast';
 

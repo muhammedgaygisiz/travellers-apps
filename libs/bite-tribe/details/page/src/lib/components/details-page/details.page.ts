@@ -40,7 +40,8 @@ import {
   IonSkeletonText,
   IonTextarea,
   PopoverController,
-} from '@ionic/angular/standalone';
+  Platform,
+} from '@ionic/angular';
 import { ImageViewerComponent, ImageViewerImage } from 'common/ui/image-viewer';
 import { CurrencyPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -59,7 +60,6 @@ import {
   getUserLikeType,
   LikesComponent,
 } from 'bite-tribe-common/bite';
-import { Platform } from '@ionic/angular';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { StarRatingComponent } from 'common/ui/star-rating';
 import { TagsInputComponent } from 'common/ui/tags';

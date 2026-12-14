@@ -4,14 +4,14 @@ import {
   argsToTemplate,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import {
   addNecessaryIcons,
   APP_TITLE,
   AppUpdateService,
   getIonicConfig,
 } from 'utils';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 
 addNecessaryIcons();
 

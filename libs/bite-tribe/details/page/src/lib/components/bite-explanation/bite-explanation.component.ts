@@ -13,7 +13,7 @@ import {
   IonSkeletonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { BiteExplanation } from 'bite-tribe/details-data-access';
 

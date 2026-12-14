@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { HomeService } from '../home.service';
 import { RestaurantBitesContainer } from '../restaurant-bites.container';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons } from 'utils';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';

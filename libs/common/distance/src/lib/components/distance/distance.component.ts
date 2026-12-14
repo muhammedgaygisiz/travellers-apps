@@ -4,7 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { IonIcon, IonText } from '@ionic/angular/standalone';
+import { IonIcon, IonText } from '@ionic/angular';
 import { toMetric } from '../../utils/to-metric';
 import { roundDistance } from '../../utils/round-distance';
 

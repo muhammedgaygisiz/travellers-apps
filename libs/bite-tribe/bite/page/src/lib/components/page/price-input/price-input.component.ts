@@ -21,7 +21,7 @@ import {
   IonModal,
   IonSkeletonText,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CurrencySelectorComponent } from 'currency-selector';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { currencyCodes, getLocalizedCurrencyName } from 'utils';

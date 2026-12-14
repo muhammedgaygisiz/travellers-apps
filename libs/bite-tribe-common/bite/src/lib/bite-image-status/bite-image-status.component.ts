@@ -9,12 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import {
-  IonButton,
-  IonIcon,
-  IonSpinner,
-  IonText,
-} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonSpinner, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { RetryUploadButtonComponent } from '../retry-upload-button/retry-upload-button.component';
 import { NetworkStatusService } from 'common/networkstatus';

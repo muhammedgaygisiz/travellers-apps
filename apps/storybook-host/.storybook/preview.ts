@@ -4,7 +4,7 @@ import {
   Decorator,
   Preview,
   StoryFn,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
@@ -122,11 +122,6 @@ const parameters = {
       [DESKTOP]: DESKTOP_VIEWPORT,
       [IPHONE_12_MINI]: INITIAL_VIEWPORTS[IPHONE_12_MINI],
       [GALAXY_A5]: GALAXY_A5_VIEWPORT,
-    },
-  },
-  options: {
-    storySort: {
-      order: ['Pages', 'Components', 'Admin', 'Business', 'Tech'],
     },
   },
 };

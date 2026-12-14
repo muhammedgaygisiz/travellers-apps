@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 // The one file allowed to reach the controller; every other call site goes
 // through the service below. See the rule's comment in `eslint.config.mjs`.
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
-import { ToastController } from '@ionic/angular/standalone';
+import { ToastController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { HapticsService } from 'haptics';
 import { firstValueFrom } from 'rxjs';

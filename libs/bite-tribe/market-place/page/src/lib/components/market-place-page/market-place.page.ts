@@ -5,7 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { PageComponent } from 'common/ui/page';
-import { IonContent } from '@ionic/angular/standalone';
+import { IonContent } from '@ionic/angular';
 import type { BiteTrail } from 'model';
 import { BiteTrailComponent } from 'bite-trail';
 import { MarketPlaceService } from '../../integration/market-place.service';

@@ -31,7 +31,7 @@ import {
   IonToolbar,
   IonToggle,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {
   Address,
   currentPositionOf,

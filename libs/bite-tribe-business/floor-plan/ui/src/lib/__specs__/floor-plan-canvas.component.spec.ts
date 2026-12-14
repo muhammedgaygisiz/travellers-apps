@@ -1,6 +1,6 @@
 import { ComponentRef, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { FloorPlanPoint, Room } from 'model';
 import { FloorPlanCanvasComponent } from '../floor-plan-canvas.component';

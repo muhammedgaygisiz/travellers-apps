@@ -22,7 +22,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonThumbnail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import type { OverlayEventDetail } from '@ionic/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';

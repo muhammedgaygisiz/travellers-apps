@@ -22,7 +22,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TableQrCodeComponent } from 'bite-tribe-business/floor-plan-ui';
 import { PageComponent } from 'common/ui/page';

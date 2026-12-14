@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Bite } from 'model';
-import { IonItem, IonLabel, IonList } from '@ionic/angular/standalone';
+import { IonItem, IonLabel, IonList } from '@ionic/angular';
 import { CurrencyPipe } from '@angular/common';
 
 @Component({

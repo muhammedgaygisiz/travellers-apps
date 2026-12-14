@@ -2,7 +2,7 @@ import { LikesComponent } from '../likes.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef } from '@angular/core';
 import { LikeOptionsPopoverMenuComponent } from '../../like-options-popover-menu/like-options-popover-menu.component';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { LikeCounts } from '../../utils/like-counts';
 import { HapticsService } from 'haptics';
 

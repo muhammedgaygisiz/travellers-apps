@@ -22,7 +22,7 @@ import {
   IonProgressBar,
   IonSearchbar,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CountPipe } from '../../pipes/count.pipe';
 import { ProgressPipe } from '../../pipes/progress.pipe';
 import type { OverlayEventDetail } from '@ionic/core';

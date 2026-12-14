@@ -6,10 +6,9 @@ import {
   signal,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController, provideIonicAngular } from '@ionic/angular';
 import { AuthService } from 'ta-firestore';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { provideIonicAngular } from '@ionic/angular/standalone';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { tableOrdersTotal } from 'model';

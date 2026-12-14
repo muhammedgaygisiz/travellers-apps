@@ -13,7 +13,6 @@ import {
   viewChild,
 } from '@angular/core';
 import L from 'leaflet';
-import 'leaflet.markercluster';
 import { Geopoint } from 'model';
 import { zoomToGpsOrDefault } from './utils/zoom-to-gps-or-default';
 import { fitMapToMarkers } from './utils/fit-map-to-markers';
@@ -26,6 +25,7 @@ import { zoomToMarkers } from './utils/zoom-to-markers';
 import { focusMarker } from './utils/focus-marker';
 import { drawRoute } from './utils/draw-route';
 import { addMarkerLayer } from './utils/add-marker-layer';
+import { createMarkerClusterGroup } from './utils/create-marker-cluster-group';
 import { addGpsMarker } from './utils/add-gps-marker';
 import { removeGpsMarker } from './utils/remove-gps-marker';
 import { MarkerColor } from './model/marker-color.enum';
@@ -106,7 +106,7 @@ export class MapComponent implements OnDestroy {
 
   private readonly createTileLayer = inject(TILE_LAYER_FACTORY);
   private map!: L.Map;
-  private markerClusterGroup: L.Layer = L.markerClusterGroup();
+  private markerClusterGroup: L.Layer = createMarkerClusterGroup();
   private markers: L.Marker[] = [];
   private routeLine: L.Polyline | undefined;
   private vendorLayer: L.Layer | undefined;

@@ -23,7 +23,7 @@ import {
   IonNote,
   IonSpinner,
   IonTextarea,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BiteSequenceComponent, BiteSequenceMove } from 'bite-sequence';
 import { PageComponent } from 'common/ui/page';

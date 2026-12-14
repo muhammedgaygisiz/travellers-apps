@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RestaurantContainer } from '../restaurant-container.component';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { RestaurantService } from '../restaurant.service';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';

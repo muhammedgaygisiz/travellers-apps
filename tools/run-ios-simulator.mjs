@@ -21,7 +21,7 @@ import { backendEnv } from './firebase-backend-env.mjs';
 
 const BACKENDS = ['qa', 'production'];
 const BUNDLE_ID = 'com.bitetribe.app';
-const WORKSPACE = resolve('apps/bite-tribe-ios/ios/App/App.xcworkspace');
+const PROJECT = resolve('apps/bite-tribe-ios/ios/App/App.xcodeproj');
 const DERIVED_DATA = resolve('apps/bite-tribe-ios/ios/DerivedData/simulator');
 const APP_PATH = resolve(
   DERIVED_DATA,
@@ -76,8 +76,8 @@ if (!values['skip-web']) {
 }
 
 run('xcodebuild', [
-  '-workspace',
-  WORKSPACE,
+  '-project',
+  PROJECT,
   '-scheme',
   'App',
   '-configuration',

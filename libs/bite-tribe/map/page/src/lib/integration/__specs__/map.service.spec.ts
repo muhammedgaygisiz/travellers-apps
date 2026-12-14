@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { AlertController, NavController } from '@ionic/angular/standalone';
+import { AlertController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { MapDataAccessService } from 'bite-tribe/map-data-access';
 import { MapService } from '../map.service';

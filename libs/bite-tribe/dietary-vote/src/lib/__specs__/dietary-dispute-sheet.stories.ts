@@ -3,9 +3,9 @@ import {
   Meta,
   moduleMetadata,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { AfterViewInit, Component, input, viewChild } from '@angular/core';
-import { IonApp, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import type {
   DietaryDisputeReason,
   DietaryLabel,

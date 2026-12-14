@@ -1,11 +1,11 @@
 import { provideRouter } from '@angular/router';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {
   applicationConfig,
   componentWrapperDecorator,
   Meta,
   StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { FloorPlanItem } from 'bite-tribe-business/floor-plan-ui';
 import { RestaurantTable, Room, TABLE_STATUSES, TableStatus } from 'model';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';

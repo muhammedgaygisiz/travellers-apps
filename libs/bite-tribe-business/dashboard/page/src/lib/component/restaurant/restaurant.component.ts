@@ -11,7 +11,7 @@ import {
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ToMetricPipe } from 'common/distance';
 
 @Component({

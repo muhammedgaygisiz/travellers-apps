@@ -2,7 +2,7 @@ import { PATH } from 'utils';
 import { inject, TestBed } from '@angular/core/testing';
 import { HomeService } from '../home.service';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import type { Bite, LikeClick } from 'model';
 import SpyInstance = jest.SpyInstance;
 import { EmailVerificationService } from 'bite-tribe/email-verification-data-access';

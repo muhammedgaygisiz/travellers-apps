@@ -1,6 +1,6 @@
 import { MarketPlaceService } from '../market-place.service';
 import { TestBed } from '@angular/core/testing';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 
 describe(MarketPlaceService.name, () => {
   let service: MarketPlaceService;

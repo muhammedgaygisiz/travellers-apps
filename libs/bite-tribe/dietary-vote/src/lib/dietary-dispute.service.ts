@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import type {
   DietaryDisputeReason,
   DietaryLabel,

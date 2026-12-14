@@ -12,7 +12,7 @@ import {
   IonReorderGroup,
   IonToggle,
   ItemReorderEventDetail,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { isMenuItemAvailable, type Menu, type MenuItem } from 'model';
 import { type DishRef, priceLabel } from '../../utils/menu-edits';

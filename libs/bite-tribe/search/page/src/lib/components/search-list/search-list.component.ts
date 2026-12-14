@@ -20,8 +20,8 @@ import {
   IonLabel,
   IonList,
   IonSpinner,
-} from '@ionic/angular/standalone';
-import { InfiniteScrollCustomEvent } from '@ionic/angular';
+  InfiniteScrollCustomEvent,
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BiteComponent } from 'bite-tribe-common/bite';
 import type { Bite, SearchBite, SearchResult } from 'model';

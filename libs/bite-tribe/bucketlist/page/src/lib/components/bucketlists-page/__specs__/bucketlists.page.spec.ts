@@ -1,7 +1,7 @@
 import { BucketlistsPage } from '../bucketlists.page';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, provideZonelessChangeDetection } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { Bucketlist } from 'model';
 import SpyInstance = jest.SpyInstance;

@@ -8,6 +8,7 @@ import {
   publicMenuMemberGuard,
   restaurantMenuGuard,
 } from '../restaurant-menu.guard';
+import type { Mock } from 'vitest';
 
 const RESTAURANT_ID = 'restaurant-1';
 const MENU_ID = 'menu-1';
@@ -48,8 +49,8 @@ describe('menuIdOfRestaurant', () => {
 });
 
 describe('restaurantMenuGuard', () => {
-  let loadRestaurant: jest.Mock;
-  let parseUrl: jest.Mock;
+  let loadRestaurant: Mock;
+  let parseUrl: Mock;
 
   const runGuard = (
     params: Record<string, string> = { restaurantId: RESTAURANT_ID },
@@ -62,10 +63,10 @@ describe('restaurantMenuGuard', () => {
     );
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    loadRestaurant = jest.fn(async () => restaurantWith(MENU_ID));
-    parseUrl = jest.fn((url: string) => ({ url }) as unknown as UrlTree);
+    loadRestaurant = vi.fn(async () => restaurantWith(MENU_ID));
+    parseUrl = vi.fn((url: string) => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [
@@ -124,10 +125,10 @@ describe('restaurantMenuGuard', () => {
 });
 
 describe('publicMenuMemberGuard', () => {
-  let getMember: jest.Mock;
-  let whenAuthStateRestored: jest.Mock;
-  let loadRestaurant: jest.Mock;
-  let parseUrl: jest.Mock;
+  let getMember: Mock;
+  let whenAuthStateRestored: Mock;
+  let loadRestaurant: Mock;
+  let parseUrl: Mock;
 
   const runGuard = (
     params: Record<string, string> = { publicRestaurantId: RESTAURANT_ID },
@@ -140,12 +141,12 @@ describe('publicMenuMemberGuard', () => {
     );
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    getMember = jest.fn(() => undefined);
-    whenAuthStateRestored = jest.fn(async () => undefined);
-    loadRestaurant = jest.fn(async () => restaurantWith(MENU_ID));
-    parseUrl = jest.fn((url: string) => ({ url }) as unknown as UrlTree);
+    getMember = vi.fn(() => undefined);
+    whenAuthStateRestored = vi.fn(async () => undefined);
+    loadRestaurant = vi.fn(async () => restaurantWith(MENU_ID));
+    parseUrl = vi.fn((url: string) => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [

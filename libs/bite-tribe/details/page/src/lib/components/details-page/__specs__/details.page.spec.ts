@@ -17,6 +17,7 @@ import type { Bite, PublicUser } from 'model';
 import { of, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoPipe } from '@jsverse/transloco';
+import type { Mock, MockInstance } from 'vitest';
 
 @Pipe({ name: 'toBlobUrl' })
 class MockToBlobUrlPipe implements PipeTransform {
@@ -35,16 +36,16 @@ class MockTranslocoPipe implements PipeTransform {
   }
 }
 
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn((): string => 'en'),
-  load: jest.fn(() => of({})),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn((): string => 'en'),
+  load: vi.fn(() => of({})),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -58,9 +59,9 @@ const settle = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
 // Properly mock the AppLauncher module
-jest.mock('@capacitor/app-launcher', () => ({
+vi.mock('@capacitor/app-launcher', () => ({
   AppLauncher: {
-    canOpenUrl: jest.fn(),
+    canOpenUrl: vi.fn(),
   },
 }));
 
@@ -125,15 +126,15 @@ describe('DetailsPage', () => {
     });
 
     it('asks first, and removes the viewer only on confirmation', async () => {
-      const present = jest.fn().mockResolvedValue(undefined);
+      const present = vi.fn().mockResolvedValue(undefined);
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return { present } as never;
-        });
-      const emit = jest.spyOn(component.removeSelfFromTags, 'emit');
+        },
+      );
+      const emit = vi.spyOn(component.removeSelfFromTags, 'emit');
       componentRef.setInput('bite', taggedBite);
 
       await component.confirmRemoveSelfFromTags();
@@ -189,22 +190,22 @@ describe('DetailsPage', () => {
      * Ionic mounts alerts on the app root, so the page only ever holds a handle
      * to one. The handle is what the page presents and, on teardown, dismisses.
      */
-    const alertStub = (): { present: jest.Mock; dismiss: jest.Mock } => ({
-      present: jest.fn(),
-      dismiss: jest.fn().mockResolvedValue(true),
+    const alertStub = (): { present: Mock; dismiss: Mock } => ({
+      present: vi.fn(),
+      dismiss: vi.fn().mockResolvedValue(true),
     });
 
     it('blocks the page with a dismissal-proof alert offering the way back', async () => {
       const alert = alertStub();
       const present = alert.present;
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return alert as never;
-        });
-      jest.spyOn(component.goBack, 'emit');
+        },
+      );
+      vi.spyOn(component.goBack, 'emit');
 
       componentRef.setInput('biteNotFound', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -225,14 +226,14 @@ describe('DetailsPage', () => {
       const alert = alertStub();
       const present = alert.present;
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return alert as never;
-        });
-      jest.spyOn(component.retryLoad, 'emit');
-      jest.spyOn(component.goBack, 'emit');
+        },
+      );
+      vi.spyOn(component.retryLoad, 'emit');
+      vi.spyOn(component.goBack, 'emit');
 
       componentRef.setInput('biteUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -255,7 +256,7 @@ describe('DetailsPage', () => {
     });
 
     it('reports a failed read again once the retry fails again', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementation(async () => alertStub() as never);
 
@@ -275,7 +276,7 @@ describe('DetailsPage', () => {
     });
 
     it('reports a missing Bite once, not on every check', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementation(async () => alertStub() as never);
 
@@ -296,8 +297,8 @@ describe('DetailsPage', () => {
       // which is the silence issue #1232 was raised to end.
       let finishDismiss!: () => void;
       const abandoned = {
-        present: jest.fn(),
-        dismiss: jest.fn(
+        present: vi.fn(),
+        dismiss: vi.fn(
           () =>
             new Promise<boolean>((resolve) => {
               finishDismiss = (): void => resolve(true);
@@ -305,8 +306,7 @@ describe('DetailsPage', () => {
         ),
       };
       const presented = alertStub();
-      jest
-        .spyOn(alertController, 'create')
+      vi.spyOn(alertController, 'create')
         .mockImplementationOnce(async () => abandoned as never)
         .mockImplementation(async () => presented as never);
 
@@ -338,8 +338,8 @@ describe('DetailsPage', () => {
       // the failure the page is on now.
       let finishDismiss!: () => void;
       const abandoned = {
-        present: jest.fn(),
-        dismiss: jest.fn(
+        present: vi.fn(),
+        dismiss: vi.fn(
           () =>
             new Promise<boolean>((resolve) => {
               finishDismiss = (): void => resolve(true);
@@ -347,7 +347,7 @@ describe('DetailsPage', () => {
         ),
       };
       const presented = alertStub();
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementationOnce(async () => abandoned as never)
         .mockImplementation(async () => presented as never);
@@ -378,7 +378,7 @@ describe('DetailsPage', () => {
       // read. A late `biteUnavailable` therefore re-runs the effect without
       // changing what the page is reporting, and must not create a second
       // alert over the one on screen.
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementation(async () => alertStub() as never);
 
@@ -400,9 +400,9 @@ describe('DetailsPage', () => {
         throwError(() => new Error('offline')),
       );
       const alert = alertStub();
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alert as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alert as never,
+      );
 
       componentRef.setInput('biteUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -415,9 +415,9 @@ describe('DetailsPage', () => {
       MockTranslocoService.getActiveLang.mockReturnValueOnce(
         undefined as unknown as string,
       );
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alertStub() as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alertStub() as never,
+      );
 
       componentRef.setInput('biteUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -430,9 +430,9 @@ describe('DetailsPage', () => {
       // leaves it on screen over the page navigated back to, where its
       // dismissal-proof backdrop swallows every tap. See #1304.
       const alert = alertStub();
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alert as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alert as never,
+      );
 
       componentRef.setInput('biteNotFound', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -450,7 +450,7 @@ describe('DetailsPage', () => {
       // would otherwise leak the very overlay the teardown is there to remove.
       const alert = alertStub();
       let releaseCreate: () => void = () => undefined;
-      jest.spyOn(alertController, 'create').mockImplementation(
+      vi.spyOn(alertController, 'create').mockImplementation(
         () =>
           new Promise((resolve) => {
             releaseCreate = (): void => resolve(alert as never);
@@ -477,7 +477,7 @@ describe('DetailsPage', () => {
       // need two presses of the same action to clear. See #1304.
       const alert = alertStub();
       let releaseCreate: () => void = () => undefined;
-      const create = jest.spyOn(alertController, 'create').mockImplementation(
+      const create = vi.spyOn(alertController, 'create').mockImplementation(
         () =>
           new Promise((resolve) => {
             releaseCreate = (): void => resolve(alert as never);
@@ -513,10 +513,10 @@ describe('DetailsPage', () => {
       matches: boolean,
       loaded = true,
     ): ComponentFixture<DetailsPage> => {
-      window.matchMedia = jest.fn().mockReturnValue({
+      window.matchMedia = vi.fn().mockReturnValue({
         matches,
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
       });
 
       const desktopFixture = TestBed.createComponent(DetailsPage);
@@ -648,7 +648,7 @@ describe('DetailsPage', () => {
     });
 
     it('asks for the explanation of the Bite on screen', () => {
-      const emit = jest.spyOn(component.explainBite, 'emit');
+      const emit = vi.spyOn(component.explainBite, 'emit');
       show();
 
       explainButton()?.click();
@@ -997,7 +997,7 @@ describe('DetailsPage', () => {
     it('should emit review and reset form on saveReview when bite exists', () => {
       // Arrange
       const mockBite = { id: '123', name: 'Pizza' };
-      const emitSpy = jest.spyOn(component.submitNewReview, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewReview, 'emit');
       componentRef.setInput('bite', mockBite);
       component.reviewFormGroup.patchValue({ review: 'Great food!' });
 
@@ -1014,7 +1014,7 @@ describe('DetailsPage', () => {
 
     it('should not emit review when form is invalid', () => {
       // Arrange
-      const emitSpy = jest.spyOn(component.submitNewReview, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewReview, 'emit');
       component.reviewFormGroup.patchValue({ review: '' });
 
       // Act
@@ -1026,7 +1026,7 @@ describe('DetailsPage', () => {
 
     it('should not emit review when bite id is missing', () => {
       // Arrange
-      const emitSpy = jest.spyOn(component.submitNewReview, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewReview, 'emit');
       componentRef.setInput('bite', undefined);
       component.reviewFormGroup.patchValue({ review: 'Great food!' });
 
@@ -1046,7 +1046,7 @@ describe('DetailsPage', () => {
     };
 
     it('adds the Bite on screen to the answer the thread raised', () => {
-      const emitSpy = jest.spyOn(component.submitReviewReply, 'emit');
+      const emitSpy = vi.spyOn(component.submitReviewReply, 'emit');
       componentRef.setInput('bite', { id: '123', name: 'Pizza' });
 
       component.saveReply(reply);
@@ -1055,7 +1055,7 @@ describe('DetailsPage', () => {
     });
 
     it('sends nothing while the Bite is not loaded, since it names the target', () => {
-      const emitSpy = jest.spyOn(component.submitReviewReply, 'emit');
+      const emitSpy = vi.spyOn(component.submitReviewReply, 'emit');
       componentRef.setInput('bite', undefined);
 
       component.saveReply(reply);
@@ -1067,24 +1067,24 @@ describe('DetailsPage', () => {
   /** Issue #2116: asks first, then withdraws on the Bite on screen. */
   describe('confirmDeleteReview', () => {
     const capture = (): {
-      present: jest.Mock;
+      present: Mock;
       options: () => Parameters<AlertController['create']>[0] | undefined;
     } => {
-      const present = jest.fn().mockResolvedValue(undefined);
+      const present = vi.fn().mockResolvedValue(undefined);
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return { present } as never;
-        });
+        },
+      );
 
       return { present, options: () => created };
     };
 
     it('deletes only once the user confirms', async () => {
       const { present, options } = capture();
-      const emit = jest.spyOn(component.submitReviewDelete, 'emit');
+      const emit = vi.spyOn(component.submitReviewDelete, 'emit');
       componentRef.setInput('bite', { id: '123', name: 'Pizza' });
 
       await component.confirmDeleteReview({
@@ -1136,17 +1136,17 @@ describe('DetailsPage', () => {
   /** Issue #2117: the reason picker for somebody else's review or reply. */
   describe('confirmReportReview', () => {
     const capture = (): {
-      present: jest.Mock;
+      present: Mock;
       options: () => Parameters<AlertController['create']>[0] | undefined;
     } => {
-      const present = jest.fn().mockResolvedValue(undefined);
+      const present = vi.fn().mockResolvedValue(undefined);
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return { present } as never;
-        });
+        },
+      );
 
       return { present, options: () => created };
     };
@@ -1163,7 +1163,7 @@ describe('DetailsPage', () => {
 
     it('offers the review reasons and reports the chosen one', async () => {
       const { present, options } = capture();
-      const emit = jest.spyOn(component.reportReview, 'emit');
+      const emit = vi.spyOn(component.reportReview, 'emit');
       componentRef.setInput('isAuthenticated', true);
 
       await component.confirmReportReview({
@@ -1203,7 +1203,7 @@ describe('DetailsPage', () => {
 
     it('keeps the alert open and reports nothing until a reason is chosen', async () => {
       const { options } = capture();
-      const emit = jest.spyOn(component.reportReview, 'emit');
+      const emit = vi.spyOn(component.reportReview, 'emit');
       componentRef.setInput('isAuthenticated', true);
 
       await component.confirmReportReview({
@@ -1233,7 +1233,7 @@ describe('DetailsPage', () => {
     const edit = { reviewId: 'review-1', review: 'Edited' };
 
     it('adds the Bite on screen to the edit the thread raised', () => {
-      const emitSpy = jest.spyOn(component.submitReviewEdit, 'emit');
+      const emitSpy = vi.spyOn(component.submitReviewEdit, 'emit');
       componentRef.setInput('bite', { id: '123', name: 'Pizza' });
 
       component.saveReviewEdit(edit);
@@ -1242,7 +1242,7 @@ describe('DetailsPage', () => {
     });
 
     it('sends nothing while the Bite is not loaded', () => {
-      const emitSpy = jest.spyOn(component.submitReviewEdit, 'emit');
+      const emitSpy = vi.spyOn(component.submitReviewEdit, 'emit');
       componentRef.setInput('bite', undefined);
 
       component.saveReviewEdit(edit);
@@ -1328,10 +1328,10 @@ describe('DetailsPage', () => {
       componentRef.setInput('bite', mockBite);
 
       const popoverControllerMock = {
-        create: jest.fn(),
+        create: vi.fn(),
       } as unknown as PopoverController;
-      const presentSpy = jest.fn();
-      (popoverControllerMock.create as jest.Mock).mockReturnValue({
+      const presentSpy = vi.fn();
+      (popoverControllerMock.create as Mock).mockReturnValue({
         present: presentSpy,
       });
 
@@ -1346,7 +1346,7 @@ describe('DetailsPage', () => {
       const mockEvent = new MouseEvent('click');
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
-      const boundPrompt = jest.spyOn(component.promptForNewList, 'bind');
+      const boundPrompt = vi.spyOn(component.promptForNewList, 'bind');
 
       await component.showBucketListsSelection(mockEvent);
 
@@ -1364,8 +1364,8 @@ describe('DetailsPage', () => {
     > => {
       let capturedButtons: AlertButton[] = [];
       const alert = document.createElement('ion-alert');
-      jest.spyOn(alert, 'present').mockResolvedValue();
-      jest.spyOn(alertController, 'create').mockImplementation((options) => {
+      vi.spyOn(alert, 'present').mockResolvedValue();
+      vi.spyOn(alertController, 'create').mockImplementation((options) => {
         capturedButtons = (options?.buttons ?? []).filter(
           (button): button is AlertButton => typeof button !== 'string',
         );
@@ -1378,7 +1378,7 @@ describe('DetailsPage', () => {
     };
 
     it('should emit the name Ionic reports for the alert input', async () => {
-      const emitSpy = jest.spyOn(component.newList, 'emit');
+      const emitSpy = vi.spyOn(component.newList, 'emit');
 
       const handler = await presentAlertAndGetSaveHandler();
       const dismissed = handler?.({ name: 'My New List' });
@@ -1388,7 +1388,7 @@ describe('DetailsPage', () => {
     });
 
     it('should trim the name before emitting', async () => {
-      const emitSpy = jest.spyOn(component.newList, 'emit');
+      const emitSpy = vi.spyOn(component.newList, 'emit');
 
       const handler = await presentAlertAndGetSaveHandler();
       handler?.({ name: '  Street Food  ' });
@@ -1397,7 +1397,7 @@ describe('DetailsPage', () => {
     });
 
     it('should keep the alert open and emit nothing for a blank name', async () => {
-      const emitSpy = jest.spyOn(component.newList, 'emit');
+      const emitSpy = vi.spyOn(component.newList, 'emit');
 
       const handler = await presentAlertAndGetSaveHandler();
       const dismissed = handler?.({ name: '   ' });
@@ -1453,7 +1453,7 @@ describe('DetailsPage', () => {
 
     it('opens Create Bite from the Bite on screen', () => {
       show(OTHER_BITE, 'reader-uid');
-      const emitSpy = jest.spyOn(component.gotoNew, 'emit');
+      const emitSpy = vi.spyOn(component.gotoNew, 'emit');
 
       copyButton()?.click();
 
@@ -1486,8 +1486,8 @@ describe('DetailsPage', () => {
     }> => {
       let captured: Parameters<AlertController['create']>[0];
       const alert = document.createElement('ion-alert');
-      jest.spyOn(alert, 'present').mockResolvedValue();
-      jest.spyOn(alertController, 'create').mockImplementation((options) => {
+      vi.spyOn(alert, 'present').mockResolvedValue();
+      vi.spyOn(alertController, 'create').mockImplementation((options) => {
         captured = options;
         return Promise.resolve(alert);
       });
@@ -1568,7 +1568,7 @@ describe('DetailsPage', () => {
 
     it('reports the Bite on screen with the chosen reason', async () => {
       show(OTHER_BITE, 'reader-uid');
-      const emitSpy = jest.spyOn(component.reportBite, 'emit');
+      const emitSpy = vi.spyOn(component.reportBite, 'emit');
 
       const { submit } = await presentAlert();
       const dismissed = submit?.('notFood');
@@ -1582,7 +1582,7 @@ describe('DetailsPage', () => {
 
     it('keeps the alert open and reports nothing until a reason is chosen', async () => {
       show(OTHER_BITE, 'reader-uid');
-      const emitSpy = jest.spyOn(component.reportBite, 'emit');
+      const emitSpy = vi.spyOn(component.reportBite, 'emit');
 
       const { submit } = await presentAlert();
       const dismissed = submit?.(undefined);
@@ -1593,7 +1593,7 @@ describe('DetailsPage', () => {
   });
 
   describe('openNavigation', () => {
-    let windowOpenSpy: jest.SpyInstance;
+    let windowOpenSpy: MockInstance;
 
     const mockBite = {
       id: '1',
@@ -1602,14 +1602,16 @@ describe('DetailsPage', () => {
     };
 
     beforeEach(() => {
-      windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
+      windowOpenSpy = vi
+        .spyOn(window, 'open')
+        .mockImplementation(() => undefined);
       componentRef.setInput('bite', mockBite);
       componentRef.changeDetectorRef.detectChanges();
     });
 
     afterEach(() => {
       windowOpenSpy.mockRestore();
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('should not open navigation if bite has no position', async () => {
@@ -1623,16 +1625,16 @@ describe('DetailsPage', () => {
 
     describe('on iOS', () => {
       beforeEach(() => {
-        jest.spyOn(platform, 'is').mockImplementation((p) => p === 'ios');
+        vi.spyOn(platform, 'is').mockImplementation((p) => p === 'ios');
       });
 
       it('should show alert to choose app if Google Maps is installed', async () => {
-        (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({
+        (AppLauncher.canOpenUrl as Mock).mockResolvedValue({
           value: true,
         });
         const alert = document.createElement('ion-alert');
-        jest.spyOn(alert, 'present').mockResolvedValue();
-        const createSpy = jest
+        vi.spyOn(alert, 'present').mockResolvedValue();
+        const createSpy = vi
           .spyOn(alertController, 'create')
           .mockResolvedValue(alert);
 
@@ -1644,7 +1646,7 @@ describe('DetailsPage', () => {
       });
 
       it('should open Apple Maps if Google Maps is not installed', async () => {
-        (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({
+        (AppLauncher.canOpenUrl as Mock).mockResolvedValue({
           value: false,
         });
         await component.openNavigation();
@@ -1655,7 +1657,7 @@ describe('DetailsPage', () => {
       });
 
       it('should open Apple Maps if checking for Google Maps fails', async () => {
-        (AppLauncher.canOpenUrl as jest.Mock).mockRejectedValue(
+        (AppLauncher.canOpenUrl as Mock).mockRejectedValue(
           new Error('some error'),
         );
         await component.openNavigation();
@@ -1668,7 +1670,7 @@ describe('DetailsPage', () => {
 
     describe('on Android', () => {
       beforeEach(() => {
-        jest.spyOn(platform, 'is').mockImplementation((p) => p === 'android');
+        vi.spyOn(platform, 'is').mockImplementation((p) => p === 'android');
       });
 
       it('should open geo intent', async () => {
@@ -1682,7 +1684,7 @@ describe('DetailsPage', () => {
 
     describe('on Web', () => {
       beforeEach(() => {
-        jest.spyOn(platform, 'is').mockImplementation(() => false);
+        vi.spyOn(platform, 'is').mockImplementation(() => false);
       });
 
       it('should open Google Maps in a new tab', async () => {
@@ -1697,7 +1699,7 @@ describe('DetailsPage', () => {
   describe('Restaurant Click', () => {
     it('should emit restaurant click event when bite data is provided', () => {
       const mockBite = { id: '123', name: 'Test Restaurant' } as Bite;
-      const emitSpy = jest.spyOn(component.restaurantClick, 'emit');
+      const emitSpy = vi.spyOn(component.restaurantClick, 'emit');
 
       component.onRestaurantClick(mockBite);
 
@@ -1705,7 +1707,7 @@ describe('DetailsPage', () => {
     });
 
     it('should not emit restaurant click event when bite data is undefined', () => {
-      const emitSpy = jest.spyOn(component.restaurantClick, 'emit');
+      const emitSpy = vi.spyOn(component.restaurantClick, 'emit');
 
       component.onRestaurantClick(undefined);
 
@@ -1714,7 +1716,7 @@ describe('DetailsPage', () => {
   });
 
   describe('Navigation buttons on iOS', () => {
-    let windowOpenSpy: jest.SpyInstance;
+    let windowOpenSpy: MockInstance;
     const mockBite = {
       id: '1',
       name: 'Test Bite',
@@ -1722,8 +1724,10 @@ describe('DetailsPage', () => {
     };
 
     beforeEach(() => {
-      windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
-      jest.spyOn(platform, 'is').mockImplementation((p) => p === 'ios');
+      windowOpenSpy = vi
+        .spyOn(window, 'open')
+        .mockImplementation(() => undefined);
+      vi.spyOn(platform, 'is').mockImplementation((p) => p === 'ios');
     });
 
     afterEach(() => {
@@ -1731,14 +1735,14 @@ describe('DetailsPage', () => {
     });
 
     it('should open Apple Maps when Apple Maps button is clicked', async () => {
-      (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({ value: true });
+      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: true });
 
       // We need to extract the handler function from the alert controller
       componentRef.setInput('bite', mockBite);
 
       // Mock alert controller to capture the buttons
       let capturedButtons: AlertButton[] = [];
-      jest.spyOn(alertController, 'create').mockImplementation((options) => {
+      vi.spyOn(alertController, 'create').mockImplementation((options) => {
         capturedButtons = (options?.buttons ?? []).filter(
           (button): button is AlertButton => typeof button !== 'string',
         );
@@ -1765,12 +1769,12 @@ describe('DetailsPage', () => {
     });
 
     it('should open Google Maps when Google Maps button is clicked', async () => {
-      (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({ value: true });
+      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: true });
       componentRef.setInput('bite', mockBite);
 
       // Mock alert controller to capture the buttons
       let capturedButtons: AlertButton[] = [];
-      jest.spyOn(alertController, 'create').mockImplementation((options) => {
+      vi.spyOn(alertController, 'create').mockImplementation((options) => {
         capturedButtons = (options?.buttons ?? []).filter(
           (button): button is AlertButton => typeof button !== 'string',
         );
@@ -1795,7 +1799,7 @@ describe('DetailsPage', () => {
 
   describe('Navigation outputs', () => {
     it('should emit logoutClick event', () => {
-      const emitSpy = jest.spyOn(component.logoutClick, 'emit');
+      const emitSpy = vi.spyOn(component.logoutClick, 'emit');
 
       // Trigger the event
       component.logoutClick.emit();
@@ -1806,7 +1810,7 @@ describe('DetailsPage', () => {
 
   describe('isGoogleMapsInstalled', () => {
     it('should return true when Google Maps is installed', async () => {
-      (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({ value: true });
+      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: true });
 
       const result = await component['isGoogleMapsInstalled']();
 
@@ -1814,7 +1818,7 @@ describe('DetailsPage', () => {
     });
 
     it('should return false when Google Maps is not installed', async () => {
-      (AppLauncher.canOpenUrl as jest.Mock).mockResolvedValue({ value: false });
+      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: false });
 
       const result = await component['isGoogleMapsInstalled']();
 
@@ -1825,7 +1829,7 @@ describe('DetailsPage', () => {
   describe('editBite', () => {
     it('should emit gotoEdit event when bite is provided', () => {
       const mockBite = { id: '1', name: 'Test Bite' } as Bite;
-      const emitSpy = jest.spyOn(component.gotoEdit, 'emit');
+      const emitSpy = vi.spyOn(component.gotoEdit, 'emit');
 
       component.editBite(mockBite);
 
@@ -1833,7 +1837,7 @@ describe('DetailsPage', () => {
     });
 
     it('should not emit gotoEdit event when bite is undefined', () => {
-      const emitSpy = jest.spyOn(component.gotoEdit, 'emit');
+      const emitSpy = vi.spyOn(component.gotoEdit, 'emit');
 
       component.editBite(undefined);
 
@@ -1844,7 +1848,7 @@ describe('DetailsPage', () => {
   describe('newBite', () => {
     it('should emit gotoNew event when bite is provided', () => {
       const mockBite = { id: '1', name: 'Test Bite' } as Bite;
-      const emitSpy = jest.spyOn(component.gotoNew, 'emit');
+      const emitSpy = vi.spyOn(component.gotoNew, 'emit');
 
       component.newBite(mockBite);
 
@@ -1852,7 +1856,7 @@ describe('DetailsPage', () => {
     });
 
     it('should not emit gotoNew event when bite is undefined', () => {
-      const emitSpy = jest.spyOn(component.gotoNew, 'emit');
+      const emitSpy = vi.spyOn(component.gotoNew, 'emit');
 
       component.newBite(undefined);
 
@@ -1862,7 +1866,7 @@ describe('DetailsPage', () => {
 
   describe('onNewList', () => {
     it('should emit newList event with provided list name', () => {
-      const emitSpy = jest.spyOn(component.newList, 'emit');
+      const emitSpy = vi.spyOn(component.newList, 'emit');
       const newListName = 'My New List';
 
       component.onNewList(newListName);
@@ -1875,7 +1879,7 @@ describe('DetailsPage', () => {
     describe('given bite is defined', () => {
       it('should emit shareBite event with bite data', () => {
         const mockBite = { id: '1', name: 'Test Bite' } as Bite;
-        const emitSpy = jest.spyOn(component.shareBite, 'emit');
+        const emitSpy = vi.spyOn(component.shareBite, 'emit');
 
         component.onShareBiteClicked(mockBite);
 
@@ -1885,7 +1889,7 @@ describe('DetailsPage', () => {
 
     describe('given bite is undefined', () => {
       it('should not emit shareBite event', () => {
-        const emitSpy = jest.spyOn(component.shareBite, 'emit');
+        const emitSpy = vi.spyOn(component.shareBite, 'emit');
 
         component.onShareBiteClicked(undefined);
 

@@ -7,10 +7,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { map, Observable, of, Subject } from 'rxjs';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  selectTranslate: jest.fn((key: string) => of(key)),
+  translate: vi.fn((key: string): string => key),
+  selectTranslate: vi.fn((key: string) => of(key)),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -305,13 +305,11 @@ describe('ProfileComponent', () => {
     const streak = { weeks: 4, lastPostingWeek: '2026-11-16' };
 
     beforeEach(() => {
-      jest
-        .spyOn(Date, 'now')
-        .mockReturnValue(Date.parse('2026-11-18T11:00:00Z'));
+      vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-18T11:00:00Z'));
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('shows the streak on the own profile', () => {
@@ -454,7 +452,7 @@ describe('ProfileComponent', () => {
     it('should emit gotoEditProfile when the visibility status is activated', () => {
       compRef.setInput('user', { userId: 'user1', public: false });
       compRef.setInput('userId', 'user1');
-      const gotoEditProfileSpy = jest.spyOn(component.gotoEditProfile, 'emit');
+      const gotoEditProfileSpy = vi.spyOn(component.gotoEditProfile, 'emit');
 
       fixture.detectChanges();
 
@@ -630,7 +628,7 @@ describe('ProfileComponent', () => {
     it('should emit followClick with user when user is defined', () => {
       const userMock = { userId: 'user1' };
       compRef.setInput('user', userMock);
-      const followClickSpy = jest.spyOn(component.followButtonClick, 'emit');
+      const followClickSpy = vi.spyOn(component.followButtonClick, 'emit');
 
       component.onFollow();
 
@@ -639,7 +637,7 @@ describe('ProfileComponent', () => {
 
     it('should not emit followClick when user is undefined', () => {
       compRef.setInput('user', undefined);
-      const followClickSpy = jest.spyOn(component.followButtonClick, 'emit');
+      const followClickSpy = vi.spyOn(component.followButtonClick, 'emit');
 
       component.onFollow();
 
@@ -651,10 +649,7 @@ describe('ProfileComponent', () => {
     it('should emit unfollowClick with user when user is defined', () => {
       const userMock = { userId: 'user1' };
       compRef.setInput('user', userMock);
-      const unfollowClickSpy = jest.spyOn(
-        component.unfollowButtonClick,
-        'emit',
-      );
+      const unfollowClickSpy = vi.spyOn(component.unfollowButtonClick, 'emit');
 
       component.unfollow();
 
@@ -663,10 +658,7 @@ describe('ProfileComponent', () => {
 
     it('should not emit unfollowClick when user is undefined', () => {
       compRef.setInput('user', undefined);
-      const unfollowClickSpy = jest.spyOn(
-        component.unfollowButtonClick,
-        'emit',
-      );
+      const unfollowClickSpy = vi.spyOn(component.unfollowButtonClick, 'emit');
 
       component.unfollow();
 
@@ -684,7 +676,7 @@ describe('ProfileComponent', () => {
 
   describe('handleConfirmationDismiss', () => {
     it('should call unfollow and set isOpen to false when role is UNFOLLOW', () => {
-      const unfollowSpy = jest.spyOn(component, 'unfollow');
+      const unfollowSpy = vi.spyOn(component, 'unfollow');
       component.isOpen.set(true);
 
       const event = new CustomEvent('dismiss', {
@@ -698,7 +690,7 @@ describe('ProfileComponent', () => {
     });
 
     it('should set isOpen to false when role is not UNFOLLOW', () => {
-      const unfollowSpy = jest.spyOn(component, 'unfollow');
+      const unfollowSpy = vi.spyOn(component, 'unfollow');
       component.isOpen.set(true);
 
       const event = new CustomEvent('dismiss', {
@@ -715,7 +707,7 @@ describe('ProfileComponent', () => {
   describe('onIonInfinite', () => {
     it('should increment currentPage by 1 and complete the event', () => {
       component.currentPage.set(1);
-      const completeSpy = jest.fn();
+      const completeSpy = vi.fn();
 
       const event = {
         target: {

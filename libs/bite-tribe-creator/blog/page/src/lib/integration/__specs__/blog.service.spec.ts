@@ -8,7 +8,7 @@ import { AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { BlogService } from '../blog.service';
 
-jest.mock('bite-tribe-creator/blog-data-access', () => ({
+vi.mock('bite-tribe-creator/blog-data-access', () => ({
   BlogDataAccessService: class BlogDataAccessService {},
 }));
 
@@ -25,29 +25,29 @@ const post = (over: Partial<BlogPost> = {}): BlogPost => ({
 describe(BlogService.name, () => {
   const dataAccess = {
     isAuthenticated: signal(true),
-    loadMyPosts: jest.fn(),
-    loadMyTrips: jest.fn(),
-    loadBites: jest.fn(),
-    loadTripsWithBites: jest.fn(),
-    loadPost: jest.fn(),
-    loadTripBites: jest.fn(),
-    loadOwnProfile: jest.fn(),
-    loadMyBiteTrails: jest.fn(),
-    createPost: jest.fn(),
-    savePost: jest.fn(),
-    publishPost: jest.fn(),
-    unpublishPost: jest.fn(),
-    deletePost: jest.fn(),
-    logout: jest.fn(),
+    loadMyPosts: vi.fn(),
+    loadMyTrips: vi.fn(),
+    loadBites: vi.fn(),
+    loadTripsWithBites: vi.fn(),
+    loadPost: vi.fn(),
+    loadTripBites: vi.fn(),
+    loadOwnProfile: vi.fn(),
+    loadMyBiteTrails: vi.fn(),
+    createPost: vi.fn(),
+    savePost: vi.fn(),
+    publishPost: vi.fn(),
+    unpublishPost: vi.fn(),
+    deletePost: vi.fn(),
+    logout: vi.fn(),
   };
-  const navController = { navigateForward: jest.fn(), navigateRoot: jest.fn() };
-  const toast = { present: jest.fn() };
-  const analytics = { logEvent: jest.fn() };
-  const loading = { present: jest.fn(), dismiss: jest.fn() };
+  const navController = { navigateForward: vi.fn(), navigateRoot: vi.fn() };
+  const toast = { present: vi.fn() };
+  const analytics = { logEvent: vi.fn() };
+  const loading = { present: vi.fn(), dismiss: vi.fn() };
   let service: BlogService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         { provide: BlogDataAccessService, useValue: dataAccess },
@@ -60,7 +60,7 @@ describe(BlogService.name, () => {
         },
         {
           provide: LoadingController,
-          useValue: { create: jest.fn(async () => loading) },
+          useValue: { create: vi.fn(async () => loading) },
         },
       ],
     });

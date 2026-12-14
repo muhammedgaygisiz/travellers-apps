@@ -44,7 +44,7 @@ const OTHER_USER: PublicUser = {
 type AlertElement = HTMLElement & { header?: string; message?: string };
 
 const MockHapticsService = {
-  warning: jest.fn().mockResolvedValue(undefined),
+  warning: vi.fn().mockResolvedValue(undefined),
 };
 
 /** GitHub issue #1609. */

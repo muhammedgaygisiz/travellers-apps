@@ -35,9 +35,9 @@ const menu: Menu = {
 describe(DietaryFilterService.name, () => {
   let store: MockStore;
   const api = {
-    loadRestaurant: jest.fn(),
-    loadMenu: jest.fn(),
-    loadBitesForRestaurant: jest.fn(),
+    loadRestaurant: vi.fn(),
+    loadMenu: vi.fn(),
+    loadBitesForRestaurant: vi.fn(),
   };
 
   const setup = (): DietaryFilterService => {
@@ -63,7 +63,7 @@ describe(DietaryFilterService.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     api.loadRestaurant.mockResolvedValue({
       id: 'r1',
       menuId: 'menus/menu-1',
@@ -79,7 +79,7 @@ describe(DietaryFilterService.name, () => {
 
   it('saves the switch and the reach beside the other filters', () => {
     const service = setup();
-    const dispatch = jest.spyOn(store, 'dispatch');
+    const dispatch = vi.spyOn(store, 'dispatch');
 
     service.setEnabled(false);
     service.setSource('reported');
@@ -114,7 +114,7 @@ describe(DietaryFilterService.name, () => {
   });
 
   it('declares nothing for a restaurant whose read failed', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     api.loadRestaurant.mockRejectedValue(new Error('offline'));
     const service = setup();
 
@@ -176,7 +176,7 @@ describe(DietaryFilterService.name, () => {
   });
 
   it('reports nothing for a restaurant whose Bites could not be read', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     api.loadBitesForRestaurant.mockRejectedValue(new Error('offline'));
     const service = setup();
 

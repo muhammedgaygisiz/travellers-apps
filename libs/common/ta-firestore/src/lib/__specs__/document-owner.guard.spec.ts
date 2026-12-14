@@ -9,8 +9,7 @@ import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { ToastService } from 'toast';
 import { documentOwnerGuard } from '../document-owner.guard';
 import { AuthService } from '../auth.service';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { Mock } from 'vitest';
 
 const OPTIONS = {
   collection: 'restaurants',
@@ -21,10 +20,10 @@ const OPTIONS = {
 };
 
 describe('documentOwnerGuard', () => {
-  let getUser: jest.Mock;
-  let whenAuthStateRestored: jest.Mock;
-  let parseUrl: jest.Mock;
-  let present: jest.Mock;
+  let getUser: Mock;
+  let whenAuthStateRestored: Mock;
+  let parseUrl: Mock;
+  let present: Mock;
 
   const routeWith = (params: Record<string, string>): ActivatedRouteSnapshot =>
     ({
@@ -42,20 +41,18 @@ describe('documentOwnerGuard', () => {
     );
 
   const documentOwnedBy = (ownerUserId?: string): void => {
-    jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
       snapshot: { id: 'restaurant-1', data: { ownerUserId } },
     } as unknown as Awaited<ReturnType<typeof FirebaseFirestore.getDocument>>);
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    getUser = jest.fn(() => ({ uid: 'user-1' }));
-    whenAuthStateRestored = jest.fn(() => Promise.resolve());
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
-    present = jest.fn(async () => undefined);
+    getUser = vi.fn(() => ({ uid: 'user-1' }));
+    whenAuthStateRestored = vi.fn(() => Promise.resolve());
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
+    present = vi.fn(async () => undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -122,7 +119,7 @@ describe('documentOwnerGuard', () => {
 
     it('sends a refused account where the hook says, with its message', async () => {
       documentOwnedBy('another-account');
-      const refusalFor = jest.fn(async () => ({
+      const refusalFor = vi.fn(async () => ({
         redirectTo: '/restaurant/restaurant-9/tables',
         refusalMessageKey: 'owner-only-page',
       }));
@@ -161,7 +158,7 @@ describe('documentOwnerGuard', () => {
 
     it('never asks the hook about an account it admits', async () => {
       documentOwnedBy('user-1');
-      const refusalFor = jest.fn();
+      const refusalFor = vi.fn();
 
       await expect(runWith(refusalFor)).resolves.toBe(true);
       expect(refusalFor).not.toHaveBeenCalled();
@@ -183,7 +180,7 @@ describe('documentOwnerGuard', () => {
       );
 
     const documentWith = (data: Record<string, unknown>): void => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: { id: 'restaurant-1', data },
       } as unknown as Awaited<
         ReturnType<typeof FirebaseFirestore.getDocument>
@@ -225,7 +222,7 @@ describe('documentOwnerGuard', () => {
    * about grants nothing.
    */
   it('admits only by the set when no single field is named', async () => {
-    jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
       snapshot: {
         id: 'restaurant-1',
         data: { ownerUserId: 'user-1', ownerUserIds: ['another-account'] },
@@ -249,7 +246,7 @@ describe('documentOwnerGuard', () => {
   });
 
   it('ignores a set field it was not told about', async () => {
-    jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
       snapshot: { id: 'restaurant-1', data: { ownerUserIds: ['user-1'] } },
     } as unknown as Awaited<ReturnType<typeof FirebaseFirestore.getDocument>>);
 
@@ -257,9 +254,9 @@ describe('documentOwnerGuard', () => {
   });
 
   it('refuses when the document cannot be read', async () => {
-    jest
-      .spyOn(FirebaseFirestore, 'getDocument')
-      .mockRejectedValue(new Error('permission-denied'));
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+      new Error('permission-denied'),
+    );
 
     await expect(runGuard()).resolves.toEqual({ url: '/restaurants' });
     expect(present).toHaveBeenCalled();

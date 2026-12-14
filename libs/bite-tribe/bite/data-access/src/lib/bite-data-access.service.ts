@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { NetworkStatusService } from 'common/networkstatus';
 import { currentPositionOf } from 'model';
@@ -147,16 +146,13 @@ export class BiteDataAccessService {
 
   storedPhotoPosition = resourceValue(this.photoPositionResource);
 
-  currency = toSignal(this.storeService.currencyFromSettings$);
-  favCurrencies = toSignal(this.storeService.favCurrenciesFromSettings$);
-  private readonly bucketlists = toSignal(this.storeService.bucketlists$, {
-    initialValue: [],
-  });
-  position = toSignal(this.storeService.position$);
-  cachedBite = toSignal(this.storeService.cachedBite$);
-  private readonly nearbyRestaurantsFromBites = toSignal(
-    this.storeService.nearbyRestaurants$,
-  );
+  currency = this.storeService.currencyFromSettings;
+  favCurrencies = this.storeService.favCurrenciesFromSettings;
+  private readonly bucketlists = this.storeService.bucketlists;
+  position = this.storeService.position;
+  cachedBite = this.storeService.cachedBite;
+  private readonly nearbyRestaurantsFromBites =
+    this.storeService.nearbyRestaurants;
 
   /**
    * The guest's position rounded to about a kilometre, so GPS jitter does not
@@ -229,9 +225,7 @@ export class BiteDataAccessService {
       this.vendorsNear.hasValue() ? (this.vendorsNear.value() ?? []) : [],
     ),
   );
-  tagSuggestionsForEditingBite = toSignal(
-    this.storeService.tagSuggestionsForEditingBite$,
-  );
+  tagSuggestionsForEditingBite = this.storeService.tagSuggestionsForEditingBite;
 
   /**
    * Reads the mobile vendors near the guest again, so Create Bite offers each
@@ -277,12 +271,9 @@ export class BiteDataAccessService {
     return unknownVendor ? { ...bite, restaurantId: '' } : bite;
   }
 
-  private readonly myProfile = toSignal(this.storeService.publicUser$);
+  private readonly myProfile = this.storeService.publicUser;
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   private readonly followingResource = resource<
     PublicUser[],

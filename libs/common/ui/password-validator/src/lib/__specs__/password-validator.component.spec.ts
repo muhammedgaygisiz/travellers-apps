@@ -7,7 +7,6 @@ import { ComponentRef } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('memoizee');
 addNecessaryIcons();
 
 const assertDeepEqual = (actual: unknown, expected: unknown): void => {
@@ -15,9 +14,9 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 };
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -49,7 +48,7 @@ describe('PasswordValidatorComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should call initStreams', () => {
-      const initStreamsSpy = jest.spyOn(
+      const initStreamsSpy = vi.spyOn(
         component as unknown as { initStreams: () => void },
         'initStreams',
       );

@@ -1,5 +1,5 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
 import type { PublicUser } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { BiteTribeApiService } from 'bite-tribe/api';
@@ -7,22 +7,22 @@ import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { EmailVerificationService } from '../email-verification.service';
 
-let mockPublicUser$: BehaviorSubject<PublicUser | null>;
+let mockPublicUser: WritableSignal<PublicUser | null>;
 
 class StoreMock {
-  publicUser$ = mockPublicUser$.asObservable();
+  publicUser = mockPublicUser;
 }
 
 const ApiMock = {
-  resendEmailVerification: jest.fn(),
+  resendEmailVerification: vi.fn(),
 };
 
 class AnalyticsMock {
-  logEvent = jest.fn();
+  logEvent = vi.fn();
 }
 
 class ToastServiceMock {
-  present = jest.fn().mockResolvedValue(undefined);
+  present = vi.fn().mockResolvedValue(undefined);
 }
 
 describe('EmailVerificationService', () => {
@@ -31,7 +31,7 @@ describe('EmailVerificationService', () => {
   let toast: ToastServiceMock;
 
   beforeEach(() => {
-    mockPublicUser$ = new BehaviorSubject<PublicUser | null>(null);
+    mockPublicUser = signal<PublicUser | null>(null);
     ApiMock.resendEmailVerification.mockReset().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
@@ -55,7 +55,7 @@ describe('EmailVerificationService', () => {
     });
 
     it('returns true for unverified users that require verification', () => {
-      mockPublicUser$.next({
+      mockPublicUser.set({
         emailVerified: false,
         emailVerificationRequired: true,
       } as PublicUser);
@@ -64,7 +64,7 @@ describe('EmailVerificationService', () => {
     });
 
     it('returns false when verification is already complete', () => {
-      mockPublicUser$.next({
+      mockPublicUser.set({
         emailVerified: true,
         emailVerificationRequired: true,
       } as PublicUser);
@@ -73,7 +73,7 @@ describe('EmailVerificationService', () => {
     });
 
     it('returns false when verification is not required', () => {
-      mockPublicUser$.next({
+      mockPublicUser.set({
         emailVerified: false,
         emailVerificationRequired: false,
       } as PublicUser);
@@ -93,7 +93,7 @@ describe('EmailVerificationService', () => {
     });
 
     it('logs when the prompt is visible', () => {
-      mockPublicUser$.next({
+      mockPublicUser.set({
         emailVerified: false,
         emailVerificationRequired: true,
       } as PublicUser);

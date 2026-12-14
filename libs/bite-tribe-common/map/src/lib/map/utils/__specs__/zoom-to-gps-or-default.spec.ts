@@ -1,8 +1,7 @@
 import { zoomToGpsOrDefault } from '../zoom-to-gps-or-default';
 import L from 'leaflet';
 import { Geopoint } from 'model';
-
-jest.mock('leaflet');
+import type { MockInstance } from 'vitest';
 
 const GEOPOINT_SAN_FRANCISCO: Geopoint = {
   latitude: 37.7749,
@@ -12,18 +11,18 @@ const GEOPOINT_SAN_FRANCISCO: Geopoint = {
 const COORD_SAN_FRANCISCO: L.LatLngTuple = [37.7749, -122.4194];
 const COORD_LOS_ANGELES: L.LatLngTuple = [34.0522, -118.2437];
 
-const addGpsMarkerMock = jest.fn();
-jest.mock('../add-gps-marker', () => ({
+const addGpsMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../add-gps-marker', () => ({
   addGpsMarker: (...args: unknown[]): void => addGpsMarkerMock(...args),
 }));
 
-const removeGpsMarkerMock = jest.fn();
-jest.mock('../remove-gps-marker', () => ({
+const removeGpsMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../remove-gps-marker', () => ({
   removeGpsMarker: (...args: unknown[]): void => removeGpsMarkerMock(...args),
 }));
 
-const zoomToGeopointMock = jest.fn();
-jest.mock('../zoom-to-geopoint', () => ({
+const zoomToGeopointMock = vi.hoisted(() => vi.fn());
+vi.mock('../zoom-to-geopoint', () => ({
   zoomToGeopoint: (...args: unknown[]): void => zoomToGeopointMock(...args),
 }));
 
@@ -31,13 +30,13 @@ describe('zoomToGpsOrDefault', () => {
   let map: L.Map;
   let markers: L.Marker[];
   let positions: { latitude: number; longitude: number }[];
-  let fitBoundsSpy: jest.SpyInstance;
+  let fitBoundsSpy: MockInstance;
 
   beforeEach(() => {
     map = L.map(document.createElement('div')).setView([0, 0], 2);
-    jest.spyOn(map, 'setView');
-    jest.spyOn(map, 'getZoom').mockReturnValue(10);
-    fitBoundsSpy = jest.spyOn(map, 'fitBounds').mockImplementation(() => map);
+    vi.spyOn(map, 'setView');
+    vi.spyOn(map, 'getZoom').mockReturnValue(10);
+    fitBoundsSpy = vi.spyOn(map, 'fitBounds').mockImplementation(() => map);
 
     markers = [];
     positions = [];

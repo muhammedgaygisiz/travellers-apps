@@ -10,6 +10,7 @@ import {
   type GlobeDetail,
 } from '../model/globe-outlines';
 import { readWorldAtlas } from '../model/__specs__/world-atlas';
+import type { Mock } from 'vitest';
 
 @Injectable()
 class EmptyTranslocoLoader implements TranslocoLoader {
@@ -30,14 +31,14 @@ const recordingContext = (): {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
-    setTransform: jest.fn(),
-    clearRect: jest.fn(),
-    beginPath: jest.fn(),
-    moveTo: jest.fn(),
-    lineTo: jest.fn(),
-    closePath: jest.fn(),
-    stroke: jest.fn(),
-    arc: jest.fn((x: number, y: number, radius: number) => dots.push(radius)),
+    setTransform: vi.fn(),
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    stroke: vi.fn(),
+    arc: vi.fn((x: number, y: number, radius: number) => dots.push(radius)),
     fill(): void {
       fills.push(this.fillStyle);
     },
@@ -63,9 +64,8 @@ describe('GlobeComponent drawing and motion', () => {
   let now: number;
   let reducedMotion: boolean;
   let painted: ReturnType<typeof recordingContext>;
-  let loader: jest.Mock<
-    Promise<ReturnType<typeof readWorldAtlas>>,
-    [GlobeDetail]
+  let loader: Mock<
+    (...args: [GlobeDetail]) => Promise<ReturnType<typeof readWorldAtlas>>
   >;
 
   const runFrames = (count: number): void => {
@@ -105,24 +105,22 @@ describe('GlobeComponent drawing and motion', () => {
     reducedMotion = false;
     painted = recordingContext();
 
-    jest
-      .spyOn(HTMLCanvasElement.prototype, 'getContext')
-      .mockReturnValue(painted.context as unknown as RenderingContext);
-    jest
-      .spyOn(window, 'requestAnimationFrame')
-      .mockImplementation((callback) => {
-        frames.set(++nextFrame, callback);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      painted.context as unknown as RenderingContext,
+    );
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.set(++nextFrame, callback);
 
-        return nextFrame;
-      });
-    jest
-      .spyOn(window, 'cancelAnimationFrame')
-      .mockImplementation((id) => frames.delete(id));
-    jest.spyOn(performance, 'now').mockImplementation(() => now);
-    window.matchMedia = jest.fn(
+      return nextFrame;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) =>
+      frames.delete(id),
+    );
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    window.matchMedia = vi.fn(
       () => ({ matches: reducedMotion }) as MediaQueryList,
     );
-    loader = jest.fn(async (detail: GlobeDetail) => readWorldAtlas(detail));
+    loader = vi.fn(async (detail: GlobeDetail) => readWorldAtlas(detail));
 
     TestBed.configureTestingModule({
       imports: [GlobeComponent],
@@ -136,7 +134,7 @@ describe('GlobeComponent drawing and motion', () => {
     });
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   describe('drawing', () => {
     it('should paint the highlighted countries in the visited colour', async () => {
@@ -292,7 +290,7 @@ describe('GlobeComponent drawing and motion', () => {
       await render(['AT']);
       const wheel = {
         deltaY: -1000,
-        preventDefault: jest.fn(),
+        preventDefault: vi.fn(),
       } as unknown as WheelEvent;
 
       component.onWheel(wheel);

@@ -2,50 +2,51 @@ import { inject, TestBed } from '@angular/core/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ProfileDataAccessService } from '../profile-data-access.service';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { Bite, LikeClick, PublicUser } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { ProfilePhotoUploadService } from '../profile-photo-upload.service';
+import type { Mock, MockInstance } from 'vitest';
 
-const photoUploadMock = { start: jest.fn(), retry: jest.fn() };
+const photoUploadMock = { start: vi.fn(), retry: vi.fn() };
 
 /** The store's one loaded Bite list, of the profile loaded last. */
-const loadedBites$ = new BehaviorSubject<Bite[]>([]);
-const blockedUserIds$ = new BehaviorSubject<string[]>([]);
+const loadedBites = signal<Bite[]>([]);
+const blockedUserIds = signal<string[]>([]);
 
 class Mock {
-  isAuthenticated$ = of(true);
+  isAuthenticated = signal(true);
   bitesByUser$ = of([]);
-  publicUser$ = of({
+  publicUser = signal({
     userId: 'user-id',
     photoUrl: 'current-url',
   } as PublicUser);
-  bites$ = of([]);
-  userId$ = of('user-id');
-  isPublicProfile$ = of(true);
-  profileMetadata$ = of(true);
-  blockedUserIds$ = blockedUserIds$;
-  myProfileBites$ = loadedBites$;
-  user = jest.fn();
-  userIdFromUrl = jest.fn();
-  logout = jest.fn();
-  submitLikeClick = jest.fn();
-  notifySavedProfile = jest.fn();
-  followUser = jest.fn();
-  unfollowUser = jest.fn();
-  withdrawFollowRequest = jest.fn();
-  blockUser = jest.fn();
-  unblockUser = jest.fn();
+  bites = signal([]);
+  userId = signal('user-id');
+  isPublicProfile = signal(true);
+  profileMetadata = signal(true);
+  blockedUserIds = blockedUserIds;
+  myProfileBites = loadedBites;
+  user = vi.fn();
+  userIdFromUrl = vi.fn();
+  logout = vi.fn();
+  submitLikeClick = vi.fn();
+  notifySavedProfile = vi.fn();
+  followUser = vi.fn();
+  unfollowUser = vi.fn();
+  withdrawFollowRequest = vi.fn();
+  blockUser = vi.fn();
+  unblockUser = vi.fn();
 }
 
 const ApiMock = {
-  saveProfile: jest.fn(),
-  bitesByUser: jest.fn(),
-  claimDisplayName: jest.fn(),
-  reportUser: jest.fn(),
-  countPendingFollowRequests: jest.fn().mockResolvedValue(0),
+  saveProfile: vi.fn(),
+  bitesByUser: vi.fn(),
+  claimDisplayName: vi.fn(),
+  reportUser: vi.fn(),
+  countPendingFollowRequests: vi.fn().mockResolvedValue(0),
 };
 
 const MOCK_PUBLIC_USER: PublicUser = {
@@ -67,8 +68,6 @@ const createLoaderParams = (userId: string): LoaderParams => ({
 const createDocumentResult = (snapshot: unknown): DocumentResult =>
   ({ snapshot }) as unknown as DocumentResult;
 
-jest.mock('@capacitor-firebase/firestore');
-
 describe('ProfileDataAccessService', () => {
   let storeService: BiteTribeStoreService;
 
@@ -83,9 +82,9 @@ describe('ProfileDataAccessService', () => {
       ],
     }).compileComponents();
 
-    jest.clearAllMocks();
-    loadedBites$.next([]);
-    blockedUserIds$.next([]);
+    vi.clearAllMocks();
+    loadedBites.set([]);
+    blockedUserIds.set([]);
     storeService = TestBed.inject(BiteTribeStoreService);
   });
 
@@ -100,7 +99,7 @@ describe('ProfileDataAccessService', () => {
     it('should call logout on BiteTribeStoreService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const logoutSpy = jest.spyOn(storeService, 'logout');
+        const logoutSpy = vi.spyOn(storeService, 'logout');
         service.logout();
         expect(logoutSpy).toHaveBeenCalledTimes(1);
       },
@@ -111,7 +110,7 @@ describe('ProfileDataAccessService', () => {
     it('should forward the like click to BiteTribeStoreService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const submitLikeClickSpy = jest.spyOn(storeService, 'submitLikeClick');
+        const submitLikeClickSpy = vi.spyOn(storeService, 'submitLikeClick');
         const likeClick: LikeClick = {
           likeType: 'thumbup',
           biteId: 'bite-id',
@@ -200,7 +199,7 @@ describe('ProfileDataAccessService', () => {
     it('should call followUser on storeService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const followUserSpy = jest.spyOn(storeService, 'followUser');
+        const followUserSpy = vi.spyOn(storeService, 'followUser');
         const mockUser = MOCK_PUBLIC_USER;
         service.submitFollowClick(mockUser);
         expect(followUserSpy).toHaveBeenCalledWith(mockUser);
@@ -212,7 +211,7 @@ describe('ProfileDataAccessService', () => {
     it('should call unfollowUser on storeService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const unfollowUserSpy = jest.spyOn(storeService, 'unfollowUser');
+        const unfollowUserSpy = vi.spyOn(storeService, 'unfollowUser');
         const mockUser = MOCK_PUBLIC_USER;
         service.submitUnfollowClick(mockUser);
         expect(unfollowUserSpy).toHaveBeenCalledWith(mockUser);
@@ -225,7 +224,7 @@ describe('ProfileDataAccessService', () => {
     it('should call withdrawFollowRequest on storeService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const withdrawSpy = jest.spyOn(storeService, 'withdrawFollowRequest');
+        const withdrawSpy = vi.spyOn(storeService, 'withdrawFollowRequest');
         service.submitWithdrawFollowRequestClick(MOCK_PUBLIC_USER);
         expect(withdrawSpy).toHaveBeenCalledWith(MOCK_PUBLIC_USER);
       },
@@ -236,7 +235,7 @@ describe('ProfileDataAccessService', () => {
     it('should call blockUser on storeService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const blockUserSpy = jest.spyOn(storeService, 'blockUser');
+        const blockUserSpy = vi.spyOn(storeService, 'blockUser');
         service.submitBlockClick(MOCK_PUBLIC_USER);
         expect(blockUserSpy).toHaveBeenCalledWith(MOCK_PUBLIC_USER);
       },
@@ -264,7 +263,7 @@ describe('ProfileDataAccessService', () => {
     it('should call unblockUser on storeService', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        const unblockUserSpy = jest.spyOn(storeService, 'unblockUser');
+        const unblockUserSpy = vi.spyOn(storeService, 'unblockUser');
         service.submitUnblockClick(MOCK_PUBLIC_USER);
         expect(unblockUserSpy).toHaveBeenCalledWith(MOCK_PUBLIC_USER);
       },
@@ -284,7 +283,7 @@ describe('ProfileDataAccessService', () => {
     it('lists only the Bites of the profile it was opened for', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice'), bite('a2', 'alice')]);
+        loadedBites.set([bite('a1', 'alice'), bite('a2', 'alice')]);
 
         expect(
           open(service)
@@ -297,11 +296,11 @@ describe('ProfileDataAccessService', () => {
     it('keeps its Bites while another profile’s are loaded on top', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         expect(profile.bites()).toHaveLength(1);
 
-        loadedBites$.next([bite('b1', 'bob')]);
+        loadedBites.set([bite('b1', 'bob')]);
 
         expect(profile.bites().map(({ id }) => id)).toEqual(['a1']);
       },
@@ -310,13 +309,13 @@ describe('ProfileDataAccessService', () => {
     it('takes its reloaded Bites when it is entered again', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         profile.bites();
-        loadedBites$.next([bite('b1', 'bob')]);
+        loadedBites.set([bite('b1', 'bob')]);
         profile.bites();
 
-        loadedBites$.next([bite('a1', 'alice'), bite('a3', 'alice')]);
+        loadedBites.set([bite('a1', 'alice'), bite('a3', 'alice')]);
 
         expect(profile.bites().map(({ id }) => id)).toEqual(['a1', 'a3']);
       },
@@ -325,11 +324,11 @@ describe('ProfileDataAccessService', () => {
     it('shows no Bites once the list is empty, as after deleting the last', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        loadedBites$.next([bite('a1', 'alice')]);
+        loadedBites.set([bite('a1', 'alice')]);
         const profile = open(service);
         profile.bites();
 
-        loadedBites$.next([]);
+        loadedBites.set([]);
 
         expect(profile.bites()).toEqual([]);
       },
@@ -338,10 +337,10 @@ describe('ProfileDataAccessService', () => {
     it('loads the user for its own id, whatever URL is open', inject(
       [ProfileDataAccessService],
       async (service: ProfileDataAccessService) => {
-        const loader = jest
+        const loader = vi
           .spyOn(service, 'userLoader')
           .mockResolvedValue(MOCK_PUBLIC_USER);
-        (storeService.userIdFromUrl as jest.Mock).mockReturnValue(undefined);
+        (storeService.userIdFromUrl as Mock).mockReturnValue(undefined);
 
         const profile = open(service, MOCK_PUBLIC_USER.userId);
         await TestBed.inject(ApplicationRef).whenStable();
@@ -358,7 +357,7 @@ describe('ProfileDataAccessService', () => {
     it('is not blocked while no profile is loaded', inject(
       [ProfileDataAccessService],
       (service: ProfileDataAccessService) => {
-        jest.spyOn(service, 'userLoader').mockResolvedValue(undefined);
+        vi.spyOn(service, 'userLoader').mockResolvedValue(undefined);
 
         expect(open(service).isBlockedByMe()).toBe(false);
       },
@@ -367,8 +366,8 @@ describe('ProfileDataAccessService', () => {
     it('is blocked for a loaded profile the signed-in user blocked', inject(
       [ProfileDataAccessService],
       async (service: ProfileDataAccessService) => {
-        jest.spyOn(service, 'userLoader').mockResolvedValue(MOCK_PUBLIC_USER);
-        blockedUserIds$.next([MOCK_PUBLIC_USER.userId]);
+        vi.spyOn(service, 'userLoader').mockResolvedValue(MOCK_PUBLIC_USER);
+        blockedUserIds.set([MOCK_PUBLIC_USER.userId]);
 
         const profile = open(service, MOCK_PUBLIC_USER.userId);
         await TestBed.inject(ApplicationRef).whenStable();
@@ -391,12 +390,10 @@ describe('ProfileDataAccessService', () => {
   });
 
   describe('userLoader', () => {
-    let getDocumentSpy: jest.SpiedFunction<
-      typeof FirebaseFirestore.getDocument
-    >;
+    let getDocumentSpy: MockInstance<typeof FirebaseFirestore.getDocument>;
 
     beforeEach(() => {
-      getDocumentSpy = jest
+      getDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValue(createDocumentResult({ data: {} }));
     });
@@ -491,7 +488,7 @@ describe('ProfileDataAccessService pendingFollowRequestCount', () => {
         ProfileDataAccessService,
         {
           provide: BiteTribeStoreService,
-          useValue: Object.assign(new Mock(), { publicUser$: of(me) }),
+          useValue: Object.assign(new Mock(), { publicUser: signal(me) }),
         },
         { provide: BiteTribeApiService, useValue: ApiMock },
         { provide: ProfilePhotoUploadService, useValue: photoUploadMock },

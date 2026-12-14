@@ -32,7 +32,7 @@ describe(ChipComponent.name, () => {
   });
 
   it('should emit chipClick when the chip is clicked', () => {
-    const emitSpy = jest.spyOn(component.chipClick, 'emit');
+    const emitSpy = vi.spyOn(component.chipClick, 'emit');
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('ion-chip').click();
@@ -41,8 +41,8 @@ describe(ChipComponent.name, () => {
   });
 
   it('should emit removeClick without emitting chipClick from the remove icon', () => {
-    const chipClickSpy = jest.spyOn(component.chipClick, 'emit');
-    const removeClickSpy = jest.spyOn(component.removeClick, 'emit');
+    const chipClickSpy = vi.spyOn(component.chipClick, 'emit');
+    const removeClickSpy = vi.spyOn(component.removeClick, 'emit');
     fixture.componentRef.setInput('removable', true);
     fixture.detectChanges();
 

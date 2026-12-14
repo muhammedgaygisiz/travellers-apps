@@ -9,9 +9,9 @@ import { of } from 'rxjs';
 import { LocationStepComponent } from '../location-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -51,7 +51,7 @@ describe(LocationStepComponent.name, () => {
 
   it('asks for permission only when the user opts in', () => {
     fixture.detectChanges();
-    const enableLocation = jest.spyOn(component.enableLocation, 'emit');
+    const enableLocation = vi.spyOn(component.enableLocation, 'emit');
 
     query('onboarding-location-enable')?.click();
 
@@ -60,7 +60,7 @@ describe(LocationStepComponent.name, () => {
 
   it('emits an explicit decline when the user skips', () => {
     fixture.detectChanges();
-    const skipLocation = jest.spyOn(component.skipLocation, 'emit');
+    const skipLocation = vi.spyOn(component.skipLocation, 'emit');
 
     query('onboarding-location-skip')?.click();
 
@@ -124,7 +124,7 @@ describe(LocationStepComponent.name, () => {
 
     it('emits the trimmed city once typing settles', fakeAsync(() => {
       fixture.detectChanges();
-      const homeCityChange = jest.spyOn(component.homeCityChange, 'emit');
+      const homeCityChange = vi.spyOn(component.homeCityChange, 'emit');
 
       component['homeCityControl'].setValue('  Bern  ');
       tick(250);
@@ -135,7 +135,7 @@ describe(LocationStepComponent.name, () => {
     it('emits an empty city when the user clears the field', fakeAsync(() => {
       fixture.componentRef.setInput('homeCity', 'Bern');
       fixture.detectChanges();
-      const homeCityChange = jest.spyOn(component.homeCityChange, 'emit');
+      const homeCityChange = vi.spyOn(component.homeCityChange, 'emit');
 
       // Clearing is a real answer, not a no-op: it has to reach the service so
       // the previously stored city is actually removed.

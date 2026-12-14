@@ -2,11 +2,11 @@ import L from 'leaflet';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
 import { addVendorLayer, getVendorMarkerIcon } from '../add-vendor-layer';
 
-jest.mock('leaflet');
-
 /** See GitHub issue #2343. */
 describe('addVendorLayer', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('puts each vendor in one plain layer of its own, never a cluster', () => {
     const map = {} as L.Map;
@@ -17,7 +17,7 @@ describe('addVendorLayer', () => {
         { id: 'banh-mi', latitude: 50.95, longitude: 6.97 },
       ],
       map,
-      jest.fn(),
+      vi.fn(),
     );
 
     expect(L.marker).toHaveBeenCalledTimes(2);
@@ -30,11 +30,11 @@ describe('addVendorLayer', () => {
   });
 
   it('reports the vendor whose marker was tapped', () => {
-    const onClick = jest.fn();
+    const onClick = vi.fn();
     const vendor = { id: 'taco', latitude: 50.94, longitude: 6.96 };
 
     addVendorLayer([vendor], {} as L.Map, onClick);
-    const marker = jest.mocked(L.marker).mock.results[0].value;
+    const marker = vi.mocked(L.marker).mock.results[0].value;
     const [event, handler] = marker.on.mock.calls[0];
     handler();
 

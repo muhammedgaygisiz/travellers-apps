@@ -7,28 +7,29 @@ import type { PushInstallation } from 'push-notifications';
 import { signal } from '@angular/core';
 import type { Settings } from 'model';
 import { SettingsService } from '../settings.service';
+import type { Mock } from 'vitest';
 
 const CURRENT_INSTALLATION = 'installation-a';
 
 describe(SettingsService.name, () => {
   let service: SettingsService;
-  let loadPushInstallations: jest.Mock;
-  let setPushInstallationEnabled: jest.Mock;
-  let readInstallationId: jest.Mock;
-  let getPushPermissionState: jest.Mock;
-  let enablePushOnThisDevice: jest.Mock;
-  let openPushSettings: jest.Mock;
-  let getMediaLocationPermissionState: jest.Mock;
-  let requestMediaLocationPermission: jest.Mock;
-  let openMediaLocationSettings: jest.Mock;
-  let saveSettings: jest.Mock;
-  let navigateBack: jest.Mock;
-  let presentToast: jest.Mock;
-  let setHapticsEnabled: jest.Mock;
+  let loadPushInstallations: Mock;
+  let setPushInstallationEnabled: Mock;
+  let readInstallationId: Mock;
+  let getPushPermissionState: Mock;
+  let enablePushOnThisDevice: Mock;
+  let openPushSettings: Mock;
+  let getMediaLocationPermissionState: Mock;
+  let requestMediaLocationPermission: Mock;
+  let openMediaLocationSettings: Mock;
+  let saveSettings: Mock;
+  let navigateBack: Mock;
+  let presentToast: Mock;
+  let setHapticsEnabled: Mock;
   const hapticsEnabled = signal(true);
-  let setSoundsEnabled: jest.Mock;
+  let setSoundsEnabled: Mock;
   const soundsEnabled = signal(true);
-  let saveDietaryChoices: jest.Mock;
+  let saveDietaryChoices: Mock;
   const settings = signal<Partial<Settings> | undefined>(undefined);
 
   const installation = (
@@ -45,23 +46,23 @@ describe(SettingsService.name, () => {
   });
 
   beforeEach(() => {
-    jest.spyOn(console, 'warn').mockImplementation();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    loadPushInstallations = jest.fn().mockResolvedValue([]);
-    setPushInstallationEnabled = jest.fn().mockResolvedValue(undefined);
-    readInstallationId = jest.fn().mockResolvedValue(CURRENT_INSTALLATION);
-    getPushPermissionState = jest.fn().mockResolvedValue('granted');
-    enablePushOnThisDevice = jest.fn().mockResolvedValue('granted');
-    openPushSettings = jest.fn().mockResolvedValue(true);
-    getMediaLocationPermissionState = jest.fn().mockResolvedValue('prompt');
-    requestMediaLocationPermission = jest.fn().mockResolvedValue('granted');
-    openMediaLocationSettings = jest.fn().mockResolvedValue(true);
-    saveSettings = jest.fn().mockResolvedValue(undefined);
-    navigateBack = jest.fn();
-    presentToast = jest.fn().mockResolvedValue(undefined);
-    setHapticsEnabled = jest.fn().mockResolvedValue(undefined);
-    setSoundsEnabled = jest.fn().mockResolvedValue(undefined);
-    saveDietaryChoices = jest.fn().mockResolvedValue(undefined);
+    loadPushInstallations = vi.fn().mockResolvedValue([]);
+    setPushInstallationEnabled = vi.fn().mockResolvedValue(undefined);
+    readInstallationId = vi.fn().mockResolvedValue(CURRENT_INSTALLATION);
+    getPushPermissionState = vi.fn().mockResolvedValue('granted');
+    enablePushOnThisDevice = vi.fn().mockResolvedValue('granted');
+    openPushSettings = vi.fn().mockResolvedValue(true);
+    getMediaLocationPermissionState = vi.fn().mockResolvedValue('prompt');
+    requestMediaLocationPermission = vi.fn().mockResolvedValue('granted');
+    openMediaLocationSettings = vi.fn().mockResolvedValue(true);
+    saveSettings = vi.fn().mockResolvedValue(undefined);
+    navigateBack = vi.fn();
+    presentToast = vi.fn().mockResolvedValue(undefined);
+    setHapticsEnabled = vi.fn().mockResolvedValue(undefined);
+    setSoundsEnabled = vi.fn().mockResolvedValue(undefined);
+    saveDietaryChoices = vi.fn().mockResolvedValue(undefined);
     settings.set(undefined);
 
     TestBed.configureTestingModule({
@@ -108,7 +109,7 @@ describe(SettingsService.name, () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('haptic feedback', () => {
@@ -128,11 +129,11 @@ describe(SettingsService.name, () => {
 
   describe('dietary choices (issue #2196)', () => {
     beforeEach(() => {
-      jest.useFakeTimers({ now: new Date('2026-11-25T10:00:00.000Z') });
+      vi.useFakeTimers({ now: new Date('2026-11-25T10:00:00.000Z') });
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('stores lifestyle choices without a consent', async () => {

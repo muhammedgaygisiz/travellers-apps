@@ -9,10 +9,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { PriceInputComponent } from '../price-input.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -61,7 +61,7 @@ describe('PriceInputComponent', () => {
   describe('onCurrencySelected', () => {
     it('should set currency in the parent form group and dismiss the modal', () => {
       createComponent();
-      const dismissSpy = jest.fn();
+      const dismissSpy = vi.fn();
 
       component.onCurrencySelected('USD', { dismiss: dismissSpy } as never);
 

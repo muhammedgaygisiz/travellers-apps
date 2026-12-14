@@ -10,15 +10,13 @@ import type { WeekRange } from 'model';
 import { HomeService } from '../home.service';
 import { WeeklyBitesContainer } from '../weekly-bites.container';
 
-jest.mock('@capacitor-firebase/analytics');
-
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn((): string => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn((): string => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -35,7 +33,7 @@ describe('WeeklyBitesContainer', () => {
   const weeklyBitesRange = signal<WeekRange | undefined>(undefined);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     MockTranslocoService.translate.mockImplementation((key: string) => key);
     MockTranslocoService.getActiveLang.mockReturnValue('en');
     weeklyBitesRange.set(undefined);
@@ -92,7 +90,7 @@ describe('WeeklyBitesContainer', () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to "Weekly Bites"', () => {
-      const setCurrentScreenSpy = jest.spyOn(
+      const setCurrentScreenSpy = vi.spyOn(
         FirebaseAnalytics,
         'setCurrentScreen',
       );

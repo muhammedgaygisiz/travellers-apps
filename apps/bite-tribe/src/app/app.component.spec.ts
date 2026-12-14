@@ -11,30 +11,31 @@ import { Network } from '@capacitor/network';
 import { Preferences } from '@capacitor/preferences';
 import { AnalyticsService, fromAuth } from 'ta-firestore';
 import { NetworkStatusService } from 'common/networkstatus';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/app', () => ({
+vi.mock('@capacitor/app', () => ({
   App: {
-    addListener: jest.fn(),
-    exitApp: jest.fn(),
-    minimizeApp: jest.fn(),
-    removeAllListeners: jest.fn(),
+    addListener: vi.fn(),
+    exitApp: vi.fn(),
+    minimizeApp: vi.fn(),
+    removeAllListeners: vi.fn(),
   },
 }));
 
-jest.mock('@capacitor/splash-screen', () => ({
+vi.mock('@capacitor/splash-screen', () => ({
   SplashScreen: {
-    hide: jest.fn(),
+    hide: vi.fn(),
   },
 }));
 
-jest.mock('@capacitor/network', () => ({
+vi.mock('@capacitor/network', () => ({
   Network: {
-    addListener: jest.fn(),
-    getStatus: jest.fn(() => of({})),
+    addListener: vi.fn(),
+    getStatus: vi.fn(() => of({})),
   },
 }));
 
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
     get: (): ReturnType<typeof Preferences.get> =>
       Promise.resolve({ value: null }),
@@ -42,19 +43,19 @@ jest.mock('@capacitor/preferences', () => ({
 }));
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
-  setActiveLang: jest.fn(),
+  setActiveLang: vi.fn(),
 };
 
-const MockAnalyticsService = { logEvent: jest.fn() };
+const MockAnalyticsService = { logEvent: vi.fn() };
 
 const MockAppForegroundService = {
-  handleAppStateChange: jest.fn(),
-  handleNetworkStatusChange: jest.fn(),
+  handleAppStateChange: vi.fn(),
+  handleNetworkStatusChange: vi.fn(),
 };
 
 describe(AppComponent.name, () => {
@@ -82,7 +83,7 @@ describe(AppComponent.name, () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should create component', () => {
@@ -103,7 +104,7 @@ describe(AppComponent.name, () => {
 
   describe('backButtonHandler', () => {
     it('should call handleBackButton with correct canGoBack value', () => {
-      const minimizeAppSpy = jest.spyOn(App, 'minimizeApp');
+      const minimizeAppSpy = vi.spyOn(App, 'minimizeApp');
 
       const testCanGoBack = false;
       component.backButtonHandler({ canGoBack: testCanGoBack });
@@ -114,7 +115,7 @@ describe(AppComponent.name, () => {
 
   describe('constructor', () => {
     it('should initialize back button handler', () => {
-      const appAddListenerSpy = jest.spyOn(App, 'addListener');
+      const appAddListenerSpy = vi.spyOn(App, 'addListener');
 
       component['initBackbuttonHandler']();
 
@@ -125,7 +126,7 @@ describe(AppComponent.name, () => {
     });
 
     it('should initialize app state change handler', () => {
-      const appAddListenerSpy = jest.spyOn(App, 'addListener');
+      const appAddListenerSpy = vi.spyOn(App, 'addListener');
 
       component['initAppStateChangeHandler']();
 
@@ -138,10 +139,10 @@ describe(AppComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should call platform.ready and SplashScreen.hide', async () => {
-      const platformReadySpy = jest
+      const platformReadySpy = vi
         .spyOn(component.platform, 'ready')
         .mockResolvedValue('');
-      const splashScreenHideSpy = jest.spyOn(SplashScreen, 'hide');
+      const splashScreenHideSpy = vi.spyOn(SplashScreen, 'hide');
 
       await component.ngOnInit();
       expect(platformReadySpy).toHaveBeenCalled();
@@ -153,7 +154,7 @@ describe(AppComponent.name, () => {
 
   describe('ngOnDestroy', () => {
     it('should call App.removeAllListeners', () => {
-      const appRemoveAllListenersSpy = jest.spyOn(App, 'removeAllListeners');
+      const appRemoveAllListenersSpy = vi.spyOn(App, 'removeAllListeners');
 
       component.ngOnDestroy();
 
@@ -163,7 +164,7 @@ describe(AppComponent.name, () => {
 
   describe('handleBackButton', () => {
     it('should call App.minimizeApp if canGoBack is false', () => {
-      const appMinimizeAppSpy = jest.spyOn(App, 'minimizeApp');
+      const appMinimizeAppSpy = vi.spyOn(App, 'minimizeApp');
 
       component['handleBackButton'](false);
 
@@ -171,8 +172,8 @@ describe(AppComponent.name, () => {
     });
 
     it('should call App.minimizeApp if current route is home view', () => {
-      const appMinimizeAppSpy = jest.spyOn(App, 'minimizeApp');
-      jest.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/home');
+      const appMinimizeAppSpy = vi.spyOn(App, 'minimizeApp');
+      vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/home');
 
       component['handleBackButton'](true);
 
@@ -180,10 +181,10 @@ describe(AppComponent.name, () => {
     });
 
     it('should call window.history.back if canGoBack is true and not on home view', () => {
-      const windowHistoryBackSpy = jest.spyOn(window.history, 'back');
-      jest
-        .spyOn(TestBed.inject(Router), 'url', 'get')
-        .mockReturnValue('/bite/123');
+      const windowHistoryBackSpy = vi.spyOn(window.history, 'back');
+      vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue(
+        '/bite/123',
+      );
 
       component['handleBackButton'](true);
 
@@ -194,12 +195,12 @@ describe(AppComponent.name, () => {
   describe('appUrlOpen Handler', () => {
     describe('given a shared link', () => {
       it('should navigate to the correct bite', () => {
-        const navControllerNavigateForwardSpy = jest
+        const navControllerNavigateForwardSpy = vi
           .spyOn(component.navController, 'navigateForward')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         const testUrl = 'https://example.com/s/bite/123';
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -213,11 +214,11 @@ describe(AppComponent.name, () => {
       });
 
       it('should record the city page a city page link came from', () => {
-        jest
-          .spyOn(component.navController, 'navigateForward')
-          .mockImplementation();
+        vi.spyOn(component.navController, 'navigateForward').mockImplementation(
+          () => undefined,
+        );
 
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -232,11 +233,11 @@ describe(AppComponent.name, () => {
       });
 
       it('should record the blog post a blog post link came from', () => {
-        jest
-          .spyOn(component.navController, 'navigateForward')
-          .mockImplementation();
+        vi.spyOn(component.navController, 'navigateForward').mockImplementation(
+          () => undefined,
+        );
 
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -267,12 +268,12 @@ describe(AppComponent.name, () => {
        * button would offer a page they never visited.
        */
       it('should open the table session at the root', () => {
-        const navigateRootSpy = jest
+        const navigateRootSpy = vi
           .spyOn(component.navController, 'navigateRoot')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         const testUrl = 'https://bitetribe.app/t/ABCDEFGHJKMNPQRSTVWXYZ0123';
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -290,11 +291,11 @@ describe(AppComponent.name, () => {
        * handling, which is worse than staying put.
        */
       it('should ignore the prefix with no token behind it', () => {
-        const navigateRootSpy = jest
+        const navigateRootSpy = vi
           .spyOn(component.navController, 'navigateRoot')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -304,14 +305,49 @@ describe(AppComponent.name, () => {
       });
     });
 
+    /**
+     * A restaurant's menu QR code carries `https://bitetribe.app/m/{restaurantId}`
+     * (issue #370). The route's own guard picks the app's or the public menu
+     * page, so the link only has to land on it, at the root like a table code.
+     */
+    describe('given a scanned menu code', () => {
+      const openUrl = (url: string): void => {
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
+        const whereAppUrlOpen = ([event]: [string]): boolean =>
+          event === 'appUrlOpen';
+        const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
+        appUrlOpenListener({ url });
+      };
+
+      it('should open the restaurant menu at the root', () => {
+        const navigateRootSpy = vi
+          .spyOn(component.navController, 'navigateRoot')
+          .mockImplementation(() => undefined);
+
+        openUrl('https://bitetribe.app/m/restaurant-1');
+
+        expect(navigateRootSpy).toHaveBeenCalledWith(['m', 'restaurant-1']);
+      });
+
+      it('should ignore the prefix with no restaurant behind it', () => {
+        const navigateRootSpy = vi
+          .spyOn(component.navController, 'navigateRoot')
+          .mockImplementation(() => undefined);
+
+        openUrl('https://bitetribe.app/m/');
+
+        expect(navigateRootSpy).not.toHaveBeenCalled();
+      });
+    });
+
     describe('given another link', () => {
       it('should not navigate', () => {
-        const navControllerNavigateForwardSpy = jest
+        const navControllerNavigateForwardSpy = vi
           .spyOn(component.navController, 'navigateForward')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         const testUrl = 'https://example.com/other/path';
-        const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+        const addListenerCalls = (App.addListener as Mock).mock.calls;
         const whereAppUrlOpen = ([event]: [string]): boolean =>
           event === 'appUrlOpen';
         const appUrlOpenListener = addListenerCalls.find(whereAppUrlOpen)[1];
@@ -325,12 +361,12 @@ describe(AppComponent.name, () => {
   describe('appStateChange Handler', () => {
     it('should delegate to AppForegroundService.handleAppStateChange', () => {
       const appForegroundService = TestBed.inject(AppForegroundService);
-      const handleAppStateChangeSpy = jest.spyOn(
+      const handleAppStateChangeSpy = vi.spyOn(
         appForegroundService,
         'handleAppStateChange',
       );
 
-      const addListenerCalls = (App.addListener as jest.Mock).mock.calls;
+      const addListenerCalls = (App.addListener as Mock).mock.calls;
       const whereAppStateChange = ([event]: [string]): boolean =>
         event === 'appStateChange';
       const appStateChangeListener =
@@ -343,9 +379,9 @@ describe(AppComponent.name, () => {
 
   describe('initNetworkStatusHandler', () => {
     it('should call setNetworkStatus when listeners callback is called', () => {
-      const addListenerCalls = (Network.addListener as jest.Mock).mock.calls;
+      const addListenerCalls = (Network.addListener as Mock).mock.calls;
 
-      const setNetworkStatusSpy = jest.spyOn(
+      const setNetworkStatusSpy = vi.spyOn(
         TestBed.inject(NetworkStatusService),
         'setNetworkStatus',
       );
@@ -359,7 +395,7 @@ describe(AppComponent.name, () => {
     it('should delegate to AppForegroundService.handleNetworkStatusChange', () => {
       // Reconnecting is what has to bring the feed back after an offline save,
       // and only the foreground service can ask for that (issue #1230).
-      const addListenerCalls = (Network.addListener as jest.Mock).mock.calls;
+      const addListenerCalls = (Network.addListener as Mock).mock.calls;
 
       addListenerCalls.find(([event]) => event === 'networkStatusChange')[1]({
         connected: true,

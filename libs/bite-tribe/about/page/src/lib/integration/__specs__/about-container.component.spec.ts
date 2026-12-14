@@ -6,12 +6,10 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
-jest.mock('@capacitor-firebase/analytics');
-
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -38,7 +36,7 @@ describe(AboutContainerComponent.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to About', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
 
       component.ionViewDidEnter();
 
@@ -53,7 +51,7 @@ describe(AboutContainerComponent.name, () => {
   // events on re-entry (GitHub issue #2072).
   describe('refreshing the counts', () => {
     it('refreshes them when the page is created', () => {
-      const reload = jest.spyOn(component.service, 'reloadCounts');
+      const reload = vi.spyOn(component.service, 'reloadCounts');
 
       component.ngOnInit();
 
@@ -61,7 +59,7 @@ describe(AboutContainerComponent.name, () => {
     });
 
     it('refreshes them when a cached page is shown again', () => {
-      const reload = jest.spyOn(component.service, 'reloadCounts');
+      const reload = vi.spyOn(component.service, 'reloadCounts');
 
       component.ionViewWillEnter();
 

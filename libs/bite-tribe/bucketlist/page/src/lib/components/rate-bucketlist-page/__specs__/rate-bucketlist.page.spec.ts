@@ -9,9 +9,9 @@ import { of } from 'rxjs';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -40,7 +40,7 @@ describe('RateBucketlistPage', () => {
   });
 
   it('should emit submitRating when form is valid and no existing rating', () => {
-    const submitSpy = jest.spyOn(component.submitRating, 'emit');
+    const submitSpy = vi.spyOn(component.submitRating, 'emit');
     component.ratingFormGroup.patchValue({ rating: 5, review: 'Great trail!' });
 
     component.onSubmit();
@@ -52,7 +52,7 @@ describe('RateBucketlistPage', () => {
   });
 
   it('should disable form and not emit submitRating when existing rating is provided', () => {
-    const submitSpy = jest.spyOn(component.submitRating, 'emit');
+    const submitSpy = vi.spyOn(component.submitRating, 'emit');
     componentRef.setInput('existingRating', {
       rating: 4,
       review: 'Already rated',
@@ -79,7 +79,7 @@ describe('RateBucketlistPage', () => {
   });
 
   it('should not emit submitRating when form is invalid', () => {
-    const submitSpy = jest.spyOn(component.submitRating, 'emit');
+    const submitSpy = vi.spyOn(component.submitRating, 'emit');
     component.ratingFormGroup.patchValue({ rating: 0, review: '' });
 
     component.onSubmit();

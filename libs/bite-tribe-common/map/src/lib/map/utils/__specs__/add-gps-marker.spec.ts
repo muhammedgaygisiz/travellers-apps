@@ -3,20 +3,19 @@ import { GPS_MARKER_TAG } from '../gps-marker';
 import { Geopoint } from 'model';
 import L from 'leaflet';
 import { GpsMarker } from '../gps-marker';
+import type { Mock } from 'vitest';
 
-jest.mock('leaflet');
-
-const geopointToLatLngMock = jest.fn();
-jest.mock('../geopoint-to-lat-lng', () => ({
+const geopointToLatLngMock = vi.hoisted(() => vi.fn());
+vi.mock('../geopoint-to-lat-lng', () => ({
   geopointToLatLng: (...args: unknown[]): void => geopointToLatLngMock(...args),
 }));
 
-const removeGpsMarkerMock = jest.fn();
-jest.mock('../remove-gps-marker', () => ({
+const removeGpsMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../remove-gps-marker', () => ({
   removeGpsMarker: (...args: unknown[]): void => removeGpsMarkerMock(...args),
 }));
 
-type MockGpsMarker = GpsMarker & { addTo: jest.Mock };
+type MockGpsMarker = GpsMarker & { addTo: Mock };
 
 describe('addGpsMarker', () => {
   let mockMap: L.Map;
@@ -26,11 +25,11 @@ describe('addGpsMarker', () => {
   beforeEach(() => {
     mockMap = {} as L.Map;
     mockMarker = {
-      addTo: jest.fn().mockReturnThis(),
+      addTo: vi.fn().mockReturnThis(),
     } as unknown as MockGpsMarker;
     mockGeopoint = { latitude: 51.505, longitude: -0.09 };
 
-    (L as unknown as { userMarker: jest.Mock }).userMarker = jest
+    (L as unknown as { userMarker: Mock }).userMarker = vi
       .fn()
       .mockReturnValue(mockMarker);
     geopointToLatLngMock.mockReturnValue([51.505, -0.09]);
@@ -52,7 +51,7 @@ describe('addGpsMarker', () => {
 
     expect(geopointToLatLngMock).toHaveBeenCalledWith(mockGeopoint);
     expect(
-      (L as unknown as { userMarker: jest.Mock }).userMarker,
+      (L as unknown as { userMarker: Mock }).userMarker,
     ).toHaveBeenCalledWith(
       [51.505, -0.09],
       expect.objectContaining({ pulsing: true, smallIcon: true }),
@@ -64,7 +63,7 @@ describe('addGpsMarker', () => {
     addGpsMarker(mockGeopoint, mockMap);
 
     expect(
-      (L as unknown as { userMarker: jest.Mock }).userMarker,
+      (L as unknown as { userMarker: Mock }).userMarker,
     ).toHaveBeenCalledWith(
       [51.505, -0.09],
       expect.objectContaining({ pulsing: true, smallIcon: true }),

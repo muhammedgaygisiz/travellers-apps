@@ -24,10 +24,10 @@ describe(MapSelectionComponent.name, () => {
   const originalMatchMedia = window.matchMedia;
 
   const mockMatchMedia = (wide: boolean): void => {
-    window.matchMedia = jest.fn().mockReturnValue({
+    window.matchMedia = vi.fn().mockReturnValue({
       matches: wide,
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     });
   };
 
@@ -44,6 +44,7 @@ describe(MapSelectionComponent.name, () => {
             config: { reRenderOnLangChange: false },
             getActiveLang: (): string => 'en',
             selectTranslate: (key: string): Observable<string> => of(key),
+            _loadDependencies: (): Observable<unknown> => of({}),
           },
         },
       ],

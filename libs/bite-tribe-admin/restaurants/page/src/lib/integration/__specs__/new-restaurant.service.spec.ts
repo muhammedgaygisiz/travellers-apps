@@ -7,48 +7,48 @@ import { Bite, GooglePlace, PlaceDetails, Restaurant } from 'model';
 import { TranslocoService } from '@jsverse/transloco';
 import { ToastService } from 'toast';
 import { of } from 'rxjs';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe-admin/restaurants-data-access');
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('bite-tribe-admin/restaurants-data-access');
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
 describe('NewRestaurantService', () => {
   let service: NewRestaurantService;
-  let dataAccessMock: jest.Mocked<RestaurantsDataAccessService>;
+  let dataAccessMock: Mocked<RestaurantsDataAccessService>;
   let navControllerMock: {
-    navigateForward: jest.Mock;
-    navigateBack: jest.Mock;
+    navigateForward: Mock;
+    navigateBack: Mock;
   };
-  let toastPresent: jest.Mock;
-  let loading: { present: jest.Mock; dismiss: jest.Mock };
+  let toastPresent: Mock;
+  let loading: { present: Mock; dismiss: Mock };
 
   beforeEach(() => {
     dataAccessMock = {
       restaurantToCreate: signal(undefined),
-      submitNewRestaurant: jest.fn().mockResolvedValue(undefined),
-      verifyRestaurantCandidate: jest.fn().mockResolvedValue({
+      submitNewRestaurant: vi.fn().mockResolvedValue(undefined),
+      verifyRestaurantCandidate: vi.fn().mockResolvedValue({
         restaurantId: 'restaurant-1',
         candidateId: 'candidate-1',
         status: 'created',
       }),
-      searchPlaces: jest.fn().mockResolvedValue([]),
-      getPlaceDetails: jest.fn(),
-    } as unknown as jest.Mocked<RestaurantsDataAccessService>;
+      searchPlaces: vi.fn().mockResolvedValue([]),
+      getPlaceDetails: vi.fn(),
+    } as unknown as Mocked<RestaurantsDataAccessService>;
 
     navControllerMock = {
-      navigateForward: jest.fn(),
-      navigateBack: jest.fn(),
+      navigateForward: vi.fn(),
+      navigateBack: vi.fn(),
     };
 
-    toastPresent = jest.fn().mockResolvedValue(undefined);
+    toastPresent = vi.fn().mockResolvedValue(undefined);
     loading = {
-      present: jest.fn().mockResolvedValue(undefined),
-      dismiss: jest.fn().mockResolvedValue(true),
+      present: vi.fn().mockResolvedValue(undefined),
+      dismiss: vi.fn().mockResolvedValue(true),
     };
 
     TestBed.configureTestingModule({
@@ -59,7 +59,7 @@ describe('NewRestaurantService', () => {
         { provide: ToastService, useValue: { present: toastPresent } },
         {
           provide: LoadingController,
-          useValue: { create: jest.fn().mockResolvedValue(loading) },
+          useValue: { create: vi.fn().mockResolvedValue(loading) },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
       ],
@@ -175,7 +175,7 @@ describe('NewRestaurantService', () => {
     });
 
     it('removes the saving state when the save fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       dataAccessMock.submitNewRestaurant.mockRejectedValue(new Error('x'));
 
       await service.submitNewRestaurant({ name: 'x' } as Restaurant);
@@ -202,7 +202,7 @@ describe('NewRestaurantService', () => {
     });
 
     it('accepts a new submit after a failed one', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       dataAccessMock.submitNewRestaurant
         .mockRejectedValueOnce(new Error('stalled'))
         .mockResolvedValueOnce(undefined);
@@ -218,7 +218,7 @@ describe('NewRestaurantService', () => {
   // Issue #1952: a refused save used to navigate back as if it had worked.
   describe('a save that fails', () => {
     it('stays on the page and says so', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       dataAccessMock.submitNewRestaurant.mockRejectedValue(
         new Error('invalid data'),
       );
@@ -233,7 +233,7 @@ describe('NewRestaurantService', () => {
     });
 
     it('stays on the page when a candidate verification fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       dataAccessMock.verifyRestaurantCandidate.mockRejectedValue(
         new Error('already-exists'),
       );

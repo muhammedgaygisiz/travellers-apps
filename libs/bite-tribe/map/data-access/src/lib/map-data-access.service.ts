@@ -1,11 +1,9 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Preferences } from '@capacitor/preferences';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { resourceValue } from 'utils';
 import type {
-  Bite,
   DietaryFilterSource,
   Geopoint,
   LikeClick,
@@ -39,28 +37,15 @@ export class MapDataAccessService {
   private readonly api = inject(BiteTribeApiService);
 
   /** The home map's Bites, under the member's dietary filter (issue #2200). */
-  bites = this.dietaryFilter.filtered(
-    toSignal(this.storeService.bites$, { initialValue: [] as Bite[] }),
-  );
+  bites = this.dietaryFilter.filtered(this.storeService.bites);
   dietaryLabels = this.dietaryFilter.labels;
   dietarySettings = this.dietaryFilter.settings;
-  bitesBySelectedBucketlist = toSignal(
-    this.storeService.bitesBySelectedBucketlist$,
-    {
-      initialValue: [] as Bite[],
-    },
-  );
-  myBites = toSignal(this.storeService.sortedMyBites$, {
-    initialValue: [] as Bite[],
-  });
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
-  selectedBucketlist = toSignal(this.storeService.selectedBucketlist$, {
-    requireSync: true,
-  });
-  gpsPosition = toSignal(this.storeService.position$);
+  bitesBySelectedBucketlist = this.storeService.bitesBySelectedBucketlist;
+  myBites = this.storeService.sortedMyBites;
+  userId = this.storeService.userId;
+  isAuthenticated = this.storeService.isAuthenticated;
+  selectedBucketlist = this.storeService.selectedBucketlist;
+  gpsPosition = this.storeService.position;
 
   /**
    * Whether the home map's "Food trucks" layer is on (GitHub issue #2343).

@@ -8,13 +8,13 @@ import { APP_TITLE, getIonicConfig } from 'utils';
 import { RegistrationComponent } from '../registration.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of('en'),
   // The transloco pipe resolves its scope before it renders a key.
-  _loadDependencies: jest.fn(() => of({})),
+  _loadDependencies: vi.fn(() => of({})),
 };
 
 const VALID_CREDENTIALS = {
@@ -62,7 +62,7 @@ describe(RegistrationComponent.name, () => {
   });
 
   it('should emit the credentials when a valid form is submitted', () => {
-    const submitted = jest.fn();
+    const submitted = vi.fn();
     component.submitRegistration.subscribe(submitted);
     component.registrationFormGroup.setValue(VALID_CREDENTIALS);
 
@@ -72,7 +72,7 @@ describe(RegistrationComponent.name, () => {
   });
 
   it('should not emit while the form is invalid', () => {
-    const submitted = jest.fn();
+    const submitted = vi.fn();
     component.submitRegistration.subscribe(submitted);
 
     component.onSubmit();
@@ -104,7 +104,7 @@ describe(RegistrationComponent.name, () => {
     });
 
     it('should not emit a second submit', () => {
-      const submitted = jest.fn();
+      const submitted = vi.fn();
       component.submitRegistration.subscribe(submitted);
 
       component.onSubmit();

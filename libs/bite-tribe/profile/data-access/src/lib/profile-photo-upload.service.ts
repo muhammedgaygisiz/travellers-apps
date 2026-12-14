@@ -1,5 +1,4 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { CreateAndUploadImageCallbackParams, PublicUser } from 'model';
@@ -29,7 +28,7 @@ export class ProfilePhotoUploadService {
   private readonly api = inject(BiteTribeApiService);
   private readonly storeService = inject(BiteTribeStoreService);
 
-  private readonly myUser = toSignal(this.storeService.publicUser$);
+  private readonly myUser = this.storeService.publicUser;
 
   /** One transfer at a time: a second would leave two objects to settle. */
   private inFlight = false;

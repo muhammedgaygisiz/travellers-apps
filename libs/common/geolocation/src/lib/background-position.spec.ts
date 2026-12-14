@@ -6,37 +6,36 @@ import {
   requestBackgroundLocationPermission,
   watchPositionInBackground,
 } from './background-position';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: jest.fn(), getPlatform: jest.fn() },
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn() },
 }));
-jest.mock('@capacitor/geolocation', () => ({ Geolocation: {} }));
-jest.mock('@capacitor/app-launcher', () => ({ AppLauncher: {} }));
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/geolocation', () => ({ Geolocation: {} }));
+vi.mock('@capacitor/app-launcher', () => ({ AppLauncher: {} }));
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
-jest.mock('@capgo/background-geolocation', () => ({
+vi.mock('@capgo/background-geolocation', () => ({
   BackgroundGeolocation: {
-    checkPermissions: jest.fn(),
-    requestPermissions: jest.fn(),
-    start: jest.fn(),
-    stop: jest.fn(),
+    checkPermissions: vi.fn(),
+    requestPermissions: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
   },
 }));
 
-const plugin = BackgroundGeolocation as jest.Mocked<
-  typeof BackgroundGeolocation
->;
+const plugin = BackgroundGeolocation as Mocked<typeof BackgroundGeolocation>;
 
 const onPlatform = (platform: 'ios' | 'android' | 'web'): void => {
-  (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(platform !== 'web');
-  (Capacitor.getPlatform as jest.Mock).mockReturnValue(platform);
+  (Capacitor.isNativePlatform as Mock).mockReturnValue(platform !== 'web');
+  (Capacitor.getPlatform as Mock).mockReturnValue(platform);
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  (Preferences.get as jest.Mock).mockResolvedValue({ value: null });
-  (Preferences.set as jest.Mock).mockResolvedValue(undefined);
+  vi.clearAllMocks();
+  (Preferences.get as Mock).mockResolvedValue({ value: null });
+  (Preferences.set as Mock).mockResolvedValue(undefined);
 });
 
 describe(getBackgroundLocationPermissionState.name, () => {
@@ -69,7 +68,7 @@ describe(getBackgroundLocationPermissionState.name, () => {
   it('should report a failed check as denied', async () => {
     onPlatform('android');
     plugin.checkPermissions.mockRejectedValue(new Error('boom'));
-    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     await expect(getBackgroundLocationPermissionState()).resolves.toBe(
       'denied',
@@ -131,7 +130,7 @@ describe(requestBackgroundLocationPermission.name, () => {
       location: 'granted',
       backgroundLocation: 'when_in_use',
     });
-    (Preferences.get as jest.Mock).mockResolvedValue({ value: 'true' });
+    (Preferences.get as Mock).mockResolvedValue({ value: 'true' });
 
     await expect(requestBackgroundLocationPermission()).resolves.toBe('denied');
     expect(plugin.requestPermissions).not.toHaveBeenCalled();
@@ -152,7 +151,7 @@ describe(requestBackgroundLocationPermission.name, () => {
       backgroundLocation: 'prompt',
     });
     plugin.requestPermissions.mockRejectedValue(new Error('boom'));
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await expect(requestBackgroundLocationPermission()).resolves.toBe('denied');
   });
@@ -165,7 +164,7 @@ describe(watchPositionInBackground.name, () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'prompt' });
 
     await expect(
-      watchPositionInBackground(notification, jest.fn()),
+      watchPositionInBackground(notification, vi.fn()),
     ).rejects.toMatchObject({ permissionState: 'prompt' });
     expect(plugin.start).not.toHaveBeenCalled();
   });
@@ -174,7 +173,7 @@ describe(watchPositionInBackground.name, () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'granted' });
     plugin.start.mockResolvedValue(undefined);
 
-    await watchPositionInBackground(notification, jest.fn());
+    await watchPositionInBackground(notification, vi.fn());
 
     expect(plugin.start).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -189,8 +188,8 @@ describe(watchPositionInBackground.name, () => {
   it('should hand over each fix and each error', async () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'granted' });
     plugin.start.mockResolvedValue(undefined);
-    const onPosition = jest.fn();
-    const onError = jest.fn();
+    const onPosition = vi.fn();
+    const onError = vi.fn();
 
     await watchPositionInBackground(notification, onPosition, onError);
     const callback = plugin.start.mock.calls[0][1];
@@ -210,15 +209,15 @@ describe(watchPositionInBackground.name, () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'denied' });
 
     await expect(
-      watchPositionInBackground(notification, jest.fn()),
+      watchPositionInBackground(notification, vi.fn()),
     ).rejects.toMatchObject({ permissionState: 'denied' });
   });
 
   it('should ignore an error without a handler and date a fix without a time', async () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'granted' });
     plugin.start.mockResolvedValue(undefined);
-    const onPosition = jest.fn();
-    jest.spyOn(Date, 'now').mockReturnValue(42);
+    const onPosition = vi.fn();
+    vi.spyOn(Date, 'now').mockReturnValue(42);
 
     await watchPositionInBackground(notification, onPosition);
     const callback = plugin.start.mock.calls[0][1];
@@ -239,7 +238,7 @@ describe(watchPositionInBackground.name, () => {
     plugin.start.mockResolvedValue(undefined);
     plugin.stop.mockResolvedValue(undefined);
 
-    const stop = await watchPositionInBackground(notification, jest.fn());
+    const stop = await watchPositionInBackground(notification, vi.fn());
 
     await stop();
 

@@ -11,19 +11,19 @@ import {
 } from '../dashboard-data-access.service';
 import { Restaurant } from 'model';
 import { signal } from '@angular/core';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
-jest.mock('bite-tribe/api', () => ({
+vi.mock('bite-tribe/api', () => ({
   BiteTribeApiService: class BiteTribeApiService {},
 }));
 
 const apiMock = {
-  bitesByPosition: jest.fn(),
-  loadLinkedRestaurantBites: jest.fn(),
-  fetchBlockedUserIds: jest.fn(),
+  bitesByPosition: vi.fn(),
+  loadLinkedRestaurantBites: vi.fn(),
+  fetchBlockedUserIds: vi.fn(),
 };
 
 type FirestoreCollection = Awaited<
@@ -31,20 +31,20 @@ type FirestoreCollection = Awaited<
 >;
 describe(DashboardDataAccessService.name, () => {
   let storeServiceMock: {
-    isAuthenticated$: ReturnType<typeof of<boolean>>;
-    position$: ReturnType<typeof of<null>>;
+    isAuthenticated: ReturnType<typeof of<boolean>>;
+    position: ReturnType<typeof of<null>>;
     user: ReturnType<typeof signal<{ uid: string } | undefined>>;
-    logout: jest.Mock;
+    logout: Mock;
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     storeServiceMock = {
-      isAuthenticated$: of(false),
-      position$: of(null),
+      isAuthenticated: signal(false),
+      position: signal(null),
       user: signal<{ uid: string } | undefined>(undefined),
-      logout: jest.fn(),
+      logout: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -64,7 +64,7 @@ describe(DashboardDataAccessService.name, () => {
       ({ params: { userId } }) as never;
 
     it('should load only the restaurants assigned to the signed-in account', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [
           {
             id: 'restaurant-1',
@@ -118,9 +118,9 @@ describe(DashboardDataAccessService.name, () => {
     });
 
     it('should return an empty list when restaurant snapshots are missing', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue({} as unknown as FirestoreCollection);
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        {} as unknown as FirestoreCollection,
+      );
 
       const service = TestBed.inject(DashboardDataAccessService);
       const result = await service.restaurantsLoader(createParams('user-1'));
@@ -271,9 +271,8 @@ describe(DashboardDataAccessService.name, () => {
       } as never) as Promise<ReadonlySet<string>>;
 
     const menus = (derived: Record<string, boolean>): void => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockImplementation(async ({ reference }) => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockImplementation(
+        async ({ reference }) => {
           const id = reference.split('/').pop() ?? '';
 
           if (id === 'broken') {
@@ -288,7 +287,8 @@ describe(DashboardDataAccessService.name, () => {
               metadata: { hasPendingWrites: false, fromCache: false },
             },
           } as never;
-        });
+        },
+      );
     };
 
     it('names the restaurants whose menu was built from Bites', async () => {

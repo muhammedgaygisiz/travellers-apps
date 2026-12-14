@@ -35,7 +35,7 @@ describe(ChipRadioGroupComponent.name, () => {
   });
 
   it('should emit valueChange when an option is clicked', () => {
-    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+    const emitSpy = vi.spyOn(component.valueChange, 'emit');
     fixture.detectChanges();
 
     fixture.nativeElement.querySelectorAll('ion-chip')[1].click();

@@ -12,42 +12,43 @@ import {
   requestPushPermission,
 } from './init-push';
 import { registerCurrentPushInstallation } from './push-installation';
+import type { Mock } from 'vitest';
 
 // Automocking these packages yields undefined members, and the module under
 // test pulls Angular in through `@ionic/angular` and the `utils` barrel — none
 // of it reachable from the functions here — so stub the packages outright
 // rather than transforming their ESM for a permission check.
-jest.mock('@capacitor/push-notifications', () => ({
+vi.mock('@capacitor/push-notifications', () => ({
   PushNotifications: {
-    checkPermissions: jest.fn(),
-    requestPermissions: jest.fn(),
-    register: jest.fn(),
-    addListener: jest.fn(),
-    removeAllListeners: jest.fn(),
+    checkPermissions: vi.fn(),
+    requestPermissions: vi.fn(),
+    register: vi.fn(),
+    addListener: vi.fn(),
+    removeAllListeners: vi.fn(),
   },
 }));
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: jest.fn(() => 'ios') },
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { getPlatform: vi.fn(() => 'ios') },
 }));
-jest.mock('@capacitor/app-launcher', () => ({
-  AppLauncher: { openUrl: jest.fn() },
+vi.mock('@capacitor/app-launcher', () => ({
+  AppLauncher: { openUrl: vi.fn() },
 }));
 // The Android settings route is a native intent fired by the app's own
 // Capacitor plugin, so there is nothing to exercise here beyond the fact that
 // the platform branch reaches it and honours what it reports.
-jest.mock('app-settings', () => ({
-  AppSettings: { openNotificationSettings: jest.fn() },
+vi.mock('app-settings', () => ({
+  AppSettings: { openNotificationSettings: vi.fn() },
 }));
 // Token document handling is covered by `push-installation.spec.ts`; here only
 // the fact that registration is delegated to it matters.
-jest.mock('./push-installation', () => ({
-  registerCurrentPushInstallation: jest.fn(),
+vi.mock('./push-installation', () => ({
+  registerCurrentPushInstallation: vi.fn(),
 }));
-jest.mock('@ionic/angular', () => ({
+vi.mock('@ionic/angular', () => ({
   NavController: class {},
   Platform: class {},
 }));
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   PATH: {
     BITE: 'bite',
     PROFILE: 'profile',
@@ -59,16 +60,16 @@ jest.mock('utils', () => ({
 
 /** Only `is()` is consulted, so the rest of Platform stays out of the way. */
 const platformStub = (isCapacitor: boolean): Platform =>
-  ({ is: jest.fn(() => isCapacitor) }) as unknown as Platform;
+  ({ is: vi.fn(() => isCapacitor) }) as unknown as Platform;
 
 /** Receives the surface a tapped notification asked for. */
-const onTapStub = (): jest.Mock => jest.fn();
+const onTapStub = (): Mock => vi.fn();
 
 type Listener = (payload: unknown) => Promise<void> | void;
 
 /** The handler `initPushListeners` registered for a given push event. */
 const listenerFor = (event: string): Listener => {
-  const call = (PushNotifications.addListener as jest.Mock).mock.calls.find(
+  const call = (PushNotifications.addListener as Mock).mock.calls.find(
     ([registeredEvent]) => registeredEvent === event,
   );
 
@@ -80,29 +81,27 @@ const listenerFor = (event: string): Listener => {
 };
 
 const grantPermission = (receive: string): void => {
-  (PushNotifications.checkPermissions as jest.Mock).mockResolvedValue({
+  (PushNotifications.checkPermissions as Mock).mockResolvedValue({
     receive,
   });
 };
 
 describe('init-push', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'warn').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
-    jest.spyOn(console, 'log').mockImplementation();
+    vi.clearAllMocks();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     grantPermission('granted');
-    (Capacitor.getPlatform as jest.Mock).mockReturnValue('ios');
-    (PushNotifications.removeAllListeners as jest.Mock).mockResolvedValue(
-      undefined,
-    );
-    (PushNotifications.register as jest.Mock).mockResolvedValue(undefined);
-    (registerCurrentPushInstallation as jest.Mock).mockResolvedValue(true);
+    (Capacitor.getPlatform as Mock).mockReturnValue('ios');
+    (PushNotifications.removeAllListeners as Mock).mockResolvedValue(undefined);
+    (PushNotifications.register as Mock).mockResolvedValue(undefined);
+    (registerCurrentPushInstallation as Mock).mockResolvedValue(true);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe(initPushListeners.name, () => {
@@ -123,7 +122,7 @@ describe('init-push', () => {
     });
 
     it('carries on when there are no previous listeners to remove', async () => {
-      (PushNotifications.removeAllListeners as jest.Mock).mockRejectedValue(
+      (PushNotifications.removeAllListeners as Mock).mockRejectedValue(
         new Error('nothing to remove'),
       );
 
@@ -185,7 +184,7 @@ describe('init-push', () => {
       // Which surface each payload maps to is `notification-target.spec.ts`;
       // what matters here is that a tap is reported rather than navigated, so
       // the caller can hold it until startup routing has settled (issue #1244).
-      const tap = async (data: Record<string, string>): Promise<jest.Mock> => {
+      const tap = async (data: Record<string, string>): Promise<Mock> => {
         const onTap = onTapStub();
         await initPushListeners(platformStub(true), 'user-1', onTap);
 
@@ -252,7 +251,7 @@ describe('init-push', () => {
 
   describe(requestPushPermission.name, () => {
     it('registers for push once the user grants', async () => {
-      (PushNotifications.requestPermissions as jest.Mock).mockResolvedValue({
+      (PushNotifications.requestPermissions as Mock).mockResolvedValue({
         receive: 'granted',
       });
 
@@ -263,7 +262,7 @@ describe('init-push', () => {
     });
 
     it('reports a denial without registering', async () => {
-      (PushNotifications.requestPermissions as jest.Mock).mockResolvedValue({
+      (PushNotifications.requestPermissions as Mock).mockResolvedValue({
         receive: 'denied',
       });
 
@@ -274,7 +273,7 @@ describe('init-push', () => {
     });
 
     it('treats a failed request as a denial', async () => {
-      (PushNotifications.requestPermissions as jest.Mock).mockRejectedValue(
+      (PushNotifications.requestPermissions as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -313,7 +312,7 @@ describe('init-push', () => {
     );
 
     it('treats a failed check as no permission', async () => {
-      (PushNotifications.checkPermissions as jest.Mock).mockRejectedValue(
+      (PushNotifications.checkPermissions as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -351,7 +350,7 @@ describe('init-push', () => {
     });
 
     it('treats a failed check as denied', async () => {
-      (PushNotifications.checkPermissions as jest.Mock).mockRejectedValue(
+      (PushNotifications.checkPermissions as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -363,7 +362,7 @@ describe('init-push', () => {
 
   describe(openPushSettings.name, () => {
     it('opens the app settings page on iOS', async () => {
-      (AppLauncher.openUrl as jest.Mock).mockResolvedValue({ completed: true });
+      (AppLauncher.openUrl as Mock).mockResolvedValue({ completed: true });
 
       await expect(openPushSettings()).resolves.toBe(true);
       expect(AppLauncher.openUrl).toHaveBeenCalledWith({
@@ -374,8 +373,8 @@ describe('init-push', () => {
     it('opens the app notification settings on Android', async () => {
       // Android has no App Launcher route to the app's own settings page, so
       // the wrapper's native intent is the only way back (issue #1386).
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('android');
-      (AppSettings.openNotificationSettings as jest.Mock).mockResolvedValue({
+      (Capacitor.getPlatform as Mock).mockReturnValue('android');
+      (AppSettings.openNotificationSettings as Mock).mockResolvedValue({
         opened: true,
       });
 
@@ -387,8 +386,8 @@ describe('init-push', () => {
     it('reports an Android settings page that did not open', async () => {
       // A device whose ROM has no activity for the intent leaves the caller to
       // keep guiding the user rather than to claim it handed them over.
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('android');
-      (AppSettings.openNotificationSettings as jest.Mock).mockResolvedValue({
+      (Capacitor.getPlatform as Mock).mockReturnValue('android');
+      (AppSettings.openNotificationSettings as Mock).mockResolvedValue({
         opened: false,
       });
 
@@ -396,7 +395,7 @@ describe('init-push', () => {
     });
 
     it('reports that there is no settings page to open on the web', async () => {
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('web');
+      (Capacitor.getPlatform as Mock).mockReturnValue('web');
 
       await expect(openPushSettings()).resolves.toBe(false);
       expect(AppLauncher.openUrl).not.toHaveBeenCalled();
@@ -404,14 +403,14 @@ describe('init-push', () => {
     });
 
     it('reports a failed launch instead of throwing', async () => {
-      (AppLauncher.openUrl as jest.Mock).mockRejectedValue(new Error('boom'));
+      (AppLauncher.openUrl as Mock).mockRejectedValue(new Error('boom'));
 
       await expect(openPushSettings()).resolves.toBe(false);
     });
 
     it('reports a failed Android intent instead of throwing', async () => {
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('android');
-      (AppSettings.openNotificationSettings as jest.Mock).mockRejectedValue(
+      (Capacitor.getPlatform as Mock).mockReturnValue('android');
+      (AppSettings.openNotificationSettings as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -421,7 +420,7 @@ describe('init-push', () => {
 
   describe(enablePushOnThisDevice.name, () => {
     it('registers this installation once the OS grants', async () => {
-      (PushNotifications.requestPermissions as jest.Mock).mockResolvedValue({
+      (PushNotifications.requestPermissions as Mock).mockResolvedValue({
         receive: 'granted',
       });
 
@@ -432,7 +431,7 @@ describe('init-push', () => {
     });
 
     it('registers nothing when the OS denies', async () => {
-      (PushNotifications.requestPermissions as jest.Mock).mockResolvedValue({
+      (PushNotifications.requestPermissions as Mock).mockResolvedValue({
         receive: 'denied',
       });
 

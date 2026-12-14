@@ -11,9 +11,9 @@ import {
 } from '../ate-with-picker.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 

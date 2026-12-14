@@ -3,10 +3,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CoachMarkComponent } from '../coach-mark.component';
 import { CoachMarkStateService } from '../coach-mark-state.service';
+import type { Mock } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -33,8 +34,8 @@ const anchorElement = (box: Partial<DOMRect>): HTMLElement => {
 
 describe(CoachMarkComponent.name, () => {
   let fixture: ComponentFixture<CoachMarkComponent>;
-  let hasSeen: jest.Mock;
-  let markSeen: jest.Mock;
+  let hasSeen: Mock;
+  let markSeen: Mock;
 
   const overlay = (): HTMLElement | null =>
     (fixture.debugElement.nativeElement as HTMLElement).querySelector(
@@ -42,8 +43,8 @@ describe(CoachMarkComponent.name, () => {
     );
 
   const setup = (): void => {
-    hasSeen = jest.fn().mockResolvedValue(false);
-    markSeen = jest.fn().mockResolvedValue(undefined);
+    hasSeen = vi.fn().mockResolvedValue(false);
+    markSeen = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       imports: [CoachMarkComponent],
@@ -65,7 +66,7 @@ describe(CoachMarkComponent.name, () => {
     fixture.detectChanges();
   };
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('shows the overlay on first visit of an unseen surface', async () => {
     setup();
@@ -95,7 +96,7 @@ describe(CoachMarkComponent.name, () => {
   it('stays hidden for a surface already dismissed, but still settles the queue', async () => {
     setup();
     hasSeen.mockResolvedValue(true);
-    const settled = jest.fn();
+    const settled = vi.fn();
     fixture.componentInstance.settled.subscribe(settled);
 
     await settle();
@@ -107,7 +108,7 @@ describe(CoachMarkComponent.name, () => {
 
   it('records the surface as seen and emits on dismissal', async () => {
     setup();
-    const dismissed = jest.fn();
+    const dismissed = vi.fn();
     fixture.componentInstance.dismissed.subscribe(dismissed);
 
     await settle();
@@ -124,7 +125,7 @@ describe(CoachMarkComponent.name, () => {
 
   it('settles after the user dismisses the mark', async () => {
     setup();
-    const settled = jest.fn();
+    const settled = vi.fn();
     fixture.componentInstance.settled.subscribe(settled);
 
     await settle();
@@ -165,7 +166,7 @@ describe(CoachMarkComponent.name, () => {
       height: 40,
       bottom: 1240,
     });
-    const scrollIntoView = jest.fn(() => {
+    const scrollIntoView = vi.fn(() => {
       // The scroll brings the control into the middle of the viewport.
       element.getBoundingClientRect = (): DOMRect =>
         rect({ top: 380, left: 20, width: 80, height: 40, bottom: 420 });
@@ -196,7 +197,7 @@ describe(CoachMarkComponent.name, () => {
       height: 40,
       bottom: 140,
     });
-    const scrollIntoView = jest.fn();
+    const scrollIntoView = vi.fn();
     element.scrollIntoView = scrollIntoView;
     fixture.componentRef.setInput('anchor', element);
 

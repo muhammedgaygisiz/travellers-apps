@@ -6,6 +6,7 @@ import {
   BlogPostsDataAccessService,
 } from 'bite-tribe-admin/blog-posts-data-access';
 import { BlogPostsService } from '../blog-posts.service';
+import type { Mock } from 'vitest';
 
 const post = (postId: string): AdminBlogPost => ({
   postId,
@@ -18,18 +19,18 @@ const post = (postId: string): AdminBlogPost => ({
 
 describe(BlogPostsService.name, () => {
   let service: BlogPostsService;
-  let dataAccess: { listPublished: jest.Mock; unpublish: jest.Mock };
-  let present: jest.Mock;
-  let logout: jest.Mock;
+  let dataAccess: { listPublished: Mock; unpublish: Mock };
+  let present: Mock;
+  let logout: Mock;
 
   beforeEach(() => {
     dataAccess = {
-      listPublished: jest.fn().mockResolvedValue([post('a'), post('b')]),
-      unpublish: jest.fn().mockResolvedValue(true),
+      listPublished: vi.fn().mockResolvedValue([post('a'), post('b')]),
+      unpublish: vi.fn().mockResolvedValue(true),
     };
-    present = jest.fn().mockResolvedValue(undefined);
-    logout = jest.fn();
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    present = vi.fn().mockResolvedValue(undefined);
+    logout = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +42,7 @@ describe(BlogPostsService.name, () => {
     service = TestBed.inject(BlogPostsService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('loads the live posts', async () => {
     await service.load();

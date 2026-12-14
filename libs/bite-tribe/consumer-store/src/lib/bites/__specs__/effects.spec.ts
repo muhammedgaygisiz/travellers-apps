@@ -23,7 +23,7 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
   expect(actual).toEqual(expected);
 };
 
-const mockToastPresent = jest.fn().mockResolvedValue(undefined);
+const mockToastPresent = vi.fn().mockResolvedValue(undefined);
 const MockToastService = {
   present: mockToastPresent,
 };
@@ -37,12 +37,12 @@ const Mock = {
     of(undefined) as unknown as ReturnType<BiteTribeApiService['biteById']>,
   bitesByBucketlist: (): ReturnType<BiteTribeApiService['bitesByBucketlist']> =>
     of([]) as unknown as ReturnType<BiteTribeApiService['bitesByBucketlist']>,
-  saveEditedBite: jest.fn(),
-  saveTagsToExistingBite: jest.fn(),
-  deleteBite: jest.fn(),
-  getUserByBiteId: jest.fn(),
-  bucketlist: (): WritableSignal<string> => signal(''),
-  user: jest.fn(),
+  saveEditedBite: vi.fn(),
+  saveTagsToExistingBite: vi.fn(),
+  deleteBite: vi.fn(),
+  getUserByBiteId: vi.fn(),
+  selectedBucketlist: (): WritableSignal<string> => signal(''),
+  user: vi.fn(),
   latestBites$: (): ReturnType<BiteTribeApiService['latestBites$']> =>
     of([]) as unknown as ReturnType<BiteTribeApiService['latestBites$']>,
   getUserById: (): ReturnType<BiteTribeApiService['getUserById']> =>
@@ -93,11 +93,9 @@ describe(BiteEffects.name, () => {
   describe('loadBitesByCurrentUser$', () => {
     describe('given a user', () => {
       beforeEach(() => {
-        jest
-          .spyOn(storeService, 'user')
-          .mockReturnValue(
-            {} as unknown as ReturnType<typeof storeService.user>,
-          );
+        vi.spyOn(storeService, 'user').mockReturnValue(
+          {} as unknown as ReturnType<typeof storeService.user>,
+        );
       });
 
       it('should load bites from API on my-bites page entry', () => {
@@ -153,18 +151,14 @@ describe(BiteEffects.name, () => {
     // of leaving it under a skeleton, and the effect survives for the next one.
     describe('given the read fails', () => {
       beforeEach(() => {
-        jest
-          .spyOn(storeService, 'user')
-          .mockReturnValue({ uid: 'me' } as unknown as ReturnType<
-            typeof storeService.user
-          >);
-        jest
-          .spyOn(apiService, 'bitesByUser')
-          .mockReturnValueOnce(
-            throwError(() => new Error('offline')) as unknown as ReturnType<
-              BiteTribeApiService['bitesByUser']
-            >,
-          );
+        vi.spyOn(storeService, 'user').mockReturnValue({
+          uid: 'me',
+        } as unknown as ReturnType<typeof storeService.user>);
+        vi.spyOn(apiService, 'bitesByUser').mockReturnValueOnce(
+          throwError(() => new Error('offline')) as unknown as ReturnType<
+            BiteTribeApiService['bitesByUser']
+          >,
+        );
       });
 
       it('should report the failure and load on the next entry', () => {
@@ -188,7 +182,7 @@ describe(BiteEffects.name, () => {
 
     describe('with no user id', () => {
       beforeEach(() => {
-        jest.spyOn(storeService, 'user').mockReturnValue(null);
+        vi.spyOn(storeService, 'user').mockReturnValue(null);
       });
 
       it('should return empty bites array', () => {
@@ -303,13 +297,11 @@ describe(BiteEffects.name, () => {
      */
     it('should give up on a load that never answers', () => {
       scheduler.run(({ cold, expectObservable }) => {
-        jest
-          .spyOn(apiService, 'bitesByPosition')
-          .mockReturnValue(
-            cold<Bite[]>('-') as unknown as ReturnType<
-              typeof apiService.bitesByPosition
-            >,
-          );
+        vi.spyOn(apiService, 'bitesByPosition').mockReturnValue(
+          cold<Bite[]>('-') as unknown as ReturnType<
+            typeof apiService.bitesByPosition
+          >,
+        );
 
         actions$ = cold('a', {
           a: AppActions.loadedGPSPosition({
@@ -328,13 +320,9 @@ describe(BiteEffects.name, () => {
 
     it('should report a failed load instead of leaving the feed loading', () => {
       scheduler.run(({ cold, expectObservable }) => {
-        jest
-          .spyOn(apiService, 'bitesByPosition')
-          .mockReturnValue(
-            cold('#') as unknown as ReturnType<
-              typeof apiService.bitesByPosition
-            >,
-          );
+        vi.spyOn(apiService, 'bitesByPosition').mockReturnValue(
+          cold('#') as unknown as ReturnType<typeof apiService.bitesByPosition>,
+        );
 
         actions$ = cold('a', {
           a: AppActions.loadedGPSPosition({
@@ -380,11 +368,11 @@ describe(BiteEffects.name, () => {
 
     describe('given no bucketlist', () => {
       beforeEach(() => {
-        jest
-          .spyOn(storeService, 'bucketlist')
-          .mockReturnValue(
-            undefined as unknown as ReturnType<typeof storeService.bucketlist>,
-          );
+        vi.spyOn(storeService, 'selectedBucketlist').mockReturnValue(
+          undefined as unknown as ReturnType<
+            typeof storeService.selectedBucketlist
+          >,
+        );
       });
 
       it('should return noBucketlistFound on navigating to bucketlist url', () => {
@@ -416,13 +404,11 @@ describe(BiteEffects.name, () => {
   describe('saveEditedBiteToFirestore$', () => {
     describe('given a successful save call', () => {
       beforeEach(() => {
-        jest
-          .spyOn(apiService, 'saveEditedBite')
-          .mockReturnValue(
-            of(BITE_MOCK) as unknown as ReturnType<
-              BiteTribeApiService['saveEditedBite']
-            >,
-          );
+        vi.spyOn(apiService, 'saveEditedBite').mockReturnValue(
+          of(BITE_MOCK) as unknown as ReturnType<
+            BiteTribeApiService['saveEditedBite']
+          >,
+        );
       });
 
       it('should return savedBite on saveExistingBite', () => {
@@ -466,15 +452,13 @@ describe(BiteEffects.name, () => {
     describe('given an erroneous save call', () => {
       it('should return errorSavingBite on saveExistingBite', () => {
         scheduler.run(({ cold, expectObservable }) => {
-          jest
-            .spyOn(apiService, 'saveEditedBite')
-            .mockReturnValue(
-              cold(
-                '#',
-                {},
-                new Error('Error saving bite'),
-              ) as unknown as ReturnType<BiteTribeApiService['saveEditedBite']>,
-            );
+          vi.spyOn(apiService, 'saveEditedBite').mockReturnValue(
+            cold(
+              '#',
+              {},
+              new Error('Error saving bite'),
+            ) as unknown as ReturnType<BiteTribeApiService['saveEditedBite']>,
+          );
 
           actions$ = cold('a', {
             a: BiteActions.saveExistingBite({
@@ -499,15 +483,13 @@ describe(BiteEffects.name, () => {
       // exactly like a successful one. See GitHub issue #1229.
       it('should show a failure toast when the bite cannot be updated', () => {
         scheduler.run(({ cold, expectObservable }) => {
-          jest
-            .spyOn(apiService, 'saveEditedBite')
-            .mockReturnValue(
-              cold(
-                '#',
-                {},
-                new Error('Error saving bite'),
-              ) as unknown as ReturnType<BiteTribeApiService['saveEditedBite']>,
-            );
+          vi.spyOn(apiService, 'saveEditedBite').mockReturnValue(
+            cold(
+              '#',
+              {},
+              new Error('Error saving bite'),
+            ) as unknown as ReturnType<BiteTribeApiService['saveEditedBite']>,
+          );
 
           actions$ = cold('a', {
             a: BiteActions.saveExistingBite({
@@ -529,13 +511,11 @@ describe(BiteEffects.name, () => {
   describe('deleteBite$', () => {
     describe('given a successful delete call', () => {
       beforeEach(() => {
-        jest
-          .spyOn(apiService, 'deleteBite')
-          .mockReturnValue(
-            of(BITE_MOCK) as unknown as ReturnType<
-              BiteTribeApiService['deleteBite']
-            >,
-          );
+        vi.spyOn(apiService, 'deleteBite').mockReturnValue(
+          of(BITE_MOCK) as unknown as ReturnType<
+            BiteTribeApiService['deleteBite']
+          >,
+        );
       });
 
       it('should return deletedBite on deleteBite', () => {
@@ -576,15 +556,13 @@ describe(BiteEffects.name, () => {
     describe('given an erroneous delete call', () => {
       it('should return errorDeletingBite on deleteBite', () => {
         scheduler.run(({ cold, expectObservable }) => {
-          jest
-            .spyOn(apiService, 'deleteBite')
-            .mockReturnValue(
-              cold(
-                '#',
-                {},
-                new Error('Error deleting bite'),
-              ) as unknown as ReturnType<BiteTribeApiService['deleteBite']>,
-            );
+          vi.spyOn(apiService, 'deleteBite').mockReturnValue(
+            cold(
+              '#',
+              {},
+              new Error('Error deleting bite'),
+            ) as unknown as ReturnType<BiteTribeApiService['deleteBite']>,
+          );
 
           actions$ = cold('a', {
             a: BiteActions.deleteBite({
@@ -610,11 +588,11 @@ describe(BiteEffects.name, () => {
     // The API mock is one object shared by every test, so a spy on it would
     // otherwise carry its calls into the next one.
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('listens to the latest 20 Bites on sign-in', () => {
-      const latestBitesSpy = jest
+      const latestBitesSpy = vi
         .spyOn(apiService, 'latestBites$')
         .mockReturnValue(of(bites));
 
@@ -634,7 +612,7 @@ describe(BiteEffects.name, () => {
      * had ended stayed dead until the app was killed (issue #2076).
      */
     it('listens again on every sign-in and on a restart', () => {
-      const latestBitesSpy = jest
+      const latestBitesSpy = vi
         .spyOn(apiService, 'latestBites$')
         .mockReturnValue(of(bites));
 
@@ -657,9 +635,7 @@ describe(BiteEffects.name, () => {
     it('stops listening on sign-out', () => {
       scheduler.run(({ cold, hot, expectObservable, expectSubscriptions }) => {
         const listener = hot('-', {});
-        jest
-          .spyOn(apiService, 'latestBites$')
-          .mockReturnValue(listener as never);
+        vi.spyOn(apiService, 'latestBites$').mockReturnValue(listener as never);
 
         actions$ = cold('a 999ms b', {
           a: fromAuth.AuthActions.loginSucceeded(),

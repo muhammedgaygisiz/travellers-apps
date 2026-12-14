@@ -8,9 +8,9 @@ import {
 } from '../bite-trails-data-access.service';
 import { BiteTrail } from 'model';
 import { signal } from '@angular/core';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
 
@@ -20,18 +20,18 @@ type FirestoreCollection = Awaited<
 
 describe(BiteTrailsDataAccessService.name, () => {
   let storeServiceMock: {
-    isAuthenticated$: ReturnType<typeof of<boolean>>;
+    isAuthenticated: ReturnType<typeof of<boolean>>;
     user: ReturnType<typeof signal<{ uid: string } | undefined>>;
-    logout: jest.Mock;
+    logout: Mock;
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     storeServiceMock = {
-      isAuthenticated$: of(false),
+      isAuthenticated: signal(false),
       user: signal<{ uid: string } | undefined>(undefined),
-      logout: jest.fn(),
+      logout: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -56,7 +56,7 @@ describe(BiteTrailsDataAccessService.name, () => {
     });
 
     it('should load the BiteTrails owned by the signed-in user', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [{ id: 'trail-1', data: { name: 'Bern Brunch Walk' } }],
       } as unknown as FirestoreCollection);
 
@@ -83,9 +83,9 @@ describe(BiteTrailsDataAccessService.name, () => {
     });
 
     it('should return an empty list when there are no snapshots', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue({} as unknown as FirestoreCollection);
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        {} as unknown as FirestoreCollection,
+      );
 
       const service = TestBed.inject(BiteTrailsDataAccessService);
       const result = await service.biteTrailsLoader(createParams('user-1'));
@@ -96,9 +96,9 @@ describe(BiteTrailsDataAccessService.name, () => {
 
   describe('deleteBiteTrail (issue #2373)', () => {
     it('deletes the trail document and nothing else', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'deleteDocument')
-        .mockResolvedValue(undefined);
+      vi.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue(
+        undefined,
+      );
 
       await TestBed.inject(BiteTrailsDataAccessService).deleteBiteTrail(
         'trail-1',

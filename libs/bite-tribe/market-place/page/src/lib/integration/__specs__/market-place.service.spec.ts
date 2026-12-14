@@ -9,7 +9,7 @@ describe(MarketPlaceService.name, () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: NavController, useValue: { navigateForward: jest.fn() } },
+        { provide: NavController, useValue: { navigateForward: vi.fn() } },
       ],
     });
 

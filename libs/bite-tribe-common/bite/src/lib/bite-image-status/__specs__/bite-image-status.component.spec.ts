@@ -16,9 +16,9 @@ import {
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -63,7 +63,7 @@ describe(BiteImageStatusComponent.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   const querySpinner = (): HTMLElement | null =>
@@ -132,7 +132,7 @@ describe(BiteImageStatusComponent.name, () => {
     });
 
     it('should give up on a pending upload that goes stale while it is on screen', () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       componentRef.setInput(
         'bite',
         bite({ imageStatus: 'pending', createdAtTimestamp: Date.now() }),
@@ -141,7 +141,7 @@ describe(BiteImageStatusComponent.name, () => {
 
       expect(querySpinner()).toBeTruthy();
 
-      jest.advanceTimersByTime(
+      vi.advanceTimersByTime(
         STALE_PENDING_UPLOAD_MS + PENDING_UPLOAD_RECHECK_MS,
       );
       fixture.detectChanges();

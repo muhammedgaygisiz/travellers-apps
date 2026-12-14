@@ -6,18 +6,16 @@ import { ErrorHandler } from '@angular/core';
 import { Like } from 'model';
 import * as loadLikesByBitesUtils from '../utils/load-likes-by-bites';
 
-jest.mock('../utils/load-likes-by-bites', () => ({
-  loadLikesByBites: jest.fn().mockResolvedValue([]),
+vi.mock('../utils/load-likes-by-bites', () => ({
+  loadLikesByBites: vi.fn().mockResolvedValue([]),
 }));
-
-jest.mock('@capacitor-firebase/firestore');
 
 const MockedAuthService = {
   getUser: (): any => ({ uid: '123' }),
 };
 
 const ErrorHandlerMock = {
-  handleError: jest.fn(),
+  handleError: vi.fn(),
 };
 
 describe(LikeApiService.name, () => {
@@ -53,11 +51,11 @@ describe(LikeApiService.name, () => {
 
   describe('saveLike', () => {
     it('should call FirebaseFirestore.setDocument', async () => {
-      const setDocumentMock = jest
+      const setDocumentMock = vi
         .spyOn(FirebaseFirestore, 'setDocument')
         .mockResolvedValue();
 
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: {
             likeType: 'thumbup',
@@ -87,13 +85,13 @@ describe(LikeApiService.name, () => {
 
     describe('given an error', () => {
       it('should log the error to console', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest
-          .spyOn(FirebaseFirestore, 'setDocument')
-          .mockRejectedValue(new Error('Failed to save like'));
+        vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+          new Error('Failed to save like'),
+        );
 
         const like = {
           likeType: 'thumbup',
@@ -113,7 +111,7 @@ describe(LikeApiService.name, () => {
 
   describe('removeLike', () => {
     it('should call FirebaseFirestore.deleteDocument', async () => {
-      const deleteDocumentMock = jest
+      const deleteDocumentMock = vi
         .spyOn(FirebaseFirestore, 'deleteDocument')
         .mockResolvedValue();
 
@@ -130,13 +128,13 @@ describe(LikeApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle the error', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest
-          .spyOn(FirebaseFirestore, 'deleteDocument')
-          .mockRejectedValue(new Error('Failed to remove like'));
+        vi.spyOn(FirebaseFirestore, 'deleteDocument').mockRejectedValue(
+          new Error('Failed to remove like'),
+        );
 
         const like = {
           biteId: 'bite123',

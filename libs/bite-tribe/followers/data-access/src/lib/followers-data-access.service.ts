@@ -5,7 +5,6 @@ import {
   resource,
   ResourceLoader,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ProfileApiService } from 'bite-tribe/api';
 import type { PublicUser } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -18,10 +17,7 @@ export class FollowersDataAccessService {
 
   type = this.storeService.type;
 
-  private readonly blockedUserIds = toSignal(
-    this.storeService.blockedUserIds$,
-    { initialValue: [] as string[] },
-  );
+  private readonly blockedUserIds = this.storeService.blockedUserIds;
 
   usersLoader: ResourceLoader<
     PublicUser[],

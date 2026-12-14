@@ -14,8 +14,8 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 describe('biteTitleResolver', () => {
   let scheduler: TestScheduler;
 
-  const routeMock = jest.fn() as unknown as ActivatedRouteSnapshot;
-  const stateMock = jest.fn() as unknown as RouterStateSnapshot;
+  const routeMock = vi.fn() as unknown as ActivatedRouteSnapshot;
+  const stateMock = vi.fn() as unknown as RouterStateSnapshot;
 
   beforeEach(() => {
     scheduler = new TestScheduler(assertDeepEqual);

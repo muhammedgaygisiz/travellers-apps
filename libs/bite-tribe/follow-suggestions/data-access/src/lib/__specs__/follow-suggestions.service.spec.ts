@@ -1,8 +1,9 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ProfileApiService, SettingsApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { FollowSuggestion, PublicUser, Settings } from 'model';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { CelebrationService } from 'celebration';
@@ -11,10 +12,10 @@ import {
   FollowSuggestionsService,
 } from '../follow-suggestions.service';
 
-const getLocationPermissionState = jest.fn();
-const getCurrentPosition = jest.fn();
+const getLocationPermissionState = vi.hoisted(() => vi.fn());
+const getCurrentPosition = vi.hoisted(() => vi.fn());
 
-jest.mock('geolocation', () => ({
+vi.mock('geolocation', () => ({
   getLocationPermissionState: (): unknown => getLocationPermissionState(),
   getCurrentPosition: (): unknown => getCurrentPosition(),
 }));
@@ -34,22 +35,22 @@ const ben: FollowSuggestion = {
 
 describe(FollowSuggestionsService.name, () => {
   let service: FollowSuggestionsService;
-  let profile$: BehaviorSubject<Partial<PublicUser> | undefined>;
-  let settings$: BehaviorSubject<Partial<Settings> | undefined>;
-  let position$: BehaviorSubject<
+  let profileSignal: WritableSignal<Partial<PublicUser> | undefined>;
+  let settings: WritableSignal<Partial<Settings> | undefined>;
+  let position: WritableSignal<
     { latitude: number; longitude: number } | undefined
   >;
-  let blockedUserIds$: BehaviorSubject<string[]>;
+  let blockedUserIds: WritableSignal<string[]>;
   const profileApi = {
-    fetchFollowSuggestions: jest.fn(),
-    follow: jest.fn(),
-    followsAnyone: jest.fn(),
+    fetchFollowSuggestions: vi.fn(),
+    follow: vi.fn(),
+    followsAnyone: vi.fn(),
   };
-  const celebrate = jest.fn();
-  const settingsApi = { mergeSettings: jest.fn() };
-  const notifySavedSettings = jest.fn();
-  const logEvent = jest.fn();
-  const present = jest.fn();
+  const celebrate = vi.fn();
+  const settingsApi = { mergeSettings: vi.fn() };
+  const notifySavedSettings = vi.fn();
+  const logEvent = vi.fn();
+  const present = vi.fn();
 
   const settle = async (): Promise<void> => {
     await new Promise((resolve) => setTimeout(resolve));
@@ -65,11 +66,11 @@ describe(FollowSuggestionsService.name, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            userId$: of('viewer'),
-            publicUser$: profile$,
-            settings$,
-            position$,
-            blockedUserIds$,
+            userId: signal('viewer'),
+            publicUser: profileSignal,
+            settings,
+            position,
+            blockedUserIds,
             notifySavedSettings,
           },
         },
@@ -82,17 +83,17 @@ describe(FollowSuggestionsService.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    profile$ = new BehaviorSubject<Partial<PublicUser> | undefined>({
+    vi.clearAllMocks();
+    profileSignal = signal<Partial<PublicUser> | undefined>({
       followingCount: 0,
     });
-    settings$ = new BehaviorSubject<Partial<Settings> | undefined>({
+    settings = signal<Partial<Settings> | undefined>({
       currency: 'CHF',
     });
-    position$ = new BehaviorSubject<
-      { latitude: number; longitude: number } | undefined
-    >(undefined);
-    blockedUserIds$ = new BehaviorSubject<string[]>([]);
+    position = signal<{ latitude: number; longitude: number } | undefined>(
+      undefined,
+    );
+    blockedUserIds = signal<string[]>([]);
     profileApi.fetchFollowSuggestions.mockResolvedValue([ana, ben]);
     profileApi.follow.mockResolvedValue(undefined);
     profileApi.followsAnyone.mockResolvedValue(true);
@@ -120,13 +121,13 @@ describe(FollowSuggestionsService.name, () => {
     service.request();
     await settle();
 
-    blockedUserIds$.next(['ana']);
+    blockedUserIds.set(['ana']);
 
     expect(service.suggestions()).toEqual([ben]);
   });
 
   it('sends the position the feed already read', async () => {
-    position$.next({ latitude: 46.9, longitude: 7.4 });
+    position.set({ latitude: 46.9, longitude: 7.4 });
     service.request();
     await settle();
 
@@ -171,7 +172,7 @@ describe(FollowSuggestionsService.name, () => {
   });
 
   it('shows nothing when the call fails', async () => {
-    jest.spyOn(console, 'warn').mockImplementation();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     profileApi.fetchFollowSuggestions.mockRejectedValue(new Error('down'));
     service.request();
     await settle();
@@ -298,33 +299,33 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('is wanted by a profile written before follow counts existed', () => {
-      profile$.next({});
+      profileSignal.set({});
 
       expect(service.followsAnyone()).toBe(false);
       expect(service.homeCardWanted()).toBe(true);
     });
 
     it('is wanted while settings have not loaded', () => {
-      settings$.next(undefined);
+      settings.set(undefined);
 
       expect(service.homeCardWanted()).toBe(true);
     });
 
     it('is not wanted before the profile has arrived', () => {
-      profile$.next(undefined);
+      profileSignal.set(undefined);
 
       expect(service.followsAnyone()).toBe(false);
       expect(service.homeCardWanted()).toBe(false);
     });
 
     it('is not wanted by somebody who already follows people', () => {
-      profile$.next({ followingCount: 2 });
+      profileSignal.set({ followingCount: 2 });
 
       expect(service.homeCardWanted()).toBe(false);
     });
 
     it('is still allowed to somebody who follows people, for the tribe slot (#2388)', () => {
-      profile$.next({ followingCount: 2 });
+      profileSignal.set({ followingCount: 2 });
 
       expect(service.homeCardAllowed()).toBe(true);
     });
@@ -357,7 +358,7 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('saves the dismissal before settings have loaded without touching the store', async () => {
-      settings$.next(undefined);
+      settings.set(undefined);
       settingsApi.mergeSettings.mockResolvedValue(undefined);
 
       await service.dismissHomeCard();
@@ -368,7 +369,7 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('stays dismissed for the session when the save fails', async () => {
-      jest.spyOn(console, 'warn').mockImplementation();
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       settingsApi.mergeSettings.mockRejectedValue(new Error('offline'));
 
       await service.dismissHomeCard();
@@ -377,7 +378,7 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('comes back once the week is over', () => {
-      settings$.next({
+      settings.set({
         followSuggestionsDismissedAt: new Date(
           Date.now() - FOLLOW_SUGGESTIONS_DISMISS_MS - 1000,
         ).toISOString(),
@@ -387,7 +388,7 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('honours a dismissal saved on another device', () => {
-      settings$.next({
+      settings.set({
         followSuggestionsDismissedAt: new Date(Date.now() - 1000).toISOString(),
       });
 

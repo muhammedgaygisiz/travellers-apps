@@ -1,15 +1,13 @@
 import L from 'leaflet';
 import { drawRoute } from '../draw-route';
 
-jest.mock('leaflet');
-
 describe('drawRoute', () => {
   const map = {} as L.Map;
-  const addTo = jest.fn().mockReturnValue('line');
+  const addTo = vi.fn().mockReturnValue('line');
 
   beforeEach(() => {
-    jest.mocked(L.polyline).mockReturnValue({ addTo } as unknown as L.Polyline);
-    jest.mocked(L.polyline).mockClear();
+    vi.mocked(L.polyline).mockReturnValue({ addTo } as unknown as L.Polyline);
+    vi.mocked(L.polyline).mockClear();
     addTo.mockClear();
   });
 

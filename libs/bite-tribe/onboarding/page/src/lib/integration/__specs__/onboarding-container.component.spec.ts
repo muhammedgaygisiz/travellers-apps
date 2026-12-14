@@ -16,13 +16,12 @@ import type { DisplayNameAvailabilityState } from '../../components/identity-ste
 import type { LocationPermissionState } from '../../components/location-step/location-step.component';
 import type { PhotoLocationPermissionState } from '../../components/photos-step/photos-step.component';
 import type { NotificationPermissionState } from '../../components/notification-step/notification-step.component';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -35,7 +34,7 @@ describe(OnboardingContainerComponent.name, () => {
     currentIndex: ReturnType<typeof signal<number>>;
     canAdvance: ReturnType<typeof signal<boolean>>;
     isCurrentStepValid: ReturnType<typeof signal<boolean>>;
-    currentStep: jest.Mock;
+    currentStep: Mock;
     profile: ReturnType<typeof signal<PublicUser | undefined>>;
     displayNameAvailability: ReturnType<
       typeof signal<DisplayNameAvailabilityState>
@@ -52,23 +51,26 @@ describe(OnboardingContainerComponent.name, () => {
     notificationPermission: ReturnType<
       typeof signal<NotificationPermissionState>
     >;
-    initialize: jest.Mock;
-    next: jest.Mock;
-    back: jest.Mock;
-    setCurrentStepValid: jest.Mock;
-    updateIdentity: jest.Mock;
-    checkDisplayNameAvailability: jest.Mock;
-    updateVisibility: jest.Mock;
-    updateCurrency: jest.Mock;
-    toggleFavoriteCurrency: jest.Mock;
-    updateLanguage: jest.Mock;
-    requestLocation: jest.Mock;
-    skipLocation: jest.Mock;
-    updateHomeCity: jest.Mock;
-    requestPhotoLocation: jest.Mock;
-    skipPhotoLocation: jest.Mock;
-    requestNotifications: jest.Mock;
-    skipNotifications: jest.Mock;
+    firstBitePrompt: ReturnType<typeof signal<boolean>>;
+    initialize: Mock;
+    next: Mock;
+    shareFirstBite: Mock;
+    markFirstBitePromptShown: Mock;
+    back: Mock;
+    setCurrentStepValid: Mock;
+    updateIdentity: Mock;
+    checkDisplayNameAvailability: Mock;
+    updateVisibility: Mock;
+    updateCurrency: Mock;
+    toggleFavoriteCurrency: Mock;
+    updateLanguage: Mock;
+    requestLocation: Mock;
+    skipLocation: Mock;
+    updateHomeCity: Mock;
+    requestPhotoLocation: Mock;
+    skipPhotoLocation: Mock;
+    requestNotifications: Mock;
+    skipNotifications: Mock;
   };
 
   const ana: FollowSuggestion = {
@@ -81,9 +83,9 @@ describe(OnboardingContainerComponent.name, () => {
     suggestions: ReturnType<typeof signal<FollowSuggestion[]>>;
     pendingIds: ReturnType<typeof signal<ReadonlySet<string>>>;
     isLoading: ReturnType<typeof signal<boolean>>;
-    request: jest.Mock;
-    follow: jest.Mock;
-    trackShown: jest.Mock;
+    request: Mock;
+    follow: Mock;
+    trackShown: Mock;
   };
 
   beforeEach(() => {
@@ -91,16 +93,16 @@ describe(OnboardingContainerComponent.name, () => {
       suggestions: signal<FollowSuggestion[]>([]),
       pendingIds: signal<ReadonlySet<string>>(new Set()),
       isLoading: signal(false),
-      request: jest.fn(),
-      follow: jest.fn().mockResolvedValue(true),
-      trackShown: jest.fn(),
+      request: vi.fn(),
+      follow: vi.fn().mockResolvedValue(true),
+      trackShown: vi.fn(),
     };
     serviceMock = {
       steps: signal(ONBOARDING_STEPS),
       currentIndex: signal(0),
       canAdvance: signal(false),
       isCurrentStepValid: signal(false),
-      currentStep: jest.fn(() => ONBOARDING_STEPS[0]),
+      currentStep: vi.fn(() => ONBOARDING_STEPS[0]),
       profile: signal<PublicUser | undefined>(undefined),
       displayNameAvailability: signal<DisplayNameAvailabilityState>('idle'),
       selectedVisibility: signal<boolean | null>(false),
@@ -111,23 +113,26 @@ describe(OnboardingContainerComponent.name, () => {
       homeCity: signal(''),
       photoLocationPermission: signal<PhotoLocationPermissionState>('idle'),
       notificationPermission: signal<NotificationPermissionState>('idle'),
-      initialize: jest.fn().mockResolvedValue(undefined),
-      next: jest.fn(),
-      back: jest.fn(),
-      setCurrentStepValid: jest.fn(),
-      updateIdentity: jest.fn(),
-      checkDisplayNameAvailability: jest.fn(),
-      updateVisibility: jest.fn(),
-      updateCurrency: jest.fn(),
-      toggleFavoriteCurrency: jest.fn(),
-      updateLanguage: jest.fn(),
-      requestLocation: jest.fn(),
-      skipLocation: jest.fn(),
-      updateHomeCity: jest.fn(),
-      requestPhotoLocation: jest.fn(),
-      skipPhotoLocation: jest.fn(),
-      requestNotifications: jest.fn(),
-      skipNotifications: jest.fn(),
+      firstBitePrompt: signal(true),
+      initialize: vi.fn().mockResolvedValue(undefined),
+      next: vi.fn(),
+      shareFirstBite: vi.fn(),
+      markFirstBitePromptShown: vi.fn(),
+      back: vi.fn(),
+      setCurrentStepValid: vi.fn(),
+      updateIdentity: vi.fn(),
+      checkDisplayNameAvailability: vi.fn(),
+      updateVisibility: vi.fn(),
+      updateCurrency: vi.fn(),
+      toggleFavoriteCurrency: vi.fn(),
+      updateLanguage: vi.fn(),
+      requestLocation: vi.fn(),
+      skipLocation: vi.fn(),
+      updateHomeCity: vi.fn(),
+      requestPhotoLocation: vi.fn(),
+      skipPhotoLocation: vi.fn(),
+      requestNotifications: vi.fn(),
+      skipNotifications: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -225,6 +230,41 @@ describe(OnboardingContainerComponent.name, () => {
     ).toBeNull();
   });
 
+  describe('first-Bite prompt (issue #2496)', () => {
+    beforeEach(() => {
+      serviceMock.currentStep.mockReturnValue(ONBOARDING_STEPS[7]);
+      serviceMock.currentIndex.set(7);
+      serviceMock.canAdvance.set(true);
+    });
+
+    it('counts the prompt as shown on reaching the finish step', () => {
+      fixture.detectChanges();
+
+      expect(serviceMock.markFirstBitePromptShown).toHaveBeenCalled();
+    });
+
+    it('routes Share into the service', () => {
+      fixture.detectChanges();
+
+      (
+        fixture.debugElement.nativeElement.querySelector(
+          '[data-testid="onboarding-share-first-bite"]',
+        ) as HTMLElement
+      ).click();
+
+      expect(serviceMock.shareFirstBite).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not count the prompt before the finish step', () => {
+      serviceMock.currentStep.mockReturnValue(ONBOARDING_STEPS[0]);
+      serviceMock.currentIndex.set(0);
+
+      fixture.detectChanges();
+
+      expect(serviceMock.markFirstBitePromptShown).not.toHaveBeenCalled();
+    });
+  });
+
   describe('follow suggestions', () => {
     const finishStep = (): HTMLElement =>
       fixture.debugElement.nativeElement.querySelector(
@@ -318,7 +358,7 @@ describe(OnboardingContainerComponent.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to Onboarding', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
 
       component.ionViewDidEnter();
 

@@ -65,7 +65,7 @@ describe(EditBucketlistPage.name, () => {
   describe('onSaveTitle', () => {
     describe('given title form group is invalid', () => {
       it('should not emit saveTitle output', () => {
-        const saveTitleEmitSpy = jest.spyOn(comp.saveTitle, 'emit');
+        const saveTitleEmitSpy = vi.spyOn(comp.saveTitle, 'emit');
 
         comp.titleFormGroup.get('name')?.setValue('');
         comp.onSaveTitle();
@@ -76,7 +76,7 @@ describe(EditBucketlistPage.name, () => {
     describe('given title form group is valid', () => {
       describe('and the value is empty', () => {
         it('should not emit saveTitle output', () => {
-          const saveTitleEmitSpy = jest.spyOn(comp.saveTitle, 'emit');
+          const saveTitleEmitSpy = vi.spyOn(comp.saveTitle, 'emit');
 
           comp.titleFormGroup.get('name')?.setValue('');
           comp.onSaveTitle();
@@ -86,7 +86,7 @@ describe(EditBucketlistPage.name, () => {
 
       describe('and the value is a real title', () => {
         it('should emit saveTitle output with the title', () => {
-          const saveTitleEmitSpy = jest.spyOn(comp.saveTitle, 'emit');
+          const saveTitleEmitSpy = vi.spyOn(comp.saveTitle, 'emit');
           const title = 'New Bucketlist Title';
 
           comp.titleFormGroup.get('name')?.setValue(title);
@@ -112,7 +112,7 @@ describe(EditBucketlistPage.name, () => {
   describe('handleRemoveBiteDismiss', () => {
     describe('given dismiss without click on delete', () => {
       it('should not emit removeBite output', () => {
-        const removeBiteEmitSpy = jest.spyOn(comp.removeBite, 'emit');
+        const removeBiteEmitSpy = vi.spyOn(comp.removeBite, 'emit');
         const event = new CustomEvent('dismiss', {
           detail: { role: 'cancel' },
         });
@@ -124,7 +124,7 @@ describe(EditBucketlistPage.name, () => {
 
     describe('given dismiss with click on delete', () => {
       it('should emit removeBite output with bite id and bucketlist id', () => {
-        const removeBiteEmitSpy = jest.spyOn(comp.removeBite, 'emit');
+        const removeBiteEmitSpy = vi.spyOn(comp.removeBite, 'emit');
         const biteId = 'bite-123';
         const bucketlistId = 'bucketlist-456';
         comp.biteToRemove.set(biteId);

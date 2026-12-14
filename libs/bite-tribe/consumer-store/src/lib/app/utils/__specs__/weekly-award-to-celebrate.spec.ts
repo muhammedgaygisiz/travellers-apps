@@ -5,8 +5,8 @@ import {
   weeklyAwardToCelebrate,
 } from '../weekly-award-to-celebrate';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
 const WEEK = '2026-11-09';
@@ -31,12 +31,12 @@ describe('bestWeeklyBadge', () => {
 
 describe('weeklyAwardToCelebrate', () => {
   beforeEach(() => {
-    jest.mocked(Preferences.get).mockReset();
-    jest.mocked(Preferences.set).mockReset();
+    vi.mocked(Preferences.get).mockReset();
+    vi.mocked(Preferences.set).mockReset();
   });
 
   it('celebrates a won week once on this device and remembers it', async () => {
-    jest.mocked(Preferences.get).mockResolvedValue({ value: '2026-11-02' });
+    vi.mocked(Preferences.get).mockResolvedValue({ value: '2026-11-02' });
 
     const badge = await weeklyAwardToCelebrate({
       userId: 'ana',
@@ -51,7 +51,7 @@ describe('weeklyAwardToCelebrate', () => {
   });
 
   it('does not celebrate the same week twice', async () => {
-    jest.mocked(Preferences.get).mockResolvedValue({ value: WEEK });
+    vi.mocked(Preferences.get).mockResolvedValue({ value: WEEK });
 
     expect(
       await weeklyAwardToCelebrate({ userId: 'ana', weeklyBadges: [bites(1)] }),

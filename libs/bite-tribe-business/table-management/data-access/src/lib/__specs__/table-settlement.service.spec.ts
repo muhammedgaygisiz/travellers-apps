@@ -5,6 +5,7 @@ import {
   SETTLE_TABLE_VISIT_CALLABLE,
   TableSettlementService,
 } from '../table-settlement.service';
+import type { Mock } from 'vitest';
 
 /**
  * Staff recording that a party paid (GitHub issue #1110).
@@ -14,11 +15,11 @@ import {
  * in a Jest environment, so a spy would be installed on a method that throws
  * before it is reached.
  */
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
 
 const ANSWER = {
   ok: true,

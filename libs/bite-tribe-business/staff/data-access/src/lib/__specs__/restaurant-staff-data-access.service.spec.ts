@@ -4,20 +4,20 @@ import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { RestaurantStaffDataAccessService } from '../restaurant-staff-data-access.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
 
 /**
  * Everything here goes through a callable, which is the shape of the feature
@@ -30,7 +30,7 @@ describe(RestaurantStaffDataAccessService.name, () => {
   const restaurantIdFromUrl = signal<string | undefined>('restaurant-1');
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     restaurantIdFromUrl.set('restaurant-1');
 
     TestBed.configureTestingModule({
@@ -135,7 +135,7 @@ describe(RestaurantStaffDataAccessService.name, () => {
     callByName.mockResolvedValue({
       data: { restaurantId: 'restaurant-1', uid: 'waiter-1', status: 'added' },
     });
-    const reload = jest.spyOn(service.staff, 'reload');
+    const reload = vi.spyOn(service.staff, 'reload');
 
     const result = await service.addStaff('restaurant-1', 'waiter@example.com');
 
@@ -156,7 +156,7 @@ describe(RestaurantStaffDataAccessService.name, () => {
     callByName.mockResolvedValue({
       data: { restaurantId: 'restaurant-1', uid: 'waiter-1', roles: [] },
     });
-    const reload = jest.spyOn(service.staff, 'reload');
+    const reload = vi.spyOn(service.staff, 'reload');
 
     await service.removeStaff('restaurant-1', 'waiter-1');
 

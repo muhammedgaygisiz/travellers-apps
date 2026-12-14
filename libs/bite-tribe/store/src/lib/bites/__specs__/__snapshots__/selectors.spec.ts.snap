@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Bites Selectors bitesWithMetadata should return bites no distance if no position 1`] = `
+exports[`Bites Selectors > bitesWithMetadata > should return bites no distance if no position 1`] = `
 Array [
   Object {
     "distance": undefined,
@@ -46,7 +46,7 @@ Array [
 ]
 `;
 
-exports[`Bites Selectors bitesWithMetadata should return bites with likes and distance 1`] = `
+exports[`Bites Selectors > bitesWithMetadata > should return bites with likes and distance 1`] = `
 Array [
   Object {
     "distance": "0.00",
@@ -92,7 +92,7 @@ Array [
 ]
 `;
 
-exports[`Bites Selectors bitesWithMetadata should return bites without likes 1`] = `
+exports[`Bites Selectors > bitesWithMetadata > should return bites without likes 1`] = `
 Array [
   Object {
     "distance": "0.00",
@@ -127,7 +127,7 @@ Array [
 ]
 `;
 
-exports[`Bites Selectors bitesWithMetadata should return bites without likes if no matching likes 1`] = `
+exports[`Bites Selectors > bitesWithMetadata > should return bites without likes if no matching likes 1`] = `
 Array [
   Object {
     "distance": "0.00",

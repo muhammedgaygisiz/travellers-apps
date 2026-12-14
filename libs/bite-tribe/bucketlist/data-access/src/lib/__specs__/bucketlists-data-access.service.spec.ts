@@ -1,19 +1,19 @@
 import { BucketlistsDataAccessService } from '../bucketlists-data-access.service';
-import { ErrorHandler } from '@angular/core';
+import { ErrorHandler, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { of } from 'rxjs';
 
-const createBucketListMock = jest.fn();
-const navigateForwardMock = jest.fn();
-const deleteBucketlistMock = jest.fn();
-const updateBucketlistNameMock = jest.fn();
-const removeBiteFromBucketlistMock = jest.fn();
-const getDocumentMock = jest.fn();
-const setDocumentMock = jest.fn();
-const handleErrorMock = jest.fn();
+const createBucketListMock = vi.fn();
+const navigateForwardMock = vi.fn();
+const deleteBucketlistMock = vi.fn();
+const updateBucketlistNameMock = vi.fn();
+const removeBiteFromBucketlistMock = vi.fn();
+const getDocumentMock = vi.hoisted(() => vi.fn());
+const setDocumentMock = vi.hoisted(() => vi.fn());
+const handleErrorMock = vi.fn();
 
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
     getDocument: (...args: unknown[]): unknown => getDocumentMock(...args),
     setDocument: (...args: unknown[]): unknown => setDocumentMock(...args),
@@ -21,10 +21,10 @@ jest.mock('@capacitor-firebase/firestore', () => ({
 }));
 
 const Mock = {
-  sortedBucketlists$: of(undefined),
-  selectedBucketlist$: of(undefined),
+  sortedBucketlists: signal(undefined),
+  selectedBucketlist: signal(undefined),
   bitesBySelectedBucketlist$: of([]),
-  userId$: of('user-123'),
+  userId: signal('user-123'),
   createBucketList: createBucketListMock,
   navigateForward: navigateForwardMock,
   deleteBucketlist: deleteBucketlistMock,

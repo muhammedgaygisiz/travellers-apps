@@ -10,14 +10,13 @@ import { BiteService } from '../bite.service';
 import { EditBiteContainer } from '../edit-bite-container.component';
 import { BitePage } from '../../components/page/bite.page';
 
-jest.mock('@capacitor-firebase/analytics');
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -26,8 +25,8 @@ describe(EditBiteContainer.name, () => {
   let alertController: AlertController;
   const biteValue = signal<Bite | undefined>(undefined);
   const biteLoadFailed = signal(false);
-  const retryBiteLoad = jest.fn();
-  const goBack = jest.fn();
+  const retryBiteLoad = vi.fn();
+  const goBack = vi.fn();
 
   beforeEach(() => {
     biteValue.set(undefined);
@@ -53,9 +52,9 @@ describe(EditBiteContainer.name, () => {
             storedPhotoPosition: signal(undefined),
             googlePlaces: signal([]),
             googlePlacesLoading: signal(false),
-            submitEditedBite: jest.fn(),
-            setEditingBite: jest.fn(),
-            searchGooglePlaces: jest.fn(),
+            submitEditedBite: vi.fn(),
+            setEditingBite: vi.fn(),
+            searchGooglePlaces: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
@@ -86,14 +85,14 @@ describe(EditBiteContainer.name, () => {
     // never loaded, and submitting it would write that emptiness back.
     // See GitHub issue #1232.
     it('should block the page with a retry and a way back', async () => {
-      const present = jest.fn();
+      const present = vi.fn();
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return { present } as never;
-        });
+        },
+      );
 
       biteLoadFailed.set(true);
       fixture.detectChanges();
@@ -115,9 +114,9 @@ describe(EditBiteContainer.name, () => {
     });
 
     it('should report it once, not on every check', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
-        .mockResolvedValue({ present: jest.fn() } as never);
+        .mockResolvedValue({ present: vi.fn() } as never);
 
       biteLoadFailed.set(true);
       fixture.detectChanges();
@@ -129,9 +128,9 @@ describe(EditBiteContainer.name, () => {
     });
 
     it('should report a retry that failed again', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
-        .mockResolvedValue({ present: jest.fn() } as never);
+        .mockResolvedValue({ present: vi.fn() } as never);
 
       biteLoadFailed.set(true);
       fixture.detectChanges();
@@ -151,7 +150,7 @@ describe(EditBiteContainer.name, () => {
 
   describe('given the bite loaded', () => {
     it('should say nothing', async () => {
-      const create = jest.spyOn(alertController, 'create');
+      const create = vi.spyOn(alertController, 'create');
 
       biteValue.set({ id: 'bite-1', name: 'Pizza' } as Bite);
       fixture.detectChanges();

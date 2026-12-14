@@ -11,20 +11,21 @@ import {
 import { addNecessaryIcons, AppUpdateService } from 'utils';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
-global.fetch = jest.fn(() =>
+global.fetch = vi.fn(() =>
   Promise.resolve({
     ok: true,
     text: () => Promise.resolve({}),
   }),
-) as jest.Mock;
+) as Mock;
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -71,7 +72,7 @@ describe('AppMenuComponent', () => {
     // jsdom. `innerHTML` is unaffected and still covers the rendered output.
     expect(fixture.nativeElement.innerHTML).toMatchSnapshot();
 
-    jest.spyOn(component.loginClick, 'emit');
+    vi.spyOn(component.loginClick, 'emit');
     const loginButton = fixture.debugElement.query(
       By.css('[data-testid="btn-login"]'),
     );
@@ -85,7 +86,7 @@ describe('AppMenuComponent', () => {
 
     fixture.detectChanges();
 
-    jest.spyOn(component.logoutClick, 'emit');
+    vi.spyOn(component.logoutClick, 'emit');
     const logoutButton = fixture.debugElement.query(
       By.css('[data-testid="btn-logout"]'),
     );
@@ -241,7 +242,7 @@ describe('AppMenuComponent', () => {
     it('opens the Your tribe page', () => {
       componentRef.setInput('showYourTribe', true);
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.menuNavigate, 'emit');
+      const emitSpy = vi.spyOn(component.menuNavigate, 'emit');
 
       entry()?.nativeElement.click();
 
@@ -273,7 +274,7 @@ describe('AppMenuComponent', () => {
     });
 
     it('offers a ready version under the version row and loads it on tap', () => {
-      const apply = jest.fn();
+      const apply = vi.fn();
       TestBed.inject(AppUpdateService).announce(apply);
 
       fixture.detectChanges();

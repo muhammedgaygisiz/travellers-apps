@@ -9,7 +9,6 @@ import {
   untracked,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeApiService, ProfileApiService } from 'bite-tribe/api';
 import {
   decideTribeSlot,
@@ -57,12 +56,10 @@ export class TribeSlotService {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly userId = toSignal(this.store.userId$);
-  private readonly profile = toSignal(this.store.publicUser$);
-  private readonly position = toSignal(this.store.position$);
-  private readonly blockedUserIds = toSignal(this.store.blockedUserIds$, {
-    initialValue: [] as string[],
-  });
+  private readonly userId = this.store.userId;
+  private readonly profile = this.store.publicUser;
+  private readonly position = this.store.position;
+  private readonly blockedUserIds = this.store.blockedUserIds;
 
   /**
    * Only turns true, so a later profile write does not count as a reason to

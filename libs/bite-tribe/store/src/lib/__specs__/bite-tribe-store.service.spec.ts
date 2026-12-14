@@ -34,7 +34,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch loginWithGoogleAccount on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const loginSpy = jest.spyOn(
+        const loginSpy = vi.spyOn(
           fromAuth.AuthActions,
           'loginWithGoogleAccount',
         );
@@ -48,7 +48,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch loginWithAppleAccount on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const loginSpy = jest.spyOn(
+        const loginSpy = vi.spyOn(
           fromAuth.AuthActions,
           'loginWithAppleAccount',
         );
@@ -62,7 +62,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch login on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const loginSpy = jest.spyOn(fromAuth.AuthActions, 'login');
+        const loginSpy = vi.spyOn(fromAuth.AuthActions, 'login');
         service.login(
           {} as unknown as Parameters<BiteTribeStoreService['login']>[0],
         );
@@ -75,10 +75,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch register on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const registerSpy = jest.spyOn(
-          fromAuth.AuthActions,
-          'registerWithEmail',
-        );
+        const registerSpy = vi.spyOn(fromAuth.AuthActions, 'registerWithEmail');
         service.register(
           {} as unknown as Parameters<BiteTribeStoreService['register']>[0],
         );
@@ -91,7 +88,7 @@ describe(BiteTribeStoreService.name, () => {
     it('puts the reloaded reviews into the store', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         const reviews = [
           {
             id: 'review-1',
@@ -112,7 +109,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch saveNewBite', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.saveNewBite();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -123,7 +120,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch saveExistingBite', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         const entity = { id: '123' } as unknown as Parameters<
           BiteTribeStoreService['saveEditedBite']
         >[0];
@@ -137,7 +134,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch logout on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const logoutSpy = jest.spyOn(service, 'logout');
+        const logoutSpy = vi.spyOn(service, 'logout');
         service.logout();
         expect(logoutSpy).toHaveBeenCalledTimes(1);
       },
@@ -159,7 +156,7 @@ describe(BiteTribeStoreService.name, () => {
       const mockStore = TestBed.inject(MockStore);
       mockStore.overrideSelector(fromAuth.selectUserId, 'user1');
       const service = TestBed.inject(BiteTribeStoreService);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const dispatchSpy = vi.spyOn(store, 'dispatch');
 
       service.submitLikeClick({ ...likeClick, previousLikeType: 'drooling' });
 
@@ -180,7 +177,7 @@ describe(BiteTribeStoreService.name, () => {
       const mockStore = TestBed.inject(MockStore);
       mockStore.overrideSelector(fromAuth.selectUserId, 'user1');
       const service = TestBed.inject(BiteTribeStoreService);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const dispatchSpy = vi.spyOn(store, 'dispatch');
 
       service.submitLikeClick({ ...likeClick, action: 'remove' });
 
@@ -200,7 +197,7 @@ describe(BiteTribeStoreService.name, () => {
       const mockStore = TestBed.inject(MockStore);
       mockStore.overrideSelector(fromAuth.selectUserId, undefined);
       const service = TestBed.inject(BiteTribeStoreService);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const dispatchSpy = vi.spyOn(store, 'dispatch');
 
       service.submitLikeClick(likeClick);
 
@@ -212,7 +209,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch loadedLikesFromApi with the likes', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         const likes = [
           {
             biteId: '123',
@@ -233,7 +230,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch saveSettings on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.notifySavedSettings(
           {} as unknown as Parameters<
             BiteTribeStoreService['notifySavedSettings']
@@ -248,7 +245,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch selectRestaurantToCreate on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.selectRestaurantToCreate(
           {} as unknown as Parameters<
             BiteTribeStoreService['selectRestaurantToCreate']
@@ -263,7 +260,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch cacheBite on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.cacheBite({});
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -274,7 +271,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch clearCachedBite on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.clearCachedBite();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -285,7 +282,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch saveSocialMediaLinks on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.saveSocialMediaLinks('id', []);
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -296,7 +293,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch saveToBucketList on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.saveToBucketList(
           {} as unknown as Parameters<
             BiteTribeStoreService['saveToBucketList']
@@ -311,7 +308,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch createAndSaveToBucketList on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.createAndSaveToBucketList(
           {} as unknown as Parameters<
             BiteTribeStoreService['createAndSaveToBucketList']
@@ -326,7 +323,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch removeBiteFromBucketlist on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.removeBiteFromBucketlist(
           {} as unknown as Parameters<
             BiteTribeStoreService['removeBiteFromBucketlist']
@@ -341,7 +338,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch submitDeleteBite on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.submitDeleteBite(
           {} as unknown as Parameters<
             BiteTribeStoreService['submitDeleteBite']
@@ -356,7 +353,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch createBucketList on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.createBucketList('');
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -367,7 +364,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setHomeSorting on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.setHomeSorting('');
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -378,7 +375,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setMyBitesSorting on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.setMyBitesSorting('');
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -389,7 +386,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setRestaurantBitesSorting on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.setRestaurantBitesSorting('createdAt');
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -400,7 +397,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setHomeFilters on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.setHomeFilters(
           {} as unknown as Parameters<
             BiteTribeStoreService['setHomeFilters']
@@ -415,7 +412,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setHomeFilters on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.clearHomeFilters();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -426,7 +423,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch restartLatestListener', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.restartLatestBitesListener();
         expect(dispatchSpy).toHaveBeenCalledWith(
           BiteActions.restartLatestListener(),
@@ -439,7 +436,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch reloadGPSPosition on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.reloadGPSPosition();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -450,7 +447,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch clearGpsError on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.clearGpsError();
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -461,7 +458,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch setEditingBite on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.setEditingBite({});
         expect(dispatchSpy).toHaveBeenCalledTimes(1);
       },
@@ -472,7 +469,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch followUser on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.followUser(
           {} as unknown as Parameters<BiteTribeStoreService['followUser']>[0],
         );
@@ -485,7 +482,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch unfollowUser on BiteTribeStoreService', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         service.unfollowUser(
           {} as unknown as Parameters<BiteTribeStoreService['unfollowUser']>[0],
         );
@@ -499,7 +496,7 @@ describe(BiteTribeStoreService.name, () => {
     it('should dispatch withdrawFollowRequest', inject(
       [BiteTribeStoreService],
       (service: BiteTribeStoreService) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         const user = { userId: 'private-id' } as Parameters<
           BiteTribeStoreService['withdrawFollowRequest']
         >[0];

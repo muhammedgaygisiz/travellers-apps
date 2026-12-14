@@ -32,8 +32,7 @@ import {
   type TableOrderView,
 } from 'bite-tribe/table-order-data-access';
 import { TableOrder } from '../table-order.component';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -182,8 +181,8 @@ describe(TableOrder.name, () => {
   let isBusy: WritableSignal<boolean>;
   let attempt: WritableSignal<number>;
   let cart: TableCartService;
-  let load: jest.Mock;
-  let submit: jest.Mock;
+  let load: Mock;
+  let submit: Mock;
   let orders: WritableSignal<TableOrderModel[]>;
   let sessionStatus: WritableSignal<TableSessionStatus | undefined>;
   let isStale: WritableSignal<boolean>;
@@ -195,20 +194,20 @@ describe(TableOrder.name, () => {
   let sessionDocument: WritableSignal<
     { currentTableLabel?: string } | undefined
   >;
-  let ask: jest.Mock;
+  let ask: Mock;
   let billRead: WritableSignal<TableVisitBill | undefined>;
   let billLoading: WritableSignal<boolean>;
   let billRefusal: WritableSignal<TableVisitBillRefusalReason | undefined>;
-  let loadBill: jest.Mock;
+  let loadBill: Mock;
   let summaryRead: WritableSignal<VisitSummary | undefined>;
   let summaryVisit: WritableSignal<boolean>;
   let summaryRefusal: WritableSignal<VisitSummaryRefusalReason | undefined>;
   let summarySent: WritableSignal<boolean>;
-  let loadSummary: jest.Mock;
-  let emailSummary: jest.Mock;
+  let loadSummary: Mock;
+  let emailSummary: Mock;
   let member: { uid: string } | null;
-  let cacheBite: jest.Mock;
-  let navigateForward: jest.Mock;
+  let cacheBite: Mock;
+  let navigateForward: Mock;
 
   const show = (next: TableOrderView): void => {
     state.set(next);
@@ -236,8 +235,8 @@ describe(TableOrder.name, () => {
     unconfirmed = signal<TableOrderUnconfirmed | undefined>(undefined);
     isBusy = signal(false);
     attempt = signal(0);
-    load = jest.fn().mockResolvedValue(undefined);
-    submit = jest.fn().mockResolvedValue(undefined);
+    load = vi.fn().mockResolvedValue(undefined);
+    submit = vi.fn().mockResolvedValue(undefined);
 
     // Constructed rather than injected: the real cart is wanted here - the
     // screen's job is to render what it holds - and only the service around it
@@ -256,20 +255,20 @@ describe(TableOrder.name, () => {
     sessionDocument = signal<{ currentTableLabel?: string } | undefined>(
       undefined,
     );
-    ask = jest.fn().mockResolvedValue(undefined);
+    ask = vi.fn().mockResolvedValue(undefined);
     billRead = signal<TableVisitBill | undefined>(undefined);
     billLoading = signal(false);
     billRefusal = signal<TableVisitBillRefusalReason | undefined>(undefined);
-    loadBill = jest.fn().mockResolvedValue(undefined);
+    loadBill = vi.fn().mockResolvedValue(undefined);
     summaryRead = signal<VisitSummary | undefined>(undefined);
     summaryVisit = signal(false);
     summaryRefusal = signal<VisitSummaryRefusalReason | undefined>(undefined);
     summarySent = signal(false);
-    loadSummary = jest.fn().mockResolvedValue(undefined);
-    emailSummary = jest.fn().mockResolvedValue(undefined);
+    loadSummary = vi.fn().mockResolvedValue(undefined);
+    emailSummary = vi.fn().mockResolvedValue(undefined);
     member = { uid: 'member-uid' };
-    cacheBite = jest.fn();
-    navigateForward = jest.fn();
+    cacheBite = vi.fn();
+    navigateForward = vi.fn();
 
     // The history is signals all the way down, so the fake is the four the
     // template reads. What is being checked here is what a guest sees, and the
@@ -315,7 +314,7 @@ describe(TableOrder.name, () => {
       isEmpty: computed(() => (billRead()?.orderCount ?? 0) === 0),
       isSettled: computed(() => billRead()?.paymentStatus === 'settled'),
       load: loadBill,
-      clear: jest.fn(),
+      clear: vi.fn(),
     };
 
     // What the guest keeps after the meal (GitHub issue #1111). Signals like
@@ -335,7 +334,7 @@ describe(TableOrder.name, () => {
       isEmpty: computed(() => (summaryRead()?.lines.length ?? 0) === 0),
       load: loadSummary,
       email: emailSummary,
-      clear: jest.fn(),
+      clear: vi.fn(),
     };
 
     const service = {
@@ -355,8 +354,8 @@ describe(TableOrder.name, () => {
       canSubmit: signal(true),
       load,
       submit,
-      retry: jest.fn(),
-      orderAgain: jest.fn(),
+      retry: vi.fn(),
+      orderAgain: vi.fn(),
       add: (selection: { item: MenuItem; variant?: MenuItem }): void =>
         cart.add(selection.item, selection.variant),
       increase: (key: string): void => cart.increase(key),

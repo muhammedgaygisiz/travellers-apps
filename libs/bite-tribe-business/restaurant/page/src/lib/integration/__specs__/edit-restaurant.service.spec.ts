@@ -15,62 +15,61 @@ import { TranslocoService } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { Address, Geopoint, Restaurant } from 'model';
 import { ToastService } from 'toast';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe-business/restaurant-data-access');
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/analytics');
+vi.mock('bite-tribe-business/restaurant-data-access');
 
 describe('EditRestaurantService', () => {
   let service: EditRestaurantService;
-  let dataAccessMock: jest.Mocked<RestaurantDataAccessService>;
+  let dataAccessMock: Mocked<RestaurantDataAccessService>;
   let navControllerMock: {
-    navigateForward: jest.Mock;
-    navigateBack: jest.Mock;
+    navigateForward: Mock;
+    navigateBack: Mock;
   };
-  let toastMock: { present: jest.Mock };
-  let loading: { present: jest.Mock; dismiss: jest.Mock };
-  let loadingControllerMock: { create: jest.Mock };
+  let toastMock: { present: Mock };
+  let loading: { present: Mock; dismiss: Mock };
+  let loadingControllerMock: { create: Mock };
   let photoUploadMock: {
     upload: ReturnType<typeof signal>;
-    statusFor: jest.Mock;
-    refusalCategoryFor: jest.Mock;
-    start: jest.Mock;
-    retry: jest.Mock;
+    statusFor: Mock;
+    refusalCategoryFor: Mock;
+    start: Mock;
+    retry: Mock;
   };
 
   beforeEach(() => {
     dataAccessMock = {
       restaurant: signal(undefined),
-      createMenuForRestaurant: jest.fn(),
-      submitSocialMediaLinks: jest.fn(),
-      submitDescription: jest.fn(),
-      submitOpeningHours: jest.fn(),
-      submitGenderNeutralRestroom: jest.fn(),
-      submitCategories: jest.fn(),
-      submitDietaryStatements: jest.fn(),
-      submitAddress: jest.fn(),
-      submitPosition: jest.fn(),
-      submitCurrentPosition: jest.fn(),
-      locateDevice: jest.fn(),
-      submitTableOrderingSettings: jest.fn(),
-      countBitesAwaitingMenuLink: jest.fn().mockResolvedValue(0),
-      countUnlinkedBitesNaming: jest.fn().mockResolvedValue(0),
-      isMenuBuiltFromBites: jest.fn().mockResolvedValue(false),
-    } as unknown as jest.Mocked<RestaurantDataAccessService>;
+      createMenuForRestaurant: vi.fn(),
+      submitSocialMediaLinks: vi.fn(),
+      submitDescription: vi.fn(),
+      submitOpeningHours: vi.fn(),
+      submitGenderNeutralRestroom: vi.fn(),
+      submitCategories: vi.fn(),
+      submitDietaryStatements: vi.fn(),
+      submitAddress: vi.fn(),
+      submitPosition: vi.fn(),
+      submitCurrentPosition: vi.fn(),
+      locateDevice: vi.fn(),
+      submitTableOrderingSettings: vi.fn(),
+      countBitesAwaitingMenuLink: vi.fn().mockResolvedValue(0),
+      countUnlinkedBitesNaming: vi.fn().mockResolvedValue(0),
+      isMenuBuiltFromBites: vi.fn().mockResolvedValue(false),
+    } as unknown as Mocked<RestaurantDataAccessService>;
 
-    navControllerMock = { navigateForward: jest.fn(), navigateBack: jest.fn() };
-    toastMock = { present: jest.fn().mockResolvedValue(undefined) };
+    navControllerMock = { navigateForward: vi.fn(), navigateBack: vi.fn() };
+    toastMock = { present: vi.fn().mockResolvedValue(undefined) };
     loading = {
-      present: jest.fn().mockResolvedValue(undefined),
-      dismiss: jest.fn().mockResolvedValue(true),
+      present: vi.fn().mockResolvedValue(undefined),
+      dismiss: vi.fn().mockResolvedValue(true),
     };
-    loadingControllerMock = { create: jest.fn().mockResolvedValue(loading) };
+    loadingControllerMock = { create: vi.fn().mockResolvedValue(loading) };
     photoUploadMock = {
       upload: signal(undefined),
-      statusFor: jest.fn().mockReturnValue(undefined),
-      refusalCategoryFor: jest.fn().mockReturnValue(undefined),
-      start: jest.fn(),
-      retry: jest.fn().mockReturnValue(true),
+      statusFor: vi.fn().mockReturnValue(undefined),
+      refusalCategoryFor: vi.fn().mockReturnValue(undefined),
+      start: vi.fn(),
+      retry: vi.fn().mockReturnValue(true),
     };
 
     TestBed.configureTestingModule({
@@ -83,7 +82,7 @@ describe('EditRestaurantService', () => {
         { provide: LoadingController, useValue: loadingControllerMock },
         {
           provide: TranslocoService,
-          useValue: { translate: jest.fn((key: string) => key) },
+          useValue: { translate: vi.fn((key: string) => key) },
         },
       ],
     });
@@ -288,7 +287,7 @@ describe('EditRestaurantService', () => {
     it('should create menu and navigate on success', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.createMenuForRestaurant as jest.Mock).mockResolvedValue(
+      (dataAccessMock.createMenuForRestaurant as Mock).mockResolvedValue(
         'menu1',
       );
 
@@ -303,7 +302,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.createMenuForRestaurant as jest.Mock).mockRejectedValue(
+      (dataAccessMock.createMenuForRestaurant as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -325,7 +324,7 @@ describe('EditRestaurantService', () => {
     it('should save links and show success toast', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitSocialMediaLinks as jest.Mock).mockResolvedValue(
+      (dataAccessMock.submitSocialMediaLinks as Mock).mockResolvedValue(
         undefined,
       );
 
@@ -346,7 +345,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitSocialMediaLinks as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitSocialMediaLinks as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -390,9 +389,7 @@ describe('EditRestaurantService', () => {
         id: 'rest1',
         name: 'Test',
       } as Restaurant);
-      (dataAccessMock.submitDescription as jest.Mock).mockResolvedValue(
-        undefined,
-      );
+      (dataAccessMock.submitDescription as Mock).mockResolvedValue(undefined);
 
       await service.submitDescription('A great place');
 
@@ -407,7 +404,7 @@ describe('EditRestaurantService', () => {
         id: 'rest1',
         name: 'Test',
       } as Restaurant);
-      (dataAccessMock.submitDescription as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitDescription as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -426,9 +423,7 @@ describe('EditRestaurantService', () => {
     it('should save description and show success toast', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitDescription as jest.Mock).mockResolvedValue(
-        undefined,
-      );
+      (dataAccessMock.submitDescription as Mock).mockResolvedValue(undefined);
 
       await service.submitDescription('A great place');
 
@@ -445,7 +440,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitDescription as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitDescription as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -467,9 +462,7 @@ describe('EditRestaurantService', () => {
     it('should save opening hours and show success toast', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitOpeningHours as jest.Mock).mockResolvedValue(
-        undefined,
-      );
+      (dataAccessMock.submitOpeningHours as Mock).mockResolvedValue(undefined);
 
       await service.submitOpeningHours([
         {
@@ -495,7 +488,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitOpeningHours as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitOpeningHours as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -538,9 +531,9 @@ describe('EditRestaurantService', () => {
     it('says so when the save fails', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (
-        dataAccessMock.submitGenderNeutralRestroom as jest.Mock
-      ).mockRejectedValue(new Error('fail'));
+      (dataAccessMock.submitGenderNeutralRestroom as Mock).mockRejectedValue(
+        new Error('fail'),
+      );
 
       await service.submitGenderNeutralRestroom(true);
 
@@ -585,7 +578,7 @@ describe('EditRestaurantService', () => {
         id: 'rest1',
         name: 'Test',
       } as Restaurant);
-      (dataAccessMock.submitCategories as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitCategories as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -627,7 +620,7 @@ describe('EditRestaurantService', () => {
     });
 
     it('says the note was refused when the content check refuses it', async () => {
-      (dataAccessMock.submitDietaryStatements as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitDietaryStatements as Mock).mockRejectedValue(
         new ContentRefusedError('crossContaminationNote'),
       );
 
@@ -640,7 +633,7 @@ describe('EditRestaurantService', () => {
     });
 
     it('says so when the save fails for another reason', async () => {
-      (dataAccessMock.submitDietaryStatements as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitDietaryStatements as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -665,7 +658,7 @@ describe('EditRestaurantService', () => {
     });
 
     it('stays on the section when the note is refused', async () => {
-      (dataAccessMock.submitDietaryStatements as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitDietaryStatements as Mock).mockRejectedValue(
         new ContentRefusedError('crossContaminationNote'),
       );
 
@@ -677,7 +670,7 @@ describe('EditRestaurantService', () => {
 
     it('ignores a second save while the first is under way', async () => {
       let finish!: () => void;
-      (dataAccessMock.submitDietaryStatements as jest.Mock).mockReturnValue(
+      (dataAccessMock.submitDietaryStatements as Mock).mockReturnValue(
         new Promise<void>((resolve) => (finish = resolve)),
       );
 
@@ -707,7 +700,7 @@ describe('EditRestaurantService', () => {
     it('should save address and show success toast', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitAddress as jest.Mock).mockResolvedValue(undefined);
+      (dataAccessMock.submitAddress as Mock).mockResolvedValue(undefined);
 
       await service.submitAddress(address);
 
@@ -724,7 +717,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitAddress as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitAddress as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -748,7 +741,7 @@ describe('EditRestaurantService', () => {
     it('should save position and show success toast', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitPosition as jest.Mock).mockResolvedValue(undefined);
+      (dataAccessMock.submitPosition as Mock).mockResolvedValue(undefined);
 
       await service.submitPosition(position);
 
@@ -765,7 +758,7 @@ describe('EditRestaurantService', () => {
     it('should show danger toast on error', async () => {
       const restaurant = { id: 'rest1', name: 'Test' } as Restaurant;
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (dataAccessMock.submitPosition as jest.Mock).mockRejectedValue(
+      (dataAccessMock.submitPosition as Mock).mockRejectedValue(
         new Error('fail'),
       );
 
@@ -787,7 +780,7 @@ describe('EditRestaurantService', () => {
       dataAccessMock.submitCurrentPosition.mockResolvedValue(undefined);
     });
 
-    afterEach(() => jest.useRealTimers());
+    afterEach(() => vi.useRealTimers());
 
     it('writes nothing without a restaurant', async () => {
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(undefined);
@@ -799,7 +792,7 @@ describe('EditRestaurantService', () => {
     });
 
     it('sets it by hand, stale at the end of the local day', async () => {
-      jest.useFakeTimers({ now: new Date(2026, 11, 3, 9, 30) });
+      vi.useFakeTimers({ now: new Date(2026, 11, 3, 9, 30) });
 
       await service.submitCurrentPosition({ latitude: 47.37, longitude: 8.54 });
 
@@ -890,9 +883,9 @@ describe('EditRestaurantService', () => {
 
     it('confirms with the section label', async () => {
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (
-        dataAccessMock.submitTableOrderingSettings as jest.Mock
-      ).mockResolvedValue(undefined);
+      (dataAccessMock.submitTableOrderingSettings as Mock).mockResolvedValue(
+        undefined,
+      );
 
       await service.submitTableOrderingSettings(settings);
 
@@ -904,9 +897,9 @@ describe('EditRestaurantService', () => {
 
     it('names the section when the save is refused', async () => {
       (dataAccessMock.restaurant as ReturnType<typeof signal>).set(restaurant);
-      (
-        dataAccessMock.submitTableOrderingSettings as jest.Mock
-      ).mockRejectedValue(new Error('fail'));
+      (dataAccessMock.submitTableOrderingSettings as Mock).mockRejectedValue(
+        new Error('fail'),
+      );
 
       await service.submitTableOrderingSettings(settings);
 

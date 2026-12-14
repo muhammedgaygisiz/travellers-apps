@@ -7,11 +7,11 @@ import {
 
 describe('loadVisibleProfile (issue #1863)', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('returns a public profile whole, with its uid', async () => {
-    const getDocument = jest
+    const getDocument = vi
       .spyOn(FirebaseFirestore, 'getDocument')
       .mockResolvedValue({
         snapshot: { id: 'u1', data: { displayName: 'Mo', public: true } },
@@ -26,17 +26,18 @@ describe('loadVisibleProfile (issue #1863)', () => {
   });
 
   it('returns nothing for a profile that does not exist', async () => {
-    jest
-      .spyOn(FirebaseFirestore, 'getDocument')
-      .mockResolvedValue({ snapshot: { id: 'u1', data: null } } as never);
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      snapshot: { id: 'u1', data: null },
+    } as never);
 
     await expect(loadVisibleProfile('u1')).resolves.toBeUndefined();
   });
 
   it('returns the stand-in for a private profile the rules refuse', async () => {
-    jest
-      .spyOn(FirebaseFirestore, 'getDocument')
-      .mockRejectedValue({ code: 'permission-denied', message: 'denied' });
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue({
+      code: 'permission-denied',
+      message: 'denied',
+    });
 
     await expect(loadVisibleProfile('u1')).resolves.toEqual(
       privateProfileStandIn('u1'),
@@ -47,7 +48,7 @@ describe('loadVisibleProfile (issue #1863)', () => {
     const offline = new Error(
       'Failed to get document because the client is offline.',
     );
-    jest.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(offline);
+    vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(offline);
 
     await expect(loadVisibleProfile('u1')).rejects.toBe(offline);
   });

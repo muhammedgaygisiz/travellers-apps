@@ -3,14 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { AboutDataAccessService } from 'bite-tribe/about-data-access';
 import { AboutService } from '../about.service';
+import type { Mock } from 'vitest';
 
 /** The slice of a resource the service reads, with its loading flag settable. */
 const fakeCount = (): {
   isLoading: WritableSignal<boolean>;
-  reload: jest.Mock<boolean, []>;
+  reload: Mock<(...args: []) => boolean>;
 } => {
   const isLoading = signal(false);
-  return { isLoading, reload: jest.fn(() => true) };
+  return { isLoading, reload: vi.fn(() => true) };
 };
 
 describe(AboutService.name, () => {

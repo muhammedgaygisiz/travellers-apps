@@ -98,7 +98,7 @@ describe('migration surfaces', () => {
 
     it('emits the store that was picked', async () => {
       const { fixture } = await render(NewVersionNotification);
-      const emitSpy = jest.spyOn(
+      const emitSpy = vi.spyOn(
         fixture.componentInstance.sendNewVersionNotification,
         'emit',
       );
@@ -193,7 +193,7 @@ describe('migration surfaces', () => {
       const { fixture, ref } = await render(CollectionMigration, {
         migration: 'menu-item-ids',
       });
-      const run = jest.fn();
+      const run = vi.fn();
 
       fixture.componentInstance.run.subscribe(run);
       ref.setInput('state', {

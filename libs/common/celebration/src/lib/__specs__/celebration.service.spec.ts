@@ -18,31 +18,32 @@ import {
   CelebrationService,
   GRAND_BURST_TIMEOUT_MS,
 } from '../celebration.service';
+import type { Mock } from 'vitest';
 
-jest.mock('canvas-confetti', () => ({
+vi.mock('canvas-confetti', () => ({
   __esModule: true,
-  default: { create: jest.fn(), shapeFromText: jest.fn() },
+  default: { create: vi.fn(), shapeFromText: vi.fn() },
 }));
-jest.mock('ta-firestore', () => ({
+vi.mock('ta-firestore', () => ({
   AnalyticsEvent: { CelebrationShown: 'celebration_shown' },
   AnalyticsService: class {},
 }));
-jest.mock('toast', () => ({ ToastService: class {} }));
+vi.mock('toast', () => ({ ToastService: class {} }));
 // The real `SoundsService` runs against a stubbed `BiteSounds` plugin, so the
 // setting and the one-at-a-time window are its own, not a copy of them.
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: jest.fn(), isPluginAvailable: jest.fn() },
-  registerPlugin: jest.fn(() => ({
-    posted: jest.fn(),
-    celebration: jest.fn(),
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: vi.fn(), isPluginAvailable: vi.fn() },
+  registerPlugin: vi.fn(() => ({
+    posted: vi.fn(),
+    celebration: vi.fn(),
   })),
 }));
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
-const create = confetti.create as jest.Mock;
-const shapeFromText = confetti.shapeFromText as jest.Mock;
+const create = confetti.create as Mock;
+const shapeFromText = confetti.shapeFromText as Mock;
 
 /** The moments held for the settling window (issue #2013). */
 const HELD: ReadonlySet<string> = new Set([
@@ -54,11 +55,11 @@ const HELD: ReadonlySet<string> = new Set([
 ]);
 
 // Read before any `clearAllMocks`, which would drop the recorded result.
-const biteSounds = (registerPlugin as jest.Mock).mock.results[0].value as {
-  posted: jest.Mock;
-  celebration: jest.Mock;
+const biteSounds = (registerPlugin as Mock).mock.results[0].value as {
+  posted: Mock;
+  celebration: Mock;
 };
-const getPreference = Preferences.get as jest.Mock;
+const getPreference = Preferences.get as Mock;
 
 /** Lets the sound, which is fired and not awaited, reach the plugin. */
 const settle = (): Promise<void> =>
@@ -97,9 +98,9 @@ const sourceFiles = (dir: string): string[] =>
 
 describe('CelebrationService', () => {
   let service: CelebrationService;
-  let present: jest.Mock;
-  let logEvent: jest.Mock;
-  let fire: jest.Mock;
+  let present: Mock;
+  let logEvent: Mock;
+  let fire: Mock;
   let endBurst: () => void;
   let reducedMotion: boolean;
 
@@ -108,38 +109,38 @@ describe('CelebrationService', () => {
     Array.from(document.body.querySelectorAll('canvas'));
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     reducedMotion = false;
 
     // Every shot of a burst is its own promise; ending the burst ends them all.
     const running: (() => void)[] = [];
     endBurst = (): void => running.splice(0).forEach((end) => end());
-    fire = jest.fn(
+    fire = vi.fn(
       () =>
         new Promise<void>((resolve) => {
           running.push(resolve);
         }),
     );
-    Object.assign(fire, { reset: jest.fn() });
+    Object.assign(fire, { reset: vi.fn() });
     create.mockReturnValue(fire);
     shapeFromText.mockImplementation(({ text }: { text: string }) => ({
       type: 'bitmap',
       text,
     }));
 
-    window.matchMedia = jest.fn((query: string) => ({
+    window.matchMedia = vi.fn((query: string) => ({
       matches:
         query === '(prefers-reduced-motion: reduce)' ? reducedMotion : false,
     })) as unknown as typeof window.matchMedia;
-    jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
       getPropertyValue: (property: string) => THEME[property] ?? '',
     } as CSSStyleDeclaration);
 
-    present = jest.fn().mockResolvedValue(undefined);
-    logEvent = jest.fn();
+    present = vi.fn().mockResolvedValue(undefined);
+    logEvent = vi.fn();
 
-    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
-    (Capacitor.isPluginAvailable as jest.Mock).mockReturnValue(true);
+    (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
+    (Capacitor.isPluginAvailable as Mock).mockReturnValue(true);
     getPreference.mockResolvedValue({ value: null });
     biteSounds.posted.mockResolvedValue(undefined);
     biteSounds.celebration.mockResolvedValue(undefined);
@@ -156,7 +157,7 @@ describe('CelebrationService', () => {
 
   afterEach(() => {
     canvases().forEach((canvas) => canvas.remove());
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('draws one burst from the bottom centre in the theme colours', async () => {
@@ -211,7 +212,7 @@ describe('CelebrationService', () => {
   });
 
   it('falls back to the library colours when the theme sets none', async () => {
-    jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
       getPropertyValue: () => '',
     } as unknown as CSSStyleDeclaration);
 
@@ -331,16 +332,16 @@ describe('CelebrationService', () => {
 
   describe('a burst that never finishes (issue #2039)', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('keeps its canvas until the bound', async () => {
       void service.celebrate('first-bite');
-      await jest.advanceTimersByTimeAsync(BURST_TIMEOUT_MS - 1);
+      await vi.advanceTimersByTimeAsync(BURST_TIMEOUT_MS - 1);
 
       expect(canvases()).toHaveLength(1);
       expect(fire.reset).not.toHaveBeenCalled();
@@ -348,7 +349,7 @@ describe('CelebrationService', () => {
 
     it('stops the burst, removes its canvas and resolves at the bound', async () => {
       const celebrated = service.celebrate('first-bite');
-      await jest.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
+      await vi.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
 
       await expect(celebrated).resolves.toBeUndefined();
       expect(fire.reset).toHaveBeenCalledTimes(1);
@@ -357,10 +358,10 @@ describe('CelebrationService', () => {
 
     it('draws the next celebration again', async () => {
       void service.celebrate('first-bite');
-      await jest.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
+      await vi.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
 
       void service.celebrate('first-follow', { displayName: 'Leela' });
-      await jest.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(0);
 
       expect(create).toHaveBeenCalledTimes(2);
       expect(canvases()).toHaveLength(1);
@@ -368,13 +369,13 @@ describe('CelebrationService', () => {
 
     it('leaves a burst that ends in time alone', async () => {
       const celebrated = service.celebrate('first-bite');
-      await jest.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersByTimeAsync(2000);
       endBurst();
       await celebrated;
-      await jest.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
+      await vi.advanceTimersByTimeAsync(BURST_TIMEOUT_MS);
 
       expect(fire.reset).not.toHaveBeenCalled();
-      expect(jest.getTimerCount()).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 
@@ -382,17 +383,17 @@ describe('CelebrationService', () => {
     'presents exactly one success toast and one celebration sound for %s',
     async (moment, messageKey) => {
       reducedMotion = true;
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       const celebrated = service.celebrate(moment as CelebrationMoment, {
         user: 'leela',
       });
-      await jest.advanceTimersByTimeAsync(
+      await vi.advanceTimersByTimeAsync(
         HELD.has(moment) ? CELEBRATION_SETTLING_WINDOW_MS : 0,
       );
       await celebrated;
-      await jest.advanceTimersByTimeAsync(0);
-      jest.useRealTimers();
+      await vi.advanceTimersByTimeAsync(0);
+      vi.useRealTimers();
 
       expect(present).toHaveBeenCalledTimes(1);
       expect(present).toHaveBeenCalledWith({
@@ -436,11 +437,11 @@ describe('CelebrationService', () => {
 
   describe('one Bite, one celebration (issue #2013)', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     /** Raises `moment` and lets its settling window close. */
@@ -449,7 +450,7 @@ describe('CelebrationService', () => {
       params?: Record<string, unknown>,
     ): Promise<void> => {
       const celebrated = service.celebrate(moment, params);
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
       endBurst();
       await celebrated;
     };
@@ -458,12 +459,12 @@ describe('CelebrationService', () => {
       reducedMotion = true;
 
       void service.celebrate('first-country', { country: 'Japan' });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS - 1);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS - 1);
 
       expect(present).not.toHaveBeenCalled();
       expect(logEvent).not.toHaveBeenCalled();
 
-      await jest.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(1);
 
       expect(present).toHaveBeenCalledTimes(1);
       expect(present).toHaveBeenCalledWith({
@@ -511,7 +512,7 @@ describe('CelebrationService', () => {
 
         const streak = service.celebrate('posting-streak', { count: 4 });
         const bites = service.celebrate('bite-milestone', { count: 10 });
-        await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+        await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
         await Promise.all([streak, bites]);
 
         expect(present).toHaveBeenCalledTimes(1);
@@ -526,7 +527,7 @@ describe('CelebrationService', () => {
 
         const top = service.celebrate('leaderboard-top-ten', { rank: 9 });
         const streak = service.celebrate('posting-streak', { count: 12 });
-        await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+        await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
         await Promise.all([top, streak]);
 
         expect(present).toHaveBeenCalledTimes(1);
@@ -543,7 +544,7 @@ describe('CelebrationService', () => {
         const country = service.celebrate('first-country', {
           country: 'Japan',
         });
-        await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+        await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
         await Promise.all([streak, country]);
 
         expect(present).toHaveBeenCalledTimes(1);
@@ -555,7 +556,7 @@ describe('CelebrationService', () => {
 
     it('draws the standard burst for a hundredth Bite', async () => {
       const celebrated = service.celebrate('bite-milestone', { count: 100 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
 
       expect(fire).toHaveBeenCalledTimes(1);
       expect(fire).toHaveBeenCalledWith({
@@ -573,7 +574,7 @@ describe('CelebrationService', () => {
 
     it('draws the grand burst for a thousandth Bite', async () => {
       const celebrated = service.celebrate('bite-milestone', { count: 1000 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
 
       const colors = ['#4a90d9', '#fec56b', '#20201e'];
       const [left, right, centre, emoji] = CELEBRATION_GRAND_BURST;
@@ -589,7 +590,7 @@ describe('CelebrationService', () => {
         angle: 120,
       });
 
-      await jest.advanceTimersByTimeAsync(250);
+      await vi.advanceTimersByTimeAsync(250);
 
       expect(fire).toHaveBeenCalledTimes(4);
       expect(fire).toHaveBeenNthCalledWith(3, { ...centre.options, colors });
@@ -633,7 +634,7 @@ describe('CelebrationService', () => {
       });
 
       const celebrated = service.celebrate('bite-milestone', { count: 2000 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS + 250);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS + 250);
 
       expect(fire).toHaveBeenCalledTimes(3);
 
@@ -643,17 +644,17 @@ describe('CelebrationService', () => {
 
     it('bounds the grand burst by its own timeout', async () => {
       const celebrated = service.celebrate('bite-milestone', { count: 1000 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
-      await jest.advanceTimersByTimeAsync(GRAND_BURST_TIMEOUT_MS - 1);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(GRAND_BURST_TIMEOUT_MS - 1);
 
       expect(canvases()).toHaveLength(1);
 
-      await jest.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(1);
       await celebrated;
 
       expect(fire.reset).toHaveBeenCalledTimes(1);
       expect(canvases()).toHaveLength(0);
-      expect(jest.getTimerCount()).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
     });
 
     it('creates no canvas for the grand burst under reduced motion and still presents the toast', async () => {
@@ -680,9 +681,9 @@ describe('CelebrationService', () => {
       'plays one toast and one burst for the higher of %s and %s',
       async (earlier, later, messageKey) => {
         const first = service.celebrate(earlier, { count: 50, rank: 3 });
-        await jest.advanceTimersByTimeAsync(1000);
+        await vi.advanceTimersByTimeAsync(1000);
         const second = service.celebrate(later, { count: 50, rank: 3 });
-        await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+        await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
 
         expect(present).toHaveBeenCalledTimes(1);
         expect(present).toHaveBeenCalledWith(
@@ -702,7 +703,7 @@ describe('CelebrationService', () => {
 
       const first = service.celebrate('leaderboard-overtake', { rank: 5 });
       const second = service.celebrate('leaderboard-overtake', { rank: 4 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
       await Promise.all([first, second]);
 
       expect(present).toHaveBeenCalledTimes(1);
@@ -730,7 +731,7 @@ describe('CelebrationService', () => {
 
       await service.celebrate('first-bite');
       const later = service.celebrate('leaderboard-top-ten', { rank: 9 });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
       await later;
 
       expect(present).toHaveBeenCalledTimes(1);
@@ -744,10 +745,10 @@ describe('CelebrationService', () => {
       reducedMotion = true;
 
       const held = service.celebrate('leaderboard-top-ten', { rank: 9 });
-      await jest.advanceTimersByTimeAsync(500);
+      await vi.advanceTimersByTimeAsync(500);
       await service.celebrate('first-bite');
       await held;
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
 
       expect(present).toHaveBeenCalledTimes(1);
       expect(logEvent).toHaveBeenCalledTimes(1);
@@ -762,7 +763,7 @@ describe('CelebrationService', () => {
       await service.celebrate('first-bite');
       await service.celebrate('first-bite');
       const later = service.celebrate('first-country', { country: 'Japan' });
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
       await later;
 
       expect(present).toHaveBeenCalledTimes(2);
@@ -781,7 +782,7 @@ describe('CelebrationService', () => {
 
       expect(present).toHaveBeenCalledTimes(2);
 
-      await jest.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
+      await vi.advanceTimersByTimeAsync(CELEBRATION_SETTLING_WINDOW_MS);
       await held;
 
       expect(present).toHaveBeenCalledTimes(3);

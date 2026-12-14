@@ -8,9 +8,9 @@ import { FeedErrorCardComponent } from '../feed-error-card.component';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -45,7 +45,7 @@ describe('FeedErrorCardComponent', () => {
 
   it('should ask for another attempt on retry', () => {
     fixture.detectChanges();
-    const retrySpy = jest.spyOn(component.retryClick, 'emit');
+    const retrySpy = vi.spyOn(component.retryClick, 'emit');
 
     fixture.nativeElement
       .querySelector('[data-testid="feed-error-retry"]')

@@ -2,7 +2,7 @@ const { readBuildNumber } = require('../read-build-number');
 
 describe(readBuildNumber.name, () => {
   it('returns the shared Android and iOS build number', () => {
-    const readFile = jest
+    const readFile = vi
       .fn()
       .mockReturnValueOnce('android {\n  versionCode 76\n}')
       .mockReturnValueOnce(
@@ -15,7 +15,7 @@ describe(readBuildNumber.name, () => {
   });
 
   it('throws when a build number is missing', () => {
-    const readFile = jest
+    const readFile = vi
       .fn()
       .mockReturnValueOnce('android {}')
       .mockReturnValueOnce('CURRENT_PROJECT_VERSION = 76;');
@@ -26,7 +26,7 @@ describe(readBuildNumber.name, () => {
   });
 
   it('throws when Android and iOS build numbers do not match', () => {
-    const readFile = jest
+    const readFile = vi
       .fn()
       .mockReturnValueOnce('versionCode 76')
       .mockReturnValueOnce('CURRENT_PROJECT_VERSION = 77;');

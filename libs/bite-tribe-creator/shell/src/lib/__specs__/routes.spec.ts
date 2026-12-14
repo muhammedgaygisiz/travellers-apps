@@ -11,6 +11,7 @@ import { Store } from '@ngrx/store';
 import { authGuard, AuthService, startGuard } from 'ta-firestore';
 import { BiteTribeRole } from 'utils';
 import { ROUTES } from '../routes';
+import type { Mock } from 'vitest';
 
 /**
  * Written over the whole route table rather than over a list of known paths,
@@ -111,7 +112,7 @@ describe('creator ROUTES', () => {
    */
   describe('which roles the gate admits', () => {
     let held: BiteTribeRole[];
-    let endRejectedSession: jest.Mock;
+    let endRejectedSession: Mock;
 
     const gated = (): Route[] =>
       ROUTES.filter((route) => route.canActivate?.[0] === authGuard);
@@ -131,7 +132,7 @@ describe('creator ROUTES', () => {
 
     beforeEach(() => {
       held = [];
-      endRejectedSession = jest.fn(async () => undefined);
+      endRejectedSession = vi.fn(async () => undefined);
 
       TestBed.configureTestingModule({
         providers: [
@@ -153,7 +154,7 @@ describe('creator ROUTES', () => {
                 ({ url }) as unknown as UrlTree,
             },
           },
-          { provide: Store, useValue: { dispatch: jest.fn() } },
+          { provide: Store, useValue: { dispatch: vi.fn() } },
         ],
       });
     });

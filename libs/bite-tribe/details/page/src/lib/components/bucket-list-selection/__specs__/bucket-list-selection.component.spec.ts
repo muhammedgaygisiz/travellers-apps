@@ -66,7 +66,7 @@ describe('BucketListSelectionComponent', () => {
   });
 
   it('should emit removeBiteFromBucketlist when selecting a list that contains the bite', () => {
-    const spy = jest.spyOn(component.removeBiteFromBucketlist, 'emit');
+    const spy = vi.spyOn(component.removeBiteFromBucketlist, 'emit');
     component.onBucketlistSelected(mockBucketlists[0]);
     expect(spy).toHaveBeenCalledWith({
       bucketlistId: '1',
@@ -75,7 +75,7 @@ describe('BucketListSelectionComponent', () => {
   });
 
   it('should emit selectList when selecting a list that does not contain the bite', () => {
-    const spy = jest.spyOn(component.selectList, 'emit');
+    const spy = vi.spyOn(component.selectList, 'emit');
     component.onBucketlistSelected(mockBucketlists[1]);
     expect(spy).toHaveBeenCalledWith(mockBucketlists[1]);
   });
@@ -84,7 +84,7 @@ describe('BucketListSelectionComponent', () => {
   // same tap that asks for a new list. Delegating to the host page keeps the
   // name prompt alive. See GitHub issue #1231.
   it('should delegate asking for a new list to the host page', () => {
-    const requestNewList = jest.fn();
+    const requestNewList = vi.fn();
     component.requestNewList = requestNewList;
     fixture.detectChanges();
 

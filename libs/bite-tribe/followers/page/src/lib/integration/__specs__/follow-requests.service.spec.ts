@@ -5,6 +5,7 @@ import { FollowRequestsDataAccessService } from 'bite-tribe/followers-data-acces
 import type { PendingFollowRequest } from 'model';
 import { ToastService } from 'toast';
 import { FollowRequestsService } from '../follow-requests.service';
+import type { Mock } from 'vitest';
 
 const pia: PendingFollowRequest = {
   requesterUid: 'pia',
@@ -22,26 +23,26 @@ describe(FollowRequestsService.name, () => {
   let dataAccess: {
     requests: {
       isLoading: ReturnType<typeof signal<boolean>>;
-      reload: jest.Mock;
+      reload: Mock;
     };
     requestsValue: ReturnType<typeof signal<PendingFollowRequest[]>>;
     requestsFailed: ReturnType<typeof signal<boolean>>;
-    accept: jest.Mock;
-    decline: jest.Mock;
+    accept: Mock;
+    decline: Mock;
   };
-  let toast: { present: jest.Mock };
-  let navController: { navigateForward: jest.Mock };
+  let toast: { present: Mock };
+  let navController: { navigateForward: Mock };
 
   beforeEach(() => {
     dataAccess = {
-      requests: { isLoading: signal(false), reload: jest.fn() },
+      requests: { isLoading: signal(false), reload: vi.fn() },
       requestsValue: signal([pia, quinn]),
       requestsFailed: signal(false),
-      accept: jest.fn().mockResolvedValue(undefined),
-      decline: jest.fn().mockResolvedValue(undefined),
+      accept: vi.fn().mockResolvedValue(undefined),
+      decline: vi.fn().mockResolvedValue(undefined),
     };
-    toast = { present: jest.fn().mockResolvedValue(undefined) };
-    navController = { navigateForward: jest.fn() };
+    toast = { present: vi.fn().mockResolvedValue(undefined) };
+    navController = { navigateForward: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -70,7 +71,7 @@ describe(FollowRequestsService.name, () => {
   });
 
   it('keeps the row and says so when the answer is refused', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     dataAccess.accept.mockRejectedValueOnce(new Error('not-found'));
     dataAccess.decline.mockRejectedValueOnce(new Error('unavailable'));
 

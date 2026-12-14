@@ -1,5 +1,5 @@
 export const FirebaseAnalytics = {
-  setCurrentScreen: jest.fn(),
-  setUserId: jest.fn(),
-  setEnabled: jest.fn(),
+  setCurrentScreen: vi.fn(),
+  setUserId: vi.fn(),
+  setEnabled: vi.fn(),
 };

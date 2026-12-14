@@ -5,35 +5,35 @@ import { NavController } from '@ionic/angular';
 import { signal } from '@angular/core';
 import { Restaurant, SetupItem } from 'model';
 import { DashboardSection } from '../../component/page/dashboard.component';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe-business/dashboard-data-access');
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('bite-tribe-business/dashboard-data-access');
 
 describe('DashboardService', () => {
   let service: DashboardService;
-  let dataAccessMock: jest.Mocked<DashboardDataAccessService>;
+  let dataAccessMock: Mocked<DashboardDataAccessService>;
   let navControllerMock: {
-    navigateForward: jest.Mock;
-    navigateBack: jest.Mock;
+    navigateForward: Mock;
+    navigateBack: Mock;
   };
 
   beforeEach(() => {
     const mockResource = {
-      value: jest.fn().mockReturnValue(undefined),
-      reload: jest.fn(),
-      status: jest.fn().mockReturnValue('loading'),
+      value: vi.fn().mockReturnValue(undefined),
+      reload: vi.fn(),
+      status: vi.fn().mockReturnValue('loading'),
     };
 
     dataAccessMock = {
       restaurants: mockResource,
       isAuthenticated: signal(false),
       gpsPosition: signal(null),
-      logout: jest.fn(),
-    } as unknown as jest.Mocked<DashboardDataAccessService>;
+      logout: vi.fn(),
+    } as unknown as Mocked<DashboardDataAccessService>;
 
     navControllerMock = {
-      navigateForward: jest.fn(),
-      navigateBack: jest.fn(),
+      navigateForward: vi.fn(),
+      navigateBack: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -160,13 +160,13 @@ describe('DashboardService', () => {
     service.refreshRestaurants();
 
     expect(
-      (dataAccessMock.restaurants as unknown as { reload: jest.Mock }).reload,
+      (dataAccessMock.restaurants as unknown as { reload: Mock }).reload,
     ).toHaveBeenCalled();
   });
 
   describe('restaurantsLoaded (issue #2127)', () => {
-    const statusOf = (): jest.Mock =>
-      (dataAccessMock.restaurants as unknown as { status: jest.Mock }).status;
+    const statusOf = (): Mock =>
+      (dataAccessMock.restaurants as unknown as { status: Mock }).status;
 
     it('is false while the read is in flight', () => {
       statusOf().mockReturnValue('loading');

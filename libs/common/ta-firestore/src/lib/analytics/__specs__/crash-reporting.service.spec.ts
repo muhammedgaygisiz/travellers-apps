@@ -2,28 +2,33 @@ import { TestBed } from '@angular/core/testing';
 import { Capacitor } from '@capacitor/core';
 import { FirebaseCrashlytics } from '@capacitor-firebase/crashlytics';
 import { CrashReportingService } from '../crash-reporting.service';
+import type { MockInstance } from 'vitest';
 
-jest.mock('@capacitor/core');
-jest.mock('@capacitor-firebase/crashlytics', () => {
+vi.mock('@capacitor/core');
+vi.mock('@capacitor-firebase/crashlytics', () => {
   return {
     FirebaseCrashlytics: {
-      recordException: jest.fn(),
+      recordException: vi.fn(),
     },
   };
 });
 
 describe(CrashReportingService.name, () => {
   let service: CrashReportingService;
-  let recordException: jest.SpyInstance;
-  const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
-  const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+  let recordException: MockInstance;
+  const consoleWarnSpy = vi
+    .spyOn(console, 'warn')
+    .mockImplementation(() => undefined);
+  const consoleErrorSpy = vi
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({ providers: [CrashReportingService] });
 
     service = TestBed.inject(CrashReportingService);
-    recordException = jest
+    recordException = vi
       .spyOn(FirebaseCrashlytics, 'recordException')
       .mockResolvedValue();
   });
@@ -35,7 +40,7 @@ describe(CrashReportingService.name, () => {
 
   describe('given a native platform', () => {
     beforeEach(() => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     });
 
     it('should file the report with its context', async () => {
@@ -84,7 +89,7 @@ describe(CrashReportingService.name, () => {
 
   describe('given the web', () => {
     beforeEach(() => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     });
 
     it('should note the branch on the console instead', async () => {

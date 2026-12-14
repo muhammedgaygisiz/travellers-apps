@@ -1,8 +1,8 @@
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+import { setupZoneTestEnv } from '../../../../../tools/vitest/setup-env/zone';
 
 setupZoneTestEnv({
   errorOnUnknownElements: true,
   errorOnUnknownProperties: true,
 });
 
-URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+URL.createObjectURL = vi.fn(() => 'blob:mock-url');

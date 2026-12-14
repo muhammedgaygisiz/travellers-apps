@@ -1,11 +1,9 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { loadBitesByUser } from '../load-bites-by-user';
 
-jest.mock('@capacitor-firebase/firestore');
-
 describe('loadBitesByUser', () => {
   beforeEach(() => {
-    jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+    vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
       snapshots: [{} as any],
     });
   });

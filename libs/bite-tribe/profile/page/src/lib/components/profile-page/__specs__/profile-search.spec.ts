@@ -11,6 +11,7 @@ import { Bite, PublicUser } from 'model';
 import { getIonicConfig } from 'utils';
 import { HapticsService } from 'haptics';
 import { ProfileComponent } from '../profile.component';
+import type { Mock } from 'vitest';
 
 /** Copied from `en.json`. */
 const TRANSLATIONS: Translation = {
@@ -51,11 +52,11 @@ describe(`${ProfileComponent.name} Bite search`, () => {
   let fixture: ComponentFixture<ProfileComponent>;
   let component: ProfileComponent;
   let componentRef: ComponentRef<ProfileComponent>;
-  let scrollIntoView: jest.Mock;
+  let scrollIntoView: Mock;
 
   beforeEach(() => {
     // jsdom does not lay out, so it has no scrollIntoView.
-    scrollIntoView = jest.fn();
+    scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
 
     TestBed.configureTestingModule({
@@ -69,7 +70,7 @@ describe(`${ProfileComponent.name} Bite search`, () => {
           },
           loader: SearchTranslocoLoader,
         }),
-        { provide: HapticsService, useValue: { warning: jest.fn() } },
+        { provide: HapticsService, useValue: { warning: vi.fn() } },
       ],
     });
 

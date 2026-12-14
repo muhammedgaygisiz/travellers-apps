@@ -21,7 +21,6 @@ import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { TABLE_SESSIONS_COLLECTION } from 'model';
 import type { FolderPhotoVerdict, TableSession } from 'model';
 import { isBase64String, resourceValue } from 'utils';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 export const BITE_COLLECTION = 'bites';
 export const RESTAURANT_COLLECTION = 'restaurants';
@@ -218,7 +217,7 @@ export class RestaurantsDataAccessService {
   private readonly api = inject(BiteTribeApiService);
 
   /** The restaurant a candidate or a place was turned into a draft of. */
-  restaurantToCreate = toSignal(this.storeService.restaurantToCreate$);
+  restaurantToCreate = this.storeService.restaurantToCreate;
 
   /**
    * Every table session in BiteTribe, most recently active first (GitHub issue

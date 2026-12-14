@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { VisitSummaryApiService } from 'bite-tribe/api';
 import type { VisitSummary } from 'model';
 import { MyVisitsService } from '../my-visits.service';
+import type { Mock } from 'vitest';
 
 /**
  * The meals this account keeps (GitHub issue #1111).
@@ -26,12 +27,12 @@ const MEAL: VisitSummary = {
 
 describe('MyVisitsService', () => {
   let service: MyVisitsService;
-  let list: jest.Mock;
-  let read: jest.Mock;
+  let list: Mock;
+  let read: Mock;
 
   beforeEach(() => {
-    list = jest.fn().mockResolvedValue({ ok: true, summaries: [MEAL] });
-    read = jest.fn().mockResolvedValue({ ok: true, summary: MEAL });
+    list = vi.fn().mockResolvedValue({ ok: true, summaries: [MEAL] });
+    read = vi.fn().mockResolvedValue({ ok: true, summary: MEAL });
 
     TestBed.configureTestingModule({
       providers: [

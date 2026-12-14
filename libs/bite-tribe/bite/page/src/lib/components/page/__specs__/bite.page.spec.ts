@@ -26,23 +26,22 @@ import {
   openMediaLocationSettings,
   requestMediaLocationPermission,
 } from 'media-location';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('leaflet');
-
-jest.mock('@capacitor/camera');
-jest.mock('media-location', () => ({
-  getMediaLocationPermissionState: jest.fn().mockResolvedValue('prompt'),
-  requestMediaLocationPermission: jest.fn().mockResolvedValue('granted'),
-  openMediaLocationSettings: jest.fn().mockResolvedValue(true),
+vi.mock('@capacitor/camera');
+vi.mock('media-location', () => ({
+  getMediaLocationPermissionState: vi.fn().mockResolvedValue('prompt'),
+  requestMediaLocationPermission: vi.fn().mockResolvedValue('granted'),
+  openMediaLocationSettings: vi.fn().mockResolvedValue(true),
 }));
-jest.mock('image-compression', () => ({
-  compressFile: jest.fn(),
-  compressPhoto: jest.fn(),
+vi.mock('image-compression', () => ({
+  compressFile: vi.fn(),
+  compressPhoto: vi.fn(),
 }));
 
 addNecessaryIcons();
 
-jest.spyOn(console, 'warn').mockImplementation(() => {
+vi.spyOn(console, 'warn').mockImplementation(() => {
   // Mock implementation
 });
 
@@ -53,10 +52,10 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 };
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -73,7 +72,7 @@ describe('BitePage', () => {
     MockTranslocoService.getActiveLang.mockReturnValue('en');
     scheduler = new TestScheduler(assertDeepEqual);
     platformMock = {
-      is: jest.fn((key: string) => key === 'web'),
+      is: vi.fn((key: string) => key === 'web'),
       backButton: {
         subscribeWithPriority: () => {},
       } as unknown as Platform['backButton'],
@@ -81,7 +80,7 @@ describe('BitePage', () => {
 
     // Save original console.error and mock it
     originalConsoleError = console.error;
-    jest.spyOn(console, 'error').mockImplementation(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {
       console.log('error was thrown in test suite');
     });
 
@@ -91,8 +90,8 @@ describe('BitePage', () => {
       arrowBackOutline,
     });
 
-    Camera.getPhoto = jest.fn();
-    Camera.requestPermissions = jest.fn();
+    Camera.getPhoto = vi.fn();
+    Camera.requestPermissions = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -320,18 +319,14 @@ describe('BitePage', () => {
     // The suite has no global mock reset, so call counts would otherwise carry
     // over from the candidate tests above, which also pick a gallery photo.
     beforeEach(() => {
-      (getMediaLocationPermissionState as jest.Mock).mockClear();
-      (requestMediaLocationPermission as jest.Mock).mockClear();
-      (openMediaLocationSettings as jest.Mock).mockClear();
+      (getMediaLocationPermissionState as Mock).mockClear();
+      (requestMediaLocationPermission as Mock).mockClear();
+      (openMediaLocationSettings as Mock).mockClear();
     });
 
     it('should spend the OS prompt while one is left and re-read the photo', async () => {
-      (getMediaLocationPermissionState as jest.Mock).mockResolvedValue(
-        'prompt',
-      );
-      (requestMediaLocationPermission as jest.Mock).mockResolvedValue(
-        'granted',
-      );
+      (getMediaLocationPermissionState as Mock).mockResolvedValue('prompt');
+      (requestMediaLocationPermission as Mock).mockResolvedValue('granted');
       await component.onImagePickedFrom('gallery');
 
       await component.recoverPhotoLocation();
@@ -343,9 +338,7 @@ describe('BitePage', () => {
     });
 
     it('should open the system settings page once the prompt is spent', async () => {
-      (getMediaLocationPermissionState as jest.Mock).mockResolvedValue(
-        'denied',
-      );
+      (getMediaLocationPermissionState as Mock).mockResolvedValue('denied');
       await component.onImagePickedFrom('gallery');
 
       await component.recoverPhotoLocation();
@@ -357,10 +350,8 @@ describe('BitePage', () => {
     });
 
     it('should keep offering the row when the request is refused', async () => {
-      (getMediaLocationPermissionState as jest.Mock).mockResolvedValue(
-        'prompt',
-      );
-      (requestMediaLocationPermission as jest.Mock).mockResolvedValue('denied');
+      (getMediaLocationPermissionState as Mock).mockResolvedValue('prompt');
+      (requestMediaLocationPermission as Mock).mockResolvedValue('denied');
       await component.onImagePickedFrom('gallery');
 
       await component.recoverPhotoLocation();
@@ -370,11 +361,9 @@ describe('BitePage', () => {
     });
 
     it('should ignore a second tap while one request is in flight', async () => {
-      (getMediaLocationPermissionState as jest.Mock).mockResolvedValue(
-        'prompt',
-      );
+      (getMediaLocationPermissionState as Mock).mockResolvedValue('prompt');
       let resolveRequest!: (value: string) => void;
-      (requestMediaLocationPermission as jest.Mock).mockReturnValue(
+      (requestMediaLocationPermission as Mock).mockReturnValue(
         new Promise((resolve) => {
           resolveRequest = resolve;
         }),
@@ -429,7 +418,7 @@ describe('BitePage', () => {
         positionSource: null,
       };
 
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.biteFormGroup.patchValue(validBite);
       component.saveBite();
 
@@ -459,7 +448,7 @@ describe('BitePage', () => {
       component.onPositionFromImage({ latitude: 10, longitude: 20 });
       componentRef.changeDetectorRef.detectChanges();
 
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.saveBite();
 
       expect(emitSpy).toHaveBeenCalledWith(
@@ -495,7 +484,7 @@ describe('BitePage', () => {
       ).componentInstance as TagsInputComponent;
       tagsInput.formGroup.get('tagInput')?.setValue('run9test');
 
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.saveBite();
 
       expect(emitSpy).toHaveBeenCalledWith(
@@ -521,7 +510,7 @@ describe('BitePage', () => {
         fillValidBite();
         component.setTaggedUserIds(['friend-1', 'friend-2']);
 
-        const emitSpy = jest.spyOn(component.submitBite, 'emit');
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
         component.saveBite();
 
         expect(emitSpy).toHaveBeenCalledWith(
@@ -548,7 +537,7 @@ describe('BitePage', () => {
 
         component.setTaggedUserIds(['friend-2']);
 
-        const emitSpy = jest.spyOn(component.submitBite, 'emit');
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
         component.saveBite();
 
         expect(emitSpy).toHaveBeenCalledWith(
@@ -562,7 +551,7 @@ describe('BitePage', () => {
           Array.from({ length: 11 }, (_, index) => `friend-${index}`),
         );
 
-        const emitSpy = jest.spyOn(component.submitBite, 'emit');
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
         component.saveBite();
 
         expect(emitSpy).not.toHaveBeenCalled();
@@ -584,7 +573,7 @@ describe('BitePage', () => {
 
       it('posts a new Bite with none, or with the labels picked', () => {
         fillValidBite();
-        const emitSpy = jest.spyOn(component.submitBite, 'emit');
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
 
         component.saveBite();
         component.setDietaryLabels(['vegan', 'gluten-free']);
@@ -618,7 +607,7 @@ describe('BitePage', () => {
         );
 
         component.setDietaryLabels([]);
-        const emitSpy = jest.spyOn(component.submitBite, 'emit');
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
         component.saveBite();
 
         expect(emitSpy).toHaveBeenCalledWith(
@@ -635,7 +624,7 @@ describe('BitePage', () => {
     });
 
     it('should not emit form value on saveBite when invalid', () => {
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.saveBite();
       expect(emitSpy).not.toHaveBeenCalled();
     });
@@ -671,7 +660,7 @@ describe('BitePage', () => {
       component.biteFormGroup.patchValue(validBite);
       component.biteFormGroup.controls['image'].disable();
 
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.saveBite();
 
       expect(emitSpy).toHaveBeenCalledWith({
@@ -703,7 +692,7 @@ describe('BitePage', () => {
     };
 
     const emittedPhotoPosition = (): unknown => {
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
       component.saveBite();
 
       expect(emitSpy).toHaveBeenCalledTimes(1);
@@ -718,7 +707,9 @@ describe('BitePage', () => {
         .find((candidate) => candidate.source === 'photo');
 
     describe('on a new Bite', () => {
-      beforeEach(() => componentRef.setInput('isNew', true));
+      beforeEach(() => {
+        componentRef.setInput('isNew', true);
+      });
 
       it('is handed on even when another source was chosen', () => {
         fillValidForm();
@@ -809,7 +800,7 @@ describe('BitePage', () => {
             component.manualPosition.set(manualPosition);
             component.draftSource.set('manual');
             component.confirmPositionSource({
-              dismiss: jest.fn(),
+              dismiss: vi.fn(),
             } as unknown as IonModal);
           },
         },
@@ -835,7 +826,7 @@ describe('BitePage', () => {
               expect(component.positionSource()).toBe(source);
               expect(photoCandidate()?.disabled).toBe(true);
 
-              const emitSpy = jest.spyOn(component.submitBite, 'emit');
+              const emitSpy = vi.spyOn(component.submitBite, 'emit');
               component.saveBite();
 
               expect(emitSpy).toHaveBeenCalledWith(
@@ -933,7 +924,7 @@ describe('BitePage', () => {
   });
 
   describe('saveBiteAndAddAnother', () => {
-    let scrollToTopSpy: jest.SpyInstance;
+    let scrollToTopSpy: MockInstance;
 
     const validBite: BiteFormValue = {
       id: '',
@@ -963,13 +954,13 @@ describe('BitePage', () => {
         throw new Error('ion-content not found');
       }
 
-      scrollToTopSpy = jest
+      scrollToTopSpy = vi
         .spyOn(ionContent, 'scrollToTop')
         .mockResolvedValue(undefined);
     });
 
     it('should emit the form value when valid', () => {
-      const emitSpy = jest.spyOn(component.submitBiteAndAddAnother, 'emit');
+      const emitSpy = vi.spyOn(component.submitBiteAndAddAnother, 'emit');
       component.biteFormGroup.patchValue(validBite);
 
       component.saveBiteAndAddAnother();
@@ -981,7 +972,7 @@ describe('BitePage', () => {
     });
 
     it('should not emit when the form is invalid', () => {
-      const emitSpy = jest.spyOn(component.submitBiteAndAddAnother, 'emit');
+      const emitSpy = vi.spyOn(component.submitBiteAndAddAnother, 'emit');
 
       component.saveBiteAndAddAnother();
 
@@ -1059,7 +1050,7 @@ describe('BitePage', () => {
 
   describe('positionChange output', () => {
     it('should emit when the form position changes', () => {
-      const emitSpy = jest.spyOn(component.positionChange, 'emit');
+      const emitSpy = vi.spyOn(component.positionChange, 'emit');
       const position = { latitude: 11.55, longitude: 104.91 };
 
       component.biteFormGroup.controls['position'].patchValue(position);
@@ -1068,7 +1059,7 @@ describe('BitePage', () => {
     });
 
     it('should not emit again for the same position', () => {
-      const emitSpy = jest.spyOn(component.positionChange, 'emit');
+      const emitSpy = vi.spyOn(component.positionChange, 'emit');
       const position = { latitude: 1, longitude: 2 };
 
       component.biteFormGroup.controls['position'].patchValue(position);
@@ -1084,7 +1075,7 @@ describe('BitePage', () => {
     });
 
     it('should handle native platform', () => {
-      (platformMock.is as jest.Mock).mockReturnValue(true);
+      (platformMock.is as Mock).mockReturnValue(true);
       fixture = TestBed.createComponent(BitePage);
       component = fixture.componentInstance;
 
@@ -1742,7 +1733,7 @@ describe('BitePage', () => {
     });
 
     it('should request nearby Google places when there are no local restaurants and a position exists', () => {
-      const emitSpy = jest.spyOn(component.requestNearbyGooglePlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestNearbyGooglePlaces, 'emit');
       const position = { latitude: 10, longitude: 20 };
       fixture.componentRef.setInput('nearbyRestaurants', []);
       component.biteFormGroup.controls['position'].patchValue(position);
@@ -1753,7 +1744,7 @@ describe('BitePage', () => {
     });
 
     it('should not request nearby Google places when local restaurants exist', () => {
-      const emitSpy = jest.spyOn(component.requestNearbyGooglePlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestNearbyGooglePlaces, 'emit');
       fixture.componentRef.setInput('nearbyRestaurants', [
         { name: 'Local Place', position: { latitude: 10, longitude: 20 } },
       ]);
@@ -1768,7 +1759,7 @@ describe('BitePage', () => {
     });
 
     it('should request nearby Google places when every local restaurant is far from the Bite', () => {
-      const emitSpy = jest.spyOn(component.requestNearbyGooglePlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestNearbyGooglePlaces, 'emit');
       fixture.componentRef.setInput('nearbyRestaurants', [
         {
           name: 'Bütschelegg',
@@ -1788,7 +1779,7 @@ describe('BitePage', () => {
     });
 
     it('should not request nearby Google places when no position is available', () => {
-      const emitSpy = jest.spyOn(component.requestNearbyGooglePlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestNearbyGooglePlaces, 'emit');
       fixture.componentRef.setInput('nearbyRestaurants', []);
       component.biteFormGroup.controls['position'].patchValue(null);
 
@@ -1934,7 +1925,7 @@ describe('BitePage', () => {
   describe('confirmPositionSource', () => {
     it('should apply the highlighted source to the form and record it', () => {
       const googlePosition = { latitude: 10, longitude: 20 };
-      const dismissSpy = jest.fn();
+      const dismissSpy = vi.fn();
       component.googlePosition.set(googlePosition);
       component.selectDraftSource('google');
 
@@ -1956,7 +1947,7 @@ describe('BitePage', () => {
       component.draftSource.set('manual');
 
       component.confirmPositionSource({
-        dismiss: jest.fn(),
+        dismiss: vi.fn(),
       } as unknown as IonModal);
 
       expect(component.confirmedManualPosition()).toEqual(position);
@@ -1964,7 +1955,7 @@ describe('BitePage', () => {
     });
 
     it('should leave the form untouched when nothing is highlighted', () => {
-      const dismissSpy = jest.fn();
+      const dismissSpy = vi.fn();
       component.biteFormGroup.controls['position'].reset();
       component.draftSource.set(undefined);
 
@@ -2001,7 +1992,7 @@ describe('BitePage', () => {
           valueChangeEvents$ =
             component.biteFormGroup.controls['place'].valueChanges;
 
-          const placeChangeSpy = jest.spyOn(component.placeChange, 'emit');
+          const placeChangeSpy = vi.spyOn(component.placeChange, 'emit');
 
           // Simulate value changes
           const values = {
@@ -2031,7 +2022,7 @@ describe('BitePage', () => {
           const valueChangeEvents$ =
             component.biteFormGroup.controls['place'].valueChanges;
 
-          const placeChangeSpy = jest.spyOn(component.placeChange, 'emit');
+          const placeChangeSpy = vi.spyOn(component.placeChange, 'emit');
 
           // Simulate value changes
           const values = {
@@ -2075,7 +2066,7 @@ describe('BitePage', () => {
     };
 
     it('is disabled until there is a dish name', () => {
-      componentRef.setInput('descriptionGenerator', jest.fn());
+      componentRef.setInput('descriptionGenerator', vi.fn());
 
       expect(component.canGenerateDescription()).toBe(false);
 
@@ -2084,7 +2075,7 @@ describe('BitePage', () => {
     });
 
     it('fills the description from the dish, place, position and photo', async () => {
-      const generator = jest.fn(
+      const generator = vi.fn(
         async () => 'Tiny beef dumplings under garlic yoghurt.',
       );
       componentRef.setInput('descriptionGenerator', generator);
@@ -2115,7 +2106,7 @@ describe('BitePage', () => {
       let answer: (value: string) => void = () => undefined;
       componentRef.setInput(
         'descriptionGenerator',
-        jest.fn(
+        vi.fn(
           () =>
             new Promise<string>((resolve) => {
               answer = resolve;
@@ -2155,7 +2146,7 @@ describe('BitePage', () => {
       let answer: (value: string) => void = () => undefined;
       componentRef.setInput(
         'descriptionGenerator',
-        jest.fn(
+        vi.fn(
           () =>
             new Promise<string>((resolve) => {
               answer = resolve;
@@ -2182,7 +2173,7 @@ describe('BitePage', () => {
     });
 
     it('asks before replacing a description the user wrote', async () => {
-      const generator = jest.fn(async () => 'Generated.');
+      const generator = vi.fn(async () => 'Generated.');
       componentRef.setInput('descriptionGenerator', generator);
       fillDish();
       component.biteFormGroup.controls['description'].setValue('My own words.');
@@ -2202,7 +2193,7 @@ describe('BitePage', () => {
     });
 
     it('replaces a generated description without asking, for another version', async () => {
-      const generator = jest
+      const generator = vi
         .fn()
         .mockResolvedValueOnce('First version.')
         .mockResolvedValueOnce('Second version.');
@@ -2223,7 +2214,7 @@ describe('BitePage', () => {
     it('leaves the field alone when no description could be written', async () => {
       componentRef.setInput(
         'descriptionGenerator',
-        jest.fn(async () => undefined),
+        vi.fn(async () => undefined),
       );
       fillDish();
 
@@ -2236,11 +2227,11 @@ describe('BitePage', () => {
     it('reports where the posted description came from', async () => {
       componentRef.setInput(
         'descriptionGenerator',
-        jest.fn(async () => 'Generated.'),
+        vi.fn(async () => 'Generated.'),
       );
       fillDish();
       component.biteFormGroup.patchValue({ price: '9.99' });
-      const emitSpy = jest.spyOn(component.submitBite, 'emit');
+      const emitSpy = vi.spyOn(component.submitBite, 'emit');
 
       component.onGenerateDescription();
       await flushPromises();

@@ -26,18 +26,18 @@ The goal is to improve project-graph reliability and keep the toolchain supporte
 
 As of 8 December 2026:
 
-| Area              | Current State                                                                                                 | Migration Relevance                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                            | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
-| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                            | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
-| TypeScript        | `6.0.3` (issue [#1037])                                                                                       | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
-| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`             | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
-| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                            | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
-| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                         | No third-party Nx plugin pins the Nx version any more.                                          |
-| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                      | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
-| E2E               | Playwright consumer suite; legacy Cypress business project removed                                            | Cypress removed; place all E2E coverage in Playwright.                                          |
-| Jest task wiring  | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issues [#1379], [#2443])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
-| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
+| Area              | Current State                                                                                                                        | Migration Relevance                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                                                   | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
+| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                                                   | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
+| TypeScript        | `6.0.3` (issue [#1037])                                                                                                              | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
+| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`                                    | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
+| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                                                   | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
+| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                                                | No third-party Nx plugin pins the Nx version any more.                                          |
+| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                                             | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
+| E2E               | Playwright consumer suite; legacy Cypress business project removed                                                                   | Cypress removed; place all E2E coverage in Playwright.                                          |
+| Unit-test wiring  | Vitest 4 through `@nx/vitest` inferred `test` targets and `tools/vitest/angular.preset.mts` (issue [#2507]); Functions stays on Jest | Off Jest for the Angular projects; shared config lives in `nx.json` `targetDefaults.test`.      |
+| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443])                        | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
 
 The installed dependency tree now contains a single Nx generation. `@nxext/capacitor` was removed with Nx 24 (issue [#2443]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
 
@@ -117,9 +117,9 @@ After the winter 2026 round (epic [#2437]), issue [#2453] removed what nothing i
 
 Packages that look unused but are kept:
 
-- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js` and `ts-node` for `jest.config.ts`.
+- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js`. `ts-node`, kept for loading `jest.config.ts`, went with the move to Vitest (issue [#2507]).
 - Ambient types for imported untyped libraries: `@types/canvas-confetti`, `@types/memoizee`, `@types/topojson-client`.
-- Loaded by name, not imported: `jest-environment-node` and `jest-environment-jsdom`, `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
+- Loaded by name, not imported: `jest-environment-node` (the Functions suite; `jest-environment-jsdom` went with the move to Vitest), `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
 - `@angular-devkit/build-angular` and `@typescript-eslint/eslint-plugin`, which carry the `overrides` entries.
 
 ### Phase 0 validation gate
@@ -684,6 +684,16 @@ Capacitor 9's large-screen support waits on the Capacitor 9 upgrade (issue [#244
 - **Content at tablet size.** One story per page, 36 in all, rendered at 1194 × 834 and 834 × 1194: nothing is cut off and nothing scrolls sideways. In landscape most pages keep the phone-width centre column with wide margins. The layout question is issue [#2474], kept out of this upgrade.
 - **Still open:** checking the signed-in screens natively on both tablets, after the Capacitor 9 upgrade and with the device checks at the end of epic [#2437], and the 9.1 foldable API if it has shipped by then.
 
+### Store reads through selectSignal (issue [#2454])
+
+NgRx has offered `store.selectSignal()` since version 16. Until 13 December 2026 nothing used it: the facade exposed 61 `x$` streams, and components and services turned them into signals themselves with 137 `toSignal` calls.
+
+- The facade now has a signal for every selector. `loginFailed` and `loginPending` also use `selectSignal`.
+- 126 `toSignal` calls in 35 files became plain reads of the facade signals, with their 75 `initialValue`s and 3 `requireSync`s. The other 11 stay, because each feeds an RxJS pipeline: the seven `switchMap`s from `restaurantIdFromUrl$` in the table services and the four `toObservable(tripId)` pipelines of the trip-detail services.
+- 58 of the 61 streams lost their last consumer and were removed. `bite$`, `publicUser$` and `restaurantIdFromUrl$` stay. The facade's duplicate signals `bucketlist` and `followType` went too; the one reader of `bucketlist`, a Bite effect, now reads `selectedBucketlist`.
+- No `?.` or `??` guard was removed. A type-aware lint found a few that the new types make unnecessary, on `settings`, the nearby-restaurant list and resource values, and the specs cover the not-loaded-yet state those guards handle.
+- 36 specs now mock the facade with signals. A mock that returned `of()` had fallen back to the component's `initialValue`; one test, which expected an empty user id, now sets `signal('')` itself.
+
 ## Completion Criteria
 
 The roadmap is complete when:
@@ -739,6 +749,7 @@ The roadmap is complete when:
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2453]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2453
+[#2454]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2454
 [#2474]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2474
 [#2452]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2452
 [#2446]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2446
@@ -746,3 +757,4 @@ The roadmap is complete when:
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
 [#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
+[#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507

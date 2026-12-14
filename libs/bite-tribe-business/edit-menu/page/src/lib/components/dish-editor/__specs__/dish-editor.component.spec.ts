@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { MenuItem } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { DishEditorComponent } from '../dish-editor.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -49,7 +50,7 @@ describe(DishEditorComponent.name, () => {
   let fixture: ComponentFixture<DishEditorComponent>;
   let component: DishEditorComponent;
   let componentRef: ComponentRef<DishEditorComponent>;
-  let saved: jest.Mock;
+  let saved: Mock;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -69,7 +70,7 @@ describe(DishEditorComponent.name, () => {
     fixture = TestBed.createComponent(DishEditorComponent);
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
-    saved = jest.fn();
+    saved = vi.fn();
     component.save.subscribe(saved);
   });
 
@@ -202,7 +203,7 @@ describe(DishEditorComponent.name, () => {
 
   it('lets the owner leave without saving', () => {
     open(PAD_THAI);
-    const cancelled = jest.fn();
+    const cancelled = vi.fn();
     component.cancelEdit.subscribe(cancelled);
 
     (fixture.nativeElement as HTMLElement)
@@ -486,7 +487,7 @@ describe(DishEditorComponent.name, () => {
 
     /** Asking for a removed label back (issue #2199). */
     it('sends a restoration request apart from the dish', () => {
-      const requests = jest.fn();
+      const requests = vi.fn();
       component.requestRestoration.subscribe(requests);
       open({
         ...PAD_THAI,
@@ -528,7 +529,7 @@ describe(DishEditorComponent.name, () => {
     });
 
     it('closes the request form on cancel, and sends no photo when none was chosen', () => {
-      const requests = jest.fn();
+      const requests = vi.fn();
       component.requestRestoration.subscribe(requests);
       open({ ...PAD_THAI, removedDietaryLabels: ['vegan'] });
 
@@ -821,19 +822,19 @@ describe(DishEditorComponent.name, () => {
   describe('deleting the dish', () => {
     type AlertOptions = Parameters<AlertController['create']>[0];
     let alertOptions: AlertOptions | undefined;
-    let present: jest.Mock;
-    let deleted: jest.Mock;
+    let present: Mock;
+    let deleted: Mock;
 
     beforeEach(() => {
-      present = jest.fn();
-      jest
-        .spyOn(TestBed.inject(AlertController), 'create')
-        .mockImplementation(async (options) => {
+      present = vi.fn();
+      vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+        async (options) => {
           alertOptions = options;
 
           return { present } as unknown as HTMLIonAlertElement;
-        });
-      deleted = jest.fn();
+        },
+      );
+      deleted = vi.fn();
       component.deleteDish.subscribe(deleted);
     });
 

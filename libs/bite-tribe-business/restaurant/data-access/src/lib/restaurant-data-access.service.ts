@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Address,
   DaySchedule,
@@ -24,9 +23,9 @@ export class RestaurantDataAccessService {
   private readonly api = inject(BiteTribeApiService);
 
   /** The restaurant currently being edited, from the shared store. */
-  restaurant = toSignal(this.storeService.restaurant$);
+  restaurant = this.storeService.restaurant;
   /** The device's position, for a restaurant that has none (#2226). */
-  gpsPosition = toSignal(this.storeService.position$);
+  gpsPosition = this.storeService.position;
 
   /**
    * How many of the restaurant's Bites wait for a link to a dish (GitHub

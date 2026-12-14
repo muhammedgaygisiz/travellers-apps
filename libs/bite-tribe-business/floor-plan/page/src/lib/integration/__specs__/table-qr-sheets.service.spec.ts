@@ -7,15 +7,14 @@ import {
   IssueTableQrTokensResult,
 } from 'bite-tribe-business/floor-plan-data-access';
 import { RestaurantTable, Room } from 'model';
-import { of } from 'rxjs';
 import { ToastService } from 'toast';
 import { ALL_ROOMS, TableQrSheetsService } from '../table-qr-sheets.service';
+import type { Mock } from 'vitest';
 
 // Only the restaurant name is read this way; everything else goes through the
 // data-access mock below.
-jest.mock('@capacitor-firebase/firestore');
 
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
 
 const room = (over: Partial<Room> = {}): Room => ({
   id: 'room-1',
@@ -49,12 +48,12 @@ describe(TableQrSheetsService.name, () => {
   let restaurantId: ReturnType<typeof signal<string | undefined>>;
   let storedRooms: Room[];
   let storedTables: RestaurantTable[];
-  let loadRooms: jest.Mock;
-  let loadTables: jest.Mock;
-  let issueTableQrTokens: jest.Mock;
-  let rotateTableQrToken: jest.Mock;
-  let rotateTableQrTokens: jest.Mock;
-  let present: jest.Mock;
+  let loadRooms: Mock;
+  let loadTables: Mock;
+  let issueTableQrTokens: Mock;
+  let rotateTableQrToken: Mock;
+  let rotateTableQrTokens: Mock;
+  let present: Mock;
 
   /**
    * Lets the resources settle before the assertion.
@@ -88,9 +87,9 @@ describe(TableQrSheetsService.name, () => {
       snapshot: { id: 'china-wok', data: { name: 'China Wok' } },
     });
 
-    loadRooms = jest.fn(() => Promise.resolve(storedRooms));
-    loadTables = jest.fn(() => Promise.resolve(storedTables));
-    issueTableQrTokens = jest.fn((): Promise<IssueTableQrTokensResult> =>
+    loadRooms = vi.fn(() => Promise.resolve(storedRooms));
+    loadTables = vi.fn(() => Promise.resolve(storedTables));
+    issueTableQrTokens = vi.fn((): Promise<IssueTableQrTokensResult> =>
       Promise.resolve({
         restaurantId: 'china-wok',
         tokens: storedTables
@@ -107,18 +106,18 @@ describe(TableQrSheetsService.name, () => {
       }),
     );
 
-    rotateTableQrToken = jest.fn().mockResolvedValue({
+    rotateTableQrToken = vi.fn().mockResolvedValue({
       tableId: 'table-12',
       label: '12',
       token: 'ROTATED0000000000000000001',
       status: 'rotated' as const,
     });
-    rotateTableQrTokens = jest.fn().mockResolvedValue({
+    rotateTableQrTokens = vi.fn().mockResolvedValue({
       restaurantId: 'china-wok',
       tokens: [],
       skippedTableIds: [],
     });
-    present = jest.fn().mockResolvedValue(undefined);
+    present = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -138,8 +137,8 @@ describe(TableQrSheetsService.name, () => {
           provide: BiteTribeStoreService,
           useValue: {
             restaurantIdFromUrl: restaurantId,
-            isAuthenticated$: of(true),
-            logout: jest.fn(),
+            isAuthenticated: signal(true),
+            logout: vi.fn(),
           },
         },
       ],
@@ -332,7 +331,7 @@ describe(TableQrSheetsService.name, () => {
     it('hands the page to the browser rather than opening a window', async () => {
       // A popup is blocked by default in every browser this app runs in, and
       // the failure is silent.
-      const print = jest
+      const print = vi
         .spyOn(window, 'print')
         .mockImplementation(() => undefined);
 
@@ -422,7 +421,7 @@ describe(TableQrSheetsService.name, () => {
      * had been replaced, which is the one outcome worse than the leak.
      */
     it('says so when the backend refuses, and leaves the sheet alone', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       await loaded();
       rotateTableQrToken.mockRejectedValue(new Error('nope'));
 

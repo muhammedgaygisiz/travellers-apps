@@ -8,9 +8,9 @@ import { ForgotPasswordComponent } from '../forgot-password.component';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -60,7 +60,7 @@ describe(ForgotPasswordComponent.name, () => {
   });
 
   it('should emit submitPasswordReset with the email when form is valid', () => {
-    const submitPasswordResetEmitSpy = jest.spyOn(
+    const submitPasswordResetEmitSpy = vi.spyOn(
       component.submitPasswordReset,
       'emit',
     );
@@ -74,7 +74,7 @@ describe(ForgotPasswordComponent.name, () => {
   });
 
   it('should not emit submitPasswordReset when form is invalid', () => {
-    const submitPasswordResetEmitSpy = jest.spyOn(
+    const submitPasswordResetEmitSpy = vi.spyOn(
       component.submitPasswordReset,
       'emit',
     );

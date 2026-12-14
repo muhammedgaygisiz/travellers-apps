@@ -1,9 +1,9 @@
 import { getBitesByRestaurantName } from '../get-bites-by-restaurant-name';
 import type { Bite } from 'model';
 
-const getSimilarityScoreMock = jest.fn();
-const normalizeMock = jest.fn();
-jest.mock('utils', () => ({
+const getSimilarityScoreMock = vi.hoisted(() => vi.fn());
+const normalizeMock = vi.hoisted(() => vi.fn());
+vi.mock('utils', () => ({
   getSimilarityScore: (): void => getSimilarityScoreMock(),
   normalize: (): void => normalizeMock(),
 }));

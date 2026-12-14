@@ -7,20 +7,18 @@ import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BitePlaceComponent } from '../bite-place.component';
 import { Bite } from 'model';
 
-jest.mock('leaflet');
-
-const getDistanceMock = jest.fn();
-jest.mock('../../../../utils/get-distance', () => ({
+const getDistanceMock = vi.hoisted(() => vi.fn());
+vi.mock('../../../../utils/get-distance', () => ({
   getDistance: (...args: unknown[]): void => getDistanceMock(...args),
 }));
 
-const getPositionMock = jest.fn();
-jest.mock('../../../../utils/get-position', () => ({
+const getPositionMock = vi.hoisted(() => vi.fn());
+vi.mock('../../../../utils/get-position', () => ({
   getPosition: (...args: unknown[]): void => getPositionMock(...args),
 }));
 
-const uniqueBitesByNameMock = jest.fn();
-jest.mock('../../../../utils/unique-bites-by-name', () => ({
+const uniqueBitesByNameMock = vi.hoisted(() => vi.fn());
+vi.mock('../../../../utils/unique-bites-by-name', () => ({
   uniqueBitesByName: (...args: unknown[]): void =>
     uniqueBitesByNameMock(...args),
 }));
@@ -28,9 +26,9 @@ jest.mock('../../../../utils/unique-bites-by-name', () => ({
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };

@@ -11,14 +11,15 @@ import { AuthService } from '../auth.service';
 import { RequestedUrlService } from '../requested-url.service';
 import { AuthActions } from '../ngrx-store/actions';
 import { BiteTribeRole } from 'utils';
+import type { Mock } from 'vitest';
 
 describe('roleGuard', () => {
-  let getUser: jest.Mock;
-  let whenAuthStateRestored: jest.Mock;
-  let hasAnyRole: jest.Mock;
-  let endRejectedSession: jest.Mock;
-  let parseUrl: jest.Mock;
-  let dispatch: jest.Mock;
+  let getUser: Mock;
+  let whenAuthStateRestored: Mock;
+  let hasAnyRole: Mock;
+  let endRejectedSession: Mock;
+  let parseUrl: Mock;
+  let dispatch: Mock;
   let requestedUrlService: RequestedUrlService;
 
   const runGuard = (
@@ -48,16 +49,14 @@ describe('roleGuard', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    getUser = jest.fn(() => ({ uid: 'user-1' }));
-    hasAnyRole = jest.fn(async () => true);
-    endRejectedSession = jest.fn(async () => undefined);
-    dispatch = jest.fn();
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
-    whenAuthStateRestored = jest.fn(() => Promise.resolve());
+    getUser = vi.fn(() => ({ uid: 'user-1' }));
+    hasAnyRole = vi.fn(async () => true);
+    endRejectedSession = vi.fn(async () => undefined);
+    dispatch = vi.fn();
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
+    whenAuthStateRestored = vi.fn(() => Promise.resolve());
 
     TestBed.configureTestingModule({
       providers: [

@@ -6,10 +6,10 @@ import { RateBucketlistService } from '../rate-bucketlist.service';
 import { NavController } from '@ionic/angular';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 
-const getOwnBiteTrailRatingMock = jest.fn();
-const createOwnBiteTrailRatingMock = jest.fn();
-const backMock = jest.fn();
-const logEventMock = jest.fn();
+const getOwnBiteTrailRatingMock = vi.fn();
+const createOwnBiteTrailRatingMock = vi.fn();
+const backMock = vi.fn();
+const logEventMock = vi.fn();
 const selectedBucketlistSignal = signal<Bucketlist>({
   id: 'bucket-1',
   userId: 'user-1',

@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   RestaurantStaffDataAccessService,
@@ -8,6 +7,7 @@ import {
 } from 'bite-tribe-business/staff-data-access';
 import { ToastService } from 'toast';
 import { RestaurantStaffService } from '../restaurant-staff.service';
+import type { Mock } from 'vitest';
 
 const member: RestaurantStaffMember = {
   uid: 'waiter-1',
@@ -25,21 +25,21 @@ const member: RestaurantStaffMember = {
  */
 describe(RestaurantStaffService.name, () => {
   let service: RestaurantStaffService;
-  let present: jest.Mock;
-  let addStaff: jest.Mock;
-  let removeStaff: jest.Mock;
+  let present: Mock;
+  let addStaff: Mock;
+  let removeStaff: Mock;
   const staffStatus = signal<string>('resolved');
-  const reload = jest.fn();
+  const reload = vi.fn();
   const restaurantId = signal<string | undefined>('restaurant-1');
 
   const messageKeys = (): string[] =>
     present.mock.calls.map(([request]) => request.messageKey);
 
   beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    present = jest.fn().mockResolvedValue(undefined);
-    addStaff = jest.fn().mockResolvedValue({ status: 'added' });
-    removeStaff = jest.fn().mockResolvedValue(undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    present = vi.fn().mockResolvedValue(undefined);
+    addStaff = vi.fn().mockResolvedValue({ status: 'added' });
+    removeStaff = vi.fn().mockResolvedValue(undefined);
     restaurantId.set('restaurant-1');
 
     TestBed.configureTestingModule({
@@ -62,7 +62,7 @@ describe(RestaurantStaffService.name, () => {
         },
         {
           provide: BiteTribeStoreService,
-          useValue: { isAuthenticated$: of(true), logout: jest.fn() },
+          useValue: { isAuthenticated: signal(true), logout: vi.fn() },
         },
         { provide: ToastService, useValue: { present } },
       ],
@@ -71,7 +71,7 @@ describe(RestaurantStaffService.name, () => {
     service = TestBed.inject(RestaurantStaffService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   /** See GitHub issue #2306. */
   it('tells a failed read apart from an empty list, and reads again on retry', () => {

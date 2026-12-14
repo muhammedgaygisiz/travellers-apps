@@ -5,29 +5,30 @@ import { of } from 'rxjs';
 import { AnalyticsService } from 'ta-firestore';
 import { StoreLinksComponent } from '../store-links.component';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../store-links';
+import type { Mock } from 'vitest';
 
 // Mocked rather than spied on: `Capacitor` is a Capacitor namespace, and the
 // platform answer has to be in place before the component is constructed. The
 // rest of the module stays real, because `ta-firestore` registers its plugins
 // through it at import time.
-jest.mock('@capacitor/core', () => ({
-  ...jest.requireActual('@capacitor/core'),
+vi.mock('@capacitor/core', async () => ({
+  ...(await vi.importActual('@capacitor/core')),
   Capacitor: {
-    isNativePlatform: jest.fn(),
+    isNativePlatform: vi.fn(),
   },
 }));
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
 
-const logEvent = jest.fn();
+const logEvent = vi.fn();
 
 const createComponent = (
   surface: 'start' | 'public_menu' | 'about' = 'start',
@@ -62,7 +63,9 @@ describe(StoreLinksComponent.name, () => {
   });
 
   describe('on the web', () => {
-    beforeEach(() => isNativePlatform.mockReturnValue(false));
+    beforeEach(() => {
+      isNativePlatform.mockReturnValue(false);
+    });
 
     it('should link to the App Store listing', () => {
       expect(href(createComponent(), 'store-links-app-store')).toBe(
@@ -112,7 +115,9 @@ describe(StoreLinksComponent.name, () => {
   // The acceptance criterion the component exists for: a native build must not
   // offer the user the store they installed from.
   describe('on a native platform', () => {
-    beforeEach(() => isNativePlatform.mockReturnValue(true));
+    beforeEach(() => {
+      isNativePlatform.mockReturnValue(true);
+    });
 
     it('should render nothing at all', () => {
       const fixture = createComponent();

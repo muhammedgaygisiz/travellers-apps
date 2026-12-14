@@ -14,6 +14,7 @@ import {
   TABLE_ASSISTANCE_REFUSAL_KEYS,
   TableAssistanceService,
 } from '../table-assistance.service';
+import type { Mock } from 'vitest';
 
 /**
  * The guest's end of a call for a waiter (GitHub issue #1106).
@@ -44,8 +45,8 @@ const signal = (
 
 describe(TableAssistanceService.name, () => {
   let service: TableAssistanceService;
-  let request: jest.Mock;
-  let request$: jest.Mock;
+  let request: Mock;
+  let request$: Mock;
   let feeds: Map<string, BehaviorSubject<LiveTableAssistanceRequest>>;
 
   const feed = (
@@ -69,8 +70,8 @@ describe(TableAssistanceService.name, () => {
 
   beforeEach(() => {
     feeds = new Map();
-    request = jest.fn();
-    request$ = jest.fn(
+    request = vi.fn();
+    request$ = vi.fn(
       (restaurantId: string, tableId: string, kind: TableAssistanceKind) =>
         feed(kind, tableId),
     );

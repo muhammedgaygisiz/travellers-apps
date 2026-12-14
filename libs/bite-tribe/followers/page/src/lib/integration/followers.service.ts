@@ -3,7 +3,6 @@ import { NavController } from '@ionic/angular';
 import { FollowersDataAccessService } from 'bite-tribe/followers-data-access';
 import type { FollowSuggestion, PublicUser } from 'model';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { PATH } from 'utils';
 
@@ -21,7 +20,7 @@ export class FollowersService {
   usersFailed = this.dataAccessService.usersFailed;
   type = this.dataAccessService.type;
 
-  loggedInUserId = toSignal(this.storeService.userId$, { initialValue: '' });
+  loggedInUserId = this.storeService.userId;
   userIdFromUrl = this.storeService.userIdFromUrl;
 
   suggestions = this.followSuggestions.suggestions;

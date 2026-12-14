@@ -17,7 +17,7 @@ describe('GLOBE_OUTLINE_LOADER', () => {
     async (detail, file) => {
       const topology = { type: 'Topology' };
 
-      globalThis.fetch = jest.fn().mockResolvedValue({
+      globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: () => Promise.resolve(topology),
       });
@@ -32,7 +32,7 @@ describe('GLOBE_OUTLINE_LOADER', () => {
   );
 
   it('should fail when the outlines are not there', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 404 });
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
 
     await expect(
       TestBed.inject(GLOBE_OUTLINE_LOADER)('coarse'),

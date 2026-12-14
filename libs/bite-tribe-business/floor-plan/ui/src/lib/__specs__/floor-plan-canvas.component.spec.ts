@@ -165,7 +165,7 @@ describe(FloorPlanCanvasComponent.name, () => {
      */
     it('leaves the wheel to the page', () => {
       const event = new WheelEvent('wheel', { deltaY: -100 });
-      const prevented = jest.spyOn(event, 'preventDefault');
+      const prevented = vi.spyOn(event, 'preventDefault');
 
       component.onWheel(event);
 
@@ -182,7 +182,9 @@ describe(FloorPlanCanvasComponent.name, () => {
   });
 
   describe('with a room', () => {
-    beforeEach(() => setInputs({ room: room() }));
+    beforeEach(() => {
+      setInputs({ room: room() });
+    });
 
     /**
      * The acceptance criterion of issue #1082: a room of 8 m by 12 m renders
@@ -309,7 +311,7 @@ describe(FloorPlanCanvasComponent.name, () => {
     it('ignores a key it has no answer for', () => {
       const before = viewBox();
       const event = new KeyboardEvent('keydown', { key: 'k' });
-      const prevented = jest.spyOn(event, 'preventDefault');
+      const prevented = vi.spyOn(event, 'preventDefault');
 
       component.onKeyDown(event);
       fixture.detectChanges();
@@ -379,7 +381,7 @@ describe(FloorPlanCanvasComponent.name, () => {
     it('zooms on the wheel and keeps the page from scrolling instead', () => {
       const fit = viewBox();
       const event = new WheelEvent('wheel', { deltaY: -100 });
-      const prevented = jest.spyOn(event, 'preventDefault');
+      const prevented = vi.spyOn(event, 'preventDefault');
 
       component.onWheel(event);
       fixture.detectChanges();
@@ -779,7 +781,7 @@ describe(FloorPlanCanvasComponent.name, () => {
       const tab = (shiftKey = false): KeyboardEvent => {
         const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey });
 
-        jest.spyOn(event, 'preventDefault');
+        vi.spyOn(event, 'preventDefault');
         component.onKeyDown(event);
 
         return event;
@@ -1109,7 +1111,9 @@ describe(FloorPlanCanvasComponent.name, () => {
     });
 
     describe('the keyboard', () => {
-      beforeEach(() => setInputs({ selectedIds: ['wall-1'] }));
+      beforeEach(() => {
+        setInputs({ selectedIds: ['wall-1'] });
+      });
 
       it('nudges the selection by one grid cell instead of panning', () => {
         const before = viewBox();
@@ -1189,7 +1193,7 @@ describe(FloorPlanCanvasComponent.name, () => {
         const event = Object.assign(new MouseEvent('dragover'), {
           dataTransfer: { dropEffect: '' },
         }) as unknown as DragEvent;
-        const prevented = jest.spyOn(event, 'preventDefault');
+        const prevented = vi.spyOn(event, 'preventDefault');
 
         component.onDragOver(event);
 
@@ -1316,7 +1320,7 @@ describe(FloorPlanCanvasComponent.name, () => {
         const event = Object.assign(new MouseEvent('drop'), {
           dataTransfer: { getData: (): string => 'chair' },
         }) as unknown as DragEvent;
-        const prevented = jest.spyOn(event, 'preventDefault');
+        const prevented = vi.spyOn(event, 'preventDefault');
         const placements: unknown[] = [];
 
         component.placeRequest.subscribe((placement) =>
@@ -1351,7 +1355,7 @@ describe(FloorPlanCanvasComponent.name, () => {
 
       it('raises a hold from a right-click and opens no browser menu', () => {
         const event = new MouseEvent('contextmenu', { bubbles: true });
-        const prevented = jest.spyOn(event, 'preventDefault');
+        const prevented = vi.spyOn(event, 'preventDefault');
 
         itemElement('table-1')?.dispatchEvent(event);
 
@@ -1365,7 +1369,7 @@ describe(FloorPlanCanvasComponent.name, () => {
         setInputs({ readOnly: false });
 
         const event = new MouseEvent('contextmenu', { bubbles: true });
-        const prevented = jest.spyOn(event, 'preventDefault');
+        const prevented = vi.spyOn(event, 'preventDefault');
 
         itemElement('table-1')?.dispatchEvent(event);
 

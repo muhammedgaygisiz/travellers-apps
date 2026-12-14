@@ -6,9 +6,9 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -162,7 +162,7 @@ describe(ProfileHeader.name, () => {
 
   describe('handleFollowingClick', () => {
     it('should emit followingClick with userId', () => {
-      jest.spyOn(component.followingClick, 'emit');
+      vi.spyOn(component.followingClick, 'emit');
       compRef.setInput('user', { userId: '123' } as PublicUser);
       compRef.setInput('followingCount', 1);
 
@@ -172,7 +172,7 @@ describe(ProfileHeader.name, () => {
     });
 
     it('should not emit followingClick if followingCount is 0', () => {
-      jest.spyOn(component.followingClick, 'emit');
+      vi.spyOn(component.followingClick, 'emit');
       compRef.setInput('user', { userId: '123' } as PublicUser);
       compRef.setInput('followingCount', 0);
 
@@ -182,7 +182,7 @@ describe(ProfileHeader.name, () => {
     });
 
     it('should not emit followingClick if userId is missing', () => {
-      jest.spyOn(component.followingClick, 'emit');
+      vi.spyOn(component.followingClick, 'emit');
       compRef.setInput('user', {} as PublicUser);
       compRef.setInput('followingCount', 1);
 
@@ -206,7 +206,7 @@ describe(ProfileHeader.name, () => {
 
   describe('handleFollowersClick', () => {
     it('should emit followersClick with userId', () => {
-      jest.spyOn(component.followersClick, 'emit');
+      vi.spyOn(component.followersClick, 'emit');
       compRef.setInput('user', { userId: '123' } as PublicUser);
       compRef.setInput('followerCount', 1);
 
@@ -216,7 +216,7 @@ describe(ProfileHeader.name, () => {
     });
 
     it('should not emit followersClick if followerCount is 0', () => {
-      jest.spyOn(component.followersClick, 'emit');
+      vi.spyOn(component.followersClick, 'emit');
       compRef.setInput('user', { userId: '123' } as PublicUser);
       compRef.setInput('followerCount', 0);
 
@@ -226,7 +226,7 @@ describe(ProfileHeader.name, () => {
     });
 
     it('should not emit followersClick if userId is missing', () => {
-      jest.spyOn(component.followersClick, 'emit');
+      vi.spyOn(component.followersClick, 'emit');
       compRef.setInput('user', {} as PublicUser);
       compRef.setInput('followerCount', 1);
 

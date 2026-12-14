@@ -7,21 +7,19 @@ import { addNecessaryIcons } from 'utils';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('@capacitor-firebase/firestore');
-
-jest.mock('@capacitor/camera');
-jest.mock('image-compression', () => ({
-  compressFile: jest.fn(),
-  compressPhoto: jest.fn(),
+vi.mock('@capacitor/camera');
+vi.mock('image-compression', () => ({
+  compressFile: vi.fn(),
+  compressPhoto: vi.fn(),
 }));
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -213,7 +211,7 @@ describe('CreateBiteTrailComponent', () => {
   describe('onCurrencySelected', () => {
     it('should update the currency form control and dismiss the modal', () => {
       const modal = {
-        dismiss: jest.fn(),
+        dismiss: vi.fn(),
       } as unknown as IonModal;
 
       component.onCurrencySelected('USD', modal);
@@ -238,7 +236,7 @@ describe('CreateBiteTrailComponent', () => {
 
   describe('saveTrail', () => {
     it('should not emit submitTrail if the form is invalid', () => {
-      const submitTrailSpy = jest.fn();
+      const submitTrailSpy = vi.fn();
       component.submitTrail.subscribe(submitTrailSpy);
 
       component.saveTrail();
@@ -260,7 +258,7 @@ describe('CreateBiteTrailComponent', () => {
       component.biteTrailFormGroup.patchValue({ name: 'My Trail' });
       component.localSelectedBiteIds.set(['bite-1']);
 
-      const submitTrailSpy = jest.fn();
+      const submitTrailSpy = vi.fn();
       component.submitTrail.subscribe(submitTrailSpy);
 
       component.saveTrail();
@@ -280,7 +278,7 @@ describe('CreateBiteTrailComponent', () => {
       component.biteTrailFormGroup.patchValue({ name: 'My Trail' });
       component.localSelectedBiteIds.set(['bite-1']);
 
-      const submitTrailSpy = jest.fn();
+      const submitTrailSpy = vi.fn();
       component.submitTrail.subscribe(submitTrailSpy);
 
       component.saveTrail();
@@ -410,8 +408,8 @@ describe('CreateBiteTrailComponent', () => {
 
     it('emits every editable field, and no photo when none was picked', () => {
       editTrail();
-      const submitTrail = jest.fn();
-      const submitEdit = jest.fn();
+      const submitTrail = vi.fn();
+      const submitEdit = vi.fn();
       component.submitTrail.subscribe(submitTrail);
       component.submitEdit.subscribe(submitEdit);
 
@@ -437,7 +435,7 @@ describe('CreateBiteTrailComponent', () => {
 
     it('emits a picked replacement photo with the edit', () => {
       editTrail();
-      const submitEdit = jest.fn();
+      const submitEdit = vi.fn();
       component.submitEdit.subscribe(submitEdit);
 
       component.biteTrailFormGroup.patchValue({
@@ -452,7 +450,7 @@ describe('CreateBiteTrailComponent', () => {
 
     it('emits nothing once every Bite has been removed', () => {
       editTrail();
-      const submitEdit = jest.fn();
+      const submitEdit = vi.fn();
       component.submitEdit.subscribe(submitEdit);
 
       component.localSelectedBiteIds.set([]);

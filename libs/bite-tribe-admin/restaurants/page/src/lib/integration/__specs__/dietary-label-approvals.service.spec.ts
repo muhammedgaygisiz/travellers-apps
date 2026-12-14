@@ -4,12 +4,13 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { DietaryLabelApprovalEntry } from 'model';
 import { ToastService } from 'toast';
 import { DietaryLabelApprovalsService } from '../dietary-label-approvals.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe-admin/restaurants-data-access', () => ({
+vi.mock('bite-tribe-admin/restaurants-data-access', () => ({
   DietaryLabelApprovalsDataAccessService: class {},
 }));
 
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class {},
 }));
 
@@ -35,16 +36,16 @@ const REQUEST = {
 /** The operator's queue of dietary labels (GitHub issue #2198). */
 describe(DietaryLabelApprovalsService.name, () => {
   let service: DietaryLabelApprovalsService;
-  let list: jest.Mock;
-  let answer: jest.Mock;
-  let present: jest.Mock;
-  let logout: jest.Mock;
+  let list: Mock;
+  let answer: Mock;
+  let present: Mock;
+  let logout: Mock;
 
   beforeEach(() => {
-    list = jest.fn().mockResolvedValue({ approvals: QUEUE });
-    answer = jest.fn().mockResolvedValue({ status: 'approved' });
-    present = jest.fn().mockResolvedValue(undefined);
-    logout = jest.fn();
+    list = vi.fn().mockResolvedValue({ approvals: QUEUE });
+    answer = vi.fn().mockResolvedValue({ status: 'approved' });
+    present = vi.fn().mockResolvedValue(undefined);
+    logout = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -71,7 +72,7 @@ describe(DietaryLabelApprovalsService.name, () => {
 
   it('says a failed load failed rather than showing an empty queue', async () => {
     list.mockRejectedValue(new Error('unavailable'));
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await service.load();
 
@@ -98,7 +99,7 @@ describe(DietaryLabelApprovalsService.name, () => {
 
   it('says when an answer could not be saved', async () => {
     answer.mockRejectedValue(new Error('permission-denied'));
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await service.answer(REQUEST);
 

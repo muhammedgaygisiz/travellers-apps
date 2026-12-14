@@ -83,7 +83,7 @@ describe(BiteExplanationComponent.name, () => {
   );
 
   it('offers Retry only after a failure', () => {
-    const retried = jest.spyOn(fixture.componentInstance.retry, 'emit');
+    const retried = vi.spyOn(fixture.componentInstance.retry, 'emit');
 
     expect(
       byTestId(render({ kind: 'limit' }), 'bite-explanation-retry'),
@@ -95,7 +95,7 @@ describe(BiteExplanationComponent.name, () => {
   });
 
   it('closes on Done', () => {
-    const closed = jest.spyOn(fixture.componentInstance.closed, 'emit');
+    const closed = vi.spyOn(fixture.componentInstance.closed, 'emit');
 
     byTestId(render({ kind: 'loading' }), 'bite-explanation-close')?.click();
 

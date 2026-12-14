@@ -1,8 +1,10 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { BehaviorSubject } from 'rxjs';
 import type { Bite, Trip } from 'model';
 import { TripDetailService } from '../trip-detail.service';
+import type { Mock } from 'vitest';
 
 const trip: Trip = {
   id: 'trip-1',
@@ -13,28 +15,28 @@ const trip: Trip = {
 const bites = [{ id: 'bite-1' } as Bite];
 
 describe(TripDetailService.name, () => {
-  let loaded$: BehaviorSubject<boolean>;
+  let loaded: WritableSignal<boolean>;
   let trip$: BehaviorSubject<Trip | undefined>;
   let bites$: BehaviorSubject<Bite[] | undefined>;
   let store: {
-    tripsLoaded$: BehaviorSubject<boolean>;
-    tripById$: jest.Mock;
-    tripBites$: jest.Mock;
-    loadMyTrips: jest.Mock;
-    loadTripBites: jest.Mock;
+    tripsLoaded: WritableSignal<boolean>;
+    tripById$: Mock;
+    tripBites$: Mock;
+    loadMyTrips: Mock;
+    loadTripBites: Mock;
   };
   let service: TripDetailService;
 
   beforeEach(() => {
-    loaded$ = new BehaviorSubject(false);
+    loaded = signal(false);
     trip$ = new BehaviorSubject<Trip | undefined>(undefined);
     bites$ = new BehaviorSubject<Bite[] | undefined>(undefined);
     store = {
-      tripsLoaded$: loaded$,
-      tripById$: jest.fn(() => trip$),
-      tripBites$: jest.fn(() => bites$),
-      loadMyTrips: jest.fn(),
-      loadTripBites: jest.fn(),
+      tripsLoaded: loaded,
+      tripById$: vi.fn(() => trip$),
+      tripBites$: vi.fn(() => bites$),
+      loadMyTrips: vi.fn(),
+      loadTripBites: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -57,7 +59,7 @@ describe(TripDetailService.name, () => {
 
   it('reads the Bites once the trip is known', () => {
     service.enter('trip-1');
-    loaded$.next(true);
+    loaded.set(true);
     trip$.next(trip);
     TestBed.tick();
 
@@ -66,7 +68,7 @@ describe(TripDetailService.name, () => {
 
   it('shows the Bites once they are read', () => {
     service.enter('trip-1');
-    loaded$.next(true);
+    loaded.set(true);
     trip$.next(trip);
     bites$.next(bites);
     TestBed.tick();
@@ -76,7 +78,7 @@ describe(TripDetailService.name, () => {
   });
 
   it('reads the Bites again on a visit, even when they are cached', () => {
-    loaded$.next(true);
+    loaded.set(true);
     trip$.next(trip);
     bites$.next(bites);
 
@@ -89,7 +91,7 @@ describe(TripDetailService.name, () => {
   });
 
   it('reads the Bites only once per visit', () => {
-    loaded$.next(true);
+    loaded.set(true);
     trip$.next(trip);
 
     service.enter('trip-1');
@@ -101,7 +103,7 @@ describe(TripDetailService.name, () => {
   });
 
   it('reads the Bites again on pull to refresh', () => {
-    loaded$.next(true);
+    loaded.set(true);
     trip$.next(trip);
     bites$.next(bites);
     service.enter('trip-1');
@@ -113,7 +115,7 @@ describe(TripDetailService.name, () => {
   });
 
   it('is not found when the loaded trips do not hold the id', () => {
-    loaded$.next(true);
+    loaded.set(true);
 
     service.enter('someone-elses-trip');
     TestBed.tick();
@@ -138,7 +140,7 @@ describe(TripDetailService.name, () => {
       }) as unknown as Bite;
 
     it('runs oldest first and leaves out Bites without a position', () => {
-      loaded$.next(true);
+      loaded.set(true);
       trip$.next(trip);
       // The query returns newest first.
       bites$.next([at('newest', 3), at('no-position'), at('oldest', 1)]);
@@ -151,7 +153,7 @@ describe(TripDetailService.name, () => {
     });
 
     it('has no route without a positioned Bite', () => {
-      loaded$.next(true);
+      loaded.set(true);
       trip$.next(trip);
       bites$.next([at('no-position')]);
       service.enter('trip-1');

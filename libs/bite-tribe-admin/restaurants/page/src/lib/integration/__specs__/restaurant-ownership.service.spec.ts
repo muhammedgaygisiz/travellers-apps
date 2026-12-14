@@ -9,10 +9,10 @@ import {
 } from 'bite-tribe-admin/restaurants-data-access';
 import { UserManagementDataAccessService } from 'bite-tribe-admin/user-management-data-access';
 import { RestaurantOwnershipService } from '../restaurant-ownership.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe-admin/restaurants-data-access');
-jest.mock('bite-tribe-admin/user-management-data-access');
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('bite-tribe-admin/restaurants-data-access');
+vi.mock('bite-tribe-admin/user-management-data-access');
 
 const restaurant = (over: Partial<Restaurant> = {}): Restaurant => ({
   id: 'r1',
@@ -26,42 +26,42 @@ describe(RestaurantOwnershipService.name, () => {
   let restaurants: ReturnType<typeof signal<Restaurant[]>>;
   let dataAccessMock: {
     restaurantsValue: () => Restaurant[];
-    restaurants: { isLoading: jest.Mock };
-    assignRestaurantOwner: jest.Mock;
-    revokeRestaurantOwner: jest.Mock;
+    restaurants: { isLoading: Mock };
+    assignRestaurantOwner: Mock;
+    revokeRestaurantOwner: Mock;
     staffRestaurantId: ReturnType<typeof signal<string | undefined>>;
-    restaurantStaff: { isLoading: jest.Mock };
+    restaurantStaff: { isLoading: Mock };
     restaurantStaffValue: () => RestaurantStaffMember[];
-    addRestaurantStaff: jest.Mock;
-    removeRestaurantStaff: jest.Mock;
+    addRestaurantStaff: Mock;
+    removeRestaurantStaff: Mock;
   };
-  let toastMock: { present: jest.Mock };
+  let toastMock: { present: Mock };
 
   beforeEach(() => {
     restaurants = signal<Restaurant[]>([restaurant()]);
     dataAccessMock = {
       restaurantsValue: (): Restaurant[] => restaurants(),
-      restaurants: { isLoading: jest.fn().mockReturnValue(false) },
-      assignRestaurantOwner: jest.fn().mockResolvedValue({
+      restaurants: { isLoading: vi.fn().mockReturnValue(false) },
+      assignRestaurantOwner: vi.fn().mockResolvedValue({
         restaurantId: 'r1',
         ownerUserId: 'owner-1',
         claimStatus: 'claimed',
         status: 'assigned',
       }),
-      revokeRestaurantOwner: jest.fn().mockResolvedValue({
+      revokeRestaurantOwner: vi.fn().mockResolvedValue({
         restaurantId: 'r1',
         previousOwnerUserId: 'owner-1',
         claimStatus: 'revoked',
       }),
       staffRestaurantId: signal<string | undefined>(undefined),
-      restaurantStaff: { isLoading: jest.fn().mockReturnValue(false) },
+      restaurantStaff: { isLoading: vi.fn().mockReturnValue(false) },
       restaurantStaffValue: (): RestaurantStaffMember[] => [],
-      addRestaurantStaff: jest
+      addRestaurantStaff: vi
         .fn()
         .mockResolvedValue({ restaurantId: 'r1', uid: 'w1', status: 'added' }),
-      removeRestaurantStaff: jest.fn().mockResolvedValue(undefined),
+      removeRestaurantStaff: vi.fn().mockResolvedValue(undefined),
     };
-    toastMock = { present: jest.fn().mockResolvedValue(undefined) };
+    toastMock = { present: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -71,12 +71,12 @@ describe(RestaurantOwnershipService.name, () => {
           provide: UserManagementDataAccessService,
           useValue: {
             users: {
-              value: jest.fn().mockReturnValue([]),
-              isLoading: jest.fn().mockReturnValue(false),
+              value: vi.fn().mockReturnValue([]),
+              isLoading: vi.fn().mockReturnValue(false),
             },
           },
         },
-        { provide: BiteTribeStoreService, useValue: { logout: jest.fn() } },
+        { provide: BiteTribeStoreService, useValue: { logout: vi.fn() } },
         { provide: ToastService, useValue: toastMock },
       ],
     });
@@ -145,7 +145,7 @@ describe(RestaurantOwnershipService.name, () => {
     dataAccessMock.assignRestaurantOwner.mockRejectedValue(
       new Error('already assigned to owner-2'),
     );
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await service.assign('r1', 'owner-1', 'Verified on the phone.');
 
@@ -174,7 +174,7 @@ describe(RestaurantOwnershipService.name, () => {
     dataAccessMock.revokeRestaurantOwner.mockRejectedValue(
       new Error('not assigned'),
     );
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await service.revoke('r1', 'owner-1', 'Restaurant closed.');
 
@@ -225,7 +225,7 @@ describe(RestaurantOwnershipService.name, () => {
     });
 
     it('reports a refused grant and releases the form', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       dataAccessMock.addRestaurantStaff.mockRejectedValue(
         new Error('failed-precondition'),
       );
@@ -237,7 +237,7 @@ describe(RestaurantOwnershipService.name, () => {
         outcome: 'failure',
       });
       expect(service.staffSaving()).toBe(false);
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('removes by uid', async () => {

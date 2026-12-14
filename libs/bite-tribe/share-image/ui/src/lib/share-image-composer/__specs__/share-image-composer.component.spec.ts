@@ -10,12 +10,13 @@ import {
   rasterise,
   ShareImageComposerComponent,
 } from '../share-image-composer.component';
+import type { Mock, MockedFunction } from 'vitest';
 
-jest.mock('bite-tribe-common/bite', () => ({
-  loadBiteImageForCanvas: jest.fn(),
+vi.mock('bite-tribe-common/bite', () => ({
+  loadBiteImageForCanvas: vi.fn(),
 }));
 
-const loadPhoto = loadBiteImageForCanvas as jest.MockedFunction<
+const loadPhoto = loadBiteImageForCanvas as MockedFunction<
   typeof loadBiteImageForCanvas
 >;
 
@@ -62,8 +63,8 @@ const flush = async (): Promise<void> => {
 let fixture: ComponentFixture<ShareImageComposerComponent>;
 
 describe(ShareImageComposerComponent.name, () => {
-  let shareImage: jest.Mock;
-  let saveImage: jest.Mock;
+  let shareImage: Mock;
+  let saveImage: Mock;
 
   const render = async (
     creatorName?: string,
@@ -83,14 +84,14 @@ describe(ShareImageComposerComponent.name, () => {
 
   beforeEach(async () => {
     settleLogo();
-    shareImage = jest.fn().mockResolvedValue(undefined);
-    saveImage = jest.fn().mockResolvedValue(undefined);
+    shareImage = vi.fn().mockResolvedValue(undefined);
+    saveImage = vi.fn().mockResolvedValue(undefined);
     loadPhoto.mockResolvedValue({ width: 10, height: 10 } as HTMLImageElement);
 
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    jest
-      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
-      .mockImplementation((callback) => callback(exported));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
+      (callback) => callback(exported),
+    );
 
     await TestBed.configureTestingModule({
       imports: [
@@ -111,7 +112,7 @@ describe(ShareImageComposerComponent.name, () => {
     }).compileComponents();
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('shows the preview once the photo has loaded', async () => {
     const element = await render();
@@ -126,7 +127,7 @@ describe(ShareImageComposerComponent.name, () => {
   });
 
   it('says so when the photo could not be loaded, and still shows the image', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     loadPhoto.mockRejectedValue(new Error('tainted'));
 
     const element = await render();
@@ -182,7 +183,7 @@ describe(ShareImageComposerComponent.name, () => {
   });
 
   it('offers no Share action without a share handler', async () => {
-    shareImage = undefined as unknown as jest.Mock;
+    shareImage = undefined as unknown as Mock;
     const element = await render();
 
     expect(
@@ -195,7 +196,7 @@ describe(ShareImageComposerComponent.name, () => {
 
   it('watches the stage and the modal for size changes, until destroyed', async () => {
     const observed: Element[] = [];
-    const disconnect = jest.fn();
+    const disconnect = vi.fn();
     const globals = globalThis as unknown as { ResizeObserver?: unknown };
     const original = globals.ResizeObserver;
 
@@ -231,31 +232,29 @@ describe(ShareImageComposerComponent.name, () => {
       });
 
     beforeEach(() => {
-      jest
-        .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
-        .mockReturnValue(1400);
-      jest
-        .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
-        .mockReturnValue(700);
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
+        1400,
+      );
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(
+        700,
+      );
     });
 
     it('scrolls the first control into view when tapped', async () => {
       const scroll = scrollWithMoreBelow();
-      jest
-        .spyOn(IonContent.prototype, 'getScrollElement')
-        .mockResolvedValue(scroll);
-      const scrollToPoint = jest
+      vi.spyOn(IonContent.prototype, 'getScrollElement').mockResolvedValue(
+        scroll,
+      );
+      const scrollToPoint = vi
         .spyOn(IonContent.prototype, 'scrollToPoint')
         .mockResolvedValue(undefined);
       const element = await render();
       // The cue is measured once the stage has rendered, a turn after start-up.
       await flush();
-      jest
-        .spyOn(
-          element.querySelector('.layouts') as HTMLElement,
-          'getBoundingClientRect',
-        )
-        .mockReturnValue({ top: 600 } as DOMRect);
+      vi.spyOn(
+        element.querySelector('.layouts') as HTMLElement,
+        'getBoundingClientRect',
+      ).mockReturnValue({ top: 600 } as DOMRect);
 
       cue(element)?.click();
       await flush();
@@ -265,9 +264,9 @@ describe(ShareImageComposerComponent.name, () => {
     });
 
     it('does not show where the content cannot be measured', async () => {
-      jest
-        .spyOn(IonContent.prototype, 'getScrollElement')
-        .mockRejectedValue(new Error('not upgraded'));
+      vi.spyOn(IonContent.prototype, 'getScrollElement').mockRejectedValue(
+        new Error('not upgraded'),
+      );
 
       const element = await render();
       await flush();
@@ -278,7 +277,7 @@ describe(ShareImageComposerComponent.name, () => {
 
   it('closes on cancel', async () => {
     const element = await render();
-    const closed = jest.fn();
+    const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);
 
     (
@@ -380,7 +379,7 @@ describe(ShareImageComposerComponent.name, () => {
 
     it('takes the line off, and says so, when switched off', async () => {
       const element = await render(undefined, { moment: 'first-bite' });
-      const switched = jest.fn();
+      const switched = vi.fn();
       fixture.componentInstance.celebrationSwitched.subscribe(switched);
 
       toggle(element)?.dispatchEvent(
@@ -595,13 +594,13 @@ describe(hasMoreBelow.name, () => {
 describe(rasterise.name, () => {
   const logo = { width: 685, height: 885 } as HTMLImageElement;
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('draws the image at its own size onto a canvas of that size', () => {
-    const drawImage = jest.fn();
-    jest
-      .spyOn(HTMLCanvasElement.prototype, 'getContext')
-      .mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage,
+    } as unknown as CanvasRenderingContext2D);
 
     const result = rasterise(logo);
 
@@ -612,7 +611,7 @@ describe(rasterise.name, () => {
   });
 
   it('returns the image itself without a 2D context', () => {
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
     expect(rasterise(logo)).toBe(logo);
   });

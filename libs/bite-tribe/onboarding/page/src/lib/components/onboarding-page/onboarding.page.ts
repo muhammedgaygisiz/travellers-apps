@@ -12,6 +12,7 @@ import { PageComponent } from 'common/ui/page';
 import {
   IonButton,
   IonCheckbox,
+  IonIcon,
   IonProgressBar,
   IonText,
 } from '@ionic/angular';
@@ -64,6 +65,7 @@ const FIELD_REVEAL_MS = 200;
     PageComponent,
     IonButton,
     IonCheckbox,
+    IonIcon,
     IonProgressBar,
     TranslocoPipe,
     IonText,
@@ -95,8 +97,14 @@ export class OnboardingPage {
   followSuggestions = input<FollowSuggestion[]>([]);
   followSuggestionsPending = input<ReadonlySet<string>>(new Set());
   followSuggestionsLoading = input(false);
+  /**
+   * The finish step asks a member with no Bite for a first one (issue #2496):
+   * a primary Share action above the nav, and Finish relabelled as Explore.
+   */
+  firstBitePrompt = input(false);
 
   next = output<void>();
+  shareFirstBite = output<void>();
   back = output<void>();
   identityChange = output<OnboardingIdentityDraft>();
   checkDisplayName = output<string>();
@@ -167,6 +175,10 @@ export class OnboardingPage {
   readonly isFirstStep = computed(() => this.currentIndex() === 0);
   readonly isLastStep = computed(
     () => this.currentIndex() === this.stepCount() - 1,
+  );
+  /** The finish step is showing the first-Bite prompt (issue #2496). */
+  readonly showFirstBitePrompt = computed(
+    () => this.isLastStep() && this.firstBitePrompt(),
   );
   readonly progress = computed(() =>
     this.stepCount() === 0 ? 0 : this.stepNumber() / this.stepCount(),

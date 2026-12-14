@@ -25,9 +25,9 @@ const buildUserResults = (count: number): SearchResult[] =>
   }));
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -123,7 +123,7 @@ describe(SearchListComponent.name, () => {
       },
       daniel,
     ]);
-    const emitSpy = jest.spyOn(component.resultClick, 'emit');
+    const emitSpy = vi.spyOn(component.resultClick, 'emit');
     fixture.detectChanges();
 
     const items = fixture.nativeElement.querySelectorAll('ion-item');
@@ -149,7 +149,7 @@ describe(SearchListComponent.name, () => {
       ),
     ).toBeTruthy();
 
-    const complete = jest.fn();
+    const complete = vi.fn();
     component.onIonInfinite({
       target: { complete },
     } as unknown as InfiniteScrollCustomEvent);
@@ -247,7 +247,7 @@ describe(SearchListComponent.name, () => {
 
     const createAtWidth = (desktop: boolean): void => {
       matches = desktop;
-      window.matchMedia = jest.fn().mockImplementation(() => ({
+      window.matchMedia = vi.fn().mockImplementation(() => ({
         get matches(): boolean {
           return matches;
         },
@@ -257,7 +257,7 @@ describe(SearchListComponent.name, () => {
         ): void => {
           mediaListener = listener;
         },
-        removeEventListener: jest.fn(),
+        removeEventListener: vi.fn(),
       }));
 
       fixture = TestBed.createComponent(SearchListComponent);

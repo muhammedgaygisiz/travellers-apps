@@ -5,6 +5,7 @@ import { TableSessionApiService } from 'bite-tribe/api';
 import type { TableScanContext } from 'model';
 import { TableSessionService } from '../table-session.service';
 import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
+import type { Mock } from 'vitest';
 
 /**
  * The five states a scanned code can land in (GitHub issue #1101).
@@ -30,15 +31,15 @@ const MENU_ONLY: TableScanContext = {
   ordering: { available: false, reason: 'tableOrderingDisabled' },
 };
 
-const rememberTableForClaim = jest.fn();
+const rememberTableForClaim = vi.fn();
 
 describe(TableSessionService.name, () => {
   let service: TableSessionService;
-  let resolveToken: jest.Mock;
-  let start: jest.Mock;
-  let leave: jest.Mock;
-  let getMember: jest.Mock;
-  let logEvent: jest.Mock;
+  let resolveToken: Mock;
+  let start: Mock;
+  let leave: Mock;
+  let getMember: Mock;
+  let logEvent: Mock;
 
   const build = (token: string | null = CONTEXT.token): TableSessionService => {
     TestBed.configureTestingModule({
@@ -71,16 +72,16 @@ describe(TableSessionService.name, () => {
   };
 
   beforeEach(() => {
-    resolveToken = jest.fn().mockResolvedValue({ ok: true, ...CONTEXT });
-    start = jest.fn().mockResolvedValue({
+    resolveToken = vi.fn().mockResolvedValue({ ok: true, ...CONTEXT });
+    start = vi.fn().mockResolvedValue({
       ok: true,
       status: 'active',
       session: {},
       context: CONTEXT,
     });
-    leave = jest.fn().mockResolvedValue('left');
-    getMember = jest.fn().mockReturnValue(null);
-    logEvent = jest.fn();
+    leave = vi.fn().mockResolvedValue('left');
+    getMember = vi.fn().mockReturnValue(null);
+    logEvent = vi.fn();
   });
 
   describe('resolving the code', () => {

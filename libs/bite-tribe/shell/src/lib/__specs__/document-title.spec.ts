@@ -39,9 +39,9 @@ describe(BrandedTitleStrategy.name, () => {
       // `buildTitle` walks the snapshot for the deepest resolved route title.
       // Its own behaviour is Angular's; what this covers is that the strategy
       // brands the result instead of assigning it raw.
-      jest
-        .spyOn(TitleStrategy.prototype, 'buildTitle')
-        .mockReturnValue('Support');
+      vi.spyOn(TitleStrategy.prototype, 'buildTitle').mockReturnValue(
+        'Support',
+      );
 
       TestBed.configureTestingModule({ providers: [provideDocumentTitle()] });
 

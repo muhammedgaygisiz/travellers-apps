@@ -38,7 +38,7 @@ describe(readCityPageArrival.name, () => {
 });
 
 describe(provideCityPageAttribution.name, () => {
-  const logEvent = jest.fn();
+  const logEvent = vi.fn();
 
   const startAt = async (url: string): Promise<void> => {
     window.history.replaceState({}, '', url);

@@ -8,7 +8,6 @@ import {
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import type { Bite, BiteTrail, Geopoint } from 'model';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { haversineDistance, resourceFailed, resourceValue } from 'utils';
 
 const BITE_TRAIL_COLLECTION = 'biteTrails';
@@ -18,13 +17,11 @@ const BITE_COLLECTION = 'bites';
 export class BiteTrailDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
 
-  userId = toSignal(this.storeService.userId$, { initialValue: '' });
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
-  gpsPosition = toSignal(this.storeService.position$);
+  userId = this.storeService.userId;
+  isAuthenticated = this.storeService.isAuthenticated;
+  gpsPosition = this.storeService.position;
   biteTrailIdFromUrl = this.storeService.biteTrailIdFromUrl;
-  bucketlists = toSignal(this.storeService.bucketlists$, { initialValue: [] });
+  bucketlists = this.storeService.bucketlists;
 
   biteTrailLoader: ResourceLoader<
     BiteTrail | undefined,

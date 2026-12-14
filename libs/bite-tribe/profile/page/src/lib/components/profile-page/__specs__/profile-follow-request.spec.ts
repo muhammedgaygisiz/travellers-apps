@@ -65,7 +65,7 @@ describe(`${ProfileComponent.name} follow request`, () => {
         }),
         {
           provide: HapticsService,
-          useValue: { warning: jest.fn().mockResolvedValue(undefined) },
+          useValue: { warning: vi.fn().mockResolvedValue(undefined) },
         },
       ],
     });

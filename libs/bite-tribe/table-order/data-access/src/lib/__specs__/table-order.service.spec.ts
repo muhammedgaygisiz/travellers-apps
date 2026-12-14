@@ -23,6 +23,7 @@ import {
   TABLE_ORDER_BLOCKED_KEYS,
   TableOrderService,
 } from '../table-order.service';
+import type { Mock } from 'vitest';
 
 /**
  * Device storage is a Capacitor plugin, so it is mocked rather than spied on:
@@ -32,9 +33,9 @@ import {
  * submission left behind by one test is exactly what the code under test is
  * built to find and act on.
  */
-const mockDeviceStorage = new Map<string, string>();
+const mockDeviceStorage = vi.hoisted(() => new Map<string, string>());
 
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
     get: ({ key }: { key: string }): Promise<{ value: string | null }> =>
       Promise.resolve({ value: mockDeviceStorage.get(key) ?? null }),
@@ -96,11 +97,11 @@ const SESSION: TableSession = {
 
 describe(TableOrderService.name, () => {
   let service: TableOrderService;
-  let resolveToken: jest.Mock;
-  let loadPublicMenu: jest.Mock;
-  let submit: jest.Mock;
+  let resolveToken: Mock;
+  let loadPublicMenu: Mock;
+  let submit: Mock;
   let session$: BehaviorSubject<{ session?: TableSession; live: boolean }>;
-  let logEvent: jest.Mock;
+  let logEvent: Mock;
 
   const build = (token: string | null = CONTEXT.token): TableOrderService => {
     TestBed.configureTestingModule({
@@ -123,7 +124,7 @@ describe(TableOrderService.name, () => {
         {
           provide: TableAssistanceApiService,
           useValue: {
-            request: jest.fn(),
+            request: vi.fn(),
             request$: (): typeof EMPTY => EMPTY,
           },
         },
@@ -134,7 +135,7 @@ describe(TableOrderService.name, () => {
         TableVisitBillService,
         {
           provide: TableVisitBillApiService,
-          useValue: { read: jest.fn() },
+          useValue: { read: vi.fn() },
         },
         // Provided for the same reason again, and never exercised here: the
         // service injects it so the summary is pointed at the visit from the
@@ -142,7 +143,7 @@ describe(TableOrderService.name, () => {
         VisitSummaryService,
         {
           provide: VisitSummaryApiService,
-          useValue: { read: jest.fn(), list: jest.fn(), email: jest.fn() },
+          useValue: { read: vi.fn(), list: vi.fn(), email: vi.fn() },
         },
         {
           provide: TableSessionApiService,
@@ -192,14 +193,14 @@ describe(TableOrderService.name, () => {
       session: SESSION,
       live: true,
     });
-    resolveToken = jest.fn().mockResolvedValue({ ok: true, ...CONTEXT });
-    loadPublicMenu = jest.fn().mockResolvedValue({
+    resolveToken = vi.fn().mockResolvedValue({ ok: true, ...CONTEXT });
+    loadPublicMenu = vi.fn().mockResolvedValue({
       ok: true,
       restaurant: { id: CONTEXT.restaurant.id, name: CONTEXT.restaurant.name },
       menu: MENU,
     });
-    logEvent = jest.fn();
-    submit = jest.fn().mockResolvedValue({
+    logEvent = vi.fn();
+    submit = vi.fn().mockResolvedValue({
       ok: true,
       order: { id: 'order-1', total: 12, lines: [] },
       tableStatus: 'ordering',
@@ -623,7 +624,7 @@ describe(TableOrderService.name, () => {
     const settle = async <TResult>(
       running: Promise<TResult>,
     ): Promise<TResult> => {
-      await jest.advanceTimersByTimeAsync(10_000);
+      await vi.advanceTimersByTimeAsync(10_000);
 
       return running;
     };
@@ -639,11 +640,11 @@ describe(TableOrderService.name, () => {
     };
 
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('keeps the menu and the cart on screen', async () => {

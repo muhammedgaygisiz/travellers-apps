@@ -36,17 +36,17 @@ describe(WorldContainer.name, () => {
     userValue: user,
     myUser,
     user: { isLoading: (): boolean => false },
-    biteCountsByCountry: jest.fn().mockResolvedValue({ JP: 3, TH: 1 }),
-    trackWorldOpened: jest.fn(),
-    trackWorldCountryTapped: jest.fn(),
-    trackWorldZoomed: jest.fn(),
+    biteCountsByCountry: vi.fn().mockResolvedValue({ JP: 3, TH: 1 }),
+    trackWorldOpened: vi.fn(),
+    trackWorldCountryTapped: vi.fn(),
+    trackWorldZoomed: vi.fn(),
   };
 
   beforeEach(() => {
     user.set(undefined);
     myUser.set({ ...OWNER, userId: 'me' });
-    jest.clearAllMocks();
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.clearAllMocks();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
     TestBed.configureTestingModule({
       providers: [
@@ -67,7 +67,7 @@ describe(WorldContainer.name, () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it("should log the opening once the profile is known, as somebody else's", () => {
     container.ionViewDidEnter();

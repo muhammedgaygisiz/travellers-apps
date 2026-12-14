@@ -29,20 +29,21 @@ import { AnalyticsService, AuthService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { v4 as uuid } from 'uuid';
 import { STALE_AFTER_MS, TablePlanService } from '../table-plan.service';
+import type { Mock, MockInstance } from 'vitest';
 
 // The real queue runs in these specs rather than a stand-in, because what the
 // page does with a transition now depends on what the queue decided to do with
 // it. Only the device storage under it is replaced (GitHub issue #1096).
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn(), remove: vi.fn() },
 }));
 
 // Keys minted in order and reset per test, so two transitions queued in one
 // test are two entries rather than one overwriting the other.
-jest.mock('uuid', () => ({ v4: jest.fn() }));
+vi.mock('uuid', () => ({ v4: vi.fn() }));
 
-const preferences = Preferences as unknown as Record<string, jest.Mock>;
-const mintKey = uuid as jest.Mock;
+const preferences = Preferences as unknown as Record<string, Mock>;
+const mintKey = uuid as Mock;
 
 const NOW = 1_760_000_000_000;
 
@@ -93,7 +94,7 @@ describe(TablePlanService.name, () => {
   let orderFeed: BehaviorSubject<TableOrderQueueSnapshot>;
   let assistanceFeed: BehaviorSubject<TableAssistanceSnapshot>;
   let connection: WritableSignal<ConnectionStatus | undefined>;
-  let floorPlan: Record<string, jest.Mock>;
+  let floorPlan: Record<string, Mock>;
 
   /**
    * One delivery of the listener, as the data access now shapes it.
@@ -146,11 +147,11 @@ describe(TablePlanService.name, () => {
     }
   };
 
-  let transition: jest.Mock;
-  let present: jest.Mock;
-  let logEvent: jest.Mock;
-  let logout: jest.Mock;
-  let getDocument: jest.SpyInstance;
+  let transition: Mock;
+  let present: Mock;
+  let logEvent: Mock;
+  let logout: Mock;
+  let getDocument: MockInstance;
   let currentRestaurantId: WritableSignal<string | undefined>;
   const restaurantId = new BehaviorSubject<string | undefined>('restaurant-1');
 
@@ -172,7 +173,7 @@ describe(TablePlanService.name, () => {
   };
 
   beforeEach(async () => {
-    jest.useFakeTimers().setSystemTime(NOW);
+    vi.useFakeTimers().setSystemTime(NOW);
     orderFeed = new BehaviorSubject<TableOrderQueueSnapshot>({
       orders: [],
       at: NOW,
@@ -197,10 +198,10 @@ describe(TablePlanService.name, () => {
     preferences['get'].mockResolvedValue({ value: null });
     preferences['set'].mockResolvedValue(undefined);
     preferences['remove'].mockResolvedValue(undefined);
-    logout = jest.fn();
-    present = jest.fn().mockResolvedValue(undefined);
-    logEvent = jest.fn();
-    transition = jest
+    logout = vi.fn();
+    present = vi.fn().mockResolvedValue(undefined);
+    logEvent = vi.fn();
+    transition = vi
       .fn()
       .mockImplementation(({ tableId, status, expectedStatus }) =>
         Promise.resolve({
@@ -217,31 +218,27 @@ describe(TablePlanService.name, () => {
 
     // The restaurant is read for its name alone, and through Firestore rather
     // than the floor-plan data access, so it is stubbed apart from the plan.
-    getDocument = jest
-      .spyOn(FirebaseFirestore, 'getDocument')
-      .mockResolvedValue({
-        snapshot: { id: 'restaurant-1', data: { name: 'Trattoria Roma' } },
-      } as unknown as Awaited<
-        ReturnType<typeof FirebaseFirestore.getDocument>
-      >);
+    getDocument = vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      snapshot: { id: 'restaurant-1', data: { name: 'Trattoria Roma' } },
+    } as unknown as Awaited<ReturnType<typeof FirebaseFirestore.getDocument>>);
 
     floorPlan = {
-      loadRooms: jest
+      loadRooms: vi
         .fn()
         .mockResolvedValue([
           room('room-1', 'Dining', 0),
           room('room-2', 'Terrace', 1),
         ]),
-      loadTables: jest
+      loadTables: vi
         .fn()
         .mockResolvedValue([
           table('table-1', 'room-1'),
           table('table-2', 'room-1'),
           table('table-9', 'room-2'),
         ]),
-      saveRoom: jest.fn(),
-      saveTable: jest.fn(),
-      saveDraft: jest.fn(),
+      saveRoom: vi.fn(),
+      saveTable: vi.fn(),
+      saveDraft: vi.fn(),
     };
 
     await configure();
@@ -261,7 +258,7 @@ describe(TablePlanService.name, () => {
         {
           provide: TableStateDataAccessService,
           useValue: {
-            tableStates$: jest.fn(() => feed.asObservable()),
+            tableStates$: vi.fn(() => feed.asObservable()),
             transition,
           },
         },
@@ -269,14 +266,14 @@ describe(TablePlanService.name, () => {
         // badge the tables the kitchen still owes (GitHub issue #1105).
         {
           provide: TableOrderQueueService,
-          useValue: { openOrders$: jest.fn(() => orderFeed.asObservable()) },
+          useValue: { openOrders$: vi.fn(() => orderFeed.asObservable()) },
         },
         // And the signals through theirs, so it can mark the tables that are
         // calling for somebody (GitHub issue #1106).
         {
           provide: TableAssistanceQueueService,
           useValue: {
-            requests$: jest.fn(() => assistanceFeed.asObservable()),
+            requests$: vi.fn(() => assistanceFeed.asObservable()),
           },
         },
         { provide: NetworkStatusService, useValue: { status: connection } },
@@ -291,7 +288,7 @@ describe(TablePlanService.name, () => {
           useValue: {
             restaurantIdFromUrl: currentRestaurantId,
             restaurantIdFromUrl$: restaurantId.asObservable(),
-            isAuthenticated$: of(true),
+            isAuthenticated: signal(true),
             logout,
           },
         },
@@ -315,8 +312,8 @@ describe(TablePlanService.name, () => {
   };
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('opens on the first room without anybody choosing one', () => {
@@ -566,14 +563,14 @@ describe(TablePlanService.name, () => {
      * connection is known to be gone.
      */
     it('stays live through a quiet room', () => {
-      jest.advanceTimersByTime(STALE_AFTER_MS * 4);
+      vi.advanceTimersByTime(STALE_AFTER_MS * 4);
 
       expect(service.liveStatus()).toBe('live');
     });
 
     it('calls the room stale once the gap outlasts the threshold', () => {
       goOffline();
-      jest.advanceTimersByTime(STALE_AFTER_MS * 2);
+      vi.advanceTimersByTime(STALE_AFTER_MS * 2);
 
       expect(service.liveStatus()).toBe('stale');
       expect(service.lastUpdated()).toBeDefined();
@@ -605,8 +602,8 @@ describe(TablePlanService.name, () => {
       'table-status-elapsed-minutes:1',
     );
 
-    jest.setSystemTime(NOW + 4 * 60_000);
-    jest.advanceTimersByTime(30_000);
+    vi.setSystemTime(NOW + 4 * 60_000);
+    vi.advanceTimersByTime(30_000);
 
     expect(service.items()[0].statusDuration).toBe(
       'table-status-elapsed-minutes:5',
@@ -1031,7 +1028,7 @@ describe(TablePlanService.name, () => {
       service.activateTable('table-1');
       await service.applyAction({ to: 'occupied' });
 
-      jest.advanceTimersByTime(4 * 60_000);
+      vi.advanceTimersByTime(4 * 60_000);
 
       expect(service.items()[0].statusDuration).toBe(
         'table-status-elapsed-minutes:4',

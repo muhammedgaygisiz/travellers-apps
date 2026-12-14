@@ -7,7 +7,7 @@ import {
 /** GitHub issue #2141. */
 describe('awaitFolderPhotoVerdict', () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('answers the verdict that arrives', async () => {
@@ -17,10 +17,10 @@ describe('awaitFolderPhotoVerdict', () => {
   });
 
   it('answers undefined once the check has taken too long', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const verdict = awaitFolderPhotoVerdict(NEVER);
-    jest.advanceTimersByTime(FOLDER_PHOTO_VERDICT_WAIT_MS);
+    vi.advanceTimersByTime(FOLDER_PHOTO_VERDICT_WAIT_MS);
 
     await expect(verdict).resolves.toBeUndefined();
   });

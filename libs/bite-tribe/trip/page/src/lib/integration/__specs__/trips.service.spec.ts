@@ -1,7 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import { of } from 'rxjs';
 import type { Trip } from 'model';
 import { TripsService } from '../trips.service';
 
@@ -14,20 +14,20 @@ const trip: Trip = {
 
 describe(TripsService.name, () => {
   const store = {
-    sortedTrips$: of([trip]),
-    tripsLoaded$: of(true),
-    loadMyTrips: jest.fn(),
-    createTrip: jest.fn(),
-    updateTrip: jest.fn(),
-    deleteTrip: jest.fn(),
+    sortedTrips: signal([trip]),
+    tripsLoaded: signal(true),
+    loadMyTrips: vi.fn(),
+    createTrip: vi.fn(),
+    updateTrip: vi.fn(),
+    deleteTrip: vi.fn(),
   };
-  const navController = { navigateForward: jest.fn() };
+  const navController = { navigateForward: vi.fn() };
   let service: TripsService;
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(2026, 10, 28, 9));
-    jest.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 28, 9));
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTribeStoreService, useValue: store },
@@ -37,7 +37,7 @@ describe(TripsService.name, () => {
     service = TestBed.inject(TripsService);
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('reads the trips from the store', () => {
     expect(service.trips()).toEqual([trip]);
@@ -45,7 +45,7 @@ describe(TripsService.name, () => {
   });
 
   it('reloads the trips and today on every visit', () => {
-    jest.setSystemTime(new Date(2026, 10, 29, 9));
+    vi.setSystemTime(new Date(2026, 10, 29, 9));
 
     service.enter();
 

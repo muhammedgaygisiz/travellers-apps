@@ -19,9 +19,9 @@ import type { Bite } from 'model';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -85,7 +85,7 @@ describe('BiteListComponent', () => {
   });
 
   it('should emit clearSearch when the clear search button is clicked', () => {
-    const emitSpy = jest.spyOn(component.clearSearch, 'emit');
+    const emitSpy = vi.spyOn(component.clearSearch, 'emit');
     componentRef.setInput('searchTerm', 'zzzznomatch');
     fixture.detectChanges();
 
@@ -172,8 +172,8 @@ describe('BiteListComponent', () => {
 
   describe('onTriedOutAction', () => {
     it('should emit triedOutChange as checked for a bite that was not tried out', () => {
-      const emitSpy = jest.spyOn(component.triedOutChange, 'emit');
-      const slidingItem = { close: jest.fn() } as unknown as IonItemSliding;
+      const emitSpy = vi.spyOn(component.triedOutChange, 'emit');
+      const slidingItem = { close: vi.fn() } as unknown as IonItemSliding;
 
       component.onTriedOutAction('bite-1', false, slidingItem);
 
@@ -182,8 +182,8 @@ describe('BiteListComponent', () => {
     });
 
     it('should emit triedOutChange as unchecked for a bite that was already tried out', () => {
-      const emitSpy = jest.spyOn(component.triedOutChange, 'emit');
-      const slidingItem = { close: jest.fn() } as unknown as IonItemSliding;
+      const emitSpy = vi.spyOn(component.triedOutChange, 'emit');
+      const slidingItem = { close: vi.fn() } as unknown as IonItemSliding;
 
       component.onTriedOutAction('bite-1', true, slidingItem);
 
@@ -197,10 +197,10 @@ describe('BiteListComponent', () => {
 
   describe('onIonInfinite', () => {
     it('should emit loadMore and complete the event', () => {
-      const emitSpy = jest.spyOn(component.loadMore, 'emit');
+      const emitSpy = vi.spyOn(component.loadMore, 'emit');
       const infiniteScrollEvent = {
         target: {
-          complete: jest.fn(),
+          complete: vi.fn(),
         },
       } as unknown as InfiniteScrollCustomEvent;
 

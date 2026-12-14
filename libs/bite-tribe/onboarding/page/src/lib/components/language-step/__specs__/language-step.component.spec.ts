@@ -7,9 +7,9 @@ import {
 } from '../language-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -55,7 +55,7 @@ describe(LanguageStepComponent.name, () => {
 
   it('emits the picked language', () => {
     fixture.detectChanges();
-    const languageChange = jest.spyOn(component.languageChange, 'emit');
+    const languageChange = vi.spyOn(component.languageChange, 'emit');
 
     select().dispatchEvent(
       new CustomEvent('ionChange', { detail: { value: 'tr' } }),
@@ -66,7 +66,7 @@ describe(LanguageStepComponent.name, () => {
 
   it('ignores a change event without a value', () => {
     fixture.detectChanges();
-    const languageChange = jest.spyOn(component.languageChange, 'emit');
+    const languageChange = vi.spyOn(component.languageChange, 'emit');
 
     select().dispatchEvent(new CustomEvent('ionChange', { detail: {} }));
 

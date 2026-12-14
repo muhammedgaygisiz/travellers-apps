@@ -6,10 +6,9 @@ import type { Restaurant } from 'model';
 import { getIonicConfig } from 'utils';
 import { GuestBitesContainer } from '../guest-bites-container.component';
 import { GuestBitesService } from '../guest-bites.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe/menu-data-access');
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/analytics');
+vi.mock('bite-tribe/menu-data-access');
 
 /**
  * The vendor's unlinked Bites are read once the restaurant is known to be
@@ -21,8 +20,8 @@ describe(GuestBitesContainer.name, () => {
     menu: ReturnType<typeof signal>;
     bites: ReturnType<typeof signal>;
     vendorBites: ReturnType<typeof signal>;
-    load: jest.Mock;
-    loadVendorBites: jest.Mock;
+    load: Mock;
+    loadVendorBites: Mock;
   };
 
   beforeEach(() => {
@@ -31,8 +30,8 @@ describe(GuestBitesContainer.name, () => {
       menu: signal(undefined),
       bites: signal([]),
       vendorBites: signal(undefined),
-      load: jest.fn().mockResolvedValue(undefined),
-      loadVendorBites: jest.fn().mockResolvedValue(undefined),
+      load: vi.fn().mockResolvedValue(undefined),
+      loadVendorBites: vi.fn().mockResolvedValue(undefined),
     };
 
     TestBed.configureTestingModule({

@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`provideFirestoreAnalytics should provide FIREBASE_ANALYTICS and ErrorHandler 1`] = `
+exports[`provideFirestoreAnalytics > should provide FIREBASE_ANALYTICS and ErrorHandler 1`] = `
 Array [
   Object {
     "provide": InjectionToken {

@@ -1,10 +1,10 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import type { Bite, Geopoint, Like } from 'model';
-import { BehaviorSubject } from 'rxjs';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { YourTribeService } from '../your-tribe.service';
+import type { Mock } from 'vitest';
 
 const near: Bite = {
   id: 'near',
@@ -22,10 +22,10 @@ const far: Bite = {
 } as Bite;
 
 describe(YourTribeService.name, () => {
-  let userId$: BehaviorSubject<string | undefined>;
-  let blocked$: BehaviorSubject<string[]>;
-  let likes$: BehaviorSubject<Like[]>;
-  let api: { timelineBites: jest.Mock; loadLikesForBites: jest.Mock };
+  let userId: WritableSignal<string | undefined>;
+  let blockedSignal: WritableSignal<string[]>;
+  let likes: WritableSignal<Like[]>;
+  let api: { timelineBites: Mock; loadLikesForBites: Mock };
   let store: Record<string, unknown>;
   let service: YourTribeService;
 
@@ -36,23 +36,23 @@ describe(YourTribeService.name, () => {
   };
 
   beforeEach(() => {
-    userId$ = new BehaviorSubject<string | undefined>('me');
-    blocked$ = new BehaviorSubject<string[]>([]);
-    likes$ = new BehaviorSubject<Like[]>([]);
+    userId = signal<string | undefined>('me');
+    blockedSignal = signal<string[]>([]);
+    likes = signal<Like[]>([]);
     api = {
-      timelineBites: jest.fn().mockResolvedValue([far, near]),
-      loadLikesForBites: jest.fn().mockResolvedValue([]),
+      timelineBites: vi.fn().mockResolvedValue([far, near]),
+      loadLikesForBites: vi.fn().mockResolvedValue([]),
     };
     store = {
-      userId$,
-      position$: new BehaviorSubject<Geopoint>({
+      userId,
+      position: signal<Geopoint>({
         latitude: 47.37,
         longitude: 8.54,
       }),
-      likes$,
-      exchangeRates$: new BehaviorSubject({}),
-      blockedUserIds$: blocked$,
-      notifyLikesLoaded: jest.fn(),
+      likes,
+      exchangeRates: signal({}),
+      blockedUserIds: blockedSignal,
+      notifyLikesLoaded: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -83,7 +83,7 @@ describe(YourTribeService.name, () => {
   it('leaves out somebody blocked since the list was read', async () => {
     await settle();
 
-    blocked$.next(['ben']);
+    blockedSignal.set(['ben']);
 
     expect(service.bites().map(({ id }) => id)).toEqual(['near']);
   });
@@ -91,7 +91,7 @@ describe(YourTribeService.name, () => {
   it('carries the member likes of each Bite', async () => {
     await settle();
 
-    likes$.next([{ biteId: 'near', userId: 'me' } as Like]);
+    likes.set([{ biteId: 'near', userId: 'me' } as Like]);
 
     expect(service.bites().find(({ id }) => id === 'near')?.likes).toEqual([
       { biteId: 'near', userId: 'me' },
@@ -125,7 +125,7 @@ describe(YourTribeService.name, () => {
   });
 
   it('reads nothing until somebody is signed in', async () => {
-    userId$.next(undefined);
+    userId.set(undefined);
     await settle();
 
     expect(api.timelineBites).not.toHaveBeenCalled();

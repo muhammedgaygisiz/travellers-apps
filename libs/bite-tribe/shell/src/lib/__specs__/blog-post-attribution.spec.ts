@@ -36,7 +36,7 @@ describe(readBlogPostArrival.name, () => {
 });
 
 describe(provideBlogPostAttribution.name, () => {
-  const logEvent = jest.fn();
+  const logEvent = vi.fn();
 
   const startAt = async (url: string): Promise<void> => {
     window.history.replaceState({}, '', url);

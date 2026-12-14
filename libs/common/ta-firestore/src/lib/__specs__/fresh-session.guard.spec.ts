@@ -3,16 +3,17 @@ import { Router, UrlTree } from '@angular/router';
 import { freshSessionGuard } from '../fresh-session.guard';
 import { AuthService } from '../auth.service';
 import { Network } from '@capacitor/network';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/network', () => ({
-  Network: { getStatus: jest.fn() },
+vi.mock('@capacitor/network', () => ({
+  Network: { getStatus: vi.fn() },
 }));
 
-const getStatus = Network.getStatus as jest.Mock;
+const getStatus = Network.getStatus as Mock;
 
 describe('freshSessionGuard', () => {
-  let refreshSession: jest.Mock;
-  let parseUrl: jest.Mock;
+  let refreshSession: Mock;
+  let parseUrl: Mock;
 
   const runGuard = (): Promise<boolean | UrlTree> =>
     TestBed.runInInjectionContext(() =>
@@ -20,10 +21,8 @@ describe('freshSessionGuard', () => {
     );
 
   beforeEach(() => {
-    refreshSession = jest.fn();
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
+    refreshSession = vi.fn();
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [
@@ -33,7 +32,7 @@ describe('freshSessionGuard', () => {
     });
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('allows navigation when the session refresh succeeds', async () => {
     getStatus.mockResolvedValue({ connected: true });

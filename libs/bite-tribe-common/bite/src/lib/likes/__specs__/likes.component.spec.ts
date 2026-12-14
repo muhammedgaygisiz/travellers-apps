@@ -7,7 +7,7 @@ import { LikeCounts } from '../../utils/like-counts';
 import { HapticsService } from 'haptics';
 
 const MockHapticsService = {
-  selection: jest.fn().mockResolvedValue(undefined),
+  selection: vi.fn().mockResolvedValue(undefined),
 };
 
 const likeCounts: LikeCounts = {
@@ -87,7 +87,7 @@ describe(LikesComponent.name, () => {
     });
 
     it('should not open the like options popover', async () => {
-      const createSpy = jest.spyOn(component['popoverController'], 'create');
+      const createSpy = vi.spyOn(component['popoverController'], 'create');
 
       await component.openLikeOptions(new MouseEvent('click'));
 
@@ -138,7 +138,7 @@ describe(LikesComponent.name, () => {
 
   it('should open like options popover when openLikeOptions is called', async () => {
     const mockEvent = new MouseEvent('click');
-    const createSpy = jest.spyOn(component['popoverController'], 'create');
+    const createSpy = vi.spyOn(component['popoverController'], 'create');
 
     await component.openLikeOptions(mockEvent);
 
@@ -160,7 +160,7 @@ describe(LikesComponent.name, () => {
 
   describe('onLikeSelected', () => {
     it('should emit a remove intent when selecting the current like type', () => {
-      const emitSpy = jest.spyOn(component.likeButtonClick, 'emit');
+      const emitSpy = vi.spyOn(component.likeButtonClick, 'emit');
 
       component.onLikeSelected('thumbup');
 
@@ -172,7 +172,7 @@ describe(LikesComponent.name, () => {
     });
 
     it('should emit a save intent with the previous type when switching', () => {
-      const emitSpy = jest.spyOn(component.likeButtonClick, 'emit');
+      const emitSpy = vi.spyOn(component.likeButtonClick, 'emit');
 
       component.onLikeSelected('drooling');
 
@@ -187,7 +187,7 @@ describe(LikesComponent.name, () => {
     it('should emit a save intent without previous type when not liked yet', () => {
       componentRef.setInput('userLikeType', undefined);
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.likeButtonClick, 'emit');
+      const emitSpy = vi.spyOn(component.likeButtonClick, 'emit');
 
       component.onLikeSelected('mindblown');
 

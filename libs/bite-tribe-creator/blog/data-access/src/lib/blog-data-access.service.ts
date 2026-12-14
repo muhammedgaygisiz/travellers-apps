@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { TripApiService } from 'bite-tribe/api';
@@ -47,9 +46,7 @@ export class BlogDataAccessService {
   private readonly tripApi = inject(TripApiService);
   private readonly storeService = inject(BiteTribeStoreService);
 
-  isAuthenticated = toSignal(this.storeService.isAuthenticated$, {
-    initialValue: false,
-  });
+  isAuthenticated = this.storeService.isAuthenticated;
 
   logout(): void {
     this.storeService.logout();

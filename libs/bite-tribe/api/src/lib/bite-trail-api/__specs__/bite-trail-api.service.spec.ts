@@ -5,18 +5,17 @@ import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { BiteTrail } from 'model';
 import * as uploadBase64Utils from '../../utils/upload-base64-to-firebase-storage';
 import { getDownloadUrlFromFirebaseStorage } from 'utils';
+import type { MockInstance } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-
-jest.mock('../../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest
+vi.mock('../../utils/upload-base64-to-firebase-storage', async () => ({
+  uploadBase64ToFirebaseStorage: vi
     .fn()
     .mockResolvedValue('biteTrails/trail-123.jpg'),
 }));
 
-jest.mock('utils', () => ({
-  ...jest.requireActual('utils'),
-  getDownloadUrlFromFirebaseStorage: jest
+vi.mock('utils', async () => ({
+  ...(await vi.importActual('utils')),
+  getDownloadUrlFromFirebaseStorage: vi
     .fn()
     .mockResolvedValue('https://storage.example.com/biteTrails/trail-123.jpg'),
 }));
@@ -28,15 +27,15 @@ describe('BiteTrailApiService', () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
 
     TestBed.configureTestingModule({});
     service = TestBed.inject(BiteTrailApiService);
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should be created', () => {
@@ -44,20 +43,20 @@ describe('BiteTrailApiService', () => {
   });
 
   describe('createBiteTrail', () => {
-    let addDocumentSpy: jest.SpyInstance;
-    let updateDocumentSpy: jest.SpyInstance;
+    let addDocumentSpy: MockInstance;
+    let updateDocumentSpy: MockInstance;
 
     beforeEach(() => {
-      addDocumentSpy = jest
+      addDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'addDocument')
         .mockResolvedValue({ reference: { id: 'trail-123' } } as any);
-      updateDocumentSpy = jest
+      updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
     });
 
     afterEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('should call FirebaseFirestore.addDocument with trail data excluding image', async () => {
@@ -135,7 +134,7 @@ describe('BiteTrailApiService', () => {
     // Issue #2141: the trail is written `pending` and never carries its
     // photo; the finalize trigger publishes it once the image check passed it.
     it('writes the trail pending, without a photo, and uploads into its folder', async () => {
-      const uploadBase64Spy = jest.spyOn(
+      const uploadBase64Spy = vi.spyOn(
         uploadBase64Utils,
         'uploadBase64ToFirebaseStorage',
       );
@@ -177,9 +176,10 @@ describe('BiteTrailApiService', () => {
     });
 
     it('marks the trail failed and rethrows when the upload fails', async () => {
-      jest
-        .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-        .mockRejectedValueOnce(new Error('storage offline'));
+      vi.spyOn(
+        uploadBase64Utils,
+        'uploadBase64ToFirebaseStorage',
+      ).mockRejectedValueOnce(new Error('storage offline'));
       const trailData: Omit<
         BiteTrail,
         | 'id'
@@ -211,9 +211,10 @@ describe('BiteTrailApiService', () => {
     });
 
     it('still rethrows the upload error when marking it failed is refused', async () => {
-      jest
-        .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-        .mockRejectedValueOnce(new Error('storage offline'));
+      vi.spyOn(
+        uploadBase64Utils,
+        'uploadBase64ToFirebaseStorage',
+      ).mockRejectedValueOnce(new Error('storage offline'));
       updateDocumentSpy.mockRejectedValueOnce(new Error('offline'));
       const trailData: Omit<
         BiteTrail,
@@ -242,7 +243,7 @@ describe('BiteTrailApiService', () => {
     });
 
     it('should not upload image when no image is provided', async () => {
-      const uploadBase64Spy = jest.spyOn(
+      const uploadBase64Spy = vi.spyOn(
         uploadBase64Utils,
         'uploadBase64ToFirebaseStorage',
       );
@@ -281,13 +282,13 @@ describe('BiteTrailApiService', () => {
     it('listens to the trail and takes its first verdict', async () => {
       let listener: (event: unknown) => void = () => undefined;
       Object.assign(FirebaseFirestore, {
-        addDocumentSnapshotListener: jest.fn(
+        addDocumentSnapshotListener: vi.fn(
           async (_options: unknown, callback: unknown) => {
             listener = callback as typeof listener;
             return 'listener-1';
           },
         ),
-        removeSnapshotListener: jest.fn().mockResolvedValue(undefined),
+        removeSnapshotListener: vi.fn().mockResolvedValue(undefined),
       });
       const verdicts: unknown[] = [];
 
@@ -310,15 +311,15 @@ describe('BiteTrailApiService', () => {
     it('reports a listener error', async () => {
       let listener: (event: unknown, error?: unknown) => void = () => undefined;
       Object.assign(FirebaseFirestore, {
-        addDocumentSnapshotListener: jest.fn(
+        addDocumentSnapshotListener: vi.fn(
           async (_options: unknown, callback: unknown) => {
             listener = callback as typeof listener;
             return 'listener-1';
           },
         ),
-        removeSnapshotListener: jest.fn().mockResolvedValue(undefined),
+        removeSnapshotListener: vi.fn().mockResolvedValue(undefined),
       });
-      const handleError = jest
+      const handleError = vi
         .spyOn(TestBed.inject(ErrorHandler), 'handleError')
         .mockImplementation(() => undefined);
 
@@ -340,16 +341,16 @@ describe('BiteTrailApiService', () => {
       currency: 'CHF',
       biteIds: ['bite-b', 'bite-a'],
     };
-    let updateDocumentSpy: jest.SpyInstance;
+    let updateDocumentSpy: MockInstance;
 
     beforeEach(() => {
-      updateDocumentSpy = jest
+      updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined as never);
     });
 
     afterEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('writes the edit and when it was made, and nothing of the photo', async () => {
@@ -390,13 +391,13 @@ describe('BiteTrailApiService', () => {
     it('ignores the verdict the previous photo left on the trail', async () => {
       let listener: (event: unknown) => void = () => undefined;
       Object.assign(FirebaseFirestore, {
-        addDocumentSnapshotListener: jest.fn(
+        addDocumentSnapshotListener: vi.fn(
           async (_options: unknown, callback: unknown) => {
             listener = callback as typeof listener;
             return 'listener-1';
           },
         ),
-        removeSnapshotListener: jest.fn().mockResolvedValue(undefined),
+        removeSnapshotListener: vi.fn().mockResolvedValue(undefined),
       });
       const verdicts: unknown[] = [];
 

@@ -6,11 +6,12 @@ import * as getRestaurantByIdUtils from '../utils/get-restaurant-by-id';
 import * as uploadBase64Utils from '../../utils/upload-base64-to-firebase-storage';
 import { ContentRefusedError, getDownloadUrlFromFirebaseStorage } from 'utils';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('../utils/get-restaurant-by-id');
+vi.mock('../utils/get-restaurant-by-id');
 
 // The restaurant id is chosen before anything is written (issue #2172).
-jest.mock('uuid', () => ({ v4: (): string => 'resto-new' }));
+vi.mock('uuid', async () => ({ v4: (): string => 'resto-new' }));
 
 /**
  * The automock, with `FieldValue` filled in: the automock leaves that class
@@ -18,24 +19,24 @@ jest.mock('uuid', () => ({ v4: (): string => 'resto-new' }));
  * `FieldValue.delete()` to remove a field. The marker is the real one the
  * plugin builds, a plain `{ __type__ }` object.
  */
-jest.mock('@capacitor-firebase/firestore', () => ({
-  ...jest.createMockFromModule<object>('@capacitor-firebase/firestore'),
-  FieldValue: { delete: jest.fn(() => ({ __type__: 'delete' })) },
+vi.mock('@capacitor-firebase/firestore', async () => ({
+  ...(await import('../../../../../../../__mocks__/@capacitor-firebase/firestore/index')),
+  FieldValue: { delete: vi.fn(() => ({ __type__: 'delete' })) },
 }));
 
-jest.mock('../../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest
+vi.mock('../../utils/upload-base64-to-firebase-storage', async () => ({
+  uploadBase64ToFirebaseStorage: vi
     .fn()
     .mockResolvedValue('restaurants/resto-123.jpg'),
 }));
 
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', async () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-jest.mock('utils', () => ({
-  ...jest.requireActual('utils'),
-  getDownloadUrlFromFirebaseStorage: jest
+vi.mock('utils', async () => ({
+  ...(await vi.importActual('utils')),
+  getDownloadUrlFromFirebaseStorage: vi
     .fn()
     .mockResolvedValue('https://storage.example.com/restaurants/resto-123.jpg'),
 }));
@@ -45,8 +46,8 @@ describe(RestaurantApiService.name, () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
 
     service = TestBed.inject(RestaurantApiService);
   });
@@ -67,7 +68,7 @@ describe(RestaurantApiService.name, () => {
 
       describe('and valid restaurant id', () => {
         it('should call getRestaurantById and return restaurant', async () => {
-          const getRestaurantByIdSpy = jest
+          const getRestaurantByIdSpy = vi
             .spyOn(getRestaurantByIdUtils, 'getRestaurantById')
             .mockResolvedValue({
               id: 'resto-123',
@@ -88,18 +89,18 @@ describe(RestaurantApiService.name, () => {
   });
 
   describe('saveNewRestaurant', () => {
-    let addDocumentSpy: jest.SpyInstance;
-    let setDocumentSpy: jest.SpyInstance;
-    let updateDocumentSpy: jest.SpyInstance;
-    let getDocumentSpy: jest.SpyInstance;
+    let addDocumentSpy: MockInstance;
+    let setDocumentSpy: MockInstance;
+    let updateDocumentSpy: MockInstance;
+    let getDocumentSpy: MockInstance;
 
     beforeEach(() => {
-      addDocumentSpy = jest.spyOn(FirebaseFirestore, 'addDocument');
-      setDocumentSpy = jest
+      addDocumentSpy = vi.spyOn(FirebaseFirestore, 'addDocument');
+      setDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'setDocument')
         .mockResolvedValue(undefined);
-      updateDocumentSpy = jest.spyOn(FirebaseFirestore, 'updateDocument');
-      getDocumentSpy = jest
+      updateDocumentSpy = vi.spyOn(FirebaseFirestore, 'updateDocument');
+      getDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockImplementation(
           async ({ reference }) =>
@@ -367,7 +368,7 @@ describe(RestaurantApiService.name, () => {
     // upload leaves nothing behind.
     describe('given an image', () => {
       it('writes the restaurant pending, then uploads into its folder', async () => {
-        const uploadBase64Spy = jest.spyOn(
+        const uploadBase64Spy = vi.spyOn(
           uploadBase64Utils,
           'uploadBase64ToFirebaseStorage',
         );
@@ -416,10 +417,11 @@ describe(RestaurantApiService.name, () => {
       });
 
       it('removes the restaurant again when the upload fails', async () => {
-        jest
-          .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-          .mockRejectedValueOnce(new Error('storage offline'));
-        const deleteDocumentSpy = jest
+        vi.spyOn(
+          uploadBase64Utils,
+          'uploadBase64ToFirebaseStorage',
+        ).mockRejectedValueOnce(new Error('storage offline'));
+        const deleteDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'deleteDocument')
           .mockResolvedValue(undefined);
 
@@ -436,12 +438,13 @@ describe(RestaurantApiService.name, () => {
       });
 
       it('still reports the failed upload when removing the restaurant fails too', async () => {
-        jest
-          .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-          .mockRejectedValueOnce(new Error('storage offline'));
-        jest
-          .spyOn(FirebaseFirestore, 'deleteDocument')
-          .mockRejectedValue(new Error('offline'));
+        vi.spyOn(
+          uploadBase64Utils,
+          'uploadBase64ToFirebaseStorage',
+        ).mockRejectedValueOnce(new Error('storage offline'));
+        vi.spyOn(FirebaseFirestore, 'deleteDocument').mockRejectedValue(
+          new Error('offline'),
+        );
 
         await expect(
           service.saveNewRestaurant({
@@ -459,13 +462,13 @@ describe(RestaurantApiService.name, () => {
 
     beforeEach(() => {
       Object.assign(FirebaseFirestore, {
-        addDocumentSnapshotListener: jest.fn(
+        addDocumentSnapshotListener: vi.fn(
           async (_options: unknown, callback: unknown) => {
             listener = callback as typeof listener;
             return 'listener-1';
           },
         ),
-        removeSnapshotListener: jest.fn().mockResolvedValue(undefined),
+        removeSnapshotListener: vi.fn().mockResolvedValue(undefined),
       });
     });
 
@@ -504,7 +507,7 @@ describe(RestaurantApiService.name, () => {
     });
 
     it('reports a listener error and keeps waiting for the verdict', async () => {
-      const handleError = jest
+      const handleError = vi
         .spyOn(TestBed.inject(ErrorHandler), 'handleError')
         .mockImplementation(() => undefined);
       const verdicts: unknown[] = [];
@@ -555,20 +558,21 @@ describe(RestaurantApiService.name, () => {
     let finish: (path: string) => void;
 
     beforeEach(() => {
-      jest.useFakeTimers();
-      jest
-        .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-        .mockImplementation(
-          ({ callbackFn }: { callbackFn?: Progress }) =>
-            new Promise<string>((resolve) => {
-              progress = callbackFn as Progress;
-              finish = resolve;
-            }) as never,
-        );
+      vi.useFakeTimers();
+      vi.spyOn(
+        uploadBase64Utils,
+        'uploadBase64ToFirebaseStorage',
+      ).mockImplementation(
+        ({ callbackFn }: { callbackFn?: Progress }) =>
+          new Promise<string>((resolve) => {
+            progress = callbackFn as Progress;
+            finish = resolve;
+          }) as never,
+      );
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('rejects an upload that reports nothing within the window', async () => {
@@ -579,7 +583,7 @@ describe(RestaurantApiService.name, () => {
       );
       const outcome = expect(upload).rejects.toThrow('stalled');
 
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       await outcome;
     });
 
@@ -590,9 +594,9 @@ describe(RestaurantApiService.name, () => {
         1000,
       );
 
-      jest.advanceTimersByTime(900);
+      vi.advanceTimersByTime(900);
       progress({ uploadParams: { evt: { completed: false } } });
-      jest.advanceTimersByTime(900);
+      vi.advanceTimersByTime(900);
       finish('restaurants/key/photo.jpg');
 
       await expect(upload).resolves.toBe(
@@ -607,7 +611,7 @@ describe(RestaurantApiService.name, () => {
         1000,
       );
       const outcome = expect(upload).rejects.toThrow('stalled');
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       await outcome;
 
       finish('restaurants/key/late.jpg');
@@ -619,10 +623,11 @@ describe(RestaurantApiService.name, () => {
     });
 
     it('passes an upload error through', async () => {
-      jest.useRealTimers();
-      jest
-        .spyOn(uploadBase64Utils, 'uploadBase64ToFirebaseStorage')
-        .mockRejectedValueOnce(new Error('denied'));
+      vi.useRealTimers();
+      vi.spyOn(
+        uploadBase64Utils,
+        'uploadBase64ToFirebaseStorage',
+      ).mockRejectedValueOnce(new Error('denied'));
 
       await expect(
         service.uploadRestaurantImageForUrl('key', 'data:x', 1000),
@@ -631,12 +636,12 @@ describe(RestaurantApiService.name, () => {
   });
 
   describe('createMenuForRestaurant', () => {
-    let addDocumentSpy: jest.SpyInstance;
-    let updateDocumentSpy: jest.SpyInstance;
+    let addDocumentSpy: MockInstance;
+    let updateDocumentSpy: MockInstance;
 
     beforeEach(() => {
-      addDocumentSpy = jest.spyOn(FirebaseFirestore, 'addDocument');
-      updateDocumentSpy = jest.spyOn(FirebaseFirestore, 'updateDocument');
+      addDocumentSpy = vi.spyOn(FirebaseFirestore, 'addDocument');
+      updateDocumentSpy = vi.spyOn(FirebaseFirestore, 'updateDocument');
     });
 
     afterEach(() => {
@@ -677,7 +682,7 @@ describe(RestaurantApiService.name, () => {
 
   describe('saveSocialMediaLinksForRestaurant', () => {
     it('should update the restaurant with social media links', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -703,7 +708,7 @@ describe(RestaurantApiService.name, () => {
   /** See GitHub issue #2194. */
   describe('saveDietaryStatementsForRestaurant', () => {
     it('sends the statements and note to the checking callable', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { status: 'saved' },
       });
 
@@ -724,7 +729,7 @@ describe(RestaurantApiService.name, () => {
     });
 
     it('throws a content refusal when the note is refused', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { status: 'refused', field: 'crossContaminationNote' },
       });
 
@@ -737,7 +742,7 @@ describe(RestaurantApiService.name, () => {
   /** See GitHub issue #2131. */
   describe('saveCategoriesForRestaurant', () => {
     it('writes the stated categories', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -760,7 +765,7 @@ describe(RestaurantApiService.name, () => {
     });
 
     it('removes the field when none is stated rather than storing an empty list', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -780,7 +785,7 @@ describe(RestaurantApiService.name, () => {
 
     /** See GitHub issue #2341. */
     it('marks a food truck mobile and leaves its current position alone', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -805,7 +810,7 @@ describe(RestaurantApiService.name, () => {
   /** See GitHub issue #2342. */
   describe('saveCurrentPositionForRestaurant', () => {
     it('writes the whole current position, replacing an earlier one', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
       const currentPosition = {
@@ -832,7 +837,7 @@ describe(RestaurantApiService.name, () => {
     });
 
     it('removes the field when the owner clears it', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -853,7 +858,7 @@ describe(RestaurantApiService.name, () => {
     it.each([true, false])(
       'writes %s through the field path, leaving other facilities alone',
       async (genderNeutralRestroom) => {
-        const updateDocumentSpy = jest
+        const updateDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'updateDocument')
           .mockResolvedValue({} as any);
 
@@ -874,7 +879,7 @@ describe(RestaurantApiService.name, () => {
     );
 
     it('removes the field for "Not stated" rather than writing false', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 

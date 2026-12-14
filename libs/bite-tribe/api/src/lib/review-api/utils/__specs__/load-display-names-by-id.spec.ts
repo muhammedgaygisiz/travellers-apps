@@ -3,13 +3,12 @@ import {
   loadDisplayNameById,
   loadDisplayNamesById,
 } from '../load-display-names-by-id';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { Mock } from 'vitest';
 
 const profiles: Record<string, Record<string, unknown> | null> = {};
 
 const mockProfiles = (): void => {
-  (FirebaseFirestore.getDocument as jest.Mock).mockImplementation(
+  (FirebaseFirestore.getDocument as Mock).mockImplementation(
     async ({ reference }: { reference: string }) => ({
       snapshot: {
         data: profiles[reference.split('/').pop() as string] ?? null,
@@ -20,7 +19,7 @@ const mockProfiles = (): void => {
 
 describe('loadDisplayNamesById', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Object.keys(profiles).forEach((key) => delete profiles[key]);
     mockProfiles();
   });
@@ -69,7 +68,7 @@ describe('loadDisplayNamesById', () => {
 
 describe('loadDisplayNameById', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Object.keys(profiles).forEach((key) => delete profiles[key]);
     mockProfiles();
   });
@@ -82,10 +81,12 @@ describe('loadDisplayNameById', () => {
 
   // One unreadable profile costs one name, not the whole compartment.
   it('reports nothing when the profile cannot be read', async () => {
-    (FirebaseFirestore.getDocument as jest.Mock).mockRejectedValue(
+    (FirebaseFirestore.getDocument as Mock).mockRejectedValue(
       new Error('permission-denied'),
     );
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     await expect(loadDisplayNameById('mo')).resolves.toBeUndefined();
     expect(consoleWarnSpy).toHaveBeenCalled();

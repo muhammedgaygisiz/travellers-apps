@@ -8,10 +8,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };

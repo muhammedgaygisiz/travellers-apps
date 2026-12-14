@@ -6,6 +6,7 @@ import {
   FIREBASE_AUTH_DB_NAME,
   probeAuthStorage,
 } from '../auth-storage-health.service';
+import type { Mock } from 'vitest';
 
 /**
  * An `IDBFactory` whose one open request the test answers by hand, so each of
@@ -15,28 +16,28 @@ class FakeOpenRequest {
   onupgradeneeded: (() => void) | null = null;
   onsuccess: (() => void) | null = null;
   onerror: ((event: { preventDefault: () => void }) => void) | null = null;
-  readonly transaction = { abort: jest.fn() };
-  readonly result = { close: jest.fn() };
+  readonly transaction = { abort: vi.fn() };
+  readonly result = { close: vi.fn() };
 }
 
 const fakeIdb = (): {
   idb: IDBFactory;
-  open: jest.Mock;
+  open: Mock;
   request: FakeOpenRequest;
 } => {
   const request = new FakeOpenRequest();
-  const open = jest.fn(() => request);
+  const open = vi.fn(() => request);
 
   return { idb: { open } as unknown as IDBFactory, open, request };
 };
 
 describe('probeAuthStorage', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it("should open Firebase Auth's database without asking for a version", () => {
@@ -59,7 +60,7 @@ describe('probeAuthStorage', () => {
 
   it('should abort rather than create a database that does not exist yet', async () => {
     const { idb, request } = fakeIdb();
-    const preventDefault = jest.fn();
+    const preventDefault = vi.fn();
     const result = probeAuthStorage(idb);
 
     request.onupgradeneeded?.();
@@ -74,7 +75,7 @@ describe('probeAuthStorage', () => {
     const { idb } = fakeIdb();
     const result = probeAuthStorage(idb);
 
-    jest.advanceTimersByTime(AUTH_STORAGE_PROBE_TIMEOUT_MS);
+    vi.advanceTimersByTime(AUTH_STORAGE_PROBE_TIMEOUT_MS);
 
     await expect(result).resolves.toBe('stuck');
   });
@@ -83,7 +84,7 @@ describe('probeAuthStorage', () => {
     const { idb, request } = fakeIdb();
     const result = probeAuthStorage(idb);
 
-    jest.advanceTimersByTime(AUTH_STORAGE_PROBE_TIMEOUT_MS);
+    vi.advanceTimersByTime(AUTH_STORAGE_PROBE_TIMEOUT_MS);
     request.onsuccess?.();
 
     await expect(result).resolves.toBe('stuck');
@@ -109,13 +110,13 @@ describe(AuthStorageHealthService.name, () => {
   let service: AuthStorageHealthService;
 
   beforeEach(() => {
-    jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
     TestBed.configureTestingModule({});
     service = TestBed.inject(AuthStorageHealthService);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('should start out not stuck', () => {
@@ -138,7 +139,7 @@ describe(AuthStorageHealthService.name, () => {
   );
 
   it('should share one probe between concurrent checks', async () => {
-    const probe = jest.fn(() => Promise.resolve('stuck' as const));
+    const probe = vi.fn(() => Promise.resolve('stuck' as const));
 
     await Promise.all([service.check(probe), service.check(probe)]);
 
@@ -146,7 +147,7 @@ describe(AuthStorageHealthService.name, () => {
   });
 
   it('should probe again once the previous check has finished', async () => {
-    const probe = jest.fn(() => Promise.resolve('responsive' as const));
+    const probe = vi.fn(() => Promise.resolve('responsive' as const));
 
     await service.check(probe);
     await service.check(probe);
@@ -163,8 +164,8 @@ describe(AuthStorageHealthService.name, () => {
   });
 
   it('should not probe on a native platform', async () => {
-    jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
-    const probe = jest.fn(() => Promise.resolve('stuck' as const));
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const probe = vi.fn(() => Promise.resolve('stuck' as const));
 
     await expect(service.check(probe)).resolves.toBe('responsive');
     expect(probe).not.toHaveBeenCalled();

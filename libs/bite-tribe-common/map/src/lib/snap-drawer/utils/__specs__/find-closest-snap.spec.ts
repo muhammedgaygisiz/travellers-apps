@@ -1,8 +1,8 @@
 import { findClosestSnap } from '../find-closest-snap';
 import { getLowestSnap } from '../get-lowest-snap';
 
-const getLowestSnapMock = jest.fn();
-jest.mock('../get-lowest-snap', () => ({
+const getLowestSnapMock = vi.hoisted(() => vi.fn());
+vi.mock('../get-lowest-snap', () => ({
   getLowestSnap: (
     ...args: Parameters<typeof getLowestSnap>
   ): ReturnType<typeof getLowestSnap> => getLowestSnapMock(...args),

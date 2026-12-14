@@ -88,7 +88,7 @@ describe(DashboardComponent.name, () => {
   });
 
   it('emits the section that was clicked', () => {
-    const emitSpy = jest.spyOn(component.sectionClick, 'emit');
+    const emitSpy = vi.spyOn(component.sectionClick, 'emit');
 
     fixture.nativeElement
       .querySelectorAll('[data-testid="dashboard-sections"] ion-item')[0]
@@ -232,7 +232,7 @@ describe(DashboardComponent.name, () => {
       const bare = restaurant({});
       compRef.setInput('restaurants', [bare]);
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.setupItemClick, 'emit');
+      const emitSpy = vi.spyOn(component.setupItemClick, 'emit');
 
       checklist('restaurant-1')
         ?.querySelector('[data-testid="setup-item-menu-reviewed"]')
@@ -333,7 +333,7 @@ describe(DashboardComponent.name, () => {
       compRef.setInput('restaurants', []);
       compRef.setInput('restaurantsLoaded', true);
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.checkAgainClick, 'emit');
+      const emitSpy = vi.spyOn(component.checkAgainClick, 'emit');
 
       emptyState()
         ?.querySelector('[data-testid="dashboard-no-restaurant-check-again"]')

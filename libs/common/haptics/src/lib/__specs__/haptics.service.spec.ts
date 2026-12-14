@@ -7,45 +7,48 @@ import {
   HAPTICS_ENABLED_KEY,
   HapticsService,
 } from '../haptics.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: jest.fn(), isPluginAvailable: jest.fn() },
-  registerPlugin: jest.fn(() => ({
-    press: jest.fn(),
-    release: jest.fn(),
-    tick: jest.fn(),
-    selection: jest.fn(),
-    confirm: jest.fn(),
-    warning: jest.fn(),
-    success: jest.fn(),
-    error: jest.fn(),
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: vi.fn(), isPluginAvailable: vi.fn() },
+  registerPlugin: vi.fn(() => ({
+    press: vi.fn(),
+    release: vi.fn(),
+    tick: vi.fn(),
+    selection: vi.fn(),
+    confirm: vi.fn(),
+    warning: vi.fn(),
+    success: vi.fn(),
+    error: vi.fn(),
   })),
 }));
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
-jest.mock('@capacitor/haptics', () => ({
-  Haptics: { impact: jest.fn(), notification: jest.fn(), vibrate: jest.fn() },
+vi.mock('@capacitor/haptics', () => ({
+  Haptics: { impact: vi.fn(), notification: vi.fn(), vibrate: vi.fn() },
   ImpactStyle: { Light: 'LIGHT', Medium: 'MEDIUM', Heavy: 'HEAVY' },
   NotificationType: { Success: 'SUCCESS', Warning: 'WARNING', Error: 'ERROR' },
 }));
 
 // Read before any `clearAllMocks`, which would drop the recorded result.
-const biteHaptics = (registerPlugin as jest.Mock).mock.results[0]
-  .value as Record<keyof BiteHapticsPlugin, jest.Mock>;
-const registeredName = (registerPlugin as jest.Mock).mock.calls[0][0];
+const biteHaptics = (registerPlugin as Mock).mock.results[0].value as Record<
+  keyof BiteHapticsPlugin,
+  Mock
+>;
+const registeredName = (registerPlugin as Mock).mock.calls[0][0];
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const isPluginAvailable = Capacitor.isPluginAvailable as jest.Mock;
-const impact = Haptics.impact as jest.Mock;
-const notification = Haptics.notification as jest.Mock;
-const getPreference = Preferences.get as jest.Mock;
-const setPreference = Preferences.set as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const isPluginAvailable = Capacitor.isPluginAvailable as Mock;
+const impact = Haptics.impact as Mock;
+const notification = Haptics.notification as Mock;
+const getPreference = Preferences.get as Mock;
+const setPreference = Preferences.set as Mock;
 
 type Intent = keyof BiteHapticsPlugin;
 
 /** Each intent, and the `@capacitor/haptics` call it falls back to. */
-const INTENTS: [Intent, jest.Mock, unknown][] = [
+const INTENTS: [Intent, Mock, unknown][] = [
   ['press', impact, { style: ImpactStyle.Light }],
   ['release', impact, { style: ImpactStyle.Light }],
   ['tick', impact, { style: ImpactStyle.Light }],
@@ -66,7 +69,7 @@ describe('HapticsService', () => {
   let service: HapticsService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     impact.mockResolvedValue(undefined);
     notification.mockResolvedValue(undefined);
     Object.values(biteHaptics).forEach((method) =>
@@ -242,7 +245,7 @@ describe('HapticsService', () => {
     );
 
     it('keeps the choice for the session when it cannot be stored', async () => {
-      const warn = jest
+      const warn = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       setPreference.mockRejectedValue(new Error('storage full'));
@@ -254,7 +257,7 @@ describe('HapticsService', () => {
     });
 
     it('stays on when the stored value cannot be read', async () => {
-      const warn = jest
+      const warn = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       TestBed.resetTestingModule();

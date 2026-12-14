@@ -1,8 +1,6 @@
 import { createMap } from '../create-map';
 import { ElementRef } from '@angular/core';
 
-jest.mock('leaflet');
-
 describe('createMap', () => {
   it('should create a Leaflet map instance', () => {
     const mockElement = new ElementRef(document.createElement('div'));

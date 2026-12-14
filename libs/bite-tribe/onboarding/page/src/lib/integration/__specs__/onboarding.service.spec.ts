@@ -16,32 +16,33 @@ import { PATH } from 'utils';
 import { CelebrationService } from 'celebration';
 import { OnboardingService } from '../onboarding.service';
 import { ONBOARDING_STEPS } from '../../steps/onboarding-steps';
+import type { Mock } from 'vitest';
 
 describe('OnboardingService', () => {
   let service: OnboardingService;
-  let loadCompletedSteps: jest.Mock;
-  let saveCompletedSteps: jest.Mock;
-  let dismissForSession: jest.Mock;
-  let loadCurrentProfile: jest.Mock;
-  let checkDisplayNameAvailability: jest.Mock;
-  let claimDisplayName: jest.Mock;
-  let saveProfile: jest.Mock;
-  let loadSettings: jest.Mock;
-  let saveSettings: jest.Mock;
-  let applyLanguage: jest.Mock;
-  let requestPushPermission: jest.Mock;
-  let getPushPermissionState: jest.Mock;
-  let requestLocationPermission: jest.Mock;
-  let getLocationPermissionState: jest.Mock;
-  let requestMediaLocationPermission: jest.Mock;
-  let getMediaLocationPermissionState: jest.Mock;
-  let completeOnboarding: jest.Mock;
-  let navigateRoot: jest.Mock;
-  let celebrate: jest.Mock;
-  let logEvent: jest.Mock;
-  let loadingPresent: jest.Mock;
-  let loadingDismiss: jest.Mock;
-  let createLoading: jest.Mock;
+  let loadCompletedSteps: Mock;
+  let saveCompletedSteps: Mock;
+  let dismissForSession: Mock;
+  let loadCurrentProfile: Mock;
+  let checkDisplayNameAvailability: Mock;
+  let claimDisplayName: Mock;
+  let saveProfile: Mock;
+  let loadSettings: Mock;
+  let saveSettings: Mock;
+  let applyLanguage: Mock;
+  let requestPushPermission: Mock;
+  let getPushPermissionState: Mock;
+  let requestLocationPermission: Mock;
+  let getLocationPermissionState: Mock;
+  let requestMediaLocationPermission: Mock;
+  let getMediaLocationPermissionState: Mock;
+  let completeOnboarding: Mock;
+  let navigateRoot: Mock;
+  let celebrate: Mock;
+  let logEvent: Mock;
+  let loadingPresent: Mock;
+  let loadingDismiss: Mock;
+  let createLoading: Mock;
 
   /** Device locale backing the language prefill. */
   const mockDeviceLocale = (locale: string): void => {
@@ -69,10 +70,10 @@ describe('OnboardingService', () => {
   ): void => {
     mockDeviceLocale('en-US');
     mockDeviceTimeZone('America/New_York');
-    loadCompletedSteps = jest.fn().mockResolvedValue(completed);
-    saveCompletedSteps = jest.fn().mockResolvedValue(undefined);
-    dismissForSession = jest.fn();
-    loadCurrentProfile = jest.fn().mockResolvedValue({
+    loadCompletedSteps = vi.fn().mockResolvedValue(completed);
+    saveCompletedSteps = vi.fn().mockResolvedValue(undefined);
+    dismissForSession = vi.fn();
+    loadCurrentProfile = vi.fn().mockResolvedValue({
       userId: 'user-1',
       displayName: 'CurrentName',
       normalizedDisplayName: 'currentname',
@@ -82,35 +83,35 @@ describe('OnboardingService', () => {
       public: false,
       ...profile,
     });
-    checkDisplayNameAvailability = jest.fn().mockResolvedValue({
+    checkDisplayNameAvailability = vi.fn().mockResolvedValue({
       available: true,
       normalizedDisplayName: 'newname',
     });
-    claimDisplayName = jest.fn().mockResolvedValue({
+    claimDisplayName = vi.fn().mockResolvedValue({
       displayName: 'NewName',
       normalizedDisplayName: 'newname',
     });
-    saveProfile = jest.fn(async (profile) => profile);
-    loadSettings = jest.fn().mockResolvedValue(settings);
-    saveSettings = jest.fn().mockResolvedValue(undefined);
-    applyLanguage = jest.fn().mockResolvedValue(undefined);
-    requestPushPermission = jest.fn().mockResolvedValue('granted');
+    saveProfile = vi.fn(async (profile) => profile);
+    loadSettings = vi.fn().mockResolvedValue(settings);
+    saveSettings = vi.fn().mockResolvedValue(undefined);
+    applyLanguage = vi.fn().mockResolvedValue(undefined);
+    requestPushPermission = vi.fn().mockResolvedValue('granted');
     // Default: this device has an unspent prompt, so the step still asks.
-    getPushPermissionState = jest.fn().mockResolvedValue('prompt');
-    requestLocationPermission = jest.fn().mockResolvedValue('granted');
+    getPushPermissionState = vi.fn().mockResolvedValue('prompt');
+    requestLocationPermission = vi.fn().mockResolvedValue('granted');
     // Default: this device has an unspent prompt, so the step still asks.
-    getLocationPermissionState = jest.fn().mockResolvedValue('prompt');
-    requestMediaLocationPermission = jest.fn().mockResolvedValue('granted');
+    getLocationPermissionState = vi.fn().mockResolvedValue('prompt');
+    requestMediaLocationPermission = vi.fn().mockResolvedValue('granted');
     // Default: Android with an unspent prompt, so the photos step is shown and
     // still asks. `unsupported` is the iOS and web answer and drops the step.
-    getMediaLocationPermissionState = jest.fn().mockResolvedValue('prompt');
-    completeOnboarding = jest.fn().mockResolvedValue(undefined);
-    navigateRoot = jest.fn();
-    celebrate = jest.fn().mockResolvedValue(undefined);
-    logEvent = jest.fn();
-    loadingPresent = jest.fn().mockResolvedValue(undefined);
-    loadingDismiss = jest.fn().mockResolvedValue(undefined);
-    createLoading = jest
+    getMediaLocationPermissionState = vi.fn().mockResolvedValue('prompt');
+    completeOnboarding = vi.fn().mockResolvedValue(undefined);
+    navigateRoot = vi.fn();
+    celebrate = vi.fn().mockResolvedValue(undefined);
+    logEvent = vi.fn();
+    loadingPresent = vi.fn().mockResolvedValue(undefined);
+    loadingDismiss = vi.fn().mockResolvedValue(undefined);
+    createLoading = vi
       .fn()
       .mockResolvedValue({ present: loadingPresent, dismiss: loadingDismiss });
 
@@ -147,7 +148,7 @@ describe('OnboardingService', () => {
         { provide: LoadingController, useValue: { create: createLoading } },
         {
           provide: TranslocoService,
-          useValue: { translate: jest.fn((key: string) => key) },
+          useValue: { translate: vi.fn((key: string) => key) },
         },
       ],
     });
@@ -156,7 +157,7 @@ describe('OnboardingService', () => {
   };
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Intl.DateTimeFormat.prototype.resolvedOptions = originalResolvedOptions;
   });
 
@@ -549,6 +550,132 @@ describe('OnboardingService', () => {
       expect(logEvent).not.toHaveBeenCalledWith(
         AnalyticsEvent.OnboardingAssistantCompleted,
       );
+    });
+
+    describe('first-Bite prompt (issue #2496)', () => {
+      const toFinish = ONBOARDING_STEPS.slice(0, -1).map((step) => step.id);
+
+      it('asks a member with no Bite yet', async () => {
+        setup(toFinish, { biteCount: 0 });
+        await service.initialize();
+
+        expect(service.firstBitePrompt()).toBe(true);
+      });
+
+      it('keeps the plain Finish for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 3 });
+        await service.initialize();
+
+        expect(service.firstBitePrompt()).toBe(false);
+      });
+
+      it('logs the prompt as shown once per session', async () => {
+        setup(toFinish);
+        await service.initialize();
+
+        service.markFirstBitePromptShown();
+        service.markFirstBitePromptShown();
+
+        expect(
+          logEvent.mock.calls.filter(
+            ([name]) => name === AnalyticsEvent.FirstBitePromptShown,
+          ),
+        ).toHaveLength(1);
+      });
+
+      it('logs nothing as shown for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 1 });
+        await service.initialize();
+
+        service.markFirstBitePromptShown();
+
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptShown,
+        );
+      });
+
+      it('completes onboarding and opens Create Bite on share', async () => {
+        setup(toFinish);
+        TestBed.inject(RequestedUrlService).remember('/bite/shared-123');
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(completeOnboarding).toHaveBeenCalledTimes(1);
+        expect(dismissForSession).toHaveBeenCalledTimes(1);
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.OnboardingAssistantCompleted,
+        );
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(navigateRoot).toHaveBeenCalledTimes(1);
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.NEW_BITE}`);
+        // The member chose Create Bite, so the remembered URL is dropped
+        // rather than left to hijack a later navigation.
+        expect(TestBed.inject(RequestedUrlService).consume()).toBeUndefined();
+      });
+
+      it('logs a skip and enters the app as Finish does on explore', async () => {
+        setup(toFinish);
+        await service.initialize();
+
+        await service.next();
+
+        expect(logEvent).toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptSkipped,
+        );
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.HOME}`);
+      });
+
+      it('logs no prompt choice for a member who has posted', async () => {
+        setup(toFinish, { biteCount: 2 });
+        await service.initialize();
+
+        await service.next();
+
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptSkipped,
+        );
+        expect(navigateRoot).toHaveBeenCalledWith(`/${PATH.HOME}`);
+      });
+
+      it('ignores share where the prompt does not apply', async () => {
+        setup(toFinish, { biteCount: 2 });
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(completeOnboarding).not.toHaveBeenCalled();
+        expect(navigateRoot).not.toHaveBeenCalled();
+      });
+
+      it('ignores share before the finish step', async () => {
+        setup(['identity']);
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(saveCompletedSteps).not.toHaveBeenCalled();
+        expect(service.currentStep().id).not.toBe('finish');
+      });
+
+      it('keeps the member on the finish step when the write fails on share', async () => {
+        setup(toFinish);
+        completeOnboarding.mockRejectedValue(new Error('offline'));
+        await service.initialize();
+
+        await service.shareFirstBite();
+
+        expect(navigateRoot).not.toHaveBeenCalled();
+        expect(logEvent).not.toHaveBeenCalledWith(
+          AnalyticsEvent.FirstBitePromptAccepted,
+        );
+        expect(service.currentStep().id).toBe('finish');
+      });
     });
 
     it('covers the persisting step with a loading overlay', async () => {

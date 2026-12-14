@@ -63,7 +63,7 @@ describe('LikeOptionsPopoverMenuComponent', () => {
   });
 
   it('should call onSelect with the like type for each chip click', () => {
-    const onSelect = jest.fn();
+    const onSelect = vi.fn();
     component.onSelect = onSelect;
     fixture.detectChanges();
 

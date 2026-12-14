@@ -1,13 +1,14 @@
-jest.mock('@capacitor-firebase/analytics', () => ({
-  FirebaseAnalytics: { setCurrentScreen: jest.fn() },
+vi.mock('@capacitor-firebase/analytics', () => ({
+  FirebaseAnalytics: { setCurrentScreen: vi.fn() },
 }));
-jest.mock('../menu.service', () => ({ MenuService: class {} }));
+vi.mock('../menu.service', () => ({ MenuService: class {} }));
 
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Restaurant } from 'model';
 import { MenuContainer } from '../menu-container.component';
 import { MenuService } from '../menu.service';
+import type { Mock } from 'vitest';
 
 /**
  * The dish ratings are read once the restaurant is known, not on init
@@ -16,8 +17,8 @@ import { MenuService } from '../menu.service';
  */
 describe(MenuContainer.name, () => {
   let restaurant: ReturnType<typeof signal<Restaurant | undefined>>;
-  let loadStats: jest.Mock;
-  let loadOwnDietaryVotes: jest.Mock;
+  let loadStats: Mock;
+  let loadOwnDietaryVotes: Mock;
 
   const create = (): ComponentFixture<MenuContainer> => {
     const fixture = TestBed.createComponent(MenuContainer);
@@ -28,8 +29,8 @@ describe(MenuContainer.name, () => {
 
   beforeEach(() => {
     restaurant = signal<Restaurant | undefined>(undefined);
-    loadStats = jest.fn().mockResolvedValue(undefined);
-    loadOwnDietaryVotes = jest.fn().mockResolvedValue(undefined);
+    loadStats = vi.fn().mockResolvedValue(undefined);
+    loadOwnDietaryVotes = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [

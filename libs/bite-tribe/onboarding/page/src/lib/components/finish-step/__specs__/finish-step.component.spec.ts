@@ -4,9 +4,9 @@ import { of } from 'rxjs';
 import { FinishStepComponent } from '../finish-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -54,5 +54,32 @@ describe(FinishStepComponent.name, () => {
 
     expect(query('onboarding-finish-title-named')).not.toBeNull();
     expect(query('onboarding-finish-title')).toBeNull();
+  });
+
+  describe('as the first-Bite prompt (issue #2496)', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('firstBitePrompt', true);
+      fixture.detectChanges();
+    });
+
+    it('asks for a first Bite instead of listing what the app offers', () => {
+      const nativeElement = fixture.debugElement.nativeElement as HTMLElement;
+
+      expect(query('onboarding-first-bite-copy')).not.toBeNull();
+      expect(
+        nativeElement.querySelectorAll('.finish-step__highlights li'),
+      ).toHaveLength(0);
+    });
+
+    it('shows a camera instead of the check mark', () => {
+      // `name` is bound as a property, which the Ionic element reads.
+      const icon = (
+        fixture.debugElement.nativeElement as HTMLElement
+      ).querySelector<HTMLElement & { name?: string }>(
+        '.finish-step__badge ion-icon',
+      );
+
+      expect(icon?.name).toBe('camera-outline');
+    });
   });
 });

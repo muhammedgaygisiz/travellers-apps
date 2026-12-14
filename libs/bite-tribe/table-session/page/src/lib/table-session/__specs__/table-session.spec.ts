@@ -15,8 +15,7 @@ import {
 } from 'bite-tribe/table-session-data-access';
 import type { TableScanContext } from 'model';
 import { TableSession } from '../table-session';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -81,11 +80,11 @@ const en = {
 describe(TableSession.name, () => {
   let fixture: ComponentFixture<TableSession>;
   let state: WritableSignal<TableSessionView>;
-  let resolve: jest.Mock;
-  let confirm: jest.Mock;
-  let leave: jest.Mock;
-  let retry: jest.Mock;
-  let toggleLocationSharing: jest.Mock;
+  let resolve: Mock;
+  let confirm: Mock;
+  let leave: Mock;
+  let retry: Mock;
+  let toggleLocationSharing: Mock;
 
   const show = (next: TableSessionView): void => {
     state.set(next);
@@ -114,11 +113,11 @@ describe(TableSession.name, () => {
 
   beforeEach(() => {
     state = signal<TableSessionView>({ kind: 'loading' });
-    resolve = jest.fn().mockResolvedValue(undefined);
-    confirm = jest.fn().mockResolvedValue(undefined);
-    leave = jest.fn().mockResolvedValue(undefined);
-    retry = jest.fn().mockResolvedValue(undefined);
-    toggleLocationSharing = jest.fn();
+    resolve = vi.fn().mockResolvedValue(undefined);
+    confirm = vi.fn().mockResolvedValue(undefined);
+    leave = vi.fn().mockResolvedValue(undefined);
+    retry = vi.fn().mockResolvedValue(undefined);
+    toggleLocationSharing = vi.fn();
 
     TestBed.configureTestingModule({
       imports: [

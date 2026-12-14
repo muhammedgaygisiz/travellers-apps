@@ -11,7 +11,7 @@ import {
   setAvailability,
 } from '../menu-edits';
 
-jest.mock('utils', () => ({ createEntityId: (): string => 'new-id' }));
+vi.mock('utils', () => ({ createEntityId: (): string => 'new-id' }));
 
 const dish = (over: Partial<MenuItem> = {}): MenuItem => ({
   id: 'd1',

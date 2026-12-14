@@ -15,12 +15,12 @@ import {
   resolveEmulatorHost,
 } from '../resolve-emulator-host';
 
-jest.mock('@capacitor/core');
+vi.mock('@capacitor/core');
 
 describe(`${resolveEmulatorHost.name} under live reload`, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('web');
+    vi.clearAllMocks();
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('web');
   });
 
   // On a physical device `localhost` is the phone, so a configured loopback
@@ -29,7 +29,7 @@ describe(`${resolveEmulatorHost.name} under live reload`, () => {
   it.each(['ios' as const, 'android' as const, 'web' as const])(
     'should resolve a loopback host to the serving host on %s',
     (platform) => {
-      jest.mocked(Capacitor.getPlatform).mockReturnValue(platform);
+      vi.mocked(Capacitor.getPlatform).mockReturnValue(platform);
 
       expect(resolveEmulatorHost('localhost')).toBe('192.168.1.20');
       expect(resolveEmulatorHost('127.0.0.1')).toBe('192.168.1.20');
@@ -40,13 +40,13 @@ describe(`${resolveEmulatorHost.name} under live reload`, () => {
   // from an Android emulator, while the LAN address is right on an emulator
   // and on a physical device alike.
   it('should prefer the serving host over the Android emulator alias', () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('android');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
 
     expect(resolveEmulatorHost('localhost')).not.toBe('10.0.2.2');
   });
 
   it('should still leave an explicit host untouched', () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('ios');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('ios');
 
     expect(resolveEmulatorHost('emulators.internal')).toBe(
       'emulators.internal',
@@ -54,7 +54,7 @@ describe(`${resolveEmulatorHost.name} under live reload`, () => {
   });
 
   it('should rebuild an Auth emulator URL around the serving host', () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('ios');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('ios');
 
     expect(parseEmulatorUrl('http://localhost:9099')).toEqual({
       host: '192.168.1.20',

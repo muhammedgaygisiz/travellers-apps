@@ -58,7 +58,7 @@ describe(DeleteMyAccountComponent.name, () => {
   let fixture: ComponentFixture<DeleteMyAccountComponent>;
   let compRef: ComponentRef<DeleteMyAccountComponent>;
   let presentedAlerts: AlertOptions[];
-  const present = jest.fn();
+  const present = vi.fn();
 
   beforeEach(() => {
     presentedAlerts = [];
@@ -77,7 +77,7 @@ describe(DeleteMyAccountComponent.name, () => {
         {
           provide: AlertController,
           useValue: {
-            create: jest.fn((options: AlertOptions) => {
+            create: vi.fn((options: AlertOptions) => {
               presentedAlerts.push(options);
 
               return Promise.resolve({ present });

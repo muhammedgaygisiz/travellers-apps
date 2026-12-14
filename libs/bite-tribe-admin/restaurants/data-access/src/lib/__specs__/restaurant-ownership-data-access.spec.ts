@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { BiteTribeStoreService } from 'bite-tribe/store';
@@ -9,15 +9,15 @@ import {
   RestaurantsDataAccessService,
   TABLE_SESSIONS_LIMIT,
 } from '../restaurants-data-access.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
 
@@ -36,7 +36,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
   let service: RestaurantsDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     TestBed.configureTestingModule({
       providers: [
@@ -44,18 +44,18 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
         {
           provide: BiteTribeStoreService,
           useValue: {
-            restaurantToCreate$: of(undefined),
-            logout: jest.fn(),
-            selectRestaurantToCreate: jest.fn(),
-            saveNewRestaurant: jest.fn(),
+            restaurantToCreate: signal(undefined),
+            logout: vi.fn(),
+            selectRestaurantToCreate: vi.fn(),
+            saveNewRestaurant: vi.fn(),
           },
         },
         {
           provide: BiteTribeApiService,
           useValue: {
-            searchPlaces: jest.fn(),
-            getPlaceDetails: jest.fn(),
-            saveRestaurantImage: jest.fn(),
+            searchPlaces: vi.fn(),
+            getPlaceDetails: vi.fn(),
+            saveRestaurantImage: vi.fn(),
           },
         },
       ],
@@ -72,10 +72,10 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     // Assigned rather than spied on: the plugin is automocked, and the
     // automock carries the methods that existed when it was taken - which
     // does not include the collection-group read this loader uses.
-    const getCollectionGroup = jest.fn();
+    const getCollectionGroup = vi.fn();
 
     beforeEach(() => {
-      (FirebaseFirestore as unknown as Record<string, jest.Mock>)[
+      (FirebaseFirestore as unknown as Record<string, Mock>)[
         'getCollectionGroup'
       ] = getCollectionGroup;
     });
@@ -139,7 +139,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     // Unowned restaurants are the ones an operator is usually looking for, so
     // the read is the whole collection rather than the assigned half of it.
     it('should load every restaurant with its ownership fields, sorted by name', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [
           { id: 'r2', data: { name: 'Pizza Palace' } },
           {
@@ -170,9 +170,9 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     });
 
     it('should return an empty list when the snapshots are missing', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue({} as unknown as FirestoreCollection);
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        {} as unknown as FirestoreCollection,
+      );
 
       expect(await service.restaurantsLoader({} as never)).toEqual([]);
     });
@@ -180,7 +180,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
 
   describe('assignRestaurantOwner', () => {
     it('should call the operator callable with the restaurant, the account and the reason', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           restaurantId: 'r1',
           ownerUserId: 'owner-1',
@@ -211,7 +211,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     // Its own callable rather than an assignment with an empty owner, so the
     // log carries a reason for the removal and a reason for the next grant.
     it('should call the operator callable with the restaurant, the owner and the reason', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           restaurantId: 'r1',
           previousOwnerUserId: 'owner-1',
@@ -246,7 +246,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
    */
   describe('restaurant staff', () => {
     it('reads the staff of one restaurant through the callable', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           restaurantId: 'r1',
           staff: [{ uid: 'w1', email: 'waiter@example.com' }],
@@ -274,7 +274,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     });
 
     it('adds by email', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           restaurantId: 'r1',
           uid: 'w1',
@@ -296,7 +296,7 @@ describe(`${RestaurantsDataAccessService.name} ownership`, () => {
     });
 
     it('removes by uid', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { restaurantId: 'r1', uid: 'w1', roles: [] },
       });
 

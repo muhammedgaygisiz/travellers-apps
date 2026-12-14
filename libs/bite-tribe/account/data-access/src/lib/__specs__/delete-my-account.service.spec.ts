@@ -1,13 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { AnalyticsService, AuthService } from 'ta-firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
-import { BehaviorSubject } from 'rxjs';
 import type { PublicUser } from 'model';
 import { DeleteMyAccountService } from '../delete-my-account.service';
-
-jest.mock('@capacitor-firebase/authentication');
+import type { Mock } from 'vitest';
 
 const reauthRequired = (): Error =>
   Object.assign(new Error('reauth_required'), { code: 'failed-precondition' });
@@ -17,14 +16,14 @@ const CONFIRMED = { confirmedUid: 'user-1' };
 describe(DeleteMyAccountService.name, () => {
   let service: DeleteMyAccountService;
 
-  const deleteOwnAccount = jest.fn();
-  const logout = jest.fn();
-  const signInWithGoogleAccount = jest.fn();
-  const signInWithAppleAccount = jest.fn();
-  const loginWithUsernameAndPassword = jest.fn();
-  const getUser = jest.fn();
-  const logEvent = jest.fn();
-  const publicUser$ = new BehaviorSubject<PublicUser | undefined>(undefined);
+  const deleteOwnAccount = vi.fn();
+  const logout = vi.fn();
+  const signInWithGoogleAccount = vi.fn();
+  const signInWithAppleAccount = vi.fn();
+  const loginWithUsernameAndPassword = vi.fn();
+  const getUser = vi.fn();
+  const logEvent = vi.fn();
+  const publicUser = signal<PublicUser | undefined>(undefined);
 
   const setCurrentUser = (
     user: Record<string, unknown> | null = {
@@ -32,7 +31,7 @@ describe(DeleteMyAccountService.name, () => {
       providerData: [{ providerId: 'password' }],
     },
   ): void => {
-    (FirebaseAuthentication.getCurrentUser as jest.Mock).mockResolvedValue({
+    (FirebaseAuthentication.getCurrentUser as Mock).mockResolvedValue({
       user,
     });
   };
@@ -46,7 +45,7 @@ describe(DeleteMyAccountService.name, () => {
   const setProvider = (providerId: string): void => setProviders(providerId);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     deleteOwnAccount.mockResolvedValue({ status: 'completed' });
     logout.mockResolvedValue(undefined);
     signInWithGoogleAccount.mockResolvedValue(undefined);
@@ -59,13 +58,13 @@ describe(DeleteMyAccountService.name, () => {
       photoUrl: null,
       providerData: [{ providerId: 'password' }],
     });
-    publicUser$.next(undefined);
+    publicUser.set(undefined);
     setCurrentUser();
 
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTribeApiService, useValue: { deleteOwnAccount } },
-        { provide: BiteTribeStoreService, useValue: { publicUser$ } },
+        { provide: BiteTribeStoreService, useValue: { publicUser } },
         {
           provide: AuthService,
           useValue: {
@@ -96,7 +95,7 @@ describe(DeleteMyAccountService.name, () => {
     });
 
     it('prefers the profile name and photo the user recognizes', () => {
-      publicUser$.next({
+      publicUser.set({
         userId: 'user-1',
         displayName: 'Mia Fernandes',
         email: 'mia@example.com',
@@ -111,7 +110,7 @@ describe(DeleteMyAccountService.name, () => {
     });
 
     it('ignores a profile left over from another account', () => {
-      publicUser$.next({
+      publicUser.set({
         userId: 'someone-else',
         displayName: 'Someone Else',
         email: 'someone@example.com',

@@ -1,4 +1,4 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { setupZonelessTestEnv } from '../../../../../tools/vitest/setup-env/zoneless';
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,
@@ -14,4 +14,4 @@ setupZonelessTestEnv({
  * page fails on a method the environment simply does not have, rather than on
  * anything about the page.
  */
-Element.prototype.scrollTo = jest.fn();
+Element.prototype.scrollTo = vi.fn();

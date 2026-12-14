@@ -1,8 +1,6 @@
 import { GPS_MARKER_TAG, isGpsMarker } from '../gps-marker';
 import L from 'leaflet';
 
-jest.mock('leaflet');
-
 describe('isGpsMarker', () => {
   it('should return true for a layer tagged with GPS_MARKER_TAG', () => {
     const taggedLayer = { [GPS_MARKER_TAG]: true } as unknown as L.Layer;

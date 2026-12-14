@@ -3,11 +3,11 @@ import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { BlogPostsDataAccessService } from '../blog-posts-data-access.service';
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getCollection: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getCollection: vi.fn() },
 }));
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 const live = (
@@ -34,12 +34,12 @@ describe(BlogPostsDataAccessService.name, () => {
   let service: BlogPostsDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     service = TestBed.inject(BlogPostsDataAccessService);
   });
 
   it('lists the live posts newest first, with the first Bite photo', async () => {
-    jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
       snapshots: [
         live('old', 10),
         live('new', 30, [
@@ -83,15 +83,15 @@ describe(BlogPostsDataAccessService.name, () => {
   });
 
   it('reads an empty answer as no posts', async () => {
-    jest
-      .mocked(FirebaseFirestore.getCollection)
-      .mockResolvedValue(undefined as never);
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue(
+      undefined as never,
+    );
 
     await expect(service.listPublished()).resolves.toEqual([]);
   });
 
   it('unpublishes through the operator callable', async () => {
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: { unpublished: true },
     } as never);
 
@@ -101,9 +101,9 @@ describe(BlogPostsDataAccessService.name, () => {
       data: { postId: 'post-1' },
     });
 
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockResolvedValue({ data: undefined } as never);
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      data: undefined,
+    } as never);
     await expect(service.unpublish('post-1')).resolves.toBe(false);
   });
 });

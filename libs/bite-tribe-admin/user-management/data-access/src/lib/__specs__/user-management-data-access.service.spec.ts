@@ -1,6 +1,6 @@
-const callByNameMock = jest.fn();
+const callByNameMock = vi.hoisted(() => vi.fn());
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: { callByName: callByNameMock },
 }));
 
@@ -31,7 +31,7 @@ describe(UserManagementDataAccessService.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     callByNameMock.mockResolvedValue({ data: { users: [] } });
     TestBed.configureTestingModule({});
     service = TestBed.inject(UserManagementDataAccessService);
@@ -134,7 +134,7 @@ describe(UserManagementDataAccessService.name, () => {
   // The page reloads after a save so the form shows what was stored rather than
   // what was submitted.
   it('exposes a reload that re-runs the resource', () => {
-    const reload = jest.spyOn(service.users, 'reload');
+    const reload = vi.spyOn(service.users, 'reload');
 
     service.reload();
 

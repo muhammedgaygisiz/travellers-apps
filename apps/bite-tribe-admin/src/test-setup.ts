@@ -1,4 +1,4 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { setupZonelessTestEnv } from '../../../tools/vitest/setup-env/zoneless';
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,

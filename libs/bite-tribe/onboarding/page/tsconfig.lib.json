@@ -11,8 +11,7 @@
   "exclude": [
     "src/**/*.spec.ts",
     "src/**/*.test.ts",
-    "jest.config.ts",
-    "jest.config.cts",
+    "vite.config.mts",
     "src/test-setup.ts"
   ]
 }

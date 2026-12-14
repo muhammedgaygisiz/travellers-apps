@@ -36,6 +36,12 @@ import type { NotificationPermissionState } from '../components/notification-ste
 const DEFAULT_LANGUAGE = 'en';
 
 /**
+ * How the member leaves the finish step: `share` is the first-Bite prompt's
+ * primary action, `explore` is Finish (issue #2496).
+ */
+type FinishChoice = 'share' | 'explore';
+
+/**
  * Owns onboarding assistant navigation: the ordered step registry, per-step
  * validity, and progress persistence.
  *
@@ -111,6 +117,18 @@ export class OnboardingService {
 
   /** Whether the shell may advance from the current step. */
   readonly canAdvance = this.isCurrentStepValid;
+
+  /**
+   * The finish step asks for a first Bite (issue #2496). Only a member with no
+   * Bite yet is asked; an existing account sent through a later onboarding
+   * release keeps the plain Finish.
+   */
+  readonly firstBitePrompt = computed(
+    () => (this.profile()?.biteCount ?? 0) === 0,
+  );
+
+  /** {@link markFirstBitePromptShown} has logged its event this session. */
+  private firstBitePromptLogged = false;
 
   private initialized = false;
 
@@ -516,6 +534,36 @@ export class OnboardingService {
    * analytics event, twice.
    */
   async next(): Promise<void> {
+    await this.advance('explore');
+  }
+
+  /**
+   * The first-Bite prompt's primary action (issue #2496): completes onboarding
+   * like Finish, then opens Create Bite instead of the app.
+   */
+  async shareFirstBite(): Promise<void> {
+    if (this.currentStep().id !== 'finish' || !this.firstBitePrompt()) {
+      return;
+    }
+
+    await this.advance('share');
+  }
+
+  /**
+   * Logs `first_bite_prompt_shown` the first time the finish step shows the
+   * prompt in this app session (issue #2496). The container calls it on
+   * reaching the step; going back and forth does not count again.
+   */
+  markFirstBitePromptShown(): void {
+    if (this.firstBitePromptLogged || !this.firstBitePrompt()) {
+      return;
+    }
+
+    this.firstBitePromptLogged = true;
+    this.analytics.logEvent(AnalyticsEvent.FirstBitePromptShown);
+  }
+
+  private async advance(choice: FinishChoice): Promise<void> {
     if (!this.canAdvance() || this.advancing) {
       return;
     }
@@ -549,7 +597,7 @@ export class OnboardingService {
         });
 
         if (this.currentIndex() >= this.steps().length - 1) {
-          await this.finish();
+          await this.finish(choice);
           return;
         }
       } finally {
@@ -579,8 +627,13 @@ export class OnboardingService {
    * Arriving is celebrated (issue #1798). The burst is drawn on the document
    * body, so it keeps playing across the root navigation that follows, and
    * nothing waits for it.
+   *
+   * With the first-Bite prompt showing (issue #2496), the member's choice is
+   * logged after the same write, and `share` opens Create Bite. A requested URL
+   * still wins over the feed for `explore`; `share` drops it, because the
+   * member asked for something else.
    */
-  private async finish(): Promise<void> {
+  private async finish(choice: FinishChoice): Promise<void> {
     try {
       await this.dataAccess.completeOnboarding();
     } catch (error) {
@@ -597,6 +650,22 @@ export class OnboardingService {
     // Someone who followed a shared Bite link into a first-run onboarding gets
     // that Bite now the assistant is done, not the feed (issue #1246).
     const requestedUrl = this.requestedUrlService.consume();
+
+    if (this.firstBitePrompt()) {
+      this.analytics.logEvent(
+        choice === 'share'
+          ? AnalyticsEvent.FirstBitePromptAccepted
+          : AnalyticsEvent.FirstBitePromptSkipped,
+      );
+    }
+
+    if (choice === 'share') {
+      // A root navigation, as for the feed: the page's back button falls back
+      // to `/`, which is the feed, so leaving Create Bite lands there too.
+      void this.navController.navigateRoot(`/${PATH.NEW_BITE}`);
+      return;
+    }
+
     void this.navController.navigateRoot(requestedUrl ?? `/${PATH.HOME}`);
   }
 

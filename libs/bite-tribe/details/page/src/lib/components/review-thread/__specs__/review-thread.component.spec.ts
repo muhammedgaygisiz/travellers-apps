@@ -213,7 +213,7 @@ describe(ReviewThreadComponent.name, () => {
   it('brings a highlighted thread onto the screen', () => {
     // The review compartment sits far below the fold, so the mark alone would
     // not be enough for a reader arriving from a notification.
-    const scrollIntoView = jest.fn();
+    const scrollIntoView = vi.fn();
     fixture.nativeElement.scrollIntoView = scrollIntoView;
 
     render({ thread: thread(), highlighted: true });
@@ -222,7 +222,7 @@ describe(ReviewThreadComponent.name, () => {
   });
 
   it('leaves a thread nobody was sent to where it is', () => {
-    const scrollIntoView = jest.fn();
+    const scrollIntoView = vi.fn();
     fixture.nativeElement.scrollIntoView = scrollIntoView;
 
     render({ thread: thread(), highlighted: false });

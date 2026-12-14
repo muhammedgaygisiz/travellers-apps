@@ -3,16 +3,18 @@ import { Bite } from 'model';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { uploadBase64ToFirebaseStorage } from '../../../utils/upload-base64-to-firebase-storage';
 
-jest.mock('../../../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest.fn().mockResolvedValue('images/x.jpg'),
+vi.mock('../../../utils/upload-base64-to-firebase-storage', () => ({
+  uploadBase64ToFirebaseStorage: vi.fn().mockResolvedValue('images/x.jpg'),
 }));
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { updateDocument: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { updateDocument: vi.fn() },
 }));
 
 describe(uploadImageAndUpdateBite.name, () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('uploads the photo and saves the edit without any published image field', async () => {
     await uploadImageAndUpdateBite({

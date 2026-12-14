@@ -4,15 +4,16 @@ import {
   disableServiceWorkerOnNative,
   isServiceWorkerEnabled,
 } from '../service-worker';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core');
-jest.mock('@angular/core', () => ({
-  ...jest.requireActual('@angular/core'),
-  isDevMode: jest.fn(),
+vi.mock('@capacitor/core');
+vi.mock('@angular/core', async () => ({
+  ...(await vi.importActual('@angular/core')),
+  isDevMode: vi.fn(),
 }));
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const devMode = isDevMode as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const devMode = isDevMode as Mock;
 
 const setServiceWorkerContainer = (
   container: Partial<ServiceWorkerContainer> | undefined,
@@ -32,7 +33,7 @@ const setCacheStorage = (cacheStorage: Partial<CacheStorage>): void => {
 
 describe(isServiceWorkerEnabled.name, () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('given a web platform', () => {
@@ -67,18 +68,18 @@ describe(isServiceWorkerEnabled.name, () => {
 });
 
 describe(disableServiceWorkerOnNative.name, () => {
-  let unregister: jest.Mock;
-  let getRegistrations: jest.Mock;
-  let keys: jest.Mock;
-  let deleteCache: jest.Mock;
+  let unregister: Mock;
+  let getRegistrations: Mock;
+  let keys: Mock;
+  let deleteCache: Mock;
 
   beforeEach(() => {
-    unregister = jest.fn().mockResolvedValue(true);
-    getRegistrations = jest.fn().mockResolvedValue([{ unregister }]);
-    keys = jest
+    unregister = vi.fn().mockResolvedValue(true);
+    getRegistrations = vi.fn().mockResolvedValue([{ unregister }]);
+    keys = vi
       .fn()
       .mockResolvedValue(['ngsw:/:db:control', 'ngsw:/:1:assets', 'other']);
-    deleteCache = jest.fn().mockResolvedValue(true);
+    deleteCache = vi.fn().mockResolvedValue(true);
 
     setCacheStorage({ keys, delete: deleteCache });
   });
@@ -86,7 +87,7 @@ describe(disableServiceWorkerOnNative.name, () => {
   afterEach(() => {
     Reflect.deleteProperty(globalThis.navigator, 'serviceWorker');
     Reflect.deleteProperty(globalThis, 'caches');
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('given a web platform', () => {
@@ -133,7 +134,7 @@ describe(disableServiceWorkerOnNative.name, () => {
       it('should unregister every registration', async () => {
         getRegistrations.mockResolvedValue([
           { unregister },
-          { unregister: jest.fn().mockResolvedValue(true) },
+          { unregister: vi.fn().mockResolvedValue(true) },
         ]);
 
         await disableServiceWorkerOnNative();
@@ -177,7 +178,9 @@ describe(disableServiceWorkerOnNative.name, () => {
       });
 
       it('should warn instead of breaking startup', async () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation();
+        const warn = vi
+          .spyOn(console, 'warn')
+          .mockImplementation(() => undefined);
 
         await expect(disableServiceWorkerOnNative()).resolves.toBeUndefined();
 

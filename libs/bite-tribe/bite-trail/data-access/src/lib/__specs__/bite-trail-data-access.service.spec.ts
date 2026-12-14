@@ -2,19 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { BiteTrailDataAccessService } from '../bite-trail-data-access.service';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { signal } from '@angular/core';
-import { of } from 'rxjs';
 import type { Bite, BiteTrail, Bucketlist, Geopoint } from 'model';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
+import type { Mock } from 'vitest';
 
 const biteTrailIdSignal = signal<string | undefined>(undefined);
 
 const mockStoreService = {
   biteTrailIdFromUrl: biteTrailIdSignal,
-  userId$: of('user-1'),
-  isAuthenticated$: of(true),
-  position$: of({ latitude: 47.3769, longitude: 8.5417 }),
-  bucketlists$: of([]),
-  saveBiteTrailAsBucketList: jest.fn(),
+  userId: signal('user-1'),
+  isAuthenticated: signal(true),
+  position: signal({ latitude: 47.3769, longitude: 8.5417 }),
+  bucketlists: signal([]),
+  saveBiteTrailAsBucketList: vi.fn(),
 };
 
 const makeBite = (overrides: Partial<Bite> = {}): Bite =>
@@ -80,7 +80,7 @@ describe(BiteTrailDataAccessService.name, () => {
     service = TestBed.inject(BiteTrailDataAccessService);
     mutableService = service as unknown as MutableService;
     biteTrailIdSignal.set(undefined);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -177,7 +177,7 @@ describe(BiteTrailDataAccessService.name, () => {
     });
 
     it('should return undefined when snapshot has no data', async () => {
-      (FirebaseFirestore.getDocument as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getDocument as Mock).mockResolvedValue({
         snapshot: { id: 'trail-1', data: null },
       });
       const result = await service.biteTrailLoader(
@@ -188,7 +188,7 @@ describe(BiteTrailDataAccessService.name, () => {
 
     it('should return bite trail when snapshot has data', async () => {
       const trailData = { name: 'My Trail', biteIds: ['b1', 'b2'] };
-      (FirebaseFirestore.getDocument as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getDocument as Mock).mockResolvedValue({
         snapshot: { id: 'trail-1', data: trailData },
       });
       const result = await service.biteTrailLoader(
@@ -213,7 +213,7 @@ describe(BiteTrailDataAccessService.name, () => {
 
     it('should return bites when snapshots have data', async () => {
       const biteData = { place: 'Pizzeria', tags: [] };
-      (FirebaseFirestore.getDocument as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getDocument as Mock).mockResolvedValue({
         snapshot: { id: 'bite-1', data: biteData },
       });
       const result = await service.bitesLoader(
@@ -223,7 +223,7 @@ describe(BiteTrailDataAccessService.name, () => {
     });
 
     it('should filter out null bites when snapshot has no data', async () => {
-      (FirebaseFirestore.getDocument as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getDocument as Mock).mockResolvedValue({
         snapshot: { id: 'bite-1', data: null },
       });
       const result = await service.bitesLoader(

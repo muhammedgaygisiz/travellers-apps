@@ -6,27 +6,28 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BucketListEffect } from '../effects';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { AuthService } from 'ta-firestore';
 import { NavController } from '@ionic/angular';
 import { ToastService } from 'toast';
 import type { Action } from '@ngrx/store';
 import type { Bucketlist } from 'model';
 import { CelebrationService } from 'celebration';
+import type { MockInstance } from 'vitest';
 
 const assertDeepEqual = (actual: unknown, expected: unknown): void => {
   expect(actual).toEqual(expected);
 };
 
 const BiteTribeApiServiceMock = {
-  loadBucketlistsByUserId: jest.fn(),
-  saveBiteIdToBucketList: jest.fn(),
-  createBucketListAndSaveBiteIdToBucketList: jest.fn(),
-  removeBiteFromBucketlist: jest.fn(),
-  createBucketList: jest.fn(),
-  updateBucketlistTriedOutStatus: jest.fn(),
-  createBucketListFromBiteTrail: jest.fn(),
-  biteById: jest.fn(),
+  loadBucketlistsByUserId: vi.fn(),
+  saveBiteIdToBucketList: vi.fn(),
+  createBucketListAndSaveBiteIdToBucketList: vi.fn(),
+  removeBiteFromBucketlist: vi.fn(),
+  createBucketList: vi.fn(),
+  updateBucketlistTriedOutStatus: vi.fn(),
+  createBucketListFromBiteTrail: vi.fn(),
+  biteById: vi.fn(),
 };
 
 /** What the save guard reads back for a Bite id. */
@@ -43,14 +44,14 @@ const MockedAuthService = {
     ({ uid: '123' }) as ReturnType<AuthService['getUser']>,
 };
 
-const mockToastPresent = jest.fn().mockResolvedValue(undefined);
+const mockToastPresent = vi.fn().mockResolvedValue(undefined);
 const MockToastService = {
   present: mockToastPresent,
 };
 
-const mockCelebrate = jest.fn().mockResolvedValue(undefined);
+const mockCelebrate = vi.fn().mockResolvedValue(undefined);
 
-const mockNavigateForward = jest.fn();
+const mockNavigateForward = vi.fn();
 const MockNavController = {
   navigateForward: mockNavigateForward,
 };
@@ -82,21 +83,19 @@ describe('BucketListEffect', () => {
     apiService = TestBed.inject(BiteTribeApiService);
     authService = TestBed.inject(AuthService);
 
-    jest
-      .spyOn(authService, 'getUser')
-      .mockImplementation(
-        () => ({ uid: '123' }) as unknown as ReturnType<AuthService['getUser']>,
-      );
+    vi.spyOn(authService, 'getUser').mockImplementation(
+      () => ({ uid: '123' }) as unknown as ReturnType<AuthService['getUser']>,
+    );
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('loadMyBucketlists$', () => {
     describe('given no user', () => {
       beforeEach(() => {
-        jest.spyOn(authService, 'getUser').mockReturnValue(null);
+        vi.spyOn(authService, 'getUser').mockReturnValue(null);
       });
 
       it('should not load bucketlists', () => {
@@ -112,7 +111,7 @@ describe('BucketListEffect', () => {
 
     describe('given a user with uid', () => {
       it('should load bucketlists by user id', () => {
-        const loadBucketlistsByUserIdSpy = jest
+        const loadBucketlistsByUserIdSpy = vi
           .spyOn(apiService, 'loadBucketlistsByUserId')
           .mockReturnValue(
             of([]) as unknown as ReturnType<
@@ -136,13 +135,11 @@ describe('BucketListEffect', () => {
 
     describe('given a saved BiteTrail', () => {
       it('should reload bucketlists so the trail page sees the new one', () => {
-        jest
-          .spyOn(apiService, 'loadBucketlistsByUserId')
-          .mockReturnValue(
-            of([]) as unknown as ReturnType<
-              BiteTribeApiService['loadBucketlistsByUserId']
-            >,
-          );
+        vi.spyOn(apiService, 'loadBucketlistsByUserId').mockReturnValue(
+          of([]) as unknown as ReturnType<
+            BiteTribeApiService['loadBucketlistsByUserId']
+          >,
+        );
 
         scheduler.run(({ cold, expectObservable }) => {
           actions$ = cold('a', {
@@ -162,7 +159,7 @@ describe('BucketListEffect', () => {
 
     beforeEach(() => {
       resolvingBite();
-      saveBiteIdToBucketListSpy = jest
+      saveBiteIdToBucketListSpy = vi
         .spyOn(apiService, 'saveBiteIdToBucketList')
         .mockReturnValue(
           of({}) as unknown as ReturnType<
@@ -229,7 +226,7 @@ describe('BucketListEffect', () => {
 
     beforeEach(() => {
       resolvingBite();
-      createBucketListAndSaveBiteIdToBucketListSpy = jest
+      createBucketListAndSaveBiteIdToBucketListSpy = vi
         .spyOn(apiService, 'createBucketListAndSaveBiteIdToBucketList')
         .mockImplementation(
           () =>
@@ -345,7 +342,7 @@ describe('BucketListEffect', () => {
     let removeBiteFromBucketlistSpy: SpyInstance;
 
     beforeEach(() => {
-      removeBiteFromBucketlistSpy = jest
+      removeBiteFromBucketlistSpy = vi
         .spyOn(apiService, 'removeBiteFromBucketlist')
         .mockImplementation(
           () =>
@@ -376,9 +373,9 @@ describe('BucketListEffect', () => {
     let createBucketListSpy: SpyInstance;
 
     beforeEach(() => {
-      createBucketListSpy = jest
+      createBucketListSpy = vi
         .spyOn(apiService, 'createBucketList')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should run createBucketList on createBucketList', () => {
@@ -399,7 +396,7 @@ describe('BucketListEffect', () => {
     let createBucketListFromBiteTrailSpy: SpyInstance;
 
     beforeEach(() => {
-      createBucketListFromBiteTrailSpy = jest
+      createBucketListFromBiteTrailSpy = vi
         .spyOn(apiService, 'createBucketListFromBiteTrail')
         .mockImplementation(
           () =>
@@ -436,7 +433,7 @@ describe('BucketListEffect', () => {
     let updateBucketlistTriedOutStatusSpy: SpyInstance;
 
     beforeEach(() => {
-      updateBucketlistTriedOutStatusSpy = jest
+      updateBucketlistTriedOutStatusSpy = vi
         .spyOn(apiService, 'updateBucketlistTriedOutStatus')
         .mockImplementation(
           () =>

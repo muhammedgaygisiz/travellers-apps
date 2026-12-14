@@ -7,17 +7,18 @@ import { getIonicConfig } from 'utils';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HapticsService } from 'haptics';
+import type { Mock } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
 
 const MockHapticsService = {
-  warning: jest.fn().mockResolvedValue(undefined),
+  warning: vi.fn().mockResolvedValue(undefined),
 };
 
 describe(FollowersListComponent.name, () => {
@@ -136,7 +137,7 @@ describe(FollowersListComponent.name, () => {
     });
 
     it('should offer the read again', () => {
-      jest.spyOn(component.retryClick, 'emit');
+      vi.spyOn(component.retryClick, 'emit');
       componentRef.setInput('type', 'followers');
       componentRef.setInput('users', []);
       componentRef.setInput('isLoading', false);
@@ -187,8 +188,8 @@ describe(FollowersListComponent.name, () => {
     };
 
     it('should hold the row being confirmed and stop event propagation', () => {
-      const mockEvent = { stopPropagation: jest.fn() } as {
-        stopPropagation: jest.Mock;
+      const mockEvent = { stopPropagation: vi.fn() } as {
+        stopPropagation: Mock;
       };
       component.openConfirmationDialog(mockEvent, mockUser);
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
@@ -208,7 +209,7 @@ describe(FollowersListComponent.name, () => {
       const mockEvent = {
         detail: { role: 'unfollow' },
       } as CustomEvent<{ role: string }>;
-      const unfollowSpy = jest.spyOn(component, 'unfollow');
+      const unfollowSpy = vi.spyOn(component, 'unfollow');
 
       component.handleConfirmationDismiss(mockEvent, mockUser);
 
@@ -220,7 +221,7 @@ describe(FollowersListComponent.name, () => {
       const mockEvent = {
         detail: { role: 'cancel' },
       } as CustomEvent<{ role: string }>;
-      const unfollowSpy = jest.spyOn(component, 'unfollow');
+      const unfollowSpy = vi.spyOn(component, 'unfollow');
 
       component.handleConfirmationDismiss(mockEvent, mockUser);
 
@@ -269,10 +270,7 @@ describe(FollowersListComponent.name, () => {
     });
 
     it('should not play the warning haptic on opening the alert', () => {
-      component.openConfirmationDialog(
-        { stopPropagation: jest.fn() },
-        mockUser,
-      );
+      component.openConfirmationDialog({ stopPropagation: vi.fn() }, mockUser);
 
       expect(MockHapticsService.warning).not.toHaveBeenCalled();
     });
@@ -371,7 +369,7 @@ describe(FollowersListComponent.name, () => {
         email: 'test@example.com',
         photoUrl: 'photo.jpg',
       };
-      const emitSpy = jest.spyOn(component.unfollowClick, 'emit');
+      const emitSpy = vi.spyOn(component.unfollowClick, 'emit');
 
       component.unfollow(mockUser);
 
@@ -379,7 +377,7 @@ describe(FollowersListComponent.name, () => {
     });
 
     it('should not emit unfollowClick when user is null', () => {
-      const emitSpy = jest.spyOn(component.unfollowClick, 'emit');
+      const emitSpy = vi.spyOn(component.unfollowClick, 'emit');
 
       component.unfollow(null as unknown as PublicUser);
 

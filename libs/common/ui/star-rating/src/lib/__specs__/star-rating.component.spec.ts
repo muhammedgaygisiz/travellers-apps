@@ -3,6 +3,7 @@ import { StarRatingComponent } from '../star-rating.component';
 import { Component, ComponentRef } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { HapticsService } from 'haptics';
+import type { Mock } from 'vitest';
 
 const STAR_WIDTH = 30;
 
@@ -14,10 +15,10 @@ describe('StarRatingComponent', () => {
   let fixture: ComponentFixture<StarRatingComponent>;
   let compRef: ComponentRef<StarRatingComponent>;
 
-  let tick: jest.Mock;
+  let tick: Mock;
 
   beforeEach(() => {
-    tick = jest.fn().mockResolvedValue(undefined);
+    tick = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [{ provide: HapticsService, useValue: { tick } }],
     });
@@ -34,7 +35,7 @@ describe('StarRatingComponent', () => {
 
   describe('onRate', () => {
     it('should emit rated event when not readonly', () => {
-      const ratedSpy = jest.spyOn(component.rated, 'emit');
+      const ratedSpy = vi.spyOn(component.rated, 'emit');
       compRef.setInput('readonly', false);
 
       component.onRate(3);
@@ -43,7 +44,7 @@ describe('StarRatingComponent', () => {
     });
 
     it('should not emit rated event when readonly', () => {
-      const ratedSpy = jest.spyOn(component.rated, 'emit');
+      const ratedSpy = vi.spyOn(component.rated, 'emit');
       compRef.setInput('readonly', true);
 
       component.onRate(3);
@@ -97,7 +98,7 @@ describe('StarRatingComponent', () => {
 
   describe('registerOnChange', () => {
     it('should register onChange callback', () => {
-      const mockFn = jest.fn();
+      const mockFn = vi.fn();
       component.registerOnChange(mockFn);
       component._onChange(5);
       expect(mockFn).toHaveBeenCalledWith(5);
@@ -106,7 +107,7 @@ describe('StarRatingComponent', () => {
 
   describe('registerOnTouched', () => {
     it('should register onTouch callback', () => {
-      const mockFn = jest.fn();
+      const mockFn = vi.fn();
       component.registerOnTouched(mockFn);
       component._onTouch();
       expect(mockFn).toHaveBeenCalled();
@@ -204,7 +205,7 @@ describe('StarRatingComponent', () => {
     });
 
     it('shows the drag as it goes and commits it once, on release', () => {
-      const rated = jest.spyOn(component.rated, 'emit');
+      const rated = vi.spyOn(component.rated, 'emit');
       compRef.setInput('rating', 1);
       fixture.detectChanges();
 
@@ -250,7 +251,7 @@ describe('StarRatingComponent', () => {
     });
 
     it('commits nothing when the browser cancels the drag', () => {
-      const rated = jest.spyOn(component.rated, 'emit');
+      const rated = vi.spyOn(component.rated, 'emit');
       compRef.setInput('rating', 2);
       fixture.detectChanges();
 
@@ -263,7 +264,7 @@ describe('StarRatingComponent', () => {
     });
 
     it('rates and ticks on a plain click, with no drag before it', () => {
-      const rated = jest.spyOn(component.rated, 'emit');
+      const rated = vi.spyOn(component.rated, 'emit');
 
       icons()[2].click();
       fixture.detectChanges();

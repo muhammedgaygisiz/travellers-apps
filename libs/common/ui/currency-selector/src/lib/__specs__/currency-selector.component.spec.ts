@@ -5,14 +5,15 @@ import { CurrencySelectorComponent } from '../currency-selector.component';
 import { addNecessaryIcons } from 'utils';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import type { MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -243,17 +244,15 @@ describe('CurrencySelectorComponent', () => {
 
   describe('opening on the selected currency (#2035)', () => {
     /** Stubs the list's scroller so the scroll can be read in jsdom. */
-    const stubScroller = (
-      target: ComponentFixture<unknown>,
-    ): jest.SpyInstance => {
+    const stubScroller = (target: ComponentFixture<unknown>): MockInstance => {
       const content = target.debugElement
         .query((el) => el.injector.get(IonContent, null) !== null)
         .injector.get(IonContent);
       const scrollElement = document.createElement('div');
 
-      jest.spyOn(content, 'getScrollElement').mockResolvedValue(scrollElement);
+      vi.spyOn(content, 'getScrollElement').mockResolvedValue(scrollElement);
 
-      return jest.spyOn(content, 'scrollToPoint').mockResolvedValue();
+      return vi.spyOn(content, 'scrollToPoint').mockResolvedValue();
     };
 
     it('should scroll the list to the selected currency', async () => {

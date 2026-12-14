@@ -51,6 +51,10 @@ export const AnalyticsEvent = {
   OnboardingStepCompleted: 'onboarding_step_completed',
   OnboardingAssistantCompleted: 'onboarding_assistant_completed',
   CoachMarkDismissed: 'coach_mark_dismissed',
+  // The first-Bite prompt that ends onboarding (issue #2496)
+  FirstBitePromptShown: 'first_bite_prompt_shown',
+  FirstBitePromptAccepted: 'first_bite_prompt_accepted',
+  FirstBitePromptSkipped: 'first_bite_prompt_skipped',
   // Follow suggestions (issue #1708)
   FollowSuggestionsShown: 'follow_suggestions_shown',
   FollowSuggestionFollowed: 'follow_suggestion_followed',
@@ -249,6 +253,9 @@ export interface AnalyticsEventParamMap {
       | 'finish';
   };
   [AnalyticsEvent.OnboardingAssistantCompleted]: never;
+  [AnalyticsEvent.FirstBitePromptShown]: never;
+  [AnalyticsEvent.FirstBitePromptAccepted]: never;
+  [AnalyticsEvent.FirstBitePromptSkipped]: never;
   // `surface` mirrors `CoachMarkSurface` from `bite-tribe/coach-mark`, inlined
   // for the same reason as the onboarding step union above.
   [AnalyticsEvent.CoachMarkDismissed]: {
@@ -720,6 +727,9 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.OnboardingAssistantStarted]: 'consumer',
   [AnalyticsEvent.OnboardingStepCompleted]: 'consumer',
   [AnalyticsEvent.OnboardingAssistantCompleted]: 'consumer',
+  [AnalyticsEvent.FirstBitePromptShown]: 'consumer',
+  [AnalyticsEvent.FirstBitePromptAccepted]: 'consumer',
+  [AnalyticsEvent.FirstBitePromptSkipped]: 'consumer',
   [AnalyticsEvent.CoachMarkDismissed]: 'consumer',
   [AnalyticsEvent.FollowSuggestionsShown]: 'consumer',
   [AnalyticsEvent.FollowSuggestionFollowed]: 'consumer',

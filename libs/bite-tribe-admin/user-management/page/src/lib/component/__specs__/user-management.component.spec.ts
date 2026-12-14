@@ -77,10 +77,10 @@ describe(UserManagementComponent.name, () => {
         {
           provide: AlertController,
           useValue: {
-            create: jest.fn((options: AlertOptions) => {
+            create: vi.fn((options: AlertOptions) => {
               alerts.push(options);
 
-              return Promise.resolve({ present: jest.fn() });
+              return Promise.resolve({ present: vi.fn() });
             }),
           },
         },
@@ -522,7 +522,9 @@ describe(UserManagementComponent.name, () => {
     });
 
     describe('the operator’s own account', () => {
-      beforeEach(() => setInputs({ operatorUid: 'u1' }));
+      beforeEach(() => {
+        setInputs({ operatorUid: 'u1' });
+      });
 
       // Only an admin can unblock, so blocking yourself takes the tool that
       // would let you back in with you. The callable refuses it as well.
@@ -583,7 +585,9 @@ describe(UserManagementComponent.name, () => {
       displayName: 'mia',
     });
 
-    beforeEach(() => setInputs({ users: [ada, mia] }));
+    beforeEach(() => {
+      setInputs({ users: [ada, mia] });
+    });
 
     it('shows every account until something is typed', () => {
       expect(component.visibleUsers()).toEqual([ada, mia]);

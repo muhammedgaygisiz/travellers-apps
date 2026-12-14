@@ -7,27 +7,30 @@ import {
   SOUNDS_ENABLED_KEY,
   SoundsService,
 } from '../sounds.service';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: jest.fn(), isPluginAvailable: jest.fn() },
-  registerPlugin: jest.fn(() => ({
-    posted: jest.fn(),
-    celebration: jest.fn(),
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: vi.fn(), isPluginAvailable: vi.fn() },
+  registerPlugin: vi.fn(() => ({
+    posted: vi.fn(),
+    celebration: vi.fn(),
   })),
 }));
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
 // Read before any `clearAllMocks`, which would drop the recorded result.
-const biteSounds = (registerPlugin as jest.Mock).mock.results[0]
-  .value as Record<keyof BiteSoundsPlugin, jest.Mock>;
-const registeredName = (registerPlugin as jest.Mock).mock.calls[0][0];
+const biteSounds = (registerPlugin as Mock).mock.results[0].value as Record<
+  keyof BiteSoundsPlugin,
+  Mock
+>;
+const registeredName = (registerPlugin as Mock).mock.calls[0][0];
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const isPluginAvailable = Capacitor.isPluginAvailable as jest.Mock;
-const getPreference = Preferences.get as jest.Mock;
-const setPreference = Preferences.set as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const isPluginAvailable = Capacitor.isPluginAvailable as Mock;
+const getPreference = Preferences.get as Mock;
+const setPreference = Preferences.set as Mock;
 
 type Intent = keyof BiteSoundsPlugin;
 
@@ -41,7 +44,7 @@ const nativeCalls = (): number =>
 
 describe('SoundsService', () => {
   let service: SoundsService;
-  let now: jest.SpyInstance<number, []>;
+  let now: MockInstance<(...args: []) => number>;
 
   /** Moves the clock past the sound playing now. */
   const afterTheSound = (): void => {
@@ -49,8 +52,8 @@ describe('SoundsService', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    vi.clearAllMocks();
+    now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
     Object.values(biteSounds).forEach((method) =>
       method.mockResolvedValue(undefined),
     );
@@ -241,7 +244,7 @@ describe('SoundsService', () => {
     );
 
     it('keeps the choice for the session when it cannot be stored', async () => {
-      const warn = jest
+      const warn = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       setPreference.mockRejectedValue(new Error('storage full'));
@@ -253,7 +256,7 @@ describe('SoundsService', () => {
     });
 
     it('stays on when the stored value cannot be read', async () => {
-      const warn = jest
+      const warn = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       TestBed.resetTestingModule();

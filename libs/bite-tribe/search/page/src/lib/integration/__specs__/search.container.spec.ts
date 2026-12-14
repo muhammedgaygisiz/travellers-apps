@@ -12,14 +12,12 @@ import { SearchPage } from '../../components/search-page/search.page';
 import { SearchContainer } from '../search.container';
 import { SearchService } from '../search.service';
 
-jest.mock('@capacitor-firebase/analytics');
-
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -39,13 +37,13 @@ const MockSearchService = {
   selectedCountryCode,
   dietaryLabels: signal([]),
   dietarySettings: signal({ enabled: true, source: 'reported' }),
-  setDietaryFilterEnabled: jest.fn(),
-  setDietaryFilterSource: jest.fn(),
+  setDietaryFilterEnabled: vi.fn(),
+  setDietaryFilterSource: vi.fn(),
   hasSearched,
-  search: jest.fn(),
-  selectCategory: jest.fn(),
-  selectCountry: jest.fn(),
-  resultClicked: jest.fn(),
+  search: vi.fn(),
+  selectCategory: vi.fn(),
+  selectCountry: vi.fn(),
+  resultClicked: vi.fn(),
 };
 
 const route = {
@@ -76,7 +74,7 @@ describe(SearchContainer.name, () => {
     fixture = TestBed.createComponent(SearchContainer);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should open a country search from a ?country= link (#2043)', () => {
@@ -93,7 +91,7 @@ describe(SearchContainer.name, () => {
     route.snapshot.queryParamMap = convertToParamMap({ category: 'user' });
     const page = fixture.debugElement.query(By.directive(SearchPage))
       .componentInstance as SearchPage;
-    const focusSearch = jest.spyOn(page, 'focusSearch');
+    const focusSearch = vi.spyOn(page, 'focusSearch');
 
     component.ionViewWillEnter();
     component.ionViewDidEnter();
@@ -105,7 +103,7 @@ describe(SearchContainer.name, () => {
   it('should not focus the field without a people link', () => {
     const page = fixture.debugElement.query(By.directive(SearchPage))
       .componentInstance as SearchPage;
-    const focusSearch = jest.spyOn(page, 'focusSearch');
+    const focusSearch = vi.spyOn(page, 'focusSearch');
 
     component.ionViewDidEnter();
 
@@ -238,7 +236,7 @@ describe(SearchContainer.name, () => {
   });
 
   it('should set current screen to Search', () => {
-    jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+    vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
 
     component.ionViewDidEnter();
 

@@ -92,7 +92,7 @@ describe(loadBiteImageForCanvas.name, () => {
   });
 
   it('rejects without creating an image when the Bite has none', async () => {
-    const create = jest.fn();
+    const create = vi.fn();
 
     await expect(
       loadBiteImageForCanvas({ imagePath: '', image: '' }, create),

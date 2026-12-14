@@ -68,7 +68,7 @@ describe(`${ProfileComponent.name} report`, () => {
           },
           loader: ReportTranslocoLoader,
         }),
-        { provide: HapticsService, useValue: { warning: jest.fn() } },
+        { provide: HapticsService, useValue: { warning: vi.fn() } },
       ],
     });
 

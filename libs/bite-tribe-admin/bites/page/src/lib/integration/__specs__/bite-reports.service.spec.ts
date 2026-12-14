@@ -4,6 +4,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ToastService } from 'toast';
 import { BiteReportsDataAccessService } from 'bite-tribe-admin/bites-data-access';
 import { BiteReportsService } from '../bite-reports.service';
+import type { Mock } from 'vitest';
 
 const reported = (over: Partial<ReportedBite> = {}): ReportedBite => ({
   biteId: 'b1',
@@ -24,24 +25,22 @@ const reported = (over: Partial<ReportedBite> = {}): ReportedBite => ({
 
 describe(BiteReportsService.name, () => {
   let service: BiteReportsService;
-  let list: jest.Mock;
-  let dismiss: jest.Mock;
-  let deleteBite: jest.Mock;
-  let blockAuthor: jest.Mock;
-  let present: jest.Mock;
+  let list: Mock;
+  let dismiss: Mock;
+  let deleteBite: Mock;
+  let blockAuthor: Mock;
+  let present: Mock;
 
   beforeEach(() => {
-    list = jest.fn().mockResolvedValue({
+    list = vi.fn().mockResolvedValue({
       bites: [reported(), reported({ biteId: 'b2', authorUid: 'author-2' })],
       truncated: false,
     });
-    dismiss = jest
-      .fn()
-      .mockResolvedValue({ biteId: 'b1', dismissedReports: 2 });
-    deleteBite = jest.fn().mockResolvedValue({ biteId: 'b1' });
-    blockAuthor = jest.fn().mockResolvedValue(undefined);
-    present = jest.fn().mockResolvedValue(undefined);
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    dismiss = vi.fn().mockResolvedValue({ biteId: 'b1', dismissedReports: 2 });
+    deleteBite = vi.fn().mockResolvedValue({ biteId: 'b1' });
+    blockAuthor = vi.fn().mockResolvedValue(undefined);
+    present = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -49,14 +48,14 @@ describe(BiteReportsService.name, () => {
           provide: BiteReportsDataAccessService,
           useValue: { list, dismiss, deleteBite, blockAuthor },
         },
-        { provide: BiteTribeStoreService, useValue: { logout: jest.fn() } },
+        { provide: BiteTribeStoreService, useValue: { logout: vi.fn() } },
         { provide: ToastService, useValue: { present } },
       ],
     });
     service = TestBed.inject(BiteReportsService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('loads the queue', async () => {
     await service.load();
@@ -141,7 +140,7 @@ describe(BiteReportsService.name, () => {
 
   it('logs out through the store', () => {
     const store = TestBed.inject(BiteTribeStoreService) as unknown as {
-      logout: jest.Mock;
+      logout: Mock;
     };
 
     service.logout();

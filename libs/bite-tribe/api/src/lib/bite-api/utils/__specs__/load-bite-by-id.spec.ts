@@ -1,22 +1,19 @@
 import { loadBiteById } from '../load-bite-by-id';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { MockInstance } from 'vitest';
 
 describe('loadBiteById', () => {
-  let getDocumentSpy: jest.SpyInstance;
+  let getDocumentSpy: MockInstance;
 
   beforeEach(() => {
-    getDocumentSpy = jest
-      .spyOn(FirebaseFirestore, 'getDocument')
-      .mockReturnValue(
-        Promise.resolve({
-          snapshot: {
-            data: {},
-            id: '123',
-          } as any,
-        }),
-      );
+    getDocumentSpy = vi.spyOn(FirebaseFirestore, 'getDocument').mockReturnValue(
+      Promise.resolve({
+        snapshot: {
+          data: {},
+          id: '123',
+        } as any,
+      }),
+    );
   });
 
   it('should load bite', async () => {

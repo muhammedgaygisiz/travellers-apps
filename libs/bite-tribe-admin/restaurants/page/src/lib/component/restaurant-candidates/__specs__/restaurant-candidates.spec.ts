@@ -86,7 +86,7 @@ describe(RestaurantCandidates.name, () => {
       biteIds: [],
       bites: [],
     } as AdminRestaurantCandidate;
-    const emitSpy = jest.spyOn(component.candidateClick, 'emit');
+    const emitSpy = vi.spyOn(component.candidateClick, 'emit');
 
     compRef.setInput('candidates', [candidate]);
     fixture.detectChanges();
@@ -186,8 +186,8 @@ describe(RestaurantCandidates.name, () => {
     });
 
     it('should ask for the next and the previous page', () => {
-      const nextSpy = jest.spyOn(component.nextPageClick, 'emit');
-      const previousSpy = jest.spyOn(component.previousPageClick, 'emit');
+      const nextSpy = vi.spyOn(component.nextPageClick, 'emit');
+      const previousSpy = vi.spyOn(component.previousPageClick, 'emit');
       compRef.setInput('hasMore', true);
       compRef.setInput('pageNumber', 2);
       fixture.detectChanges();

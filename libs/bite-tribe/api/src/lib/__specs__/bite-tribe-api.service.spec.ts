@@ -16,131 +16,131 @@ import { of } from 'rxjs';
 import { BiteTrail, Like } from 'model';
 import { loadMobileVendorsNear } from '../restaurant-api/utils/load-mobile-vendors-near';
 
-jest.mock('../restaurant-api/utils/load-mobile-vendors-near', () => ({
-  loadMobileVendorsNear: jest.fn(),
+vi.mock('../restaurant-api/utils/load-mobile-vendors-near', () => ({
+  loadMobileVendorsNear: vi.fn(),
 }));
 
 class ReviewApiMock {
-  reviewsByBiteId = jest.fn();
-  saveNewReview = jest.fn();
-  updateReview = jest.fn();
-  deleteReview = jest.fn();
-  reportReview = jest.fn();
+  reviewsByBiteId = vi.fn();
+  saveNewReview = vi.fn();
+  updateReview = vi.fn();
+  deleteReview = vi.fn();
+  reportReview = vi.fn();
 }
 
 class RestaurantApiMock {
-  loadRestaurantById = jest.fn();
-  saveNewRestaurant = jest.fn();
-  saveRestaurantImage = jest.fn();
-  saveSocialMediaLinksForRestaurant = jest.fn();
-  saveGenderNeutralRestroomForRestaurant = jest.fn();
-  saveCategoriesForRestaurant = jest.fn();
-  saveCurrentPositionForRestaurant = jest.fn();
-  saveDietaryStatementsForRestaurant = jest.fn();
-  photoVerdict$ = jest.fn();
+  loadRestaurantById = vi.fn();
+  saveNewRestaurant = vi.fn();
+  saveRestaurantImage = vi.fn();
+  saveSocialMediaLinksForRestaurant = vi.fn();
+  saveGenderNeutralRestroomForRestaurant = vi.fn();
+  saveCategoriesForRestaurant = vi.fn();
+  saveCurrentPositionForRestaurant = vi.fn();
+  saveDietaryStatementsForRestaurant = vi.fn();
+  photoVerdict$ = vi.fn();
 }
 
 class MenuApiMock {
-  loadMenu = jest.fn();
-  loadBitesForRestaurant = jest.fn();
-  listUnlinkedBitesForRestaurant = jest.fn();
-  linkBiteToRestaurant = jest.fn();
-  dismissUnlinkedBite = jest.fn();
-  saveMenu = jest.fn();
-  saveMenuDietaryLabels = jest.fn();
-  requestDietaryLabelRestoration = jest.fn();
-  uploadDietaryEvidence = jest.fn();
-  dietaryEvidenceVerdict$ = jest.fn();
+  loadMenu = vi.fn();
+  loadBitesForRestaurant = vi.fn();
+  listUnlinkedBitesForRestaurant = vi.fn();
+  linkBiteToRestaurant = vi.fn();
+  dismissUnlinkedBite = vi.fn();
+  saveMenu = vi.fn();
+  saveMenuDietaryLabels = vi.fn();
+  requestDietaryLabelRestoration = vi.fn();
+  uploadDietaryEvidence = vi.fn();
+  dietaryEvidenceVerdict$ = vi.fn();
 }
 
 class LikeApiMock {
-  saveLike = jest.fn();
-  removeLike = jest.fn();
-  loadLikesForBites = jest.fn();
+  saveLike = vi.fn();
+  removeLike = vi.fn();
+  loadLikesForBites = vi.fn();
 }
 
 class BucketlistApiMock {
-  saveBiteIdToBucketList = jest.fn();
-  createBucketListAndSaveBiteIdToBucketList = jest.fn();
-  removeBiteFromBucketlist = jest.fn();
-  createBucketList = jest.fn();
-  loadBucketlistsByUserId = jest.fn();
-  deleteBucketlist = jest.fn();
-  updateBucketlistName = jest.fn();
+  saveBiteIdToBucketList = vi.fn();
+  createBucketListAndSaveBiteIdToBucketList = vi.fn();
+  removeBiteFromBucketlist = vi.fn();
+  createBucketList = vi.fn();
+  loadBucketlistsByUserId = vi.fn();
+  deleteBucketlist = vi.fn();
+  updateBucketlistName = vi.fn();
 }
 
 class ProfileApiMock {
   publicProfile$ = of(null);
-  saveUser = jest.fn();
-  updateUser = jest.fn();
-  claimDisplayName = jest.fn();
-  checkDisplayNameAvailability = jest.fn();
-  getUserByBiteId = jest.fn();
-  getUserById = jest.fn();
-  followUser = jest.fn();
-  followsAnyone = jest.fn();
-  unfollowUser = jest.fn();
-  blockUser = jest.fn();
-  unblockUser = jest.fn();
-  reportUser = jest.fn();
-  fetchBlockedUserIds = jest.fn();
-  getTotalNumberOfUsers = jest.fn();
-  fetchFollowers = jest.fn();
-  fetchFollowing = jest.fn();
-  isCurrentUserFollowing = jest.fn();
-  isFollowedByCurrentUser = jest.fn();
-  followRequestPending = jest.fn();
-  requestFollow = jest.fn();
-  withdrawFollowRequest = jest.fn();
-  countPendingFollowRequests = jest.fn();
-  fetchFollowersWithDetails = jest.fn();
-  fetchFollowingWithDetails = jest.fn();
+  saveUser = vi.fn();
+  updateUser = vi.fn();
+  claimDisplayName = vi.fn();
+  checkDisplayNameAvailability = vi.fn();
+  getUserByBiteId = vi.fn();
+  getUserById = vi.fn();
+  followUser = vi.fn();
+  followsAnyone = vi.fn();
+  unfollowUser = vi.fn();
+  blockUser = vi.fn();
+  unblockUser = vi.fn();
+  reportUser = vi.fn();
+  fetchBlockedUserIds = vi.fn();
+  getTotalNumberOfUsers = vi.fn();
+  fetchFollowers = vi.fn();
+  fetchFollowing = vi.fn();
+  isCurrentUserFollowing = vi.fn();
+  isFollowedByCurrentUser = vi.fn();
+  followRequestPending = vi.fn();
+  requestFollow = vi.fn();
+  withdrawFollowRequest = vi.fn();
+  countPendingFollowRequests = vi.fn();
+  fetchFollowersWithDetails = vi.fn();
+  fetchFollowingWithDetails = vi.fn();
 }
 
 class BiteApiMock {
-  loadBitesByLocation = jest.fn();
-  loadBitesByUser = jest.fn();
-  hasBitesByUser = jest.fn();
-  loadBiteById = jest.fn();
-  saveNewBite = jest.fn();
-  saveEditedBite = jest.fn();
-  deleteBite = jest.fn();
-  loadBitesByBucketlist = jest.fn();
-  latestBites$ = jest.fn();
-  loadTimelineBites = jest.fn().mockResolvedValue([]);
-  loadTimeline = jest.fn().mockResolvedValue([]);
-  markTimelineBiteViewed = jest.fn().mockResolvedValue(undefined);
-  getTotalNumberOfBites = jest.fn();
-  uploadImage = jest.fn();
-  setImageStatus = jest.fn();
-  reportBite = jest.fn();
-  removeSelfFromBiteTags = jest.fn();
-  findLocalImage = jest.fn();
-  uploadImageFromLocalFile = jest.fn();
-  saveBitePhotoPosition = jest.fn();
-  loadBitePhotoPosition = jest.fn();
+  loadBitesByLocation = vi.fn();
+  loadBitesByUser = vi.fn();
+  hasBitesByUser = vi.fn();
+  loadBiteById = vi.fn();
+  saveNewBite = vi.fn();
+  saveEditedBite = vi.fn();
+  deleteBite = vi.fn();
+  loadBitesByBucketlist = vi.fn();
+  latestBites$ = vi.fn();
+  loadTimelineBites = vi.fn().mockResolvedValue([]);
+  loadTimeline = vi.fn().mockResolvedValue([]);
+  markTimelineBiteViewed = vi.fn().mockResolvedValue(undefined);
+  getTotalNumberOfBites = vi.fn();
+  uploadImage = vi.fn();
+  setImageStatus = vi.fn();
+  reportBite = vi.fn();
+  removeSelfFromBiteTags = vi.fn();
+  findLocalImage = vi.fn();
+  uploadImageFromLocalFile = vi.fn();
+  saveBitePhotoPosition = vi.fn();
+  loadBitePhotoPosition = vi.fn();
 }
 
 class SettingsApiMock {
-  loadSettingsByUserId = jest.fn();
-  saveSettings = jest.fn();
+  loadSettingsByUserId = vi.fn();
+  saveSettings = vi.fn();
 }
 
 class ExchangeRatesApiMock {
-  getExchangeRates = jest.fn();
+  getExchangeRates = vi.fn();
 }
 
 class DietaryVoteApiMock {
-  voteDietaryLabel = jest.fn().mockResolvedValue({ status: 'saved' });
-  tallies$ = jest.fn().mockReturnValue(of({}));
-  loadOwnVotes = jest.fn().mockResolvedValue({});
+  voteDietaryLabel = vi.fn().mockResolvedValue({ status: 'saved' });
+  tallies$ = vi.fn().mockReturnValue(of({}));
+  loadOwnVotes = vi.fn().mockResolvedValue({});
 }
 
 class BiteTrailApiMock {
-  createBiteTrail = jest.fn().mockResolvedValue(undefined);
-  updateBiteTrail = jest.fn().mockResolvedValue(undefined);
-  uploadPhoto = jest.fn().mockResolvedValue(undefined);
-  photoVerdict$ = jest.fn();
+  createBiteTrail = vi.fn().mockResolvedValue(undefined);
+  updateBiteTrail = vi.fn().mockResolvedValue(undefined);
+  uploadPhoto = vi.fn().mockResolvedValue(undefined);
+  photoVerdict$ = vi.fn();
 }
 
 describe(BiteTribeApiService.name, () => {
@@ -176,7 +176,7 @@ describe(BiteTribeApiService.name, () => {
     [BiteTribeApiService],
     async (service: BiteTribeApiService) => {
       const vendors = [{ id: 'taco', name: 'Taco Rueda', mobile: true }];
-      jest.mocked(loadMobileVendorsNear).mockResolvedValue(vendors as never);
+      vi.mocked(loadMobileVendorsNear).mockResolvedValue(vendors as never);
       const center = { latitude: 50.94, longitude: 6.96 };
 
       await expect(service.loadMobileVendorsNear(center, 10_000)).resolves.toBe(
@@ -190,7 +190,7 @@ describe(BiteTribeApiService.name, () => {
   it("reads a vendor's linked Bites with the visibility of any Bite list", inject(
     [BiteTribeApiService, MenuApiService],
     async (service: BiteTribeApiService, menuApi: MenuApiService) => {
-      jest.mocked(menuApi.loadBitesForRestaurant).mockResolvedValue([
+      vi.mocked(menuApi.loadBitesForRestaurant).mockResolvedValue([
         { id: 'listed', userId: 'leela', imageStatus: 'uploaded' },
         { id: 'hidden', userId: 'leela', imageStatus: 'pending' },
         { id: 'own-hidden', userId: 'me', imageStatus: 'pending' },
@@ -206,13 +206,12 @@ describe(BiteTribeApiService.name, () => {
     },
   ));
 
-  describe('settings$', () => {
-    const classListSpy = jest.spyOn(
-      document.documentElement.classList,
-      'toggle',
-    );
+  describe('settings', () => {
+    const classListSpy = vi.spyOn(document.documentElement.classList, 'toggle');
 
-    beforeEach(() => classListSpy.mockClear());
+    beforeEach(() => {
+      classListSpy.mockClear();
+    });
 
     it('should call loadSettingsByUserId', inject(
       [BiteTribeApiService, SettingsApiService],
@@ -220,7 +219,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         settingsApiService: SettingsApiService,
       ) => {
-        const loadSettingsByUserIdSpy = jest
+        const loadSettingsByUserIdSpy = vi
           .spyOn(settingsApiService, 'loadSettingsByUserId')
           .mockReturnValue(Promise.resolve({ theme: 'dark' } as any));
 
@@ -239,7 +238,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         exchangeRatesApiService: ExchangeRatesApiService,
       ) => {
-        const getExchangeRatesSpy = jest
+        const getExchangeRatesSpy = vi
           .spyOn(exchangeRatesApiService, 'getExchangeRates')
           .mockReturnValue(Promise.resolve({ USD: 1, EUR: 0.85 }));
         service.getExchangeRates();
@@ -275,7 +274,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call reportBite on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const spy = jest
+        const spy = vi
           .spyOn(biteApiService, 'reportBite')
           .mockResolvedValue({ reported: true });
 
@@ -294,7 +293,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         reviewApiService: ReviewApiService,
       ) => {
-        const spy = jest
+        const spy = vi
           .spyOn(reviewApiService, 'reportReview')
           .mockResolvedValue({ reported: false });
 
@@ -347,9 +346,9 @@ describe(BiteTribeApiService.name, () => {
     it('is loaded through BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        jest
-          .mocked(biteApiService.loadBitePhotoPosition)
-          .mockResolvedValue(position);
+        vi.mocked(biteApiService.loadBitePhotoPosition).mockResolvedValue(
+          position,
+        );
 
         await expect(service.loadBitePhotoPosition('bite-id')).resolves.toEqual(
           position,
@@ -362,7 +361,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call removeSelfFromBiteTags on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const spy = jest
+        const spy = vi
           .spyOn(biteApiService, 'removeSelfFromBiteTags')
           .mockResolvedValue(undefined);
 
@@ -377,7 +376,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call findLocalImage on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const spy = jest
+        const spy = vi
           .spyOn(biteApiService, 'findLocalImage')
           .mockResolvedValue(undefined);
 
@@ -392,10 +391,10 @@ describe(BiteTribeApiService.name, () => {
     it('should call uploadImageFromLocalFile on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const spy = jest
+        const spy = vi
           .spyOn(biteApiService, 'uploadImageFromLocalFile')
           .mockResolvedValue(undefined);
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         service.uploadBiteImageFromLocalFile(
           'bite-id',
@@ -412,7 +411,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call setImageStatus on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const setImageStatusSpy = jest
+        const setImageStatusSpy = vi
           .spyOn(biteApiService, 'setImageStatus')
           .mockResolvedValue(undefined);
 
@@ -427,7 +426,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveNewReview on ReviewApiService', inject(
       [BiteTribeApiService, ReviewApiService],
       (service: BiteTribeApiService, reviewApiService: ReviewApiService) => {
-        const saveNewReviewSpy = jest.spyOn(reviewApiService, 'saveNewReview');
+        const saveNewReviewSpy = vi.spyOn(reviewApiService, 'saveNewReview');
         const reviewData = { biteId: 'bite-id', review: 'Great!' };
         service.saveNewReview(reviewData);
         expect(saveNewReviewSpy).toHaveBeenCalledWith(reviewData);
@@ -439,7 +438,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call updateReview on ReviewApiService', inject(
       [BiteTribeApiService, ReviewApiService],
       (service: BiteTribeApiService, reviewApiService: ReviewApiService) => {
-        const updateReviewSpy = jest.spyOn(reviewApiService, 'updateReview');
+        const updateReviewSpy = vi.spyOn(reviewApiService, 'updateReview');
         const edit = {
           reviewId: 'review-1',
           biteId: 'bite-id',
@@ -455,7 +454,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call reviewsByBiteId on ReviewApiService', inject(
       [BiteTribeApiService, ReviewApiService],
       (service: BiteTribeApiService, reviewApiService: ReviewApiService) => {
-        const reviewsByBiteIdSpy = jest
+        const reviewsByBiteIdSpy = vi
           .spyOn(reviewApiService, 'reviewsByBiteId')
           .mockResolvedValue([]);
         const biteId = 'bite-id';
@@ -472,7 +471,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         restaurantApiService: RestaurantApiService,
       ) => {
-        const saveSocialMediaLinksForRestaurantSpy = jest.spyOn(
+        const saveSocialMediaLinksForRestaurantSpy = vi.spyOn(
           restaurantApiService,
           'saveSocialMediaLinksForRestaurant',
         );
@@ -495,7 +494,7 @@ describe(BiteTribeApiService.name, () => {
       const service = TestBed.inject(BiteTribeApiService);
       const restaurantApiService = TestBed.inject(RestaurantApiService);
       const verdict$ = of({ imageStatus: 'refused' as const });
-      jest.mocked(restaurantApiService.photoVerdict$).mockReturnValue(verdict$);
+      vi.mocked(restaurantApiService.photoVerdict$).mockReturnValue(verdict$);
 
       expect(service.restaurantPhotoVerdict$('restaurant-id', true)).toBe(
         verdict$,
@@ -510,7 +509,7 @@ describe(BiteTribeApiService.name, () => {
       const service = TestBed.inject(BiteTribeApiService);
       const biteTrailApiService = TestBed.inject(BiteTrailApiService);
       const verdict$ = of({ imageStatus: 'uploaded' as const, imagePath: 'p' });
-      jest.mocked(biteTrailApiService.photoVerdict$).mockReturnValue(verdict$);
+      vi.mocked(biteTrailApiService.photoVerdict$).mockReturnValue(verdict$);
 
       expect(service.biteTrailPhotoVerdict$('trail-id')).toBe(verdict$);
       expect(biteTrailApiService.photoVerdict$).toHaveBeenCalledWith(
@@ -634,7 +633,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         restaurantApiService: RestaurantApiService,
       ) => {
-        const saveNewRestaurantSpy = jest.spyOn(
+        const saveNewRestaurantSpy = vi.spyOn(
           restaurantApiService,
           'saveNewRestaurant',
         );
@@ -655,7 +654,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         restaurantApiService: RestaurantApiService,
       ) => {
-        const loadRestaurantSpy = jest
+        const loadRestaurantSpy = vi
           .spyOn(restaurantApiService, 'loadRestaurantById')
           .mockResolvedValue(undefined);
         const restaurantId = 'restaurant-id';
@@ -671,13 +670,12 @@ describe(BiteTribeApiService.name, () => {
       [BiteTribeApiService, MenuApiService],
       async (service: BiteTribeApiService, menuApi: MenuApiService) => {
         const request = { biteId: 'b1', restaurantId: 'truck' };
-        jest
-          .mocked(menuApi.listUnlinkedBitesForRestaurant)
-          .mockResolvedValue([]);
-        jest
-          .mocked(menuApi.linkBiteToRestaurant)
-          .mockResolvedValue({ ...request, candidateIds: [] });
-        jest.mocked(menuApi.dismissUnlinkedBite).mockResolvedValue(request);
+        vi.mocked(menuApi.listUnlinkedBitesForRestaurant).mockResolvedValue([]);
+        vi.mocked(menuApi.linkBiteToRestaurant).mockResolvedValue({
+          ...request,
+          candidateIds: [],
+        });
+        vi.mocked(menuApi.dismissUnlinkedBite).mockResolvedValue(request);
 
         await expect(
           service.listUnlinkedBitesForRestaurant('truck'),
@@ -702,7 +700,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveMenu on MenuApiService', inject(
       [BiteTribeApiService, MenuApiService],
       (service: BiteTribeApiService, menuApiService: MenuApiService) => {
-        const saveMenuSpy = jest.spyOn(menuApiService, 'saveMenu');
+        const saveMenuSpy = vi.spyOn(menuApiService, 'saveMenu');
         const menu = { id: 'menu-id', items: [] } as any;
         service.saveMenu(menu, 'restaurant-id');
         expect(saveMenuSpy).toHaveBeenCalledWith(menu, 'restaurant-id');
@@ -757,7 +755,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadMenu on MenuApiService', inject(
       [BiteTribeApiService, MenuApiService],
       (service: BiteTribeApiService, menuApiService: MenuApiService) => {
-        const loadMenuSpy = jest
+        const loadMenuSpy = vi
           .spyOn(menuApiService, 'loadMenu')
           .mockResolvedValue(undefined);
         const menuId = 'menu-id';
@@ -771,7 +769,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call removeLike on LikeApiService', inject(
       [BiteTribeApiService, LikeApiService],
       (service: BiteTribeApiService, likeApiService: LikeApiService) => {
-        const removeLikeSpy = jest.spyOn(likeApiService, 'removeLike');
+        const removeLikeSpy = vi.spyOn(likeApiService, 'removeLike');
         const like: Like = {
           userId: 'user-id',
           biteId: 'bite-id',
@@ -788,7 +786,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveLike on LikeApiService', inject(
       [BiteTribeApiService, LikeApiService],
       (service: BiteTribeApiService, likeApiService: LikeApiService) => {
-        const saveLikeSpy = jest.spyOn(likeApiService, 'saveLike');
+        const saveLikeSpy = vi.spyOn(likeApiService, 'saveLike');
         const like = {
           likeType: 'like',
           biteId: 'bite-id',
@@ -807,7 +805,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const createBucketListSpy = jest.spyOn(
+        const createBucketListSpy = vi.spyOn(
           bucketlistApiService,
           'createBucketList',
         );
@@ -825,7 +823,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const removeBiteFromBucketlistSpy = jest.spyOn(
+        const removeBiteFromBucketlistSpy = vi.spyOn(
           bucketlistApiService,
           'removeBiteFromBucketlist',
         );
@@ -843,7 +841,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const createBucketListAndSaveBiteIdToBucketListSpy = jest.spyOn(
+        const createBucketListAndSaveBiteIdToBucketListSpy = vi.spyOn(
           bucketlistApiService,
           'createBucketListAndSaveBiteIdToBucketList',
         );
@@ -863,7 +861,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const saveBiteIdToBucketListSpy = jest.spyOn(
+        const saveBiteIdToBucketListSpy = vi.spyOn(
           bucketlistApiService,
           'saveBiteIdToBucketList',
         );
@@ -878,7 +876,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call getUserByBiteId on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const getUserByBiteIdSpy = jest
+        const getUserByBiteIdSpy = vi
           .spyOn(profileApiService, 'getUserByBiteId')
           .mockReturnValue(of(undefined) as any);
         const bite = { id: 'bite-id' } as any;
@@ -892,7 +890,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call getUserById on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const getUserByIdSpy = jest
+        const getUserByIdSpy = vi
           .spyOn(profileApiService, 'getUserById')
           .mockReturnValue(Promise.resolve(undefined));
         const biteCreatorId = 'user-id';
@@ -906,7 +904,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveEditedBite on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const saveEditedBiteSpy = jest.spyOn(biteApiService, 'saveEditedBite');
+        const saveEditedBiteSpy = vi.spyOn(biteApiService, 'saveEditedBite');
         const bite = { id: 'bite-id', content: 'Updated content' } as any;
         service.saveEditedBite(bite);
         expect(saveEditedBiteSpy).toHaveBeenCalledWith(bite);
@@ -918,7 +916,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveNewBite on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const saveNewBiteSpy = jest.spyOn(biteApiService, 'saveNewBite');
+        const saveNewBiteSpy = vi.spyOn(biteApiService, 'saveNewBite');
         const bite = { content: 'New bite content' } as any;
         service.saveNewBite(bite);
         expect(saveNewBiteSpy).toHaveBeenCalledWith(bite);
@@ -930,9 +928,9 @@ describe(BiteTribeApiService.name, () => {
     it('should call uploadImage on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const uploadImageSpy = jest.spyOn(biteApiService, 'uploadImage');
+        const uploadImageSpy = vi.spyOn(biteApiService, 'uploadImage');
         const bite = { id: 'bite-id', content: 'Bite with image' } as any;
-        const callbackFn = jest.fn();
+        const callbackFn = vi.fn();
         service.uploadImage(bite, callbackFn);
         expect(uploadImageSpy).toHaveBeenCalledWith(bite, callbackFn);
       },
@@ -943,7 +941,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call updateUser on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const updateUserSpy = jest.spyOn(profileApiService, 'updateUser');
+        const updateUserSpy = vi.spyOn(profileApiService, 'updateUser');
         const publicUser = { id: 'user-id', name: 'Updated Name' } as any;
         service.updateUser(publicUser);
         expect(updateUserSpy).toHaveBeenCalledWith(publicUser, undefined);
@@ -955,7 +953,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call saveUser on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const saveUserSpy = jest.spyOn(profileApiService, 'saveUser');
+        const saveUserSpy = vi.spyOn(profileApiService, 'saveUser');
         service.saveUser();
         expect(saveUserSpy).toHaveBeenCalledWith(true);
       },
@@ -966,7 +964,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call claimDisplayName on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const claimDisplayNameSpy = jest.spyOn(
+        const claimDisplayNameSpy = vi.spyOn(
           profileApiService,
           'claimDisplayName',
         );
@@ -980,7 +978,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call checkDisplayNameAvailability on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const checkAvailabilitySpy = jest.spyOn(
+        const checkAvailabilitySpy = vi.spyOn(
           profileApiService,
           'checkDisplayNameAvailability',
         );
@@ -997,7 +995,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         settingsApiService: SettingsApiService,
       ) => {
-        const saveSettingsSpy = jest.spyOn(settingsApiService, 'saveSettings');
+        const saveSettingsSpy = vi.spyOn(settingsApiService, 'saveSettings');
         const settings = { theme: 'dark' } as any;
         service.saveSettings(settings);
         expect(saveSettingsSpy).toHaveBeenCalledWith(settings);
@@ -1009,7 +1007,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call followUser on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const followUserSpy = jest.spyOn(profileApiService, 'followUser');
+        const followUserSpy = vi.spyOn(profileApiService, 'followUser');
         const user = { id: 'user-id', name: 'Test User' } as any;
         service.followUser(user);
         expect(followUserSpy).toHaveBeenCalledWith(user);
@@ -1024,7 +1022,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        jest.spyOn(profileApiService, 'followsAnyone').mockResolvedValue(false);
+        vi.spyOn(profileApiService, 'followsAnyone').mockResolvedValue(false);
 
         await expect(service.followsAnyone()).resolves.toBe(false);
       },
@@ -1035,7 +1033,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call unfollowUser on ProfileApiService', inject(
       [BiteTribeApiService, ProfileApiService],
       (service: BiteTribeApiService, profileApiService: ProfileApiService) => {
-        const unfollowUserSpy = jest.spyOn(profileApiService, 'unfollowUser');
+        const unfollowUserSpy = vi.spyOn(profileApiService, 'unfollowUser');
         const user = { id: 'user-id', name: 'Test User' } as any;
         service.unfollowUser(user);
         expect(unfollowUserSpy).toHaveBeenCalledWith(user);
@@ -1051,12 +1049,12 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        jest
-          .spyOn(profileApiService, 'requestFollow')
-          .mockResolvedValue({ requested: true });
-        jest
-          .spyOn(profileApiService, 'withdrawFollowRequest')
-          .mockResolvedValue({ withdrawn: true });
+        vi.spyOn(profileApiService, 'requestFollow').mockResolvedValue({
+          requested: true,
+        });
+        vi.spyOn(profileApiService, 'withdrawFollowRequest').mockResolvedValue({
+          withdrawn: true,
+        });
 
         await expect(service.requestFollow('owner-uid')).resolves.toEqual({
           requested: true,
@@ -1079,9 +1077,10 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        jest
-          .spyOn(profileApiService, 'countPendingFollowRequests')
-          .mockResolvedValue(2);
+        vi.spyOn(
+          profileApiService,
+          'countPendingFollowRequests',
+        ).mockResolvedValue(2);
 
         await expect(service.countPendingFollowRequests()).resolves.toBe(2);
       },
@@ -1095,13 +1094,13 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        const block = jest
+        const block = vi
           .spyOn(profileApiService, 'blockUser')
           .mockResolvedValue();
-        const unblock = jest
+        const unblock = vi
           .spyOn(profileApiService, 'unblockUser')
           .mockResolvedValue();
-        const list = jest
+        const list = vi
           .spyOn(profileApiService, 'fetchBlockedUserIds')
           .mockResolvedValue(['a']);
 
@@ -1121,7 +1120,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        const report = jest
+        const report = vi
           .spyOn(profileApiService, 'reportUser')
           .mockResolvedValue({ reported: true });
 
@@ -1137,7 +1136,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadBitesByLocation on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const loadBitesByLocationSpy = jest
+        const loadBitesByLocationSpy = vi
           .spyOn(biteApiService, 'loadBitesByLocation')
           .mockReturnValue(Promise.resolve([]));
         const position = {
@@ -1162,7 +1161,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadBitesByUser on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const loadBitesByUserSpy = jest
+        const loadBitesByUserSpy = vi
           .spyOn(biteApiService, 'loadBitesByUser')
           .mockReturnValue(Promise.resolve([]));
         const user = 'user-id';
@@ -1176,7 +1175,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call hasBitesByUser on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       async (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        jest.spyOn(biteApiService, 'hasBitesByUser').mockResolvedValue(true);
+        vi.spyOn(biteApiService, 'hasBitesByUser').mockResolvedValue(true);
 
         await expect(service.hasBitesByUser('user-id')).resolves.toBe(true);
         expect(biteApiService.hasBitesByUser).toHaveBeenCalledWith('user-id');
@@ -1188,7 +1187,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadBiteById on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const loadBiteByIdSpy = jest
+        const loadBiteByIdSpy = vi
           .spyOn(biteApiService, 'loadBiteById')
           .mockReturnValue(Promise.resolve({ id: 'bite-1' } as any));
 
@@ -1202,7 +1201,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadBitesByBucketlist on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const loadBitesByBucketlistSpy = jest
+        const loadBitesByBucketlistSpy = vi
           .spyOn(biteApiService, 'loadBitesByBucketlist')
           .mockReturnValue(Promise.resolve([]));
         const bucketlist = {
@@ -1219,7 +1218,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call deleteBite on BiteApiService', inject(
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
-        const deleteBiteSpy = jest
+        const deleteBiteSpy = vi
           .spyOn(biteApiService, 'deleteBite')
           .mockReturnValue(Promise.resolve({} as any));
         const bite = { id: 'bite-id' } as any;
@@ -1233,7 +1232,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadLikesForBites on LikeApiService', inject(
       [BiteTribeApiService, LikeApiService],
       (service: BiteTribeApiService, likeApiService: LikeApiService) => {
-        const loadLikesForBitesSpy = jest
+        const loadLikesForBitesSpy = vi
           .spyOn(likeApiService, 'loadLikesForBites')
           .mockReturnValue(Promise.resolve([]));
         const bites = [{ id: 'bite-id-1' }, { id: 'bite-id-2' }] as any;
@@ -1250,7 +1249,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         restaurantApiService: RestaurantApiService,
       ) => {
-        const loadRestaurantByIdSpy = jest
+        const loadRestaurantByIdSpy = vi
           .spyOn(restaurantApiService, 'loadRestaurantById')
           .mockReturnValue(Promise.resolve(undefined));
         const restaurantId = 'restaurant-id';
@@ -1264,7 +1263,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call loadMenu on MenuApiService', inject(
       [BiteTribeApiService, MenuApiService],
       (service: BiteTribeApiService, menuApiService: MenuApiService) => {
-        const loadMenuSpy = jest
+        const loadMenuSpy = vi
           .spyOn(menuApiService, 'loadMenu')
           .mockReturnValue(Promise.resolve(undefined));
         const menuId = 'menu-id';
@@ -1281,7 +1280,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const loadBucketlistsByUserIdSpy = jest
+        const loadBucketlistsByUserIdSpy = vi
           .spyOn(bucketlistApiService, 'loadBucketlistsByUserId')
           .mockReturnValue(Promise.resolve([]));
         const uid = 'user-id';
@@ -1298,7 +1297,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const deleteBucketlistSpy = jest
+        const deleteBucketlistSpy = vi
           .spyOn(bucketlistApiService, 'deleteBucketlist')
           .mockReturnValue(Promise.resolve());
         const bucketlistId = 'bucketlist-id';
@@ -1315,7 +1314,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         bucketlistApiService: BucketlistApiService,
       ) => {
-        const updateBucketlistNameSpy = jest
+        const updateBucketlistNameSpy = vi
           .spyOn(bucketlistApiService, 'updateBucketlistName')
           .mockReturnValue(Promise.resolve());
         const bucketlistId = 'bucketlist-id';
@@ -1334,7 +1333,7 @@ describe(BiteTribeApiService.name, () => {
       [BiteTribeApiService, BiteApiService],
       (service: BiteTribeApiService, biteApiService: BiteApiService) => {
         const latestBitesObservable = of([{ id: 'bite-id' }] as any);
-        const latestBitesSpy = jest
+        const latestBitesSpy = vi
           .spyOn(biteApiService, 'latestBites$')
           .mockReturnValue(latestBitesObservable);
 
@@ -1351,27 +1350,21 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        const getUserByIdSpy = jest
+        const getUserByIdSpy = vi
           .spyOn(profileApiService, 'getUserById')
           .mockResolvedValue({
             userId: 'user-id',
             followersCount: 12,
             followingCount: 4,
           } as any);
-        const isFollowedByCurrentUserSpy = jest
+        const isFollowedByCurrentUserSpy = vi
           .spyOn(profileApiService, 'isFollowedByCurrentUser')
           .mockResolvedValue(true);
-        const followRequestPendingSpy = jest
+        const followRequestPendingSpy = vi
           .spyOn(profileApiService, 'followRequestPending')
           .mockResolvedValue(false);
-        const fetchFollowersSpy = jest.spyOn(
-          profileApiService,
-          'fetchFollowers',
-        );
-        const fetchFollowingSpy = jest.spyOn(
-          profileApiService,
-          'fetchFollowing',
-        );
+        const fetchFollowersSpy = vi.spyOn(profileApiService, 'fetchFollowers');
+        const fetchFollowingSpy = vi.spyOn(profileApiService, 'fetchFollowing');
 
         const userId = 'user-id';
         const metadata = await service.fetchFollowMetadata(userId);
@@ -1397,21 +1390,21 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        jest
-          .spyOn(profileApiService, 'getUserById')
-          .mockResolvedValue({ userId: 'user-id' } as any);
-        const fetchFollowersSpy = jest
+        vi.spyOn(profileApiService, 'getUserById').mockResolvedValue({
+          userId: 'user-id',
+        } as any);
+        const fetchFollowersSpy = vi
           .spyOn(profileApiService, 'fetchFollowers')
           .mockResolvedValue(['follower1', 'follower2'] as any);
-        const fetchFollowingSpy = jest
+        const fetchFollowingSpy = vi
           .spyOn(profileApiService, 'fetchFollowing')
           .mockResolvedValue(['following1'] as any);
-        const isCurrentUserFollowingSpy = jest
+        const isCurrentUserFollowingSpy = vi
           .spyOn(profileApiService, 'isCurrentUserFollowing')
           .mockReturnValue(Promise.resolve(true));
-        jest
-          .spyOn(profileApiService, 'followRequestPending')
-          .mockResolvedValue(true);
+        vi.spyOn(profileApiService, 'followRequestPending').mockResolvedValue(
+          true,
+        );
 
         const userId = 'user-id';
         const metadata = await service.fetchFollowMetadata(userId);
@@ -1439,7 +1432,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        const fetchFollowersWithDetailsSpy = jest
+        const fetchFollowersWithDetailsSpy = vi
           .spyOn(profileApiService, 'fetchFollowersWithDetails')
           .mockResolvedValue([] as any);
 
@@ -1458,7 +1451,7 @@ describe(BiteTribeApiService.name, () => {
         service: BiteTribeApiService,
         profileApiService: ProfileApiService,
       ) => {
-        const fetchFollowingWithDetailsSpy = jest
+        const fetchFollowingWithDetailsSpy = vi
           .spyOn(profileApiService, 'fetchFollowingWithDetails')
           .mockResolvedValue([] as any);
 
@@ -1497,7 +1490,7 @@ describe(BiteTribeApiService.name, () => {
           currency: 'EUR',
         };
 
-        const createBiteTrailSpy = jest.spyOn(
+        const createBiteTrailSpy = vi.spyOn(
           biteTrailApiService,
           'createBiteTrail',
         );
@@ -1513,7 +1506,7 @@ describe(BiteTribeApiService.name, () => {
     it('should call deleteReview on ReviewApiService', inject(
       [BiteTribeApiService, ReviewApiService],
       (service: BiteTribeApiService, reviewApiService: ReviewApiService) => {
-        const deleteReviewSpy = jest.spyOn(reviewApiService, 'deleteReview');
+        const deleteReviewSpy = vi.spyOn(reviewApiService, 'deleteReview');
         const removal = { reviewId: 'review-1', biteId: 'bite-id' };
         service.deleteReview(removal);
         expect(deleteReviewSpy).toHaveBeenCalledWith(removal);

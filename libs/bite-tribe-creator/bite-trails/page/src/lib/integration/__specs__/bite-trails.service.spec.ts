@@ -6,23 +6,23 @@ import { BiteTrailsService } from '../bite-trails.service';
 import { BiteTrailsContainer } from '../bite-trails-container';
 import { ToastService } from 'toast';
 
-jest.mock('bite-tribe-creator/bite-trails-data-access', () => ({
+vi.mock('bite-tribe-creator/bite-trails-data-access', () => ({
   BiteTrailsDataAccessService: class BiteTrailsDataAccessService {},
 }));
 
 describe(BiteTrailsService.name, () => {
   const dataAccess = {
-    biteTrails: { reload: jest.fn() },
+    biteTrails: { reload: vi.fn() },
     biteTrailsValue: signal([]),
     isAuthenticated: signal(true),
-    logout: jest.fn(),
-    deleteBiteTrail: jest.fn(),
+    logout: vi.fn(),
+    deleteBiteTrail: vi.fn(),
   };
-  const navController = { navigateForward: jest.fn() };
-  const toast = { present: jest.fn() };
+  const navController = { navigateForward: vi.fn() };
+  const toast = { present: vi.fn() };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTrailsDataAccessService, useValue: dataAccess },

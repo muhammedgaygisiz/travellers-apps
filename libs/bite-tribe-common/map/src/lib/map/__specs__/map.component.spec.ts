@@ -4,88 +4,90 @@ import { MapComponent } from '../map.component';
 import { Geopoint } from 'model';
 import { DEFAULT_ZOOM } from '../model/default-zoom';
 import L from 'leaflet';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
+import type { Mock, MockInstance } from 'vitest';
 
 interface MockMarker {
-  on: jest.Mock;
+  on: Mock;
   options: L.MarkerOptions;
 }
 
 const mockMap = {
-  setView: jest.fn(),
-  getZoom: jest.fn().mockReturnValue(DEFAULT_ZOOM),
-  fitBounds: jest.fn(),
-  remove: jest.fn(),
-  on: jest.fn(),
-  removeLayer: jest.fn(),
-  invalidateSize: jest.fn(),
+  setView: vi.fn(),
+  getZoom: vi.fn().mockReturnValue(DEFAULT_ZOOM),
+  fitBounds: vi.fn(),
+  remove: vi.fn(),
+  on: vi.fn(),
+  removeLayer: vi.fn(),
+  invalidateSize: vi.fn(),
 };
 
-const zoomToGpsOrDefaultMock = jest.fn();
-jest.mock('../utils/zoom-to-gps-or-default', () => ({
+const zoomToGpsOrDefaultMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/zoom-to-gps-or-default', () => ({
   zoomToGpsOrDefault: (...args: unknown[]): void =>
     zoomToGpsOrDefaultMock(...args),
 }));
 
-const fitMapToMarkersMock = jest.fn();
-jest.mock('../utils/fit-map-to-markers', () => ({
+const fitMapToMarkersMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/fit-map-to-markers', () => ({
   fitMapToMarkers: (...args: unknown[]): void => fitMapToMarkersMock(...args),
 }));
 
-const geopointsToMarkersMock = jest.fn();
-jest.mock('../utils/geopoints-to-markers', () => ({
+const geopointsToMarkersMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/geopoints-to-markers', () => ({
   geopointsToMarkers: (...args: unknown[]): void =>
     geopointsToMarkersMock(...args),
 }));
 
-const clearMarkersMock = jest.fn();
-jest.mock('../utils/clear-markers', () => ({
+const clearMarkersMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/clear-markers', () => ({
   clearMarkers: (...args: unknown[]): void => clearMarkersMock(...args),
 }));
 
-const createMapMock = jest.fn();
-jest.mock('../utils/create-map', () => ({
+const createMapMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/create-map', () => ({
   createMap: (...args: unknown[]): void => createMapMock(...args),
 }));
 
-const createOpenstreetmapLayerMock = jest.fn();
-jest.mock('../utils/create-openstreetmap-layer', () => ({
+const createOpenstreetmapLayerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/create-openstreetmap-layer', () => ({
   createOpenstreetmapLayer: (...args: unknown[]): void =>
     createOpenstreetmapLayerMock(...args),
 }));
 
-const zoomToMarkersMock = jest.fn();
-jest.mock('../utils/zoom-to-markers', () => ({
+const zoomToMarkersMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/zoom-to-markers', () => ({
   zoomToMarkers: (...args: unknown[]): void => zoomToMarkersMock(...args),
 }));
 
-const zoomToGeopointMock = jest.fn();
-jest.mock('../utils/zoom-to-geopoint', () => ({
+const zoomToGeopointMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/zoom-to-geopoint', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   zoomToGeopoint: (...args: unknown[]): void => zoomToGeopointMock(...args),
 }));
 
-const focusMarkerMock = jest.fn();
-jest.mock('../utils/focus-marker', () => ({
+const focusMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/focus-marker', () => ({
   focusMarker: (...args: unknown[]): void => focusMarkerMock(...args),
 }));
 
-const addGpsMarkerMock = jest.fn();
-jest.mock('../utils/add-gps-marker', () => ({
+const addGpsMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/add-gps-marker', () => ({
   addGpsMarker: (...args: unknown[]): void => addGpsMarkerMock(...args),
 }));
 
-const drawRouteMock = jest.fn();
-jest.mock('../utils/draw-route', () => ({
+const drawRouteMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/draw-route', () => ({
   drawRoute: (...args: unknown[]): unknown => drawRouteMock(...args),
 }));
 
-const removeGpsMarkerMock = jest.fn();
-jest.mock('../utils/remove-gps-marker', () => ({
+const removeGpsMarkerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/remove-gps-marker', () => ({
   removeGpsMarker: (...args: unknown[]): void => removeGpsMarkerMock(...args),
 }));
 
-const addVendorLayerMock = jest.fn();
-jest.mock('../utils/add-vendor-layer', () => ({
+const addVendorLayerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/add-vendor-layer', () => ({
   addVendorLayer: (...args: unknown[]): unknown => addVendorLayerMock(...args),
 }));
 
@@ -109,7 +111,7 @@ describe('MapComponent', () => {
     component = fixture.componentInstance;
     componentRef = fixture.componentRef;
 
-    createOpenstreetmapLayerMock.mockReturnValue({ addTo: jest.fn() });
+    createOpenstreetmapLayerMock.mockReturnValue({ addTo: vi.fn() });
     createMapMock.mockReturnValue(mockMap);
   });
 
@@ -194,9 +196,9 @@ describe('MapComponent', () => {
       mockMap.on.mockClear();
       createMapMock.mockClear();
       createOpenstreetmapLayerMock.mockClear();
-      emitMarkerClickSpy = jest
+      emitMarkerClickSpy = vi
         .spyOn(component.clickOnMarker, 'emit')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should create map and add OSM layer on first render', () => {
@@ -259,12 +261,12 @@ describe('MapComponent', () => {
           },
         };
 
-        emitClickOnMapSpy = jest
+        emitClickOnMapSpy = vi
           .spyOn(component.clickOnMap, 'emit')
-          .mockImplementation();
-        emitClickOnMarkerSpy = jest
+          .mockImplementation(() => undefined);
+        emitClickOnMarkerSpy = vi
           .spyOn(component.clickOnMarker, 'emit')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         mockMap.on.mockClear();
         focusMarkerMock.mockClear();
@@ -375,17 +377,17 @@ describe('MapComponent', () => {
         fixture.nativeElement.appendChild(mapDiv);
 
         mockMarker1 = {
-          on: jest.fn(),
+          on: vi.fn(),
           options: { title: 'marker1' },
         };
         mockMarker2 = {
-          on: jest.fn(),
+          on: vi.fn(),
           options: { title: 'marker2' },
         };
 
-        emitMarkerClickSpy = jest
+        emitMarkerClickSpy = vi
           .spyOn(component.clickOnMarker, 'emit')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         geopointsToMarkersMock.mockImplementation(() => {
           component['markers'] = [
@@ -488,7 +490,7 @@ describe('MapComponent', () => {
 
       it('should only add click events to markers with titles', () => {
         const mockMarkerWithoutTitle = {
-          on: jest.fn(),
+          on: vi.fn(),
           options: {},
         };
 
@@ -599,8 +601,8 @@ describe('MapComponent', () => {
       mapDiv.setAttribute('data-testid', 'map');
       fixture.nativeElement.appendChild(mapDiv);
 
-      photoMarker = { on: jest.fn(), options: { title: 'photo' } };
-      gpsMarker = { on: jest.fn(), options: { title: 'gps' } };
+      photoMarker = { on: vi.fn(), options: { title: 'photo' } };
+      gpsMarker = { on: vi.fn(), options: { title: 'gps' } };
 
       geopointsToMarkersMock.mockImplementation(() => [photoMarker, gpsMarker]);
 
@@ -725,13 +727,13 @@ describe('MapComponent', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       mockMap.remove.mockClear();
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterAll(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should update markers and zoom when geopoints input changes', () => {
@@ -781,7 +783,7 @@ describe('MapComponent', () => {
       componentRef.setInput('gpsPosition', null);
 
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(zoomToGeopointMock).toHaveBeenCalledWith(
         mockMultipleGeopoints[0],
@@ -794,7 +796,7 @@ describe('MapComponent', () => {
       // First data load fits the camera once.
       componentRef.setInput('geopoints', [mockGeopoint]);
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       zoomToGeopointMock.mockClear();
       fitMapToMarkersMock.mockClear();
@@ -802,7 +804,7 @@ describe('MapComponent', () => {
       // A new bite arriving must update markers without touching the camera.
       componentRef.setInput('geopoints', mockMultipleGeopoints);
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(geopointsToMarkersMock).toHaveBeenCalled();
       expect(zoomToGeopointMock).not.toHaveBeenCalled();
@@ -813,7 +815,7 @@ describe('MapComponent', () => {
       componentRef.setInput('refitOnGeopointChanges', true);
       componentRef.setInput('geopoints', [mockGeopoint]);
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       zoomToGeopointMock.mockClear();
 
@@ -833,7 +835,7 @@ describe('MapComponent', () => {
     it('should fit the camera again after geopoints are cleared and repopulated', () => {
       componentRef.setInput('geopoints', [mockGeopoint]);
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       // Clearing resets the one-time fit guard.
       componentRef.setInput('geopoints', []);
@@ -960,14 +962,14 @@ describe('MapComponent', () => {
   });
 
   describe('route (issue #2355)', () => {
-    let removeLine: jest.Mock;
+    let removeLine: Mock;
 
     beforeEach(() => {
       const mapDiv = document.createElement('div');
       mapDiv.setAttribute('data-testid', 'map');
       fixture.nativeElement.appendChild(mapDiv);
       geopointsToMarkersMock.mockReturnValue([]);
-      removeLine = jest.fn();
+      removeLine = vi.fn();
       drawRouteMock.mockReset();
       drawRouteMock.mockReturnValue({ remove: removeLine });
     });
@@ -1026,7 +1028,7 @@ describe('MapComponent', () => {
     const vendor: Geopoint = { id: 'taco', latitude: 50.94, longitude: 6.96 };
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       createMapMock.mockReturnValue(mockMap);
     });
 
@@ -1059,9 +1061,11 @@ describe('MapComponent', () => {
       expect(clicked).toEqual([vendor]);
     });
 
-    it('draws no vendor layer while there is no map to draw on', () => {
+    it('draws no vendor layer while there is no map to draw on', async () => {
       componentRef.setInput('geopoints', [mockGeopoint]);
       fixture.detectChanges();
+      // Let the first render's redraw timer run while the map is still there.
+      await new Promise((resolve) => setTimeout(resolve));
       // The guard for a pass that finds no map, as before the first render.
       (component as unknown as { map?: unknown }).map = undefined;
 

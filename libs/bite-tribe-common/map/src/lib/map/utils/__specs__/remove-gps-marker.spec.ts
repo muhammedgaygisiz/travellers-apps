@@ -1,8 +1,7 @@
 import { removeGpsMarker } from '../remove-gps-marker';
 import { GPS_MARKER_TAG } from '../gps-marker';
 import L from 'leaflet';
-
-jest.mock('leaflet');
+import type { Mock } from 'vitest';
 
 describe('removeGpsMarker', () => {
   let map: L.Map;
@@ -22,11 +21,11 @@ describe('removeGpsMarker', () => {
   });
 
   it('should remove layers tagged with GPS_MARKER_TAG', () => {
-    const mockRemoveLayer = jest.fn();
+    const mockRemoveLayer = vi.fn();
     const taggedLayer = { [GPS_MARKER_TAG]: true } as unknown as L.Layer;
     const untaggedLayer = {} as L.Layer;
 
-    (map.eachLayer as jest.Mock).mockImplementation((callback) => {
+    (map.eachLayer as Mock).mockImplementation((callback) => {
       callback(taggedLayer);
       callback(untaggedLayer);
     });
@@ -42,10 +41,10 @@ describe('removeGpsMarker', () => {
   });
 
   it('should not remove layers without GPS_MARKER_TAG', () => {
-    const mockRemoveLayer = jest.fn();
+    const mockRemoveLayer = vi.fn();
     const untaggedLayer = {} as L.Layer;
 
-    (map.eachLayer as jest.Mock).mockImplementation((callback) => {
+    (map.eachLayer as Mock).mockImplementation((callback) => {
       callback(untaggedLayer);
     });
     Object.defineProperty(map, 'removeLayer', {

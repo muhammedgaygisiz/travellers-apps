@@ -7,15 +7,16 @@ import type { PublicUser } from 'model';
 import type { OverlayEventDetail } from '@ionic/core';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
+import type { MockInstance } from 'vitest';
 
-jest.mock('heic2any', () => ({}));
+vi.mock('heic2any', () => ({}));
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -79,7 +80,7 @@ describe(EditProfilePage.name, () => {
       expect(component.profileForm.dirty).toBe(true);
     });
 
-    it('should patch about field from publicUser input', () => {
+    it('should patch about field from publicUser input', async () => {
       const publicUser: PublicUser = {
         displayName: 'Test User',
         fullName: 'Test Full Name',
@@ -95,9 +96,9 @@ describe(EditProfilePage.name, () => {
       fixture.detectChanges();
 
       // Wait for afterRenderEffect to complete
-      setTimeout(() => {
-        expect(component.profileForm.value.about).toBe('About me text');
-      }, 100);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(component.profileForm.value.about).toBe('About me text');
     });
 
     it('should handle empty about field', () => {
@@ -167,7 +168,7 @@ describe(EditProfilePage.name, () => {
     it('opens the photo picker to choose a different one', () => {
       compRef.setInput('publicUser', refused);
       fixture.detectChanges();
-      const open = jest.spyOn(component, 'openPhotoPicker');
+      const open = vi.spyOn(component, 'openPhotoPicker');
 
       query('edit-profile-choose-different-photo')?.click();
 
@@ -192,7 +193,7 @@ describe(EditProfilePage.name, () => {
       fixture.detectChanges();
       const modal = component.profileImageSelectionModal();
       if (!modal) throw new Error('the picker modal is not rendered');
-      const present = jest.spyOn(modal, 'present').mockResolvedValue();
+      const present = vi.spyOn(modal, 'present').mockResolvedValue();
 
       component.openPhotoPicker();
 
@@ -440,7 +441,7 @@ describe(EditProfilePage.name, () => {
   });
 
   describe('saveProfile', () => {
-    let submitPublicUserEmitSpy: jest.SpyInstance;
+    let submitPublicUserEmitSpy: MockInstance;
 
     beforeEach(() => {
       const mockPublicUser: PublicUser = {
@@ -453,7 +454,7 @@ describe(EditProfilePage.name, () => {
       };
       compRef.setInput('publicUser', mockPublicUser);
 
-      submitPublicUserEmitSpy = jest.spyOn(component.submitPublicUser, 'emit');
+      submitPublicUserEmitSpy = vi.spyOn(component.submitPublicUser, 'emit');
     });
 
     it('should include about field when saving public user', () => {
@@ -574,7 +575,7 @@ describe(EditProfilePage.name, () => {
   describe('handlePubicChange', () => {
     describe('given change to unchecked', () => {
       it('should open confirmation dialog', () => {
-        const openConfirmationDialogSpy = jest.spyOn(
+        const openConfirmationDialogSpy = vi.spyOn(
           component,
           'openConfirmationDialog',
         );
@@ -589,7 +590,7 @@ describe(EditProfilePage.name, () => {
 
     describe('given change to checked', () => {
       it('should not open confirmation dialog', () => {
-        const openConfirmationDialogSpy = jest.spyOn(
+        const openConfirmationDialogSpy = vi.spyOn(
           component,
           'openConfirmationDialog',
         );
@@ -698,7 +699,7 @@ describe(EditProfilePage.name, () => {
   describe('cancel', () => {
     describe('given modal is defined', () => {
       it('should dismiss profile image selection modal with cancel role', () => {
-        const dismissSpy = jest.fn();
+        const dismissSpy = vi.fn();
         component.profileImageSelectionModal = signal({
           dismiss: dismissSpy,
         }) as unknown as EditProfilePage['profileImageSelectionModal'];
@@ -723,7 +724,7 @@ describe(EditProfilePage.name, () => {
   describe('dismissImageModal', () => {
     describe('given modal is defined', () => {
       it('should dismiss profile image selection modal', () => {
-        const dismissSpy = jest.fn();
+        const dismissSpy = vi.fn();
         component.profileImageSelectionModal = signal({
           dismiss: dismissSpy,
         }) as unknown as EditProfilePage['profileImageSelectionModal'];
@@ -790,7 +791,7 @@ describe(EditProfilePage.name, () => {
       showPrompt(false);
 
       const button = resendButton();
-      const resendSpy = jest.spyOn(component.resendEmailVerification, 'emit');
+      const resendSpy = vi.spyOn(component.resendEmailVerification, 'emit');
 
       expect(button?.disabled).toBe(false);
       expect(button?.querySelector('ion-spinner')).toBeNull();

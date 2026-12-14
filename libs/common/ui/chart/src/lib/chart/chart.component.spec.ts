@@ -109,7 +109,7 @@ describe('ChartComponent', () => {
   });
 
   it('should disconnect resize observer on destroy', () => {
-    const disconnectSpy = jest.spyOn(
+    const disconnectSpy = vi.spyOn(
       global.ResizeObserver.prototype,
       'disconnect',
     );

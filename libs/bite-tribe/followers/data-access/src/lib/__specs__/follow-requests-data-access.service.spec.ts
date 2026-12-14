@@ -1,9 +1,10 @@
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ProfileApiService } from 'bite-tribe/api';
 import type { PendingFollowRequest } from 'model';
 import { FollowRequestsDataAccessService } from '../follow-requests-data-access.service';
+import type { Mock } from 'vitest';
 
 const pia: PendingFollowRequest = {
   requesterUid: 'pia',
@@ -17,12 +18,12 @@ const quinn: PendingFollowRequest = {
 };
 
 describe(FollowRequestsDataAccessService.name, () => {
-  let userId$: BehaviorSubject<string>;
-  let blockedUserIds$: BehaviorSubject<string[]>;
+  let userId: WritableSignal<string>;
+  let blockedUserIds: WritableSignal<string[]>;
   let api: {
-    listFollowRequests: jest.Mock;
-    acceptFollowRequest: jest.Mock;
-    declineFollowRequest: jest.Mock;
+    listFollowRequests: Mock;
+    acceptFollowRequest: Mock;
+    declineFollowRequest: Mock;
   };
 
   const settle = async (): Promise<void> => {
@@ -32,12 +33,12 @@ describe(FollowRequestsDataAccessService.name, () => {
   };
 
   beforeEach(() => {
-    userId$ = new BehaviorSubject('owner');
-    blockedUserIds$ = new BehaviorSubject<string[]>([]);
+    userId = signal('owner');
+    blockedUserIds = signal<string[]>([]);
     api = {
-      listFollowRequests: jest.fn().mockResolvedValue([pia, quinn]),
-      acceptFollowRequest: jest.fn().mockResolvedValue({ accepted: true }),
-      declineFollowRequest: jest.fn().mockResolvedValue({ declined: true }),
+      listFollowRequests: vi.fn().mockResolvedValue([pia, quinn]),
+      acceptFollowRequest: vi.fn().mockResolvedValue({ accepted: true }),
+      declineFollowRequest: vi.fn().mockResolvedValue({ declined: true }),
     };
 
     TestBed.configureTestingModule({
@@ -45,7 +46,7 @@ describe(FollowRequestsDataAccessService.name, () => {
         { provide: ProfileApiService, useValue: api },
         {
           provide: BiteTribeStoreService,
-          useValue: { userId$, blockedUserIds$ },
+          useValue: { userId, blockedUserIds },
         },
       ],
     });
@@ -62,7 +63,7 @@ describe(FollowRequestsDataAccessService.name, () => {
   });
 
   it('reads nothing while signed out', async () => {
-    userId$.next('');
+    userId.set('');
     const service = TestBed.inject(FollowRequestsDataAccessService);
 
     await settle();
@@ -75,7 +76,7 @@ describe(FollowRequestsDataAccessService.name, () => {
     const service = TestBed.inject(FollowRequestsDataAccessService);
     await settle();
 
-    blockedUserIds$.next(['pia']);
+    blockedUserIds.set(['pia']);
 
     expect(service.requestsValue()).toEqual([quinn]);
   });

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
@@ -15,15 +16,15 @@ import {
   RestaurantsDataAccessService,
   restaurantsWithoutPhotoOf,
 } from '../restaurants-data-access.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
 
@@ -42,50 +43,50 @@ type FirestoreDocument = Awaited<
 describe(RestaurantsDataAccessService.name, () => {
   let service: RestaurantsDataAccessService;
   let storeServiceMock: {
-    restaurantToCreate$: ReturnType<typeof of<undefined>>;
-    logout: jest.Mock;
-    selectRestaurantToCreate: jest.Mock;
-    saveNewRestaurant: jest.Mock;
+    restaurantToCreate: ReturnType<typeof of<undefined>>;
+    logout: Mock;
+    selectRestaurantToCreate: Mock;
+    saveNewRestaurant: Mock;
   };
   let apiMock: {
-    searchPlaces: jest.Mock;
-    getPlaceDetails: jest.Mock;
-    saveRestaurantImage: jest.Mock;
-    uploadRestaurantImageForUrl: jest.Mock;
-    restaurantPhotoVerdict$: jest.Mock;
-    setRestaurantImageStatus: jest.Mock;
+    searchPlaces: Mock;
+    getPlaceDetails: Mock;
+    saveRestaurantImage: Mock;
+    uploadRestaurantImageForUrl: Mock;
+    restaurantPhotoVerdict$: Mock;
+    setRestaurantImageStatus: Mock;
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     storeServiceMock = {
-      restaurantToCreate$: of(undefined),
-      logout: jest.fn(),
-      selectRestaurantToCreate: jest.fn(),
-      saveNewRestaurant: jest.fn(),
+      restaurantToCreate: signal(undefined),
+      logout: vi.fn(),
+      selectRestaurantToCreate: vi.fn(),
+      saveNewRestaurant: vi.fn(),
     };
 
     apiMock = {
-      searchPlaces: jest.fn(),
-      getPlaceDetails: jest.fn(),
-      saveRestaurantImage: jest.fn().mockResolvedValue(undefined),
-      uploadRestaurantImageForUrl: jest
+      searchPlaces: vi.fn(),
+      getPlaceDetails: vi.fn(),
+      saveRestaurantImage: vi.fn().mockResolvedValue(undefined),
+      uploadRestaurantImageForUrl: vi
         .fn()
         .mockResolvedValue(
           'https://storage.test/images/restaurants/candidate-1/p.jpg',
         ),
-      saveNewRestaurant: jest.fn().mockResolvedValue('restaurant-new'),
-      restaurantPhotoVerdict$: jest.fn(() =>
+      saveNewRestaurant: vi.fn().mockResolvedValue('restaurant-new'),
+      restaurantPhotoVerdict$: vi.fn(() =>
         of({
           imageStatus: 'uploaded',
           imagePath: 'https://storage.test/p.jpg',
         }),
       ),
-      setRestaurantImageStatus: jest.fn().mockResolvedValue(undefined),
+      setRestaurantImageStatus: vi.fn().mockResolvedValue(undefined),
     };
 
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: {
         restaurantId: 'restaurant-1',
         menuId: 'menu-1',
@@ -186,7 +187,7 @@ describe(RestaurantsDataAccessService.name, () => {
 
   describe('bitePlacesLoader', () => {
     it('should load unique Bite places with the unassigned Bites behind each', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [
           { id: 'bite-1', data: { place: 'Pizza Palace' } },
           { id: 'bite-2', data: { place: 'Pizza Palace' } },
@@ -225,9 +226,9 @@ describe(RestaurantsDataAccessService.name, () => {
     });
 
     it('should return an empty list when Bite place snapshots are missing', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue({} as unknown as FirestoreCollection);
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        {} as unknown as FirestoreCollection,
+      );
 
       const service = TestBed.inject(RestaurantsDataAccessService);
       const result = await service.bitePlacesLoader({} as never);
@@ -274,7 +275,7 @@ describe(RestaurantsDataAccessService.name, () => {
       ordered: ReturnType<typeof candidateDoc>[],
       unordered: ReturnType<typeof candidateDoc>[] = ordered,
     ): void => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
         async (options) =>
           ({
             snapshots: isOrderedQuery(options) ? ordered : unordered,
@@ -321,8 +322,7 @@ describe(RestaurantsDataAccessService.name, () => {
           biteIds: ['bite-1', 'bite-2'],
         }),
       ]);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
+      vi.spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValueOnce({
           snapshot: {
             id: 'bite-1',
@@ -405,9 +405,9 @@ describe(RestaurantsDataAccessService.name, () => {
           candidateDoc(`candidate-${index}`, { biteIds: [`bite-${index}`] }),
       );
       mockCandidateReads(docs);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue({ snapshot: null } as unknown as FirestoreDocument);
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+        snapshot: null,
+      } as unknown as FirestoreDocument);
 
       const service = TestBed.inject(RestaurantsDataAccessService);
       const result = await service.restaurantCandidatesLoader({} as never);
@@ -469,8 +469,7 @@ describe(RestaurantsDataAccessService.name, () => {
           biteIds: ['bite-1', 'missing-bite'],
         }),
       ]);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
+      vi.spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValueOnce({
           snapshot: {
             id: 'bite-1',
@@ -510,11 +509,9 @@ describe(RestaurantsDataAccessService.name, () => {
           params: undefined,
         } as never);
 
-        jest
-          .mocked(FirebaseFirestore.getCollection)
-          .mock.calls.forEach(([options]) =>
-            expect(startAfterOf(options)).toBeUndefined(),
-          );
+        vi.mocked(FirebaseFirestore.getCollection).mock.calls.forEach(
+          ([options]) => expect(startAfterOf(options)).toBeUndefined(),
+        );
       });
 
       it('should resume the ordered read after the last candidate an earlier page rendered', async () => {
@@ -594,9 +591,8 @@ describe(RestaurantsDataAccessService.name, () => {
           createdAtTimestamp: undefined,
           biteIds: ['bite-unorderable'],
         });
-        jest
-          .spyOn(FirebaseFirestore, 'getCollection')
-          .mockImplementation(async (options) => {
+        vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+          async (options) => {
             const limit = (
               options as { queryConstraints: { limit?: number }[] }
             ).queryConstraints.at(-1)?.limit as number;
@@ -615,8 +611,9 @@ describe(RestaurantsDataAccessService.name, () => {
             return {
               snapshots: pending.slice(from, from + limit),
             } as unknown as FirestoreCollection;
-          });
-        jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+          },
+        );
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
           snapshot: null,
         } as unknown as FirestoreDocument);
 
@@ -625,7 +622,7 @@ describe(RestaurantsDataAccessService.name, () => {
         let pages = 0;
 
         do {
-          jest.mocked(FirebaseFirestore.getDocument).mockClear();
+          vi.mocked(FirebaseFirestore.getDocument).mockClear();
           const page = await service.restaurantCandidatesLoader({
             params,
           } as never);
@@ -634,7 +631,7 @@ describe(RestaurantsDataAccessService.name, () => {
           expect(ids.length).toBeLessThanOrEqual(RESTAURANT_CANDIDATES_LIMIT);
           // Bites are read for the rendered page and nothing else.
           expect(
-            jest
+            vi
               .mocked(FirebaseFirestore.getDocument)
               .mock.calls.map(([{ reference }]) => reference)
               .sort(),
@@ -833,9 +830,8 @@ describe(RestaurantsDataAccessService.name, () => {
     const allIds = Array.from({ length: 11 }, (_, index) => `c${index}`);
 
     beforeEach(() => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockImplementation(async (options) => {
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+        async (options) => {
           const after = (
             options as {
               queryConstraints: { type: string; reference?: string }[];
@@ -848,10 +844,11 @@ describe(RestaurantsDataAccessService.name, () => {
           return {
             snapshots: pageOf(allIds.slice(from)),
           } as unknown as FirestoreCollection;
-        });
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue({ snapshot: null } as unknown as FirestoreDocument);
+        },
+      );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+        snapshot: null,
+      } as unknown as FirestoreDocument);
     });
 
     const shownIds = (): string[] =>
@@ -909,7 +906,7 @@ describe(RestaurantsDataAccessService.name, () => {
 
     it('should read the first page again after a verification from it', async () => {
       await settle();
-      jest.mocked(FirebaseFirestore.getCollection).mockClear();
+      vi.mocked(FirebaseFirestore.getCollection).mockClear();
 
       await service.verifyRestaurantCandidate({
         id: '',
@@ -924,9 +921,9 @@ describe(RestaurantsDataAccessService.name, () => {
 
     it('should render the empty state rather than throw when a page read fails', async () => {
       await settle();
-      jest
-        .mocked(FirebaseFirestore.getCollection)
-        .mockRejectedValue(new Error('missing index'));
+      vi.mocked(FirebaseFirestore.getCollection).mockRejectedValue(
+        new Error('missing index'),
+      );
 
       service.showNextCandidatePage();
       await settle();
@@ -958,19 +955,17 @@ describe(RestaurantsDataAccessService.name, () => {
         order.push('upload');
         return 'https://storage.test/images/restaurants/candidate-1/p.jpg';
       });
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockImplementation((async () => {
-          order.push('callable');
-          return {
-            data: {
-              restaurantId: 'restaurant-1',
-              menuId: 'menu-1',
-              candidateId: 'candidate-1',
-              status: 'created',
-            },
-          };
-        }) as never);
+      vi.mocked(FirebaseFunctions.callByName).mockImplementation((async () => {
+        order.push('callable');
+        return {
+          data: {
+            restaurantId: 'restaurant-1',
+            menuId: 'menu-1',
+            candidateId: 'candidate-1',
+            status: 'created',
+          },
+        };
+      }) as never);
 
       const result = await service.verifyRestaurantCandidate(
         candidateRestaurant(),
@@ -1008,7 +1003,7 @@ describe(RestaurantsDataAccessService.name, () => {
       );
 
       expect(apiMock.uploadRestaurantImageForUrl).not.toHaveBeenCalled();
-      const payload = jest.mocked(FirebaseFunctions.callByName).mock
+      const payload = vi.mocked(FirebaseFunctions.callByName).mock
         .calls[0][0] as { data: { restaurant: Partial<Restaurant> } };
       expect(payload.data.restaurant).not.toHaveProperty('imagePath');
       expect(payload.data.restaurant).not.toHaveProperty('image');
@@ -1020,7 +1015,7 @@ describe(RestaurantsDataAccessService.name, () => {
       );
 
       expect(apiMock.uploadRestaurantImageForUrl).not.toHaveBeenCalled();
-      const payload = jest.mocked(FirebaseFunctions.callByName).mock
+      const payload = vi.mocked(FirebaseFunctions.callByName).mock
         .calls[0][0] as { data: { restaurant: Partial<Restaurant> } };
       expect(payload.data.restaurant.imagePath).toBe(
         'https://storage.test/existing.jpg',

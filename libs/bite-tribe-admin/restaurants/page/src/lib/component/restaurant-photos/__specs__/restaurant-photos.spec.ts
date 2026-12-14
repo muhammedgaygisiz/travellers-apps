@@ -30,8 +30,8 @@ describe(RestaurantPhotos.name, () => {
         {
           provide: TranslocoService,
           useValue: {
-            translate: jest.fn((key: string) => key),
-            config: { reRenderOnLangChange: jest.fn() },
+            translate: vi.fn((key: string) => key),
+            config: { reRenderOnLangChange: vi.fn() },
             langChanges$: of(),
           },
         },
@@ -65,7 +65,7 @@ describe(RestaurantPhotos.name, () => {
   });
 
   it('attaches the chosen photo to the chosen restaurant', () => {
-    const attached = jest.fn();
+    const attached = vi.fn();
     component.attach.subscribe(attached);
 
     el()
@@ -88,7 +88,7 @@ describe(RestaurantPhotos.name, () => {
   });
 
   it('sends nothing while an attach is running', () => {
-    const attached = jest.fn();
+    const attached = vi.fn();
     component.attach.subscribe(attached);
     component.select(RESTAURANTS[0]);
     component.photo.setValue('photo');

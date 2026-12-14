@@ -44,3 +44,11 @@ export const WithFollowSuggestions: Story = {
     ],
   },
 };
+
+/** For a member with no Bite yet, the step asks for a first one (issue #2496). */
+export const FirstBitePrompt: Story = {
+  args: {
+    displayName: 'Foodie',
+    firstBitePrompt: true,
+  },
+};

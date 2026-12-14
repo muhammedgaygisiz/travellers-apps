@@ -69,6 +69,9 @@ See [Architecture - Analytics](../architecture/analytics.md) for how this fits t
 | Onboarding     | `onboarding_assistant_started`        | –                                                                                                          | Assistant loads for the first time in a session                                                     | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
 | Onboarding     | `onboarding_step_completed`           | `step: OnboardingStepId`                                                                                   | A step is persisted and marked complete on advance                                                  | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
 | Onboarding     | `onboarding_assistant_completed`      | –                                                                                                          | Completion flag is written on the finish step                                                       | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
+| Onboarding     | `first_bite_prompt_shown`             | –                                                                                                          | Finish step shows the first-Bite prompt, once per session                                           | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
+| Onboarding     | `first_bite_prompt_accepted`          | –                                                                                                          | Share my first Bite, after the completion write                                                     | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
+| Onboarding     | `first_bite_prompt_skipped`           | –                                                                                                          | Explore first, after the completion write                                                           | `libs/bite-tribe/onboarding/page/.../integration/onboarding.service.ts`                                     |
 | Onboarding     | `coach_mark_dismissed`                | `surface: CoachMarkSurface`                                                                                | A coach mark is dismissed for the first time                                                        | `libs/bite-tribe/coach-mark/src/lib/coach-mark-state.service.ts`                                            |
 | Social         | `follow_suggestions_shown`            | `surface: 'onboarding' \| 'following' \| 'home' \| 'your-tribe'`, `count: number`                          | A suggestions list first renders with somebody in it, once per visit to the surface                 | `libs/bite-tribe/follow-suggestions/data-access/.../follow-suggestions.service.ts`                          |
 | Social         | `follow_suggestion_followed`          | `surface`, `position: number` (one-based), `reason: 'nearby' \| 'farther' \| 'curated' \| 'active'`        | A follow from a suggestion is written                                                               | `libs/bite-tribe/follow-suggestions/data-access/.../follow-suggestions.service.ts`                          |
@@ -111,6 +114,14 @@ fires once per step in order (`identity`, `visibility`, `currency`, `language`,
 once, after the `finish` step's completion write succeeds. `coach_mark_dismissed`
 carries the dismissed `CoachMarkSurface` id and fires only on the first dismissal
 per user, so re-entering a surface whose mark was already seen emits nothing.
+
+The first-Bite prompt events belong to issue [#2496]. The finish step asks a
+member whose profile has no Bite (`biteCount` 0 or absent) for a first one;
+a member who has posted sees the plain Finish and none of the three is
+logged. `first_bite_prompt_accepted` and `first_bite_prompt_skipped` fire
+after the completion write, next to `onboarding_assistant_completed`, so a
+failed write logs neither. Read per `user_pseudo_id` against
+`first_bite_created`, they measure how many members the prompt activates.
 
 The social events belong to issue [#1708]. None of them names the person
 followed: `position` and `reason` are what the ranking needs, and a uid would be
@@ -1095,6 +1106,7 @@ BigQuery export (`npm run analytics:query`) keeps it all.
 [#907]: https://github.com/muhammedgaygisiz/travellers-apps/issues/907
 [#2381]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2381
 [#2382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2382
+[#2496]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2496
 [#1017]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1017
 [#1071]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1071
 [#1221]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1221

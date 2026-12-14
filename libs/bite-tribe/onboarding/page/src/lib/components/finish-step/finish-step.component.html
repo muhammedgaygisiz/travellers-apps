@@ -1,6 +1,12 @@
 <div class="finish-step">
-  <div class="finish-step__badge" aria-hidden="true">
-    <ion-icon name="checkmark-circle-outline" />
+  <div
+    class="finish-step__badge"
+    [class.finish-step__badge--first-bite]="firstBitePrompt()"
+    aria-hidden="true"
+  >
+    <ion-icon
+      [name]="firstBitePrompt() ? 'camera-outline' : 'checkmark-circle-outline'"
+    />
   </div>
 
   <h2 class="finish-step__title">
@@ -17,15 +23,21 @@
     }
   </h2>
 
-  <p class="onboarding-step-copy">
-    {{ 'onboarding-finish-copy' | transloco }}
-  </p>
+  @if (firstBitePrompt()) {
+    <p class="onboarding-step-copy" data-testid="onboarding-first-bite-copy">
+      {{ 'onboarding-first-bite-copy' | transloco }}
+    </p>
+  } @else {
+    <p class="onboarding-step-copy">
+      {{ 'onboarding-finish-copy' | transloco }}
+    </p>
 
-  <ul class="finish-step__highlights">
-    <li>{{ 'onboarding-finish-highlight-discover' | transloco }}</li>
-    <li>{{ 'onboarding-finish-highlight-create' | transloco }}</li>
-    <li>{{ 'onboarding-finish-highlight-explore' | transloco }}</li>
-  </ul>
+    <ul class="finish-step__highlights">
+      <li>{{ 'onboarding-finish-highlight-discover' | transloco }}</li>
+      <li>{{ 'onboarding-finish-highlight-create' | transloco }}</li>
+      <li>{{ 'onboarding-finish-highlight-explore' | transloco }}</li>
+    </ul>
+  }
 
   <!-- Only in the grid when it has something to show: an empty host would
   still take a row and a gap, and the step would grow for nothing. -->

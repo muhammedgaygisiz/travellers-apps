@@ -24,6 +24,7 @@ export default {
     },
     displayNameAvailability: 'idle',
     selectedVisibility: false,
+    firstBitePrompt: false,
   },
   decorators: [
     applicationConfig({
@@ -46,6 +47,7 @@ export default {
             [profile]="profile"
             [displayNameAvailability]="displayNameAvailability"
             [selectedVisibility]="selectedVisibility"
+            [firstBitePrompt]="firstBitePrompt"
           />
         </div>
       </ion-app>
@@ -104,6 +106,19 @@ export const LastStep: Story = {
     currentIndex: ONBOARDING_STEPS.length - 1,
     canAdvance: true,
     isCurrentStepValid: true,
+  },
+};
+
+/**
+ * The finish step for a member with no Bite yet (issue #2496): Share my first
+ * Bite above Back and Explore first.
+ */
+export const LastStepFirstBitePrompt: Story = {
+  args: {
+    currentIndex: ONBOARDING_STEPS.length - 1,
+    canAdvance: true,
+    isCurrentStepValid: true,
+    firstBitePrompt: true,
   },
 };
 

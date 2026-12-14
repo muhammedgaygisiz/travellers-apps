@@ -77,6 +77,7 @@
         [followSuggestions]="followSuggestions()"
         [followSuggestionsPending]="followSuggestionsPending()"
         [followSuggestionsLoading]="followSuggestionsLoading()"
+        [firstBitePrompt]="firstBitePrompt()"
         (followSuggestion)="followSuggestion.emit($event)"
         (followSuggestionsShown)="followSuggestionsShown.emit($event)"
       />
@@ -97,7 +98,18 @@
     </section>
 
     <footer class="onboarding-shell__nav">
-      @if (!isFirstStep()) {
+      @if (showFirstBitePrompt()) {
+      <ion-button
+        class="onboarding-shell__first-bite"
+        expand="block"
+        data-testid="onboarding-share-first-bite"
+        [disabled]="!canAdvance()"
+        (click)="shareFirstBite.emit()"
+      >
+        <ion-icon slot="start" name="camera-outline" aria-hidden="true" />
+        {{ 'onboarding-share-first-bite' | transloco }}
+      </ion-button>
+      } @if (!isFirstStep()) {
       <ion-button
         fill="outline"
         data-testid="onboarding-back"
@@ -110,11 +122,12 @@
       <ion-button
         class="onboarding-shell__next"
         data-testid="onboarding-next"
+        [fill]="showFirstBitePrompt() ? 'outline' : 'solid'"
         [disabled]="!canAdvance()"
         (click)="next.emit()"
       >
-        {{ (isLastStep() ? 'onboarding-finish' : 'onboarding-next') | transloco
-        }}
+        {{ (showFirstBitePrompt() ? 'onboarding-explore-first' : isLastStep() ?
+        'onboarding-finish' : 'onboarding-next') | transloco }}
       </ion-button>
     </footer>
   </div>

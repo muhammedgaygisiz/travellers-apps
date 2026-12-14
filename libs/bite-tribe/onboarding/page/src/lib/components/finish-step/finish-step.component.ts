@@ -21,6 +21,10 @@ import type { FollowSuggestion } from 'model';
  * It also offers a few people to follow (issue #1708). That stays optional:
  * following nobody, or the suggestions never arriving, leaves Finish exactly
  * as ready as before, because the step is the one a user can always leave.
+ *
+ * For a member with no Bite yet it is also the first-Bite prompt (issue
+ * #2496): the copy asks for a first Bite instead of listing what the app
+ * offers, and the shell shows the Share action above Back and Explore.
  */
 @Component({
   selector: 'onboarding-finish-step',
@@ -34,6 +38,7 @@ export class FinishStepComponent {
   followSuggestions = input<FollowSuggestion[]>([]);
   followSuggestionsPending = input<ReadonlySet<string>>(new Set());
   followSuggestionsLoading = input(false);
+  firstBitePrompt = input(false);
 
   followSuggestion = output<FollowSuggestion>();
   followSuggestionsShown = output<number>();

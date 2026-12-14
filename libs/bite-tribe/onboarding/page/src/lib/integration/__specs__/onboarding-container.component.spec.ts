@@ -51,8 +51,11 @@ describe(OnboardingContainerComponent.name, () => {
     notificationPermission: ReturnType<
       typeof signal<NotificationPermissionState>
     >;
+    firstBitePrompt: ReturnType<typeof signal<boolean>>;
     initialize: Mock;
     next: Mock;
+    shareFirstBite: Mock;
+    markFirstBitePromptShown: Mock;
     back: Mock;
     setCurrentStepValid: Mock;
     updateIdentity: Mock;
@@ -110,8 +113,11 @@ describe(OnboardingContainerComponent.name, () => {
       homeCity: signal(''),
       photoLocationPermission: signal<PhotoLocationPermissionState>('idle'),
       notificationPermission: signal<NotificationPermissionState>('idle'),
+      firstBitePrompt: signal(true),
       initialize: vi.fn().mockResolvedValue(undefined),
       next: vi.fn(),
+      shareFirstBite: vi.fn(),
+      markFirstBitePromptShown: vi.fn(),
       back: vi.fn(),
       setCurrentStepValid: vi.fn(),
       updateIdentity: vi.fn(),
@@ -222,6 +228,41 @@ describe(OnboardingContainerComponent.name, () => {
         '[data-testid="onboarding-acknowledge"]',
       ),
     ).toBeNull();
+  });
+
+  describe('first-Bite prompt (issue #2496)', () => {
+    beforeEach(() => {
+      serviceMock.currentStep.mockReturnValue(ONBOARDING_STEPS[7]);
+      serviceMock.currentIndex.set(7);
+      serviceMock.canAdvance.set(true);
+    });
+
+    it('counts the prompt as shown on reaching the finish step', () => {
+      fixture.detectChanges();
+
+      expect(serviceMock.markFirstBitePromptShown).toHaveBeenCalled();
+    });
+
+    it('routes Share into the service', () => {
+      fixture.detectChanges();
+
+      (
+        fixture.debugElement.nativeElement.querySelector(
+          '[data-testid="onboarding-share-first-bite"]',
+        ) as HTMLElement
+      ).click();
+
+      expect(serviceMock.shareFirstBite).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not count the prompt before the finish step', () => {
+      serviceMock.currentStep.mockReturnValue(ONBOARDING_STEPS[0]);
+      serviceMock.currentIndex.set(0);
+
+      fixture.detectChanges();
+
+      expect(serviceMock.markFirstBitePromptShown).not.toHaveBeenCalled();
+    });
   });
 
   describe('follow suggestions', () => {

@@ -99,6 +99,7 @@ The data layer (issue [#2352]), "My Trips" (issue [#2353]), the trip page (issue
 - **My Trips**: the `bite-tribe/trip` library, at `/my-trips` from the home menu. Create and edit share one form in a modal, checked by `tripDraftError`, which mirrors the rules. The form closes on save, and a write that fails afterwards raises a toast from the trips effects. `trip_created`, `trip_updated` and `trip_deleted` are logged once Firestore has the write.
 - **Trip page**: `TripContainer` in `bite-tribe/home`, at `/my-trips/:tripId`, renders the trip's Bites in the shared Bite list in the order the query returned them, newest first. The trip is looked up among the user's own trips, so another user's trip id shows the not-found message. The Bites are read on every visit and on pull to refresh, so a Bite posted since the last visit appears.
 - **Trip map**: `TripMapContainerComponent` in `bite-tribe/map`, at `/my-trips/:tripId/map-view`, opened from the trip page's map button, which shows only when a Bite has a position. The stops are the trip's Bites with a position, oldest first, numbered from 1, and joined by straight lines through the shared `bt-map`'s `markerLabels` and `showRoute` inputs. Clustering is off on this map, or a cluster would hide stops the line runs through. `TripDetailService` in `bite-tribe/store` serves both the page and the map.
+- **Plan tab** ([#2501]): `TripContainer` shows `bt-trip-tabs` above the page's list, through `bt-home`'s `home-tabs` slot; on Plan, `showBiteList` is off and `bt-trip-plan` takes the list's place. `TripDetailService.plan()` is `undefined` until the user's Bucket Lists are read (`bucketlistsLoaded`), then the linked list or `null`. "Create plan list" dispatches `createTripPlan`, which writes the list and then the link (`TripApiService.createTripPlan`); "Use a Bucket List" opens `bt-bucketlist-picker` in a sheet, and the pick dispatches `setTripPlan`. Both end in `setTripPlanSucceeded`, which reloads the lists. The lists are also read on entering `/my-trips/:tripId`.
 - **Account deletion**: `deleteOwnAccount` deletes the account's trips (`deletedTrips` on the deletion job).
 
 ## Current Limitations
@@ -130,3 +131,4 @@ The data layer (issue [#2352]), "My Trips" (issue [#2353]), the trip page (issue
 [#2357]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2357
 [#2358]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2358
 [#2393]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2393
+[#2501]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2501

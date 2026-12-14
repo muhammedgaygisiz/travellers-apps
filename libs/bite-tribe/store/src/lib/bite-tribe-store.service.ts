@@ -91,6 +91,7 @@ import {
 } from './trips/selectors';
 import {
   bucketlists,
+  bucketlistsLoaded,
   selectedBucketlist,
   selectedBucketlistTitle,
   sortedBucketlists,
@@ -155,6 +156,7 @@ export class BiteTribeStoreService implements StoreService {
   reviews = this.store.selectSignal(reviews);
   reviewThreads = this.store.selectSignal(reviewThreads);
   bucketlists = this.store.selectSignal(bucketlists);
+  bucketlistsLoaded = this.store.selectSignal(bucketlistsLoaded);
   currencyFromSettings = this.store.selectSignal(currency);
   favCurrenciesFromSettings = this.store.selectSignal(favCurrencies);
   restaurantToCreate = this.store.selectSignal(restaurantToCreate);
@@ -358,6 +360,16 @@ export class BiteTribeStoreService implements StoreService {
 
   loadTripBites(trip: Trip): void {
     this.store.dispatch(TripActions.loadTripBites({ trip }));
+  }
+
+  /** Links a Bucket List as the trip's plan, or unlinks it (issue #2501). */
+  setTripPlan(trip: Trip, bucketlistId?: string): void {
+    this.store.dispatch(TripActions.setTripPlan({ trip, bucketlistId }));
+  }
+
+  /** Creates a Bucket List named after the trip and links it (issue #2501). */
+  createTripPlan(trip: Trip): void {
+    this.store.dispatch(TripActions.createTripPlan({ trip }));
   }
 
   submitDeleteBite(bite: Bite): void {

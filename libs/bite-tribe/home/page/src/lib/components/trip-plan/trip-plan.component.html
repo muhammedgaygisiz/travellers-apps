@@ -1,0 +1,61 @@
+@let current = plan();
+@if (current === undefined) {
+  <div class="plan-loading" data-testid="trip-plan-loading">
+    <ion-skeleton-text [animated]="true" />
+    <ion-skeleton-text [animated]="true" />
+  </div>
+} @else if (current === null) {
+  <section class="plan-empty" data-testid="trip-plan-empty">
+    <ion-icon name="location-outline" color="primary" aria-hidden="true" />
+    <h2>{{ 'trip-plan-empty-title' | transloco }}</h2>
+    <ion-text color="medium">
+      <p>{{ 'trip-plan-empty-text' | transloco }}</p>
+    </ion-text>
+    <ion-button
+      expand="block"
+      data-testid="trip-plan-create"
+      (click)="createPlan.emit()"
+    >
+      {{ 'trip-plan-create' | transloco }}
+    </ion-button>
+    <ion-button
+      expand="block"
+      fill="outline"
+      data-testid="trip-plan-use-list"
+      (click)="choosePlan.emit()"
+    >
+      {{ 'trip-plan-use-list' | transloco }}
+    </ion-button>
+  </section>
+} @else {
+  <section class="plan-linked" data-testid="trip-plan-linked">
+    <div class="plan-heading">
+      <h2 data-testid="trip-plan-name">{{ current.name }}</h2>
+      <ion-text color="medium">
+        <span data-testid="trip-plan-progress">{{
+          'trip-plan-progress' | transloco: { tried: tried(), total: total() }
+        }}</span>
+      </ion-text>
+    </div>
+    <ion-progress-bar [value]="progress()" />
+    <div class="plan-actions">
+      <ion-button
+        fill="clear"
+        size="small"
+        data-testid="trip-plan-switch"
+        (click)="choosePlan.emit()"
+      >
+        {{ 'trip-plan-switch' | transloco }}
+      </ion-button>
+      <ion-button
+        fill="clear"
+        size="small"
+        color="danger"
+        data-testid="trip-plan-unlink"
+        (click)="unlinkPlan.emit()"
+      >
+        {{ 'trip-plan-unlink' | transloco }}
+      </ion-button>
+    </div>
+  </section>
+}

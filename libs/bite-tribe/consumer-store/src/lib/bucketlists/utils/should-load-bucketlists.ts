@@ -1,5 +1,5 @@
 import { filter, Observable, pipe, UnaryFunction } from 'rxjs';
-import { BucketlistActions } from 'bite-tribe/store';
+import { BucketlistActions, TripActions } from 'bite-tribe/store';
 import { routerNavigatedAction } from '@ngrx/router-store';
 import { PATH } from 'utils';
 import type { Action } from '@ngrx/store';
@@ -22,7 +22,9 @@ export const shouldLoadBucketlists = (): UnaryFunction<
           (urlAfterRedirects.startsWith(`/${PATH.MY_BUCKETLISTS}`) &&
             urlAfterRedirects.endsWith(PATH.MY_BUCKETLISTS)) ||
           (urlAfterRedirects.startsWith(`/${PATH.BITE}`) &&
-            !urlAfterRedirects.includes(`${PATH.RESTAURANT}`))
+            !urlAfterRedirects.includes(`${PATH.RESTAURANT}`)) ||
+          // A trip's page shows its plan, a Bucket List (issue #2501).
+          urlAfterRedirects.startsWith(`/${PATH.MY_TRIPS}/`)
         );
       }
 
@@ -59,6 +61,16 @@ export const shouldLoadBucketlists = (): UnaryFunction<
       }
 
       if (action.type === BucketlistActions.savedBiteTrailAsBucketList.type) {
+        return true;
+      }
+
+      // A spot write and a new or relinked trip plan change the lists the
+      // trip page reads (issues #2500, #2501).
+      if (
+        action.type === BucketlistActions.addedSpotToBucketlist.type ||
+        action.type === BucketlistActions.removedSpotFromBucketlist.type ||
+        action.type === TripActions.setTripPlanSucceeded.type
+      ) {
         return true;
       }
 

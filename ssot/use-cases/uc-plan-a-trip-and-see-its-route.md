@@ -43,8 +43,13 @@ Once a trip is saved:
   explains what a trip is and offers to create one.
 - User creates a trip with a title, a start date and an optional end date. An empty title,
   or an end date before the start date, is refused with the reason.
-- User opens a trip. Its page lists the Bites they created in the range, newest first, with
-  an empty state where there are none.
+- User opens a trip. Its page has two tabs ([#2501], epic [#2499]): Plan, the trip's plan,
+  and Eaten, the Bites they created in the range, newest first, with their count on the tab
+  and an empty state where there are none.
+- Without a plan, the Plan tab offers "Create plan list", which creates a Bucket List named
+  after the trip and links it, and "Use a Bucket List", a sheet of the user's own lists.
+  A linked plan shows its name and how much of it was tried, and can be switched to
+  another list or unlinked; unlinking keeps the list.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.
@@ -59,6 +64,7 @@ Once a trip is saved:
 | **R-2** | The list is ordered by start date, newest first; the trip's Bites by `createdAt`, newest first.   |
 | **R-3** | The route is drawn in date order, oldest first, as straight lines. No road routing, no animation. |
 | **R-4** | Opening another user's trip id shows a not-found state, never that trip.                          |
+| **R-5** | A trip's plan is one of its owner's Bucket Lists; a link to a deleted list reads as no plan.      |
 
 ## Authorization
 
@@ -98,6 +104,7 @@ asks for no location permission.
 - Issue [#2355] - the trip map and its route.
 - Issue [#2350] - the end-to-end test of the journey.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
+- Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs.
 
 ## Related Domains
 
@@ -118,3 +125,5 @@ asks for no location permission.
 [#2356]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2356
 [#2357]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2357
 [#2358]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2358
+[#2499]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2499
+[#2501]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2501

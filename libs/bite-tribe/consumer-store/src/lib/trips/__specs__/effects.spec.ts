@@ -29,6 +29,7 @@ describe(TripEffects.name, () => {
     deleteTrip: vi.fn(),
     loadTripBites: vi.fn(),
     setTripPlan: vi.fn(),
+    createTripPlan: vi.fn(),
   };
   const errorHandler = { handleError: vi.fn() };
   const analytics = { logEvent: vi.fn() };
@@ -184,6 +185,25 @@ describe(TripEffects.name, () => {
         TripActions.setTripPlanSucceeded({ trip: linked }),
       );
       expect(api.setTripPlan).toHaveBeenCalledWith(trip, 'list-1');
+    });
+
+    it('creates a plan list and hands on the linked trip (issue #2501)', async () => {
+      const linked = { ...trip, bucketlistId: 'list-new' };
+      api.createTripPlan.mockResolvedValue(linked);
+      actions$ = of(TripActions.createTripPlan({ trip }));
+
+      expect(await firstValueFrom(effects.createTripPlan$)).toEqual(
+        TripActions.setTripPlanSucceeded({ trip: linked }),
+      );
+    });
+
+    it('reports a failed plan list', async () => {
+      api.createTripPlan.mockRejectedValue(failure);
+      actions$ = of(TripActions.createTripPlan({ trip }));
+
+      expect(await firstValueFrom(effects.createTripPlan$)).toEqual(
+        TripActions.setTripPlanFailed(),
+      );
     });
 
     it('reports a failed link and tells the user', async () => {

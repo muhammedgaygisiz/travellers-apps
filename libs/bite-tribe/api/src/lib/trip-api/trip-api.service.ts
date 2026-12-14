@@ -4,7 +4,11 @@ import type { QueryNonFilterConstraint } from '@capacitor-firebase/firestore';
 import { AuthService } from 'ta-firestore';
 import { tripBiteRange } from 'model';
 import type { Bite, Trip, TripDraft } from 'model';
-import { BITE_COLLECTION, TRIP_COLLECTION } from '../utils/constants';
+import {
+  BITE_COLLECTION,
+  BUCKETLIST_COLLECTION,
+  TRIP_COLLECTION,
+} from '../utils/constants';
 import { toBite } from '../utils/to-bite';
 
 /**
@@ -98,6 +102,28 @@ export class TripApiService {
    * {@link updateTrip}, because unlinking removes the field. Neither the list
    * nor the trip's Bites are touched.
    */
+  /**
+   * Creates a Bucket List named after the trip and links it as the trip's
+   * plan (issue #2501). Two writes: should the link fail, the new list stays
+   * in My Bucket Lists, where it can still be picked.
+   */
+  async createTripPlan(trip: Trip): Promise<Trip> {
+    const userId = this.requireUid();
+    const now = Date.now();
+    const { reference } = await FirebaseFirestore.addDocument({
+      reference: BUCKETLIST_COLLECTION,
+      data: {
+        userId,
+        name: trip.title,
+        biteIds: [],
+        createdAt: new Date(now).toISOString(),
+        createdAtTimestamp: now,
+      },
+    });
+
+    return this.setTripPlan(trip, reference.id);
+  }
+
   async setTripPlan(trip: Trip, bucketlistId?: string): Promise<Trip> {
     const now = Date.now();
     const { id, ...stored } = trip;

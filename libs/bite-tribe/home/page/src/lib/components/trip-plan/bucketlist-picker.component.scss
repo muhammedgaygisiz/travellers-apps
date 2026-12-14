@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  padding: 16px 16px calc(16px + var(--ion-safe-area-bottom, 0px));
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+ion-list {
+  margin-bottom: 16px;
+}

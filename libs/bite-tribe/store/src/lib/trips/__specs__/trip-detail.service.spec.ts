@@ -2,7 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { BehaviorSubject } from 'rxjs';
-import type { Bite, Trip } from 'model';
+import type { Bite, Bucketlist, Trip } from 'model';
 import { TripDetailService } from '../trip-detail.service';
 import type { Mock } from 'vitest';
 
@@ -24,6 +24,11 @@ describe(TripDetailService.name, () => {
     tripBites$: Mock;
     loadMyTrips: Mock;
     loadTripBites: Mock;
+    bucketlistsLoaded: WritableSignal<boolean>;
+    bucketlists: WritableSignal<Bucketlist[]>;
+    sortedBucketlists: WritableSignal<Bucketlist[]>;
+    createTripPlan: Mock;
+    setTripPlan: Mock;
   };
   let service: TripDetailService;
 
@@ -37,6 +42,11 @@ describe(TripDetailService.name, () => {
       tripBites$: vi.fn(() => bites$),
       loadMyTrips: vi.fn(),
       loadTripBites: vi.fn(),
+      bucketlistsLoaded: signal(false),
+      bucketlists: signal([]),
+      sortedBucketlists: signal([]),
+      createTripPlan: vi.fn(),
+      setTripPlan: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -160,6 +170,62 @@ describe(TripDetailService.name, () => {
       TestBed.tick();
 
       expect(service.hasRoute()).toBe(false);
+    });
+  });
+
+  describe('the plan (issue #2501)', () => {
+    const list = {
+      id: 'list-1',
+      name: 'Asia',
+      biteIds: [],
+    } as unknown as Bucketlist;
+
+    beforeEach(() => {
+      service.enter('trip-1');
+      TestBed.tick();
+    });
+
+    it('has none without a link', () => {
+      trip$.next(trip);
+
+      expect(service.plan()).toBeNull();
+    });
+
+    it('waits for the lists, then finds the linked one', () => {
+      trip$.next({ ...trip, bucketlistId: 'list-1' });
+      expect(service.plan()).toBeUndefined();
+
+      store.bucketlists.set([list]);
+      store.bucketlistsLoaded.set(true);
+      expect(service.plan()).toBe(list);
+    });
+
+    it('reads a link to a deleted list as no plan', () => {
+      trip$.next({ ...trip, bucketlistId: 'gone' });
+      store.bucketlistsLoaded.set(true);
+
+      expect(service.plan()).toBeNull();
+    });
+
+    it('creates, links and unlinks through the store', () => {
+      service.createPlan();
+      service.setPlan('list-1');
+      expect(store.createTripPlan).not.toHaveBeenCalled();
+
+      trip$.next(trip);
+      service.createPlan();
+      service.setPlan('list-1');
+      expect(store.createTripPlan).toHaveBeenCalledWith(trip);
+      expect(store.setTripPlan).toHaveBeenCalledWith(trip, 'list-1');
+
+      trip$.next({ ...trip, bucketlistId: 'list-1' });
+      service.setPlan('list-1');
+      service.setPlan(undefined);
+      expect(store.setTripPlan).toHaveBeenCalledTimes(2);
+      expect(store.setTripPlan).toHaveBeenLastCalledWith(
+        { ...trip, bucketlistId: 'list-1' },
+        undefined,
+      );
     });
   });
 });

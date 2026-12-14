@@ -1,5 +1,5 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
-import { BucketlistActions, bucketlists } from 'bite-tribe/store';
+import { BucketlistActions, bucketlists, TripActions } from 'bite-tribe/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import {
@@ -59,6 +59,7 @@ export class BucketListEffect {
         BucketlistActions.savedBiteTrailAsBucketList,
         BucketlistActions.addedSpotToBucketlist,
         BucketlistActions.removedSpotFromBucketlist,
+        TripActions.setTripPlanSucceeded,
       ),
       shouldLoadBucketlists(),
       switchMap(() => {

@@ -1,0 +1,46 @@
+<h2>{{ 'trip-plan-picker-title' | transloco }}</h2>
+@if (bucketlists().length === 0) {
+  <ion-text color="medium">
+    <p data-testid="bucketlist-picker-empty">
+      {{ 'trip-plan-picker-empty' | transloco }}
+    </p>
+  </ion-text>
+} @else {
+  <ion-list lines="full">
+    <ion-radio-group [value]="choice()" (ionChange)="onChange($event)">
+      @for (list of bucketlists(); track list.id) {
+        <ion-item>
+          <ion-radio
+            justify="start"
+            label-placement="end"
+            [value]="list.id"
+            [attr.data-testid]="'bucketlist-picker-' + list.id"
+          >
+            <ion-label>
+              {{ list.name }}
+              <p>
+                {{
+                  'trip-plan-list-size'
+                    | transloco
+                      : {
+                          bites: list.biteIds?.length ?? 0,
+                          spots: list.spots?.length ?? 0,
+                        }
+                }}
+              </p>
+            </ion-label>
+          </ion-radio>
+        </ion-item>
+      }
+    </ion-radio-group>
+  </ion-list>
+}
+<ion-button
+  expand="block"
+  data-testid="bucketlist-picker-link"
+  [disabled]="!choice() || choice() === selectedId()"
+  [attr.aria-disabled]="!choice() || choice() === selectedId()"
+  (click)="link()"
+>
+  {{ 'trip-plan-picker-link' | transloco }}
+</ion-button>

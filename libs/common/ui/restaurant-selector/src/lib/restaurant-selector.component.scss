@@ -18,3 +18,17 @@
     font-weight: 600;
   }
 }
+
+// The host's alternative content, such as a map of the results (#2502), fills
+// the space under the search bar. Its height comes from the sheet, never the
+// window: on a tablet or desktop the sheet is a box shorter than the window.
+ion-content.alt-content {
+  &::part(scroll) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  ion-searchbar {
+    flex: none;
+  }
+}

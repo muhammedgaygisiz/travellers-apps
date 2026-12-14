@@ -1,8 +1,8 @@
 // The camera is the point here, so these run on the real Leaflet rather than
 // the repository-wide mock.
-jest.unmock('leaflet');
-jest.unmock('leaflet.markercluster');
-jest.unmock('leaflet-usermarker');
+vi.unmock('leaflet');
+vi.unmock('leaflet.markercluster');
+vi.unmock('leaflet-usermarker');
 
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -12,6 +12,7 @@ import { Geopoint } from 'model';
 import { PositionComponent } from '../position.component';
 import { TILE_LAYER_FACTORY } from '../../map/tile-layer.token';
 import { DEFAULT_ZOOM } from '../../map/model/default-zoom';
+import type { MockInstance } from 'vitest';
 
 @Component({
   imports: [PositionComponent, ReactiveFormsModule],
@@ -31,16 +32,16 @@ const BLED: Geopoint = { latitude: 46.369, longitude: 14.114 };
  * the map then opened on the world and centred the position at world zoom.
  */
 describe('position picker camera', () => {
-  let setView: jest.SpyInstance;
+  let setView: MockInstance;
   const originalMatchMedia = window.matchMedia;
 
   beforeEach(() => {
     // leaflet.markercluster 2 asks for the pointer and reduced-motion media
     // queries and cancels its Web Animations, none of which jsdom implements
     // (issue #2444).
-    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     Element.prototype.getAnimations = (): Animation[] => [];
-    setView = jest.spyOn(L.Map.prototype, 'setView');
+    setView = vi.spyOn(L.Map.prototype, 'setView');
     TestBed.configureTestingModule({
       providers: [
         {

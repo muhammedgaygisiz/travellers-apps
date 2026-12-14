@@ -32,9 +32,9 @@ class ImageUploadStubComponent implements ControlValueAccessor {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -44,7 +44,7 @@ describe(IdentityStepComponent.name, () => {
   let component: IdentityStepComponent;
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     TestBed.configureTestingModule({
       imports: [IdentityStepComponent],
@@ -64,7 +64,7 @@ describe(IdentityStepComponent.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('prefills display name and photo from the current profile', () => {
@@ -82,15 +82,15 @@ describe(IdentityStepComponent.name, () => {
   });
 
   it('does not emit draft or availability events when profile data hydrates the form', () => {
-    const identityChange = jest.spyOn(component.identityChange, 'emit');
-    const checkDisplayName = jest.spyOn(component.checkDisplayName, 'emit');
+    const identityChange = vi.spyOn(component.identityChange, 'emit');
+    const checkDisplayName = vi.spyOn(component.checkDisplayName, 'emit');
 
     fixture.componentRef.setInput('profile', {
       displayName: 'Mo',
       photoUrl: 'profile-photo',
     });
     fixture.detectChanges();
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
 
     expect(identityChange).not.toHaveBeenCalled();
     expect(checkDisplayName).not.toHaveBeenCalled();
@@ -137,14 +137,14 @@ describe(IdentityStepComponent.name, () => {
   });
 
   it('emits the identity draft and asks for availability after input settles', () => {
-    const identityChange = jest.spyOn(component.identityChange, 'emit');
-    const checkDisplayName = jest.spyOn(component.checkDisplayName, 'emit');
+    const identityChange = vi.spyOn(component.identityChange, 'emit');
+    const checkDisplayName = vi.spyOn(component.checkDisplayName, 'emit');
 
     component.form.patchValue({
       displayName: '  NewName  ',
       photoUrl: 'new-photo',
     });
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
 
     expect(identityChange).toHaveBeenLastCalledWith({
       displayName: 'NewName',
@@ -154,34 +154,34 @@ describe(IdentityStepComponent.name, () => {
   });
 
   it('does not ask for availability when the display name is empty', () => {
-    const checkDisplayName = jest.spyOn(component.checkDisplayName, 'emit');
+    const checkDisplayName = vi.spyOn(component.checkDisplayName, 'emit');
 
     component.form.patchValue({ displayName: '   ' });
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
 
     expect(checkDisplayName).not.toHaveBeenCalled();
   });
 
   it('does not ask for availability again when only the photo changes', () => {
-    const checkDisplayName = jest.spyOn(component.checkDisplayName, 'emit');
+    const checkDisplayName = vi.spyOn(component.checkDisplayName, 'emit');
 
     component.form.patchValue({ displayName: 'NewName' });
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
     expect(checkDisplayName).toHaveBeenCalledTimes(1);
 
     component.form.patchValue({ photoUrl: 'new-photo' });
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
 
     expect(checkDisplayName).toHaveBeenCalledTimes(1);
   });
 
   it('does not emit form changes when availability changes revalidate the control', () => {
-    const identityChange = jest.spyOn(component.identityChange, 'emit');
-    const checkDisplayName = jest.spyOn(component.checkDisplayName, 'emit');
+    const identityChange = vi.spyOn(component.identityChange, 'emit');
+    const checkDisplayName = vi.spyOn(component.checkDisplayName, 'emit');
 
     fixture.componentRef.setInput('availability', 'taken');
     fixture.detectChanges();
-    jest.advanceTimersByTime(250);
+    vi.advanceTimersByTime(250);
 
     expect(identityChange).not.toHaveBeenCalled();
     expect(checkDisplayName).not.toHaveBeenCalled();

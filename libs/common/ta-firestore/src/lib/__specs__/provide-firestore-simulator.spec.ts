@@ -17,35 +17,36 @@ import {
   FIREBASE_AUTH,
   FIREBASE_FIRESTORE,
 } from '../provide-firestore-utils';
+import type { MockInstance } from 'vitest';
 
-jest.mock('@capacitor/core');
-jest.mock('firebase/firestore', () => ({
-  connectFirestoreEmulator: jest.fn(),
+vi.mock('@capacitor/core');
+vi.mock('firebase/firestore', () => ({
+  connectFirestoreEmulator: vi.fn(),
 }));
-jest.mock('firebase/storage', () => ({
-  connectStorageEmulator: jest.fn(),
+vi.mock('firebase/storage', () => ({
+  connectStorageEmulator: vi.fn(),
 }));
-jest.mock('firebase/auth', () => ({
-  connectAuthEmulator: jest.fn(),
-  getAuth: jest.fn(() => ({})),
+vi.mock('firebase/auth', () => ({
+  connectAuthEmulator: vi.fn(),
+  getAuth: vi.fn(() => ({})),
 }));
-jest.mock('@capacitor-firebase/authentication', () => ({
+vi.mock('@capacitor-firebase/authentication', () => ({
   FirebaseAuthentication: {
-    useEmulator: jest.fn(() => Promise.resolve()),
+    useEmulator: vi.fn(() => Promise.resolve()),
   },
 }));
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    useEmulator: jest.fn(() => Promise.resolve()),
+    useEmulator: vi.fn(() => Promise.resolve()),
   },
 }));
-jest.mock('@capacitor-firebase/storage', () => ({
+vi.mock('@capacitor-firebase/storage', () => ({
   FirebaseStorage: {
-    useEmulator: jest.fn(() => Promise.resolve()),
+    useEmulator: vi.fn(() => Promise.resolve()),
   },
 }));
-jest.mock('../connect-functions-emulator', () => ({
-  connectFunctionsEmulator: jest.fn(() => Promise.resolve()),
+vi.mock('../connect-functions-emulator', () => ({
+  connectFunctionsEmulator: vi.fn(() => Promise.resolve()),
 }));
 
 const emulators = {
@@ -65,27 +66,27 @@ const provide = (config: Emulators = emulators): Provider[] =>
   );
 
 describe(provideFirestoreSimulator.name, () => {
-  let connectFirestoreEmulatorSpy: jest.SpyInstance;
-  let connectStorageEmulatorSpy: jest.SpyInstance;
-  let connectAuthEmulatorSpy: jest.SpyInstance;
-  let connectFunctionsEmulatorSpy: jest.SpyInstance;
+  let connectFirestoreEmulatorSpy: MockInstance;
+  let connectStorageEmulatorSpy: MockInstance;
+  let connectAuthEmulatorSpy: MockInstance;
+  let connectFunctionsEmulatorSpy: MockInstance;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
-    connectFirestoreEmulatorSpy = jest.spyOn(
+    vi.clearAllMocks();
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+    connectFirestoreEmulatorSpy = vi.spyOn(
       connectFirestoreEmulatorUtils,
       'connectFirestoreEmulator',
     );
-    connectStorageEmulatorSpy = jest.spyOn(
+    connectStorageEmulatorSpy = vi.spyOn(
       connectStorageEmulatorUtils,
       'connectStorageEmulator',
     );
-    connectAuthEmulatorSpy = jest.spyOn(
+    connectAuthEmulatorSpy = vi.spyOn(
       connectAuthEmulatorUtils,
       'connectAuthEmulator',
     );
-    connectFunctionsEmulatorSpy = jest.spyOn(
+    connectFunctionsEmulatorSpy = vi.spyOn(
       connectFunctionsEmulatorUtils,
       'connectFunctionsEmulator',
     );
@@ -167,7 +168,7 @@ describe(provideFirestoreSimulator.name, () => {
   // instance the calls above already handled, so the plugin call is redundant
   // there rather than a second surface.
   it('should leave the native plugins alone on the web', () => {
-    jest.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
 
     provide();
 

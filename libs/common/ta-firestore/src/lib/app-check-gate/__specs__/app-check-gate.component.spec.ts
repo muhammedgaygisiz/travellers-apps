@@ -56,7 +56,7 @@ describe(AppCheckGateComponent.name, () => {
   });
 
   it('should delegate retry to the readiness service', () => {
-    const retrySpy = jest.spyOn(readiness, 'retry').mockResolvedValue();
+    const retrySpy = vi.spyOn(readiness, 'retry').mockResolvedValue();
 
     component.retry();
 

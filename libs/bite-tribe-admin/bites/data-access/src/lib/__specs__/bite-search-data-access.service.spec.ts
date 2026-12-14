@@ -1,6 +1,6 @@
-const callByNameMock = jest.fn();
+const callByNameMock = vi.hoisted(() => vi.fn());
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: { callByName: callByNameMock },
 }));
 
@@ -19,7 +19,7 @@ describe(BiteSearchDataAccessService.name, () => {
   let service: BiteSearchDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     callByNameMock.mockResolvedValue({ data: [] });
     TestBed.configureTestingModule({});
     service = TestBed.inject(BiteSearchDataAccessService);
@@ -90,7 +90,9 @@ describe(BiteSearchDataAccessService.name, () => {
       updatedBiteTrails: 0,
     };
 
-    beforeEach(() => callByNameMock.mockResolvedValue({ data: result }));
+    beforeEach(() => {
+      callByNameMock.mockResolvedValue({ data: result });
+    });
 
     it('calls the operator-only callable with the id and the reason', async () => {
       await service.deleteBite('b1', 'Not food');

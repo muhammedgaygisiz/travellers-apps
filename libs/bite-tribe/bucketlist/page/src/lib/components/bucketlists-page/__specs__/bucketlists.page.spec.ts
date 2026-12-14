@@ -4,16 +4,17 @@ import { ComponentRef, provideZonelessChangeDetection } from '@angular/core';
 import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { Bucketlist } from 'model';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
+import type { MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -125,7 +126,7 @@ describe('BucketlistsPage', () => {
     const alertResult = ['New Bucketlist'];
 
     beforeEach(() => {
-      newListEmitSpy = jest.spyOn(component.newList, 'emit');
+      newListEmitSpy = vi.spyOn(component.newList, 'emit');
       component.isAlertOpen.set(true);
     });
 
@@ -170,7 +171,7 @@ describe('BucketlistsPage', () => {
     it('should stop event propagation', () => {
       const bucketlistId = '123';
       const event = new Event('click');
-      jest.spyOn(event, 'stopPropagation');
+      vi.spyOn(event, 'stopPropagation');
       component.openDeleteConfirmation(bucketlistId, event);
       expect(event.stopPropagation).toHaveBeenCalled();
     });
@@ -182,7 +183,7 @@ describe('BucketlistsPage', () => {
         const event = new CustomEvent('dismiss', {
           detail: { role: 'cancel' },
         });
-        jest.spyOn(component.deleteBucketlist, 'emit');
+        vi.spyOn(component.deleteBucketlist, 'emit');
         component.handleDeleteConfirmationDismiss(event);
         expect(component.deleteBucketlist.emit).not.toHaveBeenCalled();
       });
@@ -195,7 +196,7 @@ describe('BucketlistsPage', () => {
         const event = new CustomEvent('dismiss', {
           detail: { role: 'delete' },
         });
-        jest.spyOn(component.deleteBucketlist, 'emit');
+        vi.spyOn(component.deleteBucketlist, 'emit');
         component.handleDeleteConfirmationDismiss(event);
         expect(component.deleteBucketlist.emit).toHaveBeenCalledWith(
           bucketlistId,
@@ -208,11 +209,8 @@ describe('BucketlistsPage', () => {
     it('should stop event propagation', () => {
       const bucketlistId = '123';
       const event = new Event('click');
-      jest.spyOn(event, 'stopPropagation');
-      const editBucketlistEmitSpy = jest.spyOn(
-        component.editBucketlist,
-        'emit',
-      );
+      vi.spyOn(event, 'stopPropagation');
+      const editBucketlistEmitSpy = vi.spyOn(component.editBucketlist, 'emit');
       component.onEditBucketlist(bucketlistId, event);
 
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -224,11 +222,8 @@ describe('BucketlistsPage', () => {
     it('should stop event propagation and emit rateBucketlist', () => {
       const bucketlistId = '123';
       const event = new Event('click');
-      jest.spyOn(event, 'stopPropagation');
-      const rateBucketlistEmitSpy = jest.spyOn(
-        component.rateBucketlist,
-        'emit',
-      );
+      vi.spyOn(event, 'stopPropagation');
+      const rateBucketlistEmitSpy = vi.spyOn(component.rateBucketlist, 'emit');
 
       component.onRateBucketlist(bucketlistId, event);
 

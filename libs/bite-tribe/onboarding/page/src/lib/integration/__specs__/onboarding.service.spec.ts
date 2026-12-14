@@ -16,32 +16,33 @@ import { PATH } from 'utils';
 import { CelebrationService } from 'celebration';
 import { OnboardingService } from '../onboarding.service';
 import { ONBOARDING_STEPS } from '../../steps/onboarding-steps';
+import type { Mock } from 'vitest';
 
 describe('OnboardingService', () => {
   let service: OnboardingService;
-  let loadCompletedSteps: jest.Mock;
-  let saveCompletedSteps: jest.Mock;
-  let dismissForSession: jest.Mock;
-  let loadCurrentProfile: jest.Mock;
-  let checkDisplayNameAvailability: jest.Mock;
-  let claimDisplayName: jest.Mock;
-  let saveProfile: jest.Mock;
-  let loadSettings: jest.Mock;
-  let saveSettings: jest.Mock;
-  let applyLanguage: jest.Mock;
-  let requestPushPermission: jest.Mock;
-  let getPushPermissionState: jest.Mock;
-  let requestLocationPermission: jest.Mock;
-  let getLocationPermissionState: jest.Mock;
-  let requestMediaLocationPermission: jest.Mock;
-  let getMediaLocationPermissionState: jest.Mock;
-  let completeOnboarding: jest.Mock;
-  let navigateRoot: jest.Mock;
-  let celebrate: jest.Mock;
-  let logEvent: jest.Mock;
-  let loadingPresent: jest.Mock;
-  let loadingDismiss: jest.Mock;
-  let createLoading: jest.Mock;
+  let loadCompletedSteps: Mock;
+  let saveCompletedSteps: Mock;
+  let dismissForSession: Mock;
+  let loadCurrentProfile: Mock;
+  let checkDisplayNameAvailability: Mock;
+  let claimDisplayName: Mock;
+  let saveProfile: Mock;
+  let loadSettings: Mock;
+  let saveSettings: Mock;
+  let applyLanguage: Mock;
+  let requestPushPermission: Mock;
+  let getPushPermissionState: Mock;
+  let requestLocationPermission: Mock;
+  let getLocationPermissionState: Mock;
+  let requestMediaLocationPermission: Mock;
+  let getMediaLocationPermissionState: Mock;
+  let completeOnboarding: Mock;
+  let navigateRoot: Mock;
+  let celebrate: Mock;
+  let logEvent: Mock;
+  let loadingPresent: Mock;
+  let loadingDismiss: Mock;
+  let createLoading: Mock;
 
   /** Device locale backing the language prefill. */
   const mockDeviceLocale = (locale: string): void => {
@@ -69,10 +70,10 @@ describe('OnboardingService', () => {
   ): void => {
     mockDeviceLocale('en-US');
     mockDeviceTimeZone('America/New_York');
-    loadCompletedSteps = jest.fn().mockResolvedValue(completed);
-    saveCompletedSteps = jest.fn().mockResolvedValue(undefined);
-    dismissForSession = jest.fn();
-    loadCurrentProfile = jest.fn().mockResolvedValue({
+    loadCompletedSteps = vi.fn().mockResolvedValue(completed);
+    saveCompletedSteps = vi.fn().mockResolvedValue(undefined);
+    dismissForSession = vi.fn();
+    loadCurrentProfile = vi.fn().mockResolvedValue({
       userId: 'user-1',
       displayName: 'CurrentName',
       normalizedDisplayName: 'currentname',
@@ -82,35 +83,35 @@ describe('OnboardingService', () => {
       public: false,
       ...profile,
     });
-    checkDisplayNameAvailability = jest.fn().mockResolvedValue({
+    checkDisplayNameAvailability = vi.fn().mockResolvedValue({
       available: true,
       normalizedDisplayName: 'newname',
     });
-    claimDisplayName = jest.fn().mockResolvedValue({
+    claimDisplayName = vi.fn().mockResolvedValue({
       displayName: 'NewName',
       normalizedDisplayName: 'newname',
     });
-    saveProfile = jest.fn(async (profile) => profile);
-    loadSettings = jest.fn().mockResolvedValue(settings);
-    saveSettings = jest.fn().mockResolvedValue(undefined);
-    applyLanguage = jest.fn().mockResolvedValue(undefined);
-    requestPushPermission = jest.fn().mockResolvedValue('granted');
+    saveProfile = vi.fn(async (profile) => profile);
+    loadSettings = vi.fn().mockResolvedValue(settings);
+    saveSettings = vi.fn().mockResolvedValue(undefined);
+    applyLanguage = vi.fn().mockResolvedValue(undefined);
+    requestPushPermission = vi.fn().mockResolvedValue('granted');
     // Default: this device has an unspent prompt, so the step still asks.
-    getPushPermissionState = jest.fn().mockResolvedValue('prompt');
-    requestLocationPermission = jest.fn().mockResolvedValue('granted');
+    getPushPermissionState = vi.fn().mockResolvedValue('prompt');
+    requestLocationPermission = vi.fn().mockResolvedValue('granted');
     // Default: this device has an unspent prompt, so the step still asks.
-    getLocationPermissionState = jest.fn().mockResolvedValue('prompt');
-    requestMediaLocationPermission = jest.fn().mockResolvedValue('granted');
+    getLocationPermissionState = vi.fn().mockResolvedValue('prompt');
+    requestMediaLocationPermission = vi.fn().mockResolvedValue('granted');
     // Default: Android with an unspent prompt, so the photos step is shown and
     // still asks. `unsupported` is the iOS and web answer and drops the step.
-    getMediaLocationPermissionState = jest.fn().mockResolvedValue('prompt');
-    completeOnboarding = jest.fn().mockResolvedValue(undefined);
-    navigateRoot = jest.fn();
-    celebrate = jest.fn().mockResolvedValue(undefined);
-    logEvent = jest.fn();
-    loadingPresent = jest.fn().mockResolvedValue(undefined);
-    loadingDismiss = jest.fn().mockResolvedValue(undefined);
-    createLoading = jest
+    getMediaLocationPermissionState = vi.fn().mockResolvedValue('prompt');
+    completeOnboarding = vi.fn().mockResolvedValue(undefined);
+    navigateRoot = vi.fn();
+    celebrate = vi.fn().mockResolvedValue(undefined);
+    logEvent = vi.fn();
+    loadingPresent = vi.fn().mockResolvedValue(undefined);
+    loadingDismiss = vi.fn().mockResolvedValue(undefined);
+    createLoading = vi
       .fn()
       .mockResolvedValue({ present: loadingPresent, dismiss: loadingDismiss });
 
@@ -147,7 +148,7 @@ describe('OnboardingService', () => {
         { provide: LoadingController, useValue: { create: createLoading } },
         {
           provide: TranslocoService,
-          useValue: { translate: jest.fn((key: string) => key) },
+          useValue: { translate: vi.fn((key: string) => key) },
         },
       ],
     });
@@ -156,7 +157,7 @@ describe('OnboardingService', () => {
   };
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Intl.DateTimeFormat.prototype.resolvedOptions = originalResolvedOptions;
   });
 

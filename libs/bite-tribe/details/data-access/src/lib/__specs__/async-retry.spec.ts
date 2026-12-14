@@ -16,14 +16,14 @@ describe('withTimeout', () => {
 
 describe('retry', () => {
   it('should return the result on the first successful attempt', async () => {
-    const operation = jest.fn().mockResolvedValue('ok');
+    const operation = vi.fn().mockResolvedValue('ok');
 
     await expect(retry(operation, 3, 1)).resolves.toBe('ok');
     expect(operation).toHaveBeenCalledTimes(1);
   });
 
   it('should retry until the operation succeeds', async () => {
-    const operation = jest
+    const operation = vi
       .fn()
       .mockRejectedValueOnce(new Error('first'))
       .mockRejectedValueOnce(new Error('second'))
@@ -34,7 +34,7 @@ describe('retry', () => {
   });
 
   it('should reject with the last error after exhausting the attempts', async () => {
-    const operation = jest
+    const operation = vi
       .fn()
       .mockRejectedValueOnce(new Error('first'))
       .mockRejectedValue(new Error('last'));

@@ -7,32 +7,33 @@ import {
   TableOrderQueueService,
   TableOrderQueueSnapshot,
 } from '../table-order-queue.service';
+import type { Mock } from 'vitest';
 
 /*
  * Both plugins are replaced outright rather than spied on.
  *
  * `registerPlugin` hands back a proxy whose methods are resolved on access, and
  * a collection-*group* listener is not among the ones the web implementation
- * materialises on it - so `jest.spyOn` refuses the property that exists at
+ * materialises on it - so `vi.spyOn` refuses the property that exists at
  * runtime. Replacing the module is the shape the rest of this repository uses
  * for a Capacitor plugin in a Node test.
  */
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    addCollectionGroupSnapshotListener: jest.fn(),
-    removeSnapshotListener: jest.fn(),
+    addCollectionGroupSnapshotListener: vi.fn(),
+    removeSnapshotListener: vi.fn(),
   },
 }));
 
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
 const addCollectionGroupSnapshotListener =
-  FirebaseFirestore.addCollectionGroupSnapshotListener as unknown as jest.Mock;
+  FirebaseFirestore.addCollectionGroupSnapshotListener as unknown as Mock;
 const removeSnapshotListener =
-  FirebaseFirestore.removeSnapshotListener as unknown as jest.Mock;
+  FirebaseFirestore.removeSnapshotListener as unknown as Mock;
 
 type Listener = (event: unknown, error: unknown) => void;
 
@@ -43,9 +44,9 @@ const snapshot = (
 
 describe(TableOrderQueueService.name, () => {
   let service: TableOrderQueueService;
-  let handleError: jest.Mock;
-  let addListener: jest.Mock;
-  let removeListener: jest.Mock;
+  let handleError: Mock;
+  let addListener: Mock;
+  let removeListener: Mock;
   let listener: Listener;
 
   /** Resolves the registration promise the service chains its id off. */
@@ -55,8 +56,8 @@ describe(TableOrderQueueService.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    handleError = jest.fn();
+    vi.clearAllMocks();
+    handleError = vi.fn();
 
     addListener = addCollectionGroupSnapshotListener;
     addListener.mockImplementation((_options, callback) => {
@@ -78,7 +79,7 @@ describe(TableOrderQueueService.name, () => {
     service = TestBed.inject(TableOrderQueueService);
   });
 
-  afterEach(() => jest.resetAllMocks());
+  afterEach(() => vi.resetAllMocks());
 
   describe('reading the queue', () => {
     /**

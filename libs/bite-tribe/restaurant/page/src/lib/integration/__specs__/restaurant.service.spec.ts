@@ -6,6 +6,7 @@ import { HomeDataAccessService } from 'bite-tribe/home-data-access';
 import { RestaurantDataAccessService } from 'bite-tribe/restaurant-data-access';
 import { ToastService } from 'toast';
 import { RestaurantService } from '../restaurant.service';
+import type { Mock } from 'vitest';
 
 const mockBite: Bite = {
   id: 'bite123',
@@ -26,8 +27,8 @@ interface MockRestaurantDataAccess {
   restaurant: WritableSignal<Restaurant | undefined>;
   following: WritableSignal<boolean | undefined>;
   followPending: WritableSignal<boolean>;
-  toggleFollow: jest.Mock;
-  submitLikeClick: jest.Mock;
+  toggleFollow: Mock;
+  submitLikeClick: Mock;
 }
 
 interface MockHomeDataAccess {
@@ -45,15 +46,15 @@ const createMockDataAccess = (
     restaurant: signal(mockRestaurant),
     following: signal<boolean | undefined>(false),
     followPending: signal(false),
-    toggleFollow: jest.fn().mockResolvedValue(true),
-    submitLikeClick: jest.fn(),
+    toggleFollow: vi.fn().mockResolvedValue(true),
+    submitLikeClick: vi.fn(),
   };
   return { ...base, ...overrides };
 };
 
 const createNavControllerMock = (): Partial<NavController> => ({
-  navigateForward: jest.fn().mockResolvedValue(true),
-  navigateBack: jest.fn().mockResolvedValue(true),
+  navigateForward: vi.fn().mockResolvedValue(true),
+  navigateBack: vi.fn().mockResolvedValue(true),
 });
 
 const createMockHomeDataAccess = (): MockHomeDataAccess => ({
@@ -66,14 +67,14 @@ describe('RestaurantService', () => {
   let mockDataAccessService: MockRestaurantDataAccess;
   let mockHomeDataAccessService: MockHomeDataAccess;
   let mockNavController: Partial<NavController>;
-  let toast: { present: jest.Mock };
+  let toast: { present: Mock };
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     mockDataAccessService = createMockDataAccess();
     mockHomeDataAccessService = createMockHomeDataAccess();
     mockNavController = createNavControllerMock();
-    toast = { present: jest.fn().mockResolvedValue(undefined) };
+    toast = { present: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [

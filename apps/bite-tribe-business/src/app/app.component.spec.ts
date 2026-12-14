@@ -3,20 +3,21 @@ import { Network } from '@capacitor/network';
 import { AppComponent } from './app.component';
 import { provideRouter } from '@angular/router';
 import { NetworkStatusService } from 'common/networkstatus';
+import type { Mock } from 'vitest';
 
 // Replaced outright rather than spied on: the Capacitor plugin proxies its
 // calls to a bridge that does not exist in a Node test.
-jest.mock('@capacitor/network', () => ({
+vi.mock('@capacitor/network', () => ({
   Network: {
-    addListener: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
-    removeAllListeners: jest.fn(() => Promise.resolve()),
-    getStatus: jest.fn(() =>
+    addListener: vi.fn(() => Promise.resolve({ remove: vi.fn() })),
+    removeAllListeners: vi.fn(() => Promise.resolve()),
+    getStatus: vi.fn(() =>
       Promise.resolve({ connected: true, connectionType: 'wifi' }),
     ),
   },
 }));
 
-const addListener = Network.addListener as unknown as jest.Mock;
+const addListener = Network.addListener as unknown as Mock;
 
 describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
@@ -32,7 +33,7 @@ describe('AppComponent', () => {
     component = fixture.debugElement.componentInstance;
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('should create component', () => {
     expect(component).toBeDefined();

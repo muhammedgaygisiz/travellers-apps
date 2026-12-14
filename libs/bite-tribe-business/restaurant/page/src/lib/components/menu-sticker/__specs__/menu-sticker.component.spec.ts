@@ -86,7 +86,9 @@ describe('MenuStickerComponent', () => {
   });
 
   describe('the table tent', () => {
-    beforeEach(() => render({ format: 'tent' }));
+    beforeEach(() => {
+      render({ format: 'tent' });
+    });
 
     it('has two faces with the same code', () => {
       const paths = all('qr-code').map((svg) =>

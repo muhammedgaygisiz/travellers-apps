@@ -9,16 +9,17 @@ import type { Menu } from 'model';
 import * as getMenuByIdUtil from '../utils/get-menu-by-id';
 import { uploadBase64ToFirebaseStorage } from '../../utils/upload-base64-to-firebase-storage';
 import { folderPhotoVerdict$ } from '../../utils/folder-photo-verdict';
+import type { Mock } from 'vitest';
 
-jest.mock('../utils/get-menu-by-id');
-jest.mock('../../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest.fn().mockResolvedValue('path'),
+vi.mock('../utils/get-menu-by-id');
+vi.mock('../../utils/upload-base64-to-firebase-storage', () => ({
+  uploadBase64ToFirebaseStorage: vi.fn().mockResolvedValue('path'),
 }));
-jest.mock('../../utils/folder-photo-verdict', () => ({
-  folderPhotoVerdict$: jest.fn(),
+vi.mock('../../utils/folder-photo-verdict', () => ({
+  folderPhotoVerdict$: vi.fn(),
 }));
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 /**
@@ -28,13 +29,13 @@ jest.mock('@capacitor-firebase/functions', () => ({
  * returned here is the real one the plugin builds - a plain `{ __type__ }`
  * object, which is what lets it cross the native bridge.
  */
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    getDocument: jest.fn(),
-    updateDocument: jest.fn(),
-    getCollection: jest.fn(),
+    getDocument: vi.fn(),
+    updateDocument: vi.fn(),
+    getCollection: vi.fn(),
   },
-  FieldValue: { delete: jest.fn(() => ({ __type__: 'delete' })) },
+  FieldValue: { delete: vi.fn(() => ({ __type__: 'delete' })) },
 }));
 
 const MockedAuthService = {
@@ -49,8 +50,8 @@ describe(MenuApiService.name, () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
     TestBed.configureTestingModule({
       providers: [{ provide: AuthService, useValue: MockedAuthService }],
     });
@@ -75,9 +76,10 @@ describe(MenuApiService.name, () => {
       describe('given a menuId', () => {
         describe('and a successful call of getMenuById', () => {
           it('should call getMenuById', async () => {
-            jest
-              .spyOn(getMenuByIdUtil, 'getMenuById')
-              .mockResolvedValue({ id: 'menuId', categories: [] });
+            vi.spyOn(getMenuByIdUtil, 'getMenuById').mockResolvedValue({
+              id: 'menuId',
+              categories: [],
+            });
 
             const result = await service.loadMenu('menuId');
 
@@ -88,11 +90,9 @@ describe(MenuApiService.name, () => {
         describe('and a failing call to getMenuById', () => {
           beforeEach(() => {
             const error = new Error('Test error');
-            jest
-              .spyOn(getMenuByIdUtil, 'getMenuById')
-              .mockImplementation(() => {
-                throw error;
-              });
+            vi.spyOn(getMenuByIdUtil, 'getMenuById').mockImplementation(() => {
+              throw error;
+            });
           });
 
           it('should return EMPTY', async () => {
@@ -111,7 +111,9 @@ describe(MenuApiService.name, () => {
 
   describe('handleError', () => {
     it('should log error to console and return EMPTY', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
 
       try {
         service.handleError(new Error('Test error'));
@@ -128,7 +130,7 @@ describe(MenuApiService.name, () => {
 
   describe('saveMenu', () => {
     it('should call FirebaseFirestore.updateDocument', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue({} as any);
 
@@ -157,7 +159,7 @@ describe(MenuApiService.name, () => {
      * keeps the flag - and the menu's currency - by not naming them.
      */
     it('leaves derivedFromBites and currency out of the write', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -182,7 +184,7 @@ describe(MenuApiService.name, () => {
      * `saveMenuDietaryLabels` instead (issue #2198), so the write strips them.
      */
     it('leaves every dietary field out of the write of a menu with the map', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -234,7 +236,7 @@ describe(MenuApiService.name, () => {
 
     /** A menu still without the map keeps its labels until the call lands. */
     it('keeps the labels of a menu that has no map yet', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -268,7 +270,7 @@ describe(MenuApiService.name, () => {
      * permission error the user cannot act on.
      */
     it('refuses a save that names no restaurant', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -292,7 +294,7 @@ describe(MenuApiService.name, () => {
    */
   describe('saveMenuCurrency', () => {
     it('writes the chosen currency to the menu document', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
 
@@ -317,8 +319,8 @@ describe(MenuApiService.name, () => {
      */
     it('removes the field when the owner unsets the currency', async () => {
       const deletion = { __type__: 'delete' };
-      (FieldValue.delete as jest.Mock).mockReturnValue(deletion);
-      const updateDocumentSpy = jest
+      (FieldValue.delete as Mock).mockReturnValue(deletion);
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
 
@@ -334,7 +336,7 @@ describe(MenuApiService.name, () => {
 
     /** The ownership rules read the write's authority from it (issue #1078). */
     it('refuses a save that names no restaurant', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -352,8 +354,8 @@ describe(MenuApiService.name, () => {
   describe('confirmMenuAsOwn', () => {
     it('removes derivedFromBites and writes nothing else of the menu', async () => {
       const deletion = { __type__: 'delete' };
-      (FieldValue.delete as jest.Mock).mockReturnValue(deletion);
-      const updateDocumentSpy = jest
+      (FieldValue.delete as Mock).mockReturnValue(deletion);
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
 
@@ -371,7 +373,7 @@ describe(MenuApiService.name, () => {
     });
 
     it('refuses a confirmation that names no restaurant', async () => {
-      const updateDocumentSpy = jest
+      const updateDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'updateDocument')
         .mockResolvedValue(undefined);
       updateDocumentSpy.mockClear();
@@ -388,7 +390,7 @@ describe(MenuApiService.name, () => {
   /** The business app's Guest Bites page (GitHub issue #2216). */
   describe('loadBitesForRestaurant', () => {
     it("reads the restaurant's Bites by one filter and orders them newest first", async () => {
-      (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
         snapshots: [
           { id: 'old', data: { name: 'Old', createdAtTimestamp: 1 } },
           { id: 'gone', data: undefined },
@@ -418,7 +420,7 @@ describe(MenuApiService.name, () => {
     });
 
     it('reads nothing without a restaurant', async () => {
-      (FirebaseFirestore.getCollection as jest.Mock).mockClear();
+      (FirebaseFirestore.getCollection as Mock).mockClear();
 
       await expect(service.loadBitesForRestaurant('')).resolves.toEqual([]);
       expect(FirebaseFirestore.getCollection).not.toHaveBeenCalled();
@@ -427,7 +429,7 @@ describe(MenuApiService.name, () => {
 
   describe('linkBiteToMenuItem', () => {
     it('calls the callable and returns its answer', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { biteId: 'b1', menuItemId: 'm1' },
       });
 
@@ -445,7 +447,7 @@ describe(MenuApiService.name, () => {
   describe('listUnlinkedBitesForRestaurant', () => {
     it('calls the callable and returns its Bites', async () => {
       const bites = [{ id: 'b1', name: 'Banh mi', place: 'Banh Mi Bike' }];
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { bites },
       });
 
@@ -459,7 +461,7 @@ describe(MenuApiService.name, () => {
     });
 
     it('asks nothing without a restaurant', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockClear();
+      (FirebaseFunctions.callByName as Mock).mockClear();
 
       await expect(service.listUnlinkedBitesForRestaurant('')).resolves.toEqual(
         [],
@@ -474,7 +476,7 @@ describe(MenuApiService.name, () => {
   ] as const)('%s', (name, extra) => {
     it('calls the callable and returns its answer', async () => {
       const request = { biteId: 'b1', restaurantId: 'r1' };
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { ...request, ...extra },
       });
 
@@ -493,7 +495,7 @@ describe(MenuApiService.name, () => {
   describe('saveMenuDietaryLabels', () => {
     it('calls the callable and returns its answer', async () => {
       const answer = { status: 'saved', locked: [], pending: [] };
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: answer,
       });
       const request = {
@@ -514,7 +516,7 @@ describe(MenuApiService.name, () => {
   /** Asking for a removed dietary label back (issue #2199). */
   describe('dietary label restoration', () => {
     it('sends the request through the callable', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { status: 'requested', removalId: 'r1__m1__vegan' },
       });
       const request = {
@@ -549,15 +551,15 @@ describe(MenuApiService.name, () => {
 
     it('waits for the verdict after the pending mark, and reports errors', () => {
       const verdict$ = of({ imageStatus: 'uploaded' as const, imagePath: 'p' });
-      (folderPhotoVerdict$ as jest.Mock).mockReturnValue(verdict$);
+      (folderPhotoVerdict$ as Mock).mockReturnValue(verdict$);
 
       expect(service.dietaryEvidenceVerdict$('r1__m1__vegan')).toBe(verdict$);
 
-      const [reference, options, onError] = (folderPhotoVerdict$ as jest.Mock)
-        .mock.calls[0];
+      const [reference, options, onError] = (folderPhotoVerdict$ as Mock).mock
+        .calls[0];
       expect(reference).toBe('dietaryLabelRemovals/r1__m1__vegan');
       expect(options).toEqual({ afterPending: true });
-      const handleError = jest
+      const handleError = vi
         .spyOn(TestBed.inject(ErrorHandler), 'handleError')
         .mockImplementation(() => undefined);
       const error = new Error('denied');
@@ -568,7 +570,7 @@ describe(MenuApiService.name, () => {
 
   describe('loadPublicMenu', () => {
     it('lays the restaurant’s labels over the items, a removed one as removed', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: {
           ok: true,
           restaurant: { id: 'r1', name: 'Thai Garden' },
@@ -613,7 +615,7 @@ describe(MenuApiService.name, () => {
     });
 
     it('passes an empty answer through', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: undefined,
       });
 
@@ -621,7 +623,7 @@ describe(MenuApiService.name, () => {
     });
 
     it('passes a refusal through', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { ok: false, reason: 'menuMissing' },
       });
 

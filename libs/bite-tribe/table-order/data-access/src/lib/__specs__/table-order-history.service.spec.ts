@@ -9,6 +9,7 @@ import {
   TABLE_ORDER_STATUS_KEYS,
   TableOrderHistoryService,
 } from '../table-order-history.service';
+import type { Mock } from 'vitest';
 
 /**
  * What the guest has already ordered, and whether they may order again
@@ -75,8 +76,8 @@ describe(TableOrderHistoryService.name, () => {
   let service: TableOrderHistoryService;
   let session$: BehaviorSubject<{ session?: TableSession; live: boolean }>;
   let orders$: BehaviorSubject<{ orders: TableOrder[]; live: boolean }>;
-  let sessionFor: jest.Mock;
-  let ordersFor: jest.Mock;
+  let sessionFor: Mock;
+  let ordersFor: Mock;
   let uid: string | undefined;
 
   beforeEach(() => {
@@ -89,8 +90,8 @@ describe(TableOrderHistoryService.name, () => {
       orders: [],
       live: true,
     });
-    sessionFor = jest.fn().mockReturnValue(session$);
-    ordersFor = jest.fn().mockReturnValue(orders$);
+    sessionFor = vi.fn().mockReturnValue(session$);
+    ordersFor = vi.fn().mockReturnValue(orders$);
 
     TestBed.configureTestingModule({
       providers: [
@@ -189,7 +190,9 @@ describe(TableOrderHistoryService.name, () => {
   });
 
   describe('what it shows', () => {
-    beforeEach(() => service.watch(RESTAURANT_ID, TABLE_ID));
+    beforeEach(() => {
+      service.watch(RESTAURANT_ID, TABLE_ID);
+    });
 
     it('has nothing to show before the guest orders', () => {
       expect(service.hasOrders()).toBe(false);
@@ -257,7 +260,9 @@ describe(TableOrderHistoryService.name, () => {
   });
 
   describe('a listener that stopped delivering', () => {
-    beforeEach(() => service.watch(RESTAURANT_ID, TABLE_ID));
+    beforeEach(() => {
+      service.watch(RESTAURANT_ID, TABLE_ID);
+    });
 
     it('is not stale while both are delivering', () => {
       expect(service.isStale()).toBe(false);

@@ -5,9 +5,9 @@ import {
   RestaurantsDataAccessService,
 } from 'bite-tribe-admin/restaurants-data-access';
 import { RestaurantsService } from '../restaurants.service';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe-admin/restaurants-data-access');
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('bite-tribe-admin/restaurants-data-access');
 
 /**
  * Both entry points into the new-restaurant form. They came from the business
@@ -15,23 +15,23 @@ jest.mock('@capacitor-firebase/firestore');
  */
 describe('RestaurantsService', () => {
   let service: RestaurantsService;
-  let dataAccessMock: jest.Mocked<RestaurantsDataAccessService>;
-  let navControllerMock: { navigateForward: jest.Mock };
+  let dataAccessMock: Mocked<RestaurantsDataAccessService>;
+  let navControllerMock: { navigateForward: Mock };
 
   beforeEach(() => {
     dataAccessMock = {
-      restaurantCandidatesValue: jest.fn().mockReturnValue([]),
-      restaurantCandidatesHasMore: jest.fn().mockReturnValue(false),
-      restaurantCandidatesPageNumber: jest.fn().mockReturnValue(1),
-      restaurantCandidatesLoading: jest.fn().mockReturnValue(false),
-      showNextCandidatePage: jest.fn(),
-      showPreviousCandidatePage: jest.fn(),
-      bitePlacesValue: jest.fn().mockReturnValue([]),
-      selectRestaurantToCreate: jest.fn(),
-      logout: jest.fn(),
-    } as unknown as jest.Mocked<RestaurantsDataAccessService>;
+      restaurantCandidatesValue: vi.fn().mockReturnValue([]),
+      restaurantCandidatesHasMore: vi.fn().mockReturnValue(false),
+      restaurantCandidatesPageNumber: vi.fn().mockReturnValue(1),
+      restaurantCandidatesLoading: vi.fn().mockReturnValue(false),
+      showNextCandidatePage: vi.fn(),
+      showPreviousCandidatePage: vi.fn(),
+      bitePlacesValue: vi.fn().mockReturnValue([]),
+      selectRestaurantToCreate: vi.fn(),
+      logout: vi.fn(),
+    } as unknown as Mocked<RestaurantsDataAccessService>;
 
-    navControllerMock = { navigateForward: jest.fn() };
+    navControllerMock = { navigateForward: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [

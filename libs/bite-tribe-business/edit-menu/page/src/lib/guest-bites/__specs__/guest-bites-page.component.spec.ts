@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { Bite, Menu, Restaurant, UnlinkedBite } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { GuestBitesPage } from '../guest-bites-page.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -40,8 +41,8 @@ const BITES = [
 describe(GuestBitesPage.name, () => {
   let fixture: ComponentFixture<GuestBitesPage>;
   let component: GuestBitesPage;
-  let links: jest.Mock;
-  let dismissals: jest.Mock;
+  let links: Mock;
+  let dismissals: Mock;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -62,8 +63,8 @@ describe(GuestBitesPage.name, () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('menu', MENU);
     fixture.componentRef.setInput('bites', BITES);
-    links = jest.fn();
-    dismissals = jest.fn();
+    links = vi.fn();
+    dismissals = vi.fn();
     component.linkBite.subscribe(links);
     component.dismissBite.subscribe(dismissals);
     fixture.detectChanges();
@@ -133,14 +134,14 @@ describe(GuestBitesPage.name, () => {
 
   it('asks before marking a Bite as not on the menu', async () => {
     let buttons: { role?: string; handler?: () => void }[] = [];
-    const present = jest.fn();
-    jest
-      .spyOn(TestBed.inject(AlertController), 'create')
-      .mockImplementation(async (options) => {
+    const present = vi.fn();
+    vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+      async (options) => {
         buttons = options?.buttons as typeof buttons;
 
         return { present } as unknown as HTMLIonAlertElement;
-      });
+      },
+    );
 
     await component.confirmNotOnMenu(BITES[1]);
 
@@ -212,12 +213,12 @@ describe(GuestBitesPage.name, () => {
       { id: 'v2', name: 'Egg banh mi', place: 'banh mi bike' },
     ];
 
-    let vendorLinks: jest.Mock;
-    let vendorDismissals: jest.Mock;
+    let vendorLinks: Mock;
+    let vendorDismissals: Mock;
 
     beforeEach(() => {
-      vendorLinks = jest.fn();
-      vendorDismissals = jest.fn();
+      vendorLinks = vi.fn();
+      vendorDismissals = vi.fn();
       component.linkVendorBite.subscribe(vendorLinks);
       component.dismissVendorBite.subscribe(vendorDismissals);
       fixture.componentRef.setInput('restaurant', VENDOR);
@@ -256,14 +257,14 @@ describe(GuestBitesPage.name, () => {
 
     it('asks before saying a Bite is not theirs', async () => {
       let buttons: { role?: string; handler?: () => void }[] = [];
-      const present = jest.fn();
-      jest
-        .spyOn(TestBed.inject(AlertController), 'create')
-        .mockImplementation(async (options) => {
+      const present = vi.fn();
+      vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+        async (options) => {
           buttons = options?.buttons as typeof buttons;
 
           return { present } as unknown as HTMLIonAlertElement;
-        });
+        },
+      );
 
       await component.confirmNotOurs(VENDOR_BITES[1]);
 

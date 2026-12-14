@@ -1,32 +1,33 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { localImagePath } from 'utils';
 import { writeBlobToFileSystem } from '../write-blob-to-file-system';
+import type { Mock } from 'vitest';
 
-const toBase64Mock = jest.fn();
-jest.mock('../to-base-64', () => ({
+const toBase64Mock = vi.hoisted(() => vi.fn());
+vi.mock('../to-base-64', () => ({
   toBase64: (): any => toBase64Mock,
 }));
 
-jest.mock('@capacitor/filesystem', () => ({
+vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Documents: 'DOCUMENTS' },
   Filesystem: {
-    writeFile: jest.fn().mockReturnValue({ uri: 'uri' }),
+    writeFile: vi.fn().mockReturnValue({ uri: 'uri' }),
   },
 }));
 
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   LOCAL_IMAGE_DIRECTORY: 'DATA',
-  localImagePath: jest.fn(),
+  localImagePath: vi.fn(),
 }));
 
-const writeFile = Filesystem.writeFile as jest.Mock;
-const localImagePathMock = localImagePath as jest.Mock;
+const writeFile = Filesystem.writeFile as Mock;
+const localImagePathMock = localImagePath as Mock;
 
 describe('writeBlobToFileSystem', () => {
   const blob = new Blob(['Hello, world!'], { type: 'text/plain' });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     writeFile.mockResolvedValue({ uri: 'uri' });
   });
 

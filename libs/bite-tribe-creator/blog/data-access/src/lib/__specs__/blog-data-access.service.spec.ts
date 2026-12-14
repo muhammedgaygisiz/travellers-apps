@@ -7,28 +7,27 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { AuthService } from 'ta-firestore';
 import { BlogDataAccessService } from '../blog-data-access.service';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
-jest.mock('bite-tribe/api', () => ({
+vi.mock('bite-tribe/api', () => ({
   TripApiService: class TripApiService {},
 }));
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
-jest.mock('ta-firestore', () => ({ AuthService: class AuthService {} }));
+vi.mock('ta-firestore', () => ({ AuthService: class AuthService {} }));
 
 const UID = 'creator-uid';
 
 describe(BlogDataAccessService.name, () => {
-  const auth = { getUser: jest.fn(() => ({ uid: UID })) };
-  const tripApi = { loadMyTrips: jest.fn(), loadTripBites: jest.fn() };
-  const store = { isAuthenticated: signal(true), logout: jest.fn() };
+  const auth = { getUser: vi.fn(() => ({ uid: UID })) };
+  const tripApi = { loadMyTrips: vi.fn(), loadTripBites: vi.fn() };
+  const store = { isAuthenticated: signal(true), logout: vi.fn() };
   let service: BlogDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     auth.getUser.mockReturnValue({ uid: UID });
     TestBed.configureTestingModule({
       providers: [
@@ -42,7 +41,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it("loads the account's own posts, newest edit first", async () => {
-    jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
       snapshots: [
         { id: 'old', data: { title: 'Old', updatedAtTimestamp: 1 } },
         { id: 'new', data: { title: 'New', updatedAtTimestamp: 5 } },
@@ -72,8 +71,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it("reads one own post, and nothing of another account's", async () => {
-    jest
-      .mocked(FirebaseFirestore.getDocument)
+    vi.mocked(FirebaseFirestore.getDocument)
       .mockResolvedValueOnce({
         snapshot: { id: 'mine', data: { ownerId: UID, title: 'Mine' } },
       } as never)
@@ -90,7 +88,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it('starts a post with its title only, timestamped', async () => {
-    jest.mocked(FirebaseFirestore.addDocument).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.addDocument).mockResolvedValue({
       reference: { id: 'post-1', path: 'blogPosts/post-1' },
     } as never);
 
@@ -134,8 +132,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it('publishes and unpublishes through the callables', async () => {
-    jest
-      .mocked(FirebaseFunctions.callByName)
+    vi.mocked(FirebaseFunctions.callByName)
       .mockResolvedValueOnce({ data: { slug: 'hanoi' } } as never)
       .mockResolvedValueOnce({ data: { unpublished: true } } as never);
 
@@ -165,8 +162,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it('reads Bites by id, once each, skipping those it cannot read', async () => {
-    jest
-      .mocked(FirebaseFirestore.getDocument)
+    vi.mocked(FirebaseFirestore.getDocument)
       .mockResolvedValueOnce({
         snapshot: { id: 'b1', data: { name: 'Phở' } },
       } as never)
@@ -179,7 +175,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it("reads the account's own profile as the author", async () => {
-    jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
       snapshot: { id: UID, data: { displayName: 'Lena' } },
     } as never);
 
@@ -190,7 +186,7 @@ describe(BlogDataAccessService.name, () => {
   });
 
   it("loads the account's own BiteTrails", async () => {
-    jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
       snapshots: [{ id: 't1', data: { name: 'Hanoi', ownerId: UID } }],
     } as never);
 

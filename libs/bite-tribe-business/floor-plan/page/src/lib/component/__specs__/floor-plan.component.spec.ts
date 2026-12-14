@@ -190,15 +190,15 @@ describe(FloorPlanComponent.name, () => {
   });
 
   describe('with a room open', () => {
-    beforeEach(() =>
+    beforeEach(() => {
       setInputs({
         rooms: [room()],
         selectedRoom: room(),
         publishedRoom: room(),
         gridSpacing: 500,
         canPublish: true,
-      }),
-    );
+      });
+    });
 
     /** See GitHub issue #2307. */
     it('offers the table codes only while ordering at the table is', () => {
@@ -937,9 +937,9 @@ describe(FloorPlanComponent.name, () => {
         round: true,
       };
 
-      beforeEach(() =>
-        setInputs({ items: [chair, roundTable], selectedIds: ['chair-1'] }),
-      );
+      beforeEach(() => {
+        setInputs({ items: [chair, roundTable], selectedIds: ['chair-1'] });
+      });
 
       it('shows the panel for one selected object and hides it for two', () => {
         expect(query('floor-plan-object-width')).not.toBeNull();
@@ -1039,7 +1039,9 @@ describe(FloorPlanComponent.name, () => {
           ...over,
         }) as RestaurantTable;
 
-      beforeEach(() => setInputs({ selectedTable: table() }));
+      beforeEach(() => {
+        setInputs({ selectedTable: table() });
+      });
 
       it('opens the table card only when one table is selected', () => {
         expect(query('floor-plan-table-properties')).not.toBeNull();

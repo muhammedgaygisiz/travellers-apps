@@ -12,16 +12,17 @@ import {
   openLocationSettings,
   requestLocationPermission,
 } from 'geolocation';
+import type { Mock } from 'vitest';
 
-jest.mock('geolocation', () => ({
-  getLocationPermissionState: jest.fn(),
-  openLocationSettings: jest.fn(),
-  requestLocationPermission: jest.fn(),
+vi.mock('geolocation', () => ({
+  getLocationPermissionState: vi.fn(),
+  openLocationSettings: vi.fn(),
+  requestLocationPermission: vi.fn(),
 }));
 
-const getLocationPermissionStateMock = getLocationPermissionState as jest.Mock;
-const openLocationSettingsMock = openLocationSettings as jest.Mock;
-const requestLocationPermissionMock = requestLocationPermission as jest.Mock;
+const getLocationPermissionStateMock = getLocationPermissionState as Mock;
+const openLocationSettingsMock = openLocationSettings as Mock;
+const requestLocationPermissionMock = requestLocationPermission as Mock;
 
 const BITE_WITH_POSITION: Bite = {
   id: 'biteId',
@@ -101,7 +102,7 @@ class StoreMock {
   likes = signal([]);
   logout = (): null => null;
   submitLikeClick = (): null => null;
-  notifyLikesLoaded = jest.fn();
+  notifyLikesLoaded = vi.fn();
   submitDeleteBite = (): null => null;
   saveEditedBite = (): null => null;
   setHomeSorting = (): null => null;
@@ -118,19 +119,19 @@ class StoreMock {
 }
 
 const ApiMock = {
-  biteById: jest.fn(),
-  bitesByPosition: jest.fn(),
-  loadRestaurant: jest.fn(),
-  loadLinkedRestaurantBites: jest.fn(),
-  loadLikesForBites: jest.fn(),
-  weeklyBites: jest.fn(),
+  biteById: vi.fn(),
+  bitesByPosition: vi.fn(),
+  loadRestaurant: vi.fn(),
+  loadLinkedRestaurantBites: vi.fn(),
+  loadLikesForBites: vi.fn(),
+  weeklyBites: vi.fn(),
 };
 
 describe('HomeDataAccessService', () => {
   let biteTribeStoreService: BiteTribeStoreService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     ApiMock.biteById.mockResolvedValue(undefined);
     ApiMock.bitesByPosition.mockResolvedValue([]);
     ApiMock.loadRestaurant.mockResolvedValue(undefined);
@@ -160,7 +161,7 @@ describe('HomeDataAccessService', () => {
     it('should call logout on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const logoutSpy = jest.spyOn(biteTribeStoreService, 'logout');
+        const logoutSpy = vi.spyOn(biteTribeStoreService, 'logout');
         service.logout();
         expect(logoutSpy).toHaveBeenCalledTimes(1);
       },
@@ -171,9 +172,9 @@ describe('HomeDataAccessService', () => {
     it('should forward the like click to BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const submitLikeClickSpy = jest
+        const submitLikeClickSpy = vi
           .spyOn(biteTribeStoreService, 'submitLikeClick')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
         const likeClick: LikeClick = {
           likeType: 'thumbup',
           biteId: '456',
@@ -192,7 +193,7 @@ describe('HomeDataAccessService', () => {
     it('should call deleteBite on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const submitDeleteBiteSpy = jest.spyOn(
+        const submitDeleteBiteSpy = vi.spyOn(
           biteTribeStoreService,
           'submitDeleteBite',
         );
@@ -206,7 +207,7 @@ describe('HomeDataAccessService', () => {
     it('should save the bite with the updated rating', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const saveEditedBiteSpy = jest.spyOn(
+        const saveEditedBiteSpy = vi.spyOn(
           biteTribeStoreService,
           'saveEditedBite',
         );
@@ -261,7 +262,7 @@ describe('HomeDataAccessService', () => {
     it('should call setHomeSorting on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const setHomeSortingSpy = jest.spyOn(
+        const setHomeSortingSpy = vi.spyOn(
           biteTribeStoreService,
           'setHomeSorting',
         );
@@ -276,7 +277,7 @@ describe('HomeDataAccessService', () => {
     it('should call setMyBitesSorting on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const setMyBitesSortingSpy = jest.spyOn(
+        const setMyBitesSortingSpy = vi.spyOn(
           biteTribeStoreService,
           'setMyBitesSorting',
         );
@@ -291,7 +292,7 @@ describe('HomeDataAccessService', () => {
     it('should call setRestaurantBitesSorting on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const setRestaurantBitesSortingSpy = jest.spyOn(
+        const setRestaurantBitesSortingSpy = vi.spyOn(
           biteTribeStoreService,
           'setRestaurantBitesSorting',
         );
@@ -306,7 +307,7 @@ describe('HomeDataAccessService', () => {
     it('should call setFilters on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const setHomeFiltersSpy = jest.spyOn(
+        const setHomeFiltersSpy = vi.spyOn(
           biteTribeStoreService,
           'setHomeFilters',
         );
@@ -326,7 +327,7 @@ describe('HomeDataAccessService', () => {
     it('should call clearFilters on BiteTribeStoreService', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const clearHomeFiltersSpy = jest.spyOn(
+        const clearHomeFiltersSpy = vi.spyOn(
           biteTribeStoreService,
           'clearHomeFilters',
         );
@@ -340,7 +341,7 @@ describe('HomeDataAccessService', () => {
     it('should call reloadGPSPosition', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const biteTribeStoreServiceSpy = jest.spyOn(
+        const biteTribeStoreServiceSpy = vi.spyOn(
           biteTribeStoreService,
           'reloadGPSPosition',
         );
@@ -354,7 +355,7 @@ describe('HomeDataAccessService', () => {
     it('should call clearGpsError', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const biteTribeStoreServiceSpy = jest.spyOn(
+        const biteTribeStoreServiceSpy = vi.spyOn(
           biteTribeStoreService,
           'clearGpsError',
         );
@@ -366,21 +367,21 @@ describe('HomeDataAccessService', () => {
 
   describe('markBiteAsTriedOut', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2026-04-20T10:11:12.000Z'));
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-04-20T10:11:12.000Z'));
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should dispatch bucketlist tried-out status when checked is true', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        jest
-          .spyOn(service, 'selectedBucketlist')
-          .mockReturnValue(SELECTED_BUCKETLIST);
-        const setBiteTriedOutStatusSpy = jest.spyOn(
+        vi.spyOn(service, 'selectedBucketlist').mockReturnValue(
+          SELECTED_BUCKETLIST,
+        );
+        const setBiteTriedOutStatusSpy = vi.spyOn(
           biteTribeStoreService,
           'setBiteTriedOutStatus',
         );
@@ -398,10 +399,10 @@ describe('HomeDataAccessService', () => {
     it('should dispatch bucketlist tried-out status when checked is false', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        jest
-          .spyOn(service, 'selectedBucketlist')
-          .mockReturnValue(SELECTED_BUCKETLIST);
-        const setBiteTriedOutStatusSpy = jest.spyOn(
+        vi.spyOn(service, 'selectedBucketlist').mockReturnValue(
+          SELECTED_BUCKETLIST,
+        );
+        const setBiteTriedOutStatusSpy = vi.spyOn(
           biteTribeStoreService,
           'setBiteTriedOutStatus',
         );
@@ -419,8 +420,8 @@ describe('HomeDataAccessService', () => {
     it('should not dispatch when no bucketlist is selected', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        jest.spyOn(service, 'selectedBucketlist').mockReturnValue(undefined);
-        const setBiteTriedOutStatusSpy = jest.spyOn(
+        vi.spyOn(service, 'selectedBucketlist').mockReturnValue(undefined);
+        const setBiteTriedOutStatusSpy = vi.spyOn(
           biteTribeStoreService,
           'setBiteTriedOutStatus',
         );
@@ -434,7 +435,7 @@ describe('HomeDataAccessService', () => {
     it('should not dispatch when selected bucketlist is null', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        const setBiteTriedOutStatusSpy = jest.spyOn(
+        const setBiteTriedOutStatusSpy = vi.spyOn(
           biteTribeStoreService,
           'setBiteTriedOutStatus',
         );
@@ -490,7 +491,7 @@ describe('HomeDataAccessService', () => {
     it('should return the bite ids marked as tried out', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        jest.spyOn(service, 'selectedBucketlist').mockReturnValue({
+        vi.spyOn(service, 'selectedBucketlist').mockReturnValue({
           ...SELECTED_BUCKETLIST,
           triedOutBites: [
             { biteId: 'bite-1', date: '2026-04-20', timestamp: 1 },
@@ -1066,9 +1067,9 @@ describe('HomeDataAccessService', () => {
     it('should reflect the resource loading state', inject(
       [HomeDataAccessService],
       (service: HomeDataAccessService) => {
-        jest
-          .spyOn(service.restaurantBitesResource, 'isLoading')
-          .mockReturnValue(true);
+        vi.spyOn(service.restaurantBitesResource, 'isLoading').mockReturnValue(
+          true,
+        );
 
         expect(service.restaurantBitesLoading()).toBe(true);
       },

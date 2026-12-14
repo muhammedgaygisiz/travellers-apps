@@ -8,17 +8,16 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoService } from '@jsverse/transloco';
 import { CoachMarkStateService } from 'bite-tribe/coach-mark';
 import { of } from 'rxjs';
+import type { MockInstance } from 'vitest';
 
-jest.mock('@capacitor-firebase/analytics');
-
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -35,11 +34,11 @@ describe('BucketlistsContainerComponent', () => {
           provide: BucketlistsService,
           useValue: {
             bucketlists: signal(undefined),
-            gotoBucketlistDetails: jest.fn(),
-            createAndSaveToBucketList: jest.fn(),
-            gotoEditBucketlist: jest.fn(),
-            deleteBucketlist: jest.fn(),
-            gotoRateBucketlist: jest.fn(),
+            gotoBucketlistDetails: vi.fn(),
+            createAndSaveToBucketList: vi.fn(),
+            gotoEditBucketlist: vi.fn(),
+            deleteBucketlist: vi.fn(),
+            gotoRateBucketlist: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
@@ -47,8 +46,8 @@ describe('BucketlistsContainerComponent', () => {
           // The coach mark stays hidden here, keeping the container test focused.
           provide: CoachMarkStateService,
           useValue: {
-            hasSeen: jest.fn().mockResolvedValue(true),
-            markSeen: jest.fn().mockResolvedValue(undefined),
+            hasSeen: vi.fn().mockResolvedValue(true),
+            markSeen: vi.fn().mockResolvedValue(undefined),
           },
         },
       ],
@@ -64,10 +63,10 @@ describe('BucketlistsContainerComponent', () => {
   });
 
   describe('ionViewDidEnter', () => {
-    let setCurrentScreenSpy: jest.SpyInstance;
+    let setCurrentScreenSpy: MockInstance;
 
     beforeEach(() => {
-      setCurrentScreenSpy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      setCurrentScreenSpy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     });
 
     it('should call FirebaseAnalytics.setCurrentScreen with correct screen name', () => {

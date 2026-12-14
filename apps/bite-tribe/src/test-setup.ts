@@ -1,4 +1,4 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { setupZonelessTestEnv } from '../../../tools/vitest/setup-env/zoneless';
 
 // The onboarding route is imported statically in the shell (its guards must be),
 // so app-level specs eagerly evaluate image-upload -> image-compression ->
@@ -19,9 +19,9 @@ if (typeof globalThis.Worker === 'undefined') {
   /* eslint-enable @typescript-eslint/no-empty-function */
 }
 
-URL.createObjectURL ??= jest.fn(() => 'blob:mock');
-URL.revokeObjectURL ??= jest.fn();
-HTMLCanvasElement.prototype.getContext = jest.fn();
+URL.createObjectURL ??= vi.fn(() => 'blob:mock');
+URL.revokeObjectURL ??= vi.fn();
+HTMLCanvasElement.prototype.getContext = vi.fn();
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,

@@ -11,20 +11,20 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import type { Bite } from 'model';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('@capacitor-firebase/analytics');
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
-jest.spyOn(console, 'warn').mockImplementation(() => {
+vi.spyOn(console, 'warn').mockImplementation(() => {
   // Mock implementation
 });
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -60,12 +60,12 @@ describe(CreateBiteContainer.name, () => {
             nearbyGooglePlacesLoading: signal(false),
             submitNewBite: (): void => {},
             submitNewBiteAndAddAnother: (): void => {},
-            searchGooglePlaces: jest.fn(),
-            loadNearbyGooglePlaces: jest.fn(),
-            setEditingBite: (): jest.Mock => jest.fn(),
-            clearCachedBite: jest.fn(),
-            determineCurrencyForPosition: jest.fn(),
-            refreshMobileVendorsNear: jest.fn(),
+            searchGooglePlaces: vi.fn(),
+            loadNearbyGooglePlaces: vi.fn(),
+            setEditingBite: (): Mock => vi.fn(),
+            clearCachedBite: vi.fn(),
+            determineCurrencyForPosition: vi.fn(),
+            refreshMobileVendorsNear: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
@@ -101,10 +101,10 @@ describe(CreateBiteContainer.name, () => {
   });
 
   describe('ionViewDidEnter', () => {
-    let setCurrentScreenSpy: jest.SpyInstance;
+    let setCurrentScreenSpy: MockInstance;
 
     beforeEach(() => {
-      setCurrentScreenSpy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      setCurrentScreenSpy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     });
 
     it('should set current screen to "New Bite"', () => {
@@ -131,11 +131,11 @@ describe(CreateBiteContainer.name, () => {
   });
 
   describe('onPlaceChange', () => {
-    let setEditingBiteSpy: jest.SpyInstance;
+    let setEditingBiteSpy: MockInstance;
     const testPlace = 'Test Place';
 
     beforeEach(() => {
-      setEditingBiteSpy = jest.spyOn(biteServiceMock, 'setEditingBite');
+      setEditingBiteSpy = vi.spyOn(biteServiceMock, 'setEditingBite');
     });
 
     describe('given a cached bite', () => {

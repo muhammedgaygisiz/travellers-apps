@@ -7,15 +7,14 @@ import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons } from 'utils';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -59,10 +58,10 @@ describe('RestaurantBitesContainer', () => {
   });
 
   describe('ionViewDidEnter', () => {
-    let setCurrentScreenSpy: jest.SpyInstance;
+    let setCurrentScreenSpy: MockInstance;
 
     beforeEach(() => {
-      setCurrentScreenSpy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      setCurrentScreenSpy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     });
 
     it('should set current screen to "Restaurant Bites"', () => {

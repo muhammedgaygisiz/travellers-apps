@@ -25,6 +25,7 @@ import type { OrderAction, OrderTableGroup } from '../order-queue-groups';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ToastService } from 'toast';
 import { OrderQueueService } from '../order-queue.service';
+import type { Mock } from 'vitest';
 
 /**
  * The queue as staff work it (GitHub issue #1105).
@@ -136,13 +137,13 @@ describe(OrderQueueService.name, () => {
   let assistanceFeed: Subject<TableAssistanceSnapshot>;
   let anomalyFeed: Subject<ScanAnomalySnapshot>;
   let pendingFeed: Subject<PendingSessionSnapshot>;
-  let dismiss: jest.Mock;
-  let transition: jest.Mock;
-  let acknowledge: jest.Mock;
-  let present: jest.Mock;
+  let dismiss: Mock;
+  let transition: Mock;
+  let acknowledge: Mock;
+  let present: Mock;
   let alertEnabled: WritableSignal<boolean>;
-  let alert: jest.Mock;
-  let setEnabled: jest.Mock;
+  let alert: Mock;
+  let setEnabled: Mock;
   let restaurantId: BehaviorSubject<string | undefined>;
 
   /**
@@ -189,7 +190,7 @@ describe(OrderQueueService.name, () => {
   };
 
   beforeEach(async () => {
-    jest.useFakeTimers().setSystemTime(NOW);
+    vi.useFakeTimers().setSystemTime(NOW);
 
     // A plain `Subject`, not a `BehaviorSubject`: "nothing has arrived yet" is
     // a state the queue has to be able to report, and a subject that replays an
@@ -199,13 +200,13 @@ describe(OrderQueueService.name, () => {
     assistanceFeed = new Subject<TableAssistanceSnapshot>();
     anomalyFeed = new Subject<ScanAnomalySnapshot>();
     pendingFeed = new Subject<PendingSessionSnapshot>();
-    dismiss = jest.fn().mockResolvedValue({ changed: true });
-    transition = jest.fn().mockResolvedValue({});
-    acknowledge = jest.fn().mockResolvedValue({ changed: true });
-    present = jest.fn().mockResolvedValue(undefined);
+    dismiss = vi.fn().mockResolvedValue({ changed: true });
+    transition = vi.fn().mockResolvedValue({});
+    acknowledge = vi.fn().mockResolvedValue({ changed: true });
+    present = vi.fn().mockResolvedValue(undefined);
     alertEnabled = signal(false);
-    alert = jest.fn();
-    setEnabled = jest.fn().mockImplementation(async (enabled: boolean) => {
+    alert = vi.fn();
+    setEnabled = vi.fn().mockImplementation(async (enabled: boolean) => {
       alertEnabled.set(enabled);
     });
     restaurantId = new BehaviorSubject<string | undefined>('restaurant-1');
@@ -216,21 +217,21 @@ describe(OrderQueueService.name, () => {
         {
           provide: TableOrderQueueService,
           useValue: {
-            openOrders$: jest.fn(() => feed.asObservable()),
+            openOrders$: vi.fn(() => feed.asObservable()),
             transition,
           },
         },
         {
           provide: TableAssistanceQueueService,
           useValue: {
-            requests$: jest.fn(() => assistanceFeed.asObservable()),
+            requests$: vi.fn(() => assistanceFeed.asObservable()),
             acknowledge,
           },
         },
         {
           provide: ScanAnomalyQueueService,
           useValue: {
-            anomalies$: jest.fn(() => anomalyFeed.asObservable()),
+            anomalies$: vi.fn(() => anomalyFeed.asObservable()),
             dismiss,
           },
         },
@@ -240,14 +241,14 @@ describe(OrderQueueService.name, () => {
             // One listener for both lists since issue #1629: the waiting
             // parties are filtered out of it, and the session register is the
             // whole of it.
-            sessions$: jest.fn(() => pendingFeed.asObservable()),
-            pendingSessions$: jest.fn(() => pendingFeed.asObservable()),
+            sessions$: vi.fn(() => pendingFeed.asObservable()),
+            pendingSessions$: vi.fn(() => pendingFeed.asObservable()),
           },
         },
         {
           provide: FloorPlanDataAccessService,
           useValue: {
-            loadTables: jest
+            loadTables: vi
               .fn()
               .mockResolvedValue([table('table-12', '12'), table('t5', '5')]),
           },
@@ -256,7 +257,7 @@ describe(OrderQueueService.name, () => {
           provide: OrderAlertService,
           useValue: {
             enabled: alertEnabled,
-            restore: jest.fn().mockResolvedValue(undefined),
+            restore: vi.fn().mockResolvedValue(undefined),
             setEnabled,
             alert,
           },
@@ -268,7 +269,7 @@ describe(OrderQueueService.name, () => {
             restaurantIdFromUrl: signal<string | undefined>('restaurant-1'),
             restaurantIdFromUrl$: restaurantId.asObservable(),
             isAuthenticated: signal(true),
-            logout: jest.fn(),
+            logout: vi.fn(),
           },
         },
         {
@@ -287,8 +288,8 @@ describe(OrderQueueService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('groups what has arrived, and names the tables', async () => {
@@ -345,8 +346,8 @@ describe(OrderQueueService.name, () => {
     assistanceFeed.next({ requests: [], at: NOW - 5 * MINUTE, live: false });
     anomalyFeed.next({ anomalies: [], at: NOW - 5 * MINUTE, live: false });
     pendingFeed.next({ sessions: [], at: NOW - 5 * MINUTE, live: false });
-    jest.setSystemTime(NOW + 5 * MINUTE);
-    jest.advanceTimersByTime(30_000);
+    vi.setSystemTime(NOW + 5 * MINUTE);
+    vi.advanceTimersByTime(30_000);
 
     expect(service.liveStatus()).toBe('stale');
   });
@@ -627,7 +628,7 @@ describe(OrderQueueService.name, () => {
       ['permission-denied', 'order-action-permission'],
       ['internal', 'order-action-failed'],
     ])('explains %s in its own words', async (code, messageKey) => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       deliver([order('a')]);
       transition.mockRejectedValue({ code: `functions/${code}` });
 
@@ -810,8 +811,8 @@ describe('when the table numbers cannot be read', () => {
   let feed: Subject<TableOrderQueueSnapshot>;
 
   beforeEach(async () => {
-    jest.useFakeTimers().setSystemTime(NOW);
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.useFakeTimers().setSystemTime(NOW);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     feed = new Subject<TableOrderQueueSnapshot>();
 
@@ -821,47 +822,47 @@ describe('when the table numbers cannot be read', () => {
         {
           provide: TableOrderQueueService,
           useValue: {
-            openOrders$: jest.fn(() => feed.asObservable()),
-            transition: jest.fn(),
+            openOrders$: vi.fn(() => feed.asObservable()),
+            transition: vi.fn(),
           },
         },
         {
           provide: TableAssistanceQueueService,
           useValue: {
-            requests$: jest.fn(() => new Subject().asObservable()),
-            acknowledge: jest.fn(),
+            requests$: vi.fn(() => new Subject().asObservable()),
+            acknowledge: vi.fn(),
           },
         },
         {
           provide: ScanAnomalyQueueService,
           useValue: {
-            anomalies$: jest.fn(() => new Subject().asObservable()),
-            dismiss: jest.fn(),
+            anomalies$: vi.fn(() => new Subject().asObservable()),
+            dismiss: vi.fn(),
           },
         },
         {
           provide: PendingSessionQueueService,
           useValue: {
-            sessions$: jest.fn(() => new Subject().asObservable()),
-            pendingSessions$: jest.fn(() => new Subject().asObservable()),
+            sessions$: vi.fn(() => new Subject().asObservable()),
+            pendingSessions$: vi.fn(() => new Subject().asObservable()),
           },
         },
         {
           provide: FloorPlanDataAccessService,
           useValue: {
-            loadTables: jest.fn().mockRejectedValue(new Error('offline')),
+            loadTables: vi.fn().mockRejectedValue(new Error('offline')),
           },
         },
         {
           provide: OrderAlertService,
           useValue: {
             enabled: signal(false),
-            restore: jest.fn().mockResolvedValue(undefined),
-            setEnabled: jest.fn(),
-            alert: jest.fn(),
+            restore: vi.fn().mockResolvedValue(undefined),
+            setEnabled: vi.fn(),
+            alert: vi.fn(),
           },
         },
-        { provide: ToastService, useValue: { present: jest.fn() } },
+        { provide: ToastService, useValue: { present: vi.fn() } },
         {
           provide: BiteTribeStoreService,
           useValue: {
@@ -870,7 +871,7 @@ describe('when the table numbers cannot be read', () => {
               'restaurant-1',
             ).asObservable(),
             isAuthenticated: signal(true),
-            logout: jest.fn(),
+            logout: vi.fn(),
           },
         },
         {
@@ -889,8 +890,8 @@ describe('when the table numbers cannot be read', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('says so, and still draws every order it has', () => {

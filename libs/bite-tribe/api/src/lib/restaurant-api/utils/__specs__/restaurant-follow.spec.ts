@@ -1,8 +1,8 @@
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    getDocument: jest.fn(),
-    setDocument: jest.fn(),
-    deleteDocument: jest.fn(),
+    getDocument: vi.fn(),
+    setDocument: vi.fn(),
+    deleteDocument: vi.fn(),
   },
 }));
 
@@ -17,11 +17,12 @@ const FOLLOW = 'users/guest-1/followedRestaurants/r-1';
 
 /** GitHub issue #2132. */
 describe('restaurant follow', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it("reads the follow from under the guest's account", async () => {
-    jest
-      .mocked(FirebaseFirestore.getDocument)
+    vi.mocked(FirebaseFirestore.getDocument)
       .mockResolvedValueOnce({
         snapshot: { data: { restaurantId: 'r-1' } },
       } as never)

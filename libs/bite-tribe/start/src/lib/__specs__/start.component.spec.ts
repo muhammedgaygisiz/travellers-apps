@@ -7,13 +7,12 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { AnalyticsService } from 'ta-firestore';
 import { STORE_SERVICE } from 'utils';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -24,11 +23,11 @@ describe('BiteTribeStartComponent', () => {
   let store: {
     loginFailed: WritableSignal<boolean>;
     loginPending: WritableSignal<boolean>;
-    loginWithGoogleAccount: jest.Mock;
-    loginWithAppleAccount: jest.Mock;
-    login: jest.Mock;
+    loginWithGoogleAccount: Mock;
+    loginWithAppleAccount: Mock;
+    login: Mock;
   };
-  let analytics: { logEvent: jest.Mock };
+  let analytics: { logEvent: Mock };
 
   const element = (): HTMLElement => fixture.nativeElement;
   const providerIds = (): (string | null)[] =>
@@ -44,12 +43,12 @@ describe('BiteTribeStartComponent', () => {
     store = {
       loginFailed: signal(false),
       loginPending: signal(false),
-      loginWithGoogleAccount: jest.fn(),
-      loginWithAppleAccount: jest.fn(),
-      login: jest.fn(),
+      loginWithGoogleAccount: vi.fn(),
+      loginWithAppleAccount: vi.fn(),
+      login: vi.fn(),
     };
 
-    analytics = { logEvent: jest.fn() };
+    analytics = { logEvent: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -239,7 +238,7 @@ describe('BiteTribeStartComponent', () => {
   });
 
   it('should call FirebaseAnalytics.setCurrentScreen on ionViewDidEnter', () => {
-    const spy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+    const spy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     component.ionViewDidEnter();
     expect(spy).toHaveBeenCalledWith({
       screenName: 'Start',

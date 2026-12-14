@@ -8,6 +8,7 @@ import {
   LandingPagesDataAccessService,
 } from 'bite-tribe-admin/landing-pages-data-access';
 import { LandingPagesService } from '../landing-pages.service';
+import type { Mock } from 'vitest';
 
 const searchBite = (n: number): SearchBite => ({
   id: `b${n}`,
@@ -39,40 +40,40 @@ const stored: LandingPage = {
 
 describe(LandingPagesService.name, () => {
   let service: LandingPagesService;
-  let dataAccess: Record<string, jest.Mock>;
-  let present: jest.Mock;
+  let dataAccess: Record<string, Mock>;
+  let present: Mock;
 
   beforeEach(() => {
     dataAccess = {
-      list: jest.fn().mockResolvedValue([stored]),
-      save: jest
+      list: vi.fn().mockResolvedValue([stored]),
+      save: vi
         .fn()
         .mockImplementation(async (draft) => ({ ...stored, ...draft })),
-      preview: jest.fn().mockResolvedValue('<!doctype html>'),
-      setStatus: jest.fn().mockImplementation(async (city, status) => ({
+      preview: vi.fn().mockResolvedValue('<!doctype html>'),
+      setStatus: vi.fn().mockImplementation(async (city, status) => ({
         ...stored,
         city,
         status,
       })),
     };
-    present = jest.fn().mockResolvedValue(undefined);
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    present = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
       providers: [
         { provide: LandingPagesDataAccessService, useValue: dataAccess },
         {
           provide: BiteSearchDataAccessService,
-          useValue: { search: jest.fn().mockResolvedValue([searchBite(4)]) },
+          useValue: { search: vi.fn().mockResolvedValue([searchBite(4)]) },
         },
-        { provide: BiteTribeStoreService, useValue: { logout: jest.fn() } },
+        { provide: BiteTribeStoreService, useValue: { logout: vi.fn() } },
         { provide: ToastService, useValue: { present } },
       ],
     });
     service = TestBed.inject(LandingPagesService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('reopens a saved page with its fields and Bites in order', async () => {
     await service.load();

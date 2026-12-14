@@ -4,6 +4,7 @@ import { BiteTribeApiService } from 'bite-tribe/api';
 import type { Bite, Geopoint, Like } from 'model';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { YourTribeService } from '../your-tribe.service';
+import type { Mock } from 'vitest';
 
 const near: Bite = {
   id: 'near',
@@ -24,7 +25,7 @@ describe(YourTribeService.name, () => {
   let userId: WritableSignal<string | undefined>;
   let blockedSignal: WritableSignal<string[]>;
   let likes: WritableSignal<Like[]>;
-  let api: { timelineBites: jest.Mock; loadLikesForBites: jest.Mock };
+  let api: { timelineBites: Mock; loadLikesForBites: Mock };
   let store: Record<string, unknown>;
   let service: YourTribeService;
 
@@ -39,8 +40,8 @@ describe(YourTribeService.name, () => {
     blockedSignal = signal<string[]>([]);
     likes = signal<Like[]>([]);
     api = {
-      timelineBites: jest.fn().mockResolvedValue([far, near]),
-      loadLikesForBites: jest.fn().mockResolvedValue([]),
+      timelineBites: vi.fn().mockResolvedValue([far, near]),
+      loadLikesForBites: vi.fn().mockResolvedValue([]),
     };
     store = {
       userId,
@@ -51,7 +52,7 @@ describe(YourTribeService.name, () => {
       likes,
       exchangeRates: signal({}),
       blockedUserIds: blockedSignal,
-      notifyLikesLoaded: jest.fn(),
+      notifyLikesLoaded: vi.fn(),
     };
 
     TestBed.configureTestingModule({

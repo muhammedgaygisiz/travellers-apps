@@ -5,6 +5,7 @@ import type { Bite, Geopoint, PublicUser, TimelineBite } from 'model';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { TribeSlotService } from '../tribe-slot.service';
+import type { Mock } from 'vitest';
 
 const HERE: Geopoint = { latitude: 47.37, longitude: 8.54 };
 const HOUR_MS = 60 * 60 * 1000;
@@ -37,9 +38,9 @@ describe(TribeSlotService.name, () => {
   let profile$: WritableSignal<Partial<PublicUser> | undefined>;
   let position$: WritableSignal<Geopoint | undefined>;
   let blocked$: WritableSignal<string[]>;
-  let api: { timeline: jest.Mock; markTimelineBiteViewed: jest.Mock };
-  let profileApi: { getUserById: jest.Mock };
-  let analytics: { logEvent: jest.Mock };
+  let api: { timeline: Mock; markTimelineBiteViewed: Mock };
+  let profileApi: { getUserById: Mock };
+  let analytics: { logEvent: Mock };
   let service: TribeSlotService;
 
   const settle = async (): Promise<void> => {
@@ -57,11 +58,11 @@ describe(TribeSlotService.name, () => {
     position$ = signal<Geopoint | undefined>(HERE);
     blocked$ = signal<string[]>([]);
     api = {
-      timeline: jest.fn().mockResolvedValue(timeline(far, near)),
-      markTimelineBiteViewed: jest.fn().mockResolvedValue(undefined),
+      timeline: vi.fn().mockResolvedValue(timeline(far, near)),
+      markTimelineBiteViewed: vi.fn().mockResolvedValue(undefined),
     };
     profileApi = {
-      getUserById: jest.fn((userId: string) =>
+      getUserById: vi.fn((userId: string) =>
         Promise.resolve(
           userId === 'ana'
             ? { userId, displayName: 'Ana', photoUrl: 'ana.jpg' }
@@ -71,7 +72,7 @@ describe(TribeSlotService.name, () => {
         ),
       ),
     };
-    analytics = { logEvent: jest.fn() };
+    analytics = { logEvent: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -200,9 +201,7 @@ describe(TribeSlotService.name, () => {
 
   it('keeps the Bite out of the rail when the viewedAt write fails', async () => {
     api.markTimelineBiteViewed.mockRejectedValue(new Error('offline'));
-    const warn = jest
-      .spyOn(console, 'warn')
-      .mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await settle();
 
     service.markViewed('near');
@@ -218,7 +217,7 @@ describe(TribeSlotService.name, () => {
     expect(service.slot()?.state).toBe('rail');
 
     const later = Date.now() + 24 * HOUR_MS;
-    const now = jest.spyOn(Date, 'now').mockReturnValue(later);
+    const now = vi.spyOn(Date, 'now').mockReturnValue(later);
     document.dispatchEvent(new Event('visibilitychange'));
     await settle();
 
@@ -227,17 +226,17 @@ describe(TribeSlotService.name, () => {
   });
 
   it('keeps one clock, stops it while hidden, and drops it when destroyed', async () => {
-    const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
-    const clearIntervalSpy = jest.spyOn(globalThis, 'clearInterval');
-    const removeListener = jest.spyOn(document, 'removeEventListener');
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
+    const removeListener = vi.spyOn(document, 'removeEventListener');
     await settle();
 
     service.request();
     expect(setIntervalSpy).not.toHaveBeenCalled();
 
     const later = Date.now() + 24 * HOUR_MS;
-    const now = jest.spyOn(Date, 'now').mockReturnValue(later);
-    const hidden = jest
+    const now = vi.spyOn(Date, 'now').mockReturnValue(later);
+    const hidden = vi
       .spyOn(document, 'visibilityState', 'get')
       .mockReturnValue('hidden');
     document.dispatchEvent(new Event('visibilitychange'));

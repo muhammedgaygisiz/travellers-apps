@@ -13,9 +13,9 @@ import { SearchPage } from '../search.page';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -61,7 +61,7 @@ describe(SearchPage.name, () => {
     fixture.detectChanges();
     const searchbar = fixture.debugElement.query(By.directive(IonSearchbar))
       .componentInstance as IonSearchbar;
-    const setFocus = jest.spyOn(searchbar, 'setFocus').mockResolvedValue();
+    const setFocus = vi.spyOn(searchbar, 'setFocus').mockResolvedValue();
 
     component.focusSearch();
 
@@ -86,7 +86,7 @@ describe(SearchPage.name, () => {
 
   describe('category selection', () => {
     it('should emit the selected category', () => {
-      const emitSpy = jest.spyOn(component.categoryChange, 'emit');
+      const emitSpy = vi.spyOn(component.categoryChange, 'emit');
 
       component.categoryValueChange('bite');
 
@@ -151,8 +151,8 @@ describe(SearchPage.name, () => {
     });
 
     it('should emit the picked country and close the picker', () => {
-      const emitSpy = jest.spyOn(component.countryChange, 'emit');
-      const modal = { dismiss: jest.fn() };
+      const emitSpy = vi.spyOn(component.countryChange, 'emit');
+      const modal = { dismiss: vi.fn() };
 
       component.countrySelected('CH', modal as never);
 
@@ -167,7 +167,7 @@ describe(SearchPage.name, () => {
 
   describe('searchbarInput', () => {
     it('should emit the entered search text', () => {
-      const emitSpy = jest.spyOn(component.searchTextChange, 'emit');
+      const emitSpy = vi.spyOn(component.searchTextChange, 'emit');
 
       component.searchbarInput({
         detail: { value: 'Alice' },
@@ -177,7 +177,7 @@ describe(SearchPage.name, () => {
     });
 
     it('should emit an empty string when the input has no value', () => {
-      const emitSpy = jest.spyOn(component.searchTextChange, 'emit');
+      const emitSpy = vi.spyOn(component.searchTextChange, 'emit');
 
       component.searchbarInput({
         detail: { value: null },
@@ -287,10 +287,10 @@ describe(SearchPage.name, () => {
       const originalMatchMedia = window.matchMedia;
 
       const mockMatchMedia = (wide: boolean): void => {
-        window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
           matches: query === '(min-width: 768px)' ? wide : false,
-          addEventListener: jest.fn(),
-          removeEventListener: jest.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
         }));
       };
 
@@ -333,7 +333,7 @@ describe(SearchPage.name, () => {
 
       it('should preview the tapped result instead of opening it', () => {
         createPage();
-        const emitSpy = jest.spyOn(component.resultClick, 'emit');
+        const emitSpy = vi.spyOn(component.resultClick, 'emit');
         componentRef.setInput('results', [result]);
 
         component.mapMarkerClick(marker);
@@ -395,7 +395,7 @@ describe(SearchPage.name, () => {
       it('should open the result when its preview is tapped', () => {
         mockMatchMedia(true);
         openMapWithResult();
-        const emitSpy = jest.spyOn(component.resultClick, 'emit');
+        const emitSpy = vi.spyOn(component.resultClick, 'emit');
         component.mapMarkerClick(marker);
         fixture.detectChanges();
 

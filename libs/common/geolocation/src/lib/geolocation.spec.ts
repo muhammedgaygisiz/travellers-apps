@@ -11,14 +11,14 @@ import {
 import { AppLauncher } from '@capacitor/app-launcher';
 
 // Automocking this module yields an undefined `AppLauncher`, so stub it out.
-jest.mock('@capacitor/app-launcher', () => ({
-  AppLauncher: { openUrl: jest.fn(), canOpenUrl: jest.fn() },
+vi.mock('@capacitor/app-launcher', () => ({
+  AppLauncher: { openUrl: vi.fn(), canOpenUrl: vi.fn() },
 }));
 import { lastValueFrom } from 'rxjs';
 import { Capacitor } from '@capacitor/core';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/geolocation');
-jest.mock('@capacitor/core');
+vi.mock('@capacitor/core');
 
 const mockPosition: GeolocationPosition = {
   coords: {
@@ -36,17 +36,17 @@ const mockPosition: GeolocationPosition = {
 describe(getCurrentPosition.name, () => {
   beforeEach(() => {
     // Reset all mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('given native platform', () => {
     beforeEach(() => {
-      (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
+      (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
     });
 
     describe('and permission is not granted', () => {
       beforeEach(() => {
-        (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+        (Geolocation.checkPermissions as Mock).mockResolvedValue({
           location: 'denied',
         });
       });
@@ -68,7 +68,7 @@ describe(getCurrentPosition.name, () => {
 
     describe('and permission is granted', () => {
       beforeEach(() => {
-        (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+        (Geolocation.checkPermissions as Mock).mockResolvedValue({
           location: 'granted',
         });
       });
@@ -80,7 +80,7 @@ describe(getCurrentPosition.name, () => {
       });
 
       it('should read current position', async () => {
-        (Geolocation.getCurrentPosition as jest.Mock).mockResolvedValue(
+        (Geolocation.getCurrentPosition as Mock).mockResolvedValue(
           mockPosition,
         );
 
@@ -101,8 +101,8 @@ describe(getCurrentPosition.name, () => {
        * (issue #1230).
        */
       it('should fail a read that never answers', async () => {
-        jest.useFakeTimers();
-        (Geolocation.getCurrentPosition as jest.Mock).mockReturnValue(
+        vi.useFakeTimers();
+        (Geolocation.getCurrentPosition as Mock).mockReturnValue(
           new Promise(() => undefined),
         );
 
@@ -112,13 +112,13 @@ describe(getCurrentPosition.name, () => {
             LocationReadTimeoutError,
           );
 
-          await jest.advanceTimersByTimeAsync(LOCATION_READ_TIMEOUT_MS);
+          await vi.advanceTimersByTimeAsync(LOCATION_READ_TIMEOUT_MS);
           await settled;
         } finally {
           // `clearAllMocks` keeps implementations, so the never-settling promise
           // would otherwise hang every read that runs after this one.
-          (Geolocation.getCurrentPosition as jest.Mock).mockReset();
-          jest.useRealTimers();
+          (Geolocation.getCurrentPosition as Mock).mockReset();
+          vi.useRealTimers();
         }
       });
     });
@@ -126,8 +126,8 @@ describe(getCurrentPosition.name, () => {
 
   describe('given not native platform', () => {
     beforeEach(() => {
-      (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
-      (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+      (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
+      (Geolocation.checkPermissions as Mock).mockResolvedValue({
         location: 'prompt',
       });
     });
@@ -139,9 +139,7 @@ describe(getCurrentPosition.name, () => {
     });
 
     it('should read current position, leaving the ask to the browser', async () => {
-      (Geolocation.getCurrentPosition as jest.Mock).mockResolvedValue(
-        mockPosition,
-      );
+      (Geolocation.getCurrentPosition as Mock).mockResolvedValue(mockPosition);
 
       const result = await lastValueFrom(getCurrentPosition());
 
@@ -152,16 +150,16 @@ describe(getCurrentPosition.name, () => {
 
 describe(requestLocationPermission.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('given native platform', () => {
     beforeEach(() => {
-      (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
+      (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
     });
 
     it('should report a grant', async () => {
-      (Geolocation.requestPermissions as jest.Mock).mockResolvedValue({
+      (Geolocation.requestPermissions as Mock).mockResolvedValue({
         location: 'granted',
       });
 
@@ -169,7 +167,7 @@ describe(requestLocationPermission.name, () => {
     });
 
     it('should report a denial', async () => {
-      (Geolocation.requestPermissions as jest.Mock).mockResolvedValue({
+      (Geolocation.requestPermissions as Mock).mockResolvedValue({
         location: 'denied',
       });
 
@@ -177,8 +175,8 @@ describe(requestLocationPermission.name, () => {
     });
 
     it('should treat a failed request as a denial', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      (Geolocation.requestPermissions as jest.Mock).mockRejectedValue(
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      (Geolocation.requestPermissions as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -188,7 +186,7 @@ describe(requestLocationPermission.name, () => {
 
   describe('given not native platform', () => {
     beforeEach(() => {
-      (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
+      (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
     });
 
     it('should report that there is no OS prompt to answer', async () => {
@@ -201,8 +199,8 @@ describe(requestLocationPermission.name, () => {
 
 describe(getLocationPermissionState.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
+    vi.clearAllMocks();
+    (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
   });
 
   it.each([
@@ -212,23 +210,21 @@ describe(getLocationPermissionState.name, () => {
     // Android's "ask again with an explanation" still has a prompt to spend.
     ['prompt-with-rationale', 'prompt'],
   ])('maps an OS state of %s to %s', async (location, expected) => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({ location });
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({ location });
 
     await expect(getLocationPermissionState()).resolves.toBe(expected);
     expect(Geolocation.requestPermissions).not.toHaveBeenCalled();
   });
 
   it('treats a failed check as denied so the caller offers settings', async () => {
-    jest.spyOn(console, 'warn').mockImplementation();
-    (Geolocation.checkPermissions as jest.Mock).mockRejectedValue(
-      new Error('boom'),
-    );
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    (Geolocation.checkPermissions as Mock).mockRejectedValue(new Error('boom'));
 
     await expect(getLocationPermissionState()).resolves.toBe('denied');
   });
 
   it('reports unsupported off native, where the browser asks on read', async () => {
-    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
+    (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
 
     await expect(getLocationPermissionState()).resolves.toBe('unsupported');
   });
@@ -236,21 +232,21 @@ describe(getLocationPermissionState.name, () => {
 
 describe(openLocationSettings.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('opens the app settings page on iOS', async () => {
-    (Capacitor.getPlatform as jest.Mock).mockReturnValue('ios');
-    (AppLauncher.openUrl as jest.Mock).mockResolvedValue({ completed: true });
+    (Capacitor.getPlatform as Mock).mockReturnValue('ios');
+    (AppLauncher.openUrl as Mock).mockResolvedValue({ completed: true });
 
     await expect(openLocationSettings()).resolves.toBe(true);
     expect(AppLauncher.openUrl).toHaveBeenCalledWith({ url: 'app-settings:' });
   });
 
   it('reports failure when the settings page cannot be opened', async () => {
-    jest.spyOn(console, 'warn').mockImplementation();
-    (Capacitor.getPlatform as jest.Mock).mockReturnValue('ios');
-    (AppLauncher.openUrl as jest.Mock).mockRejectedValue(new Error('boom'));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    (Capacitor.getPlatform as Mock).mockReturnValue('ios');
+    (AppLauncher.openUrl as Mock).mockRejectedValue(new Error('boom'));
 
     await expect(openLocationSettings()).resolves.toBe(false);
   });
@@ -259,7 +255,7 @@ describe(openLocationSettings.name, () => {
     'reports no settings route on %s',
     async (platform) => {
       // Only iOS exposes an app-settings URL that App Launcher can open.
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue(platform);
+      (Capacitor.getPlatform as Mock).mockReturnValue(platform);
 
       await expect(openLocationSettings()).resolves.toBe(false);
       expect(AppLauncher.openUrl).not.toHaveBeenCalled();
@@ -269,33 +265,33 @@ describe(openLocationSettings.name, () => {
 
 describe(watchPosition.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
+    vi.clearAllMocks();
+    (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
     // The automock leaves the plugin's watch methods out.
-    Geolocation.watchPosition = jest.fn().mockResolvedValue('watch-1');
-    Geolocation.clearWatch = jest.fn().mockResolvedValue(undefined);
+    Geolocation.watchPosition = vi.fn().mockResolvedValue('watch-1');
+    Geolocation.clearWatch = vi.fn().mockResolvedValue(undefined);
   });
 
   it('should refuse to watch without a grant, rather than prompt', async () => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({
       location: 'prompt',
     });
 
-    await expect(watchPosition(jest.fn())).rejects.toMatchObject({
+    await expect(watchPosition(vi.fn())).rejects.toMatchObject({
       permissionState: 'prompt',
     });
     expect(Geolocation.watchPosition).not.toHaveBeenCalled();
   });
 
   it('should watch with high accuracy and pass on every fix', async () => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({
       location: 'granted',
     });
-    const onPosition = jest.fn();
-    const onError = jest.fn();
+    const onPosition = vi.fn();
+    const onError = vi.fn();
 
     await watchPosition(onPosition, onError);
-    const [options, callback] = (Geolocation.watchPosition as jest.Mock).mock
+    const [options, callback] = (Geolocation.watchPosition as Mock).mock
       .calls[0];
     callback(mockPosition);
     callback(null, new Error('no fix'));
@@ -306,23 +302,23 @@ describe(watchPosition.name, () => {
   });
 
   it('should watch on the web without a permission check', async () => {
-    (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
+    (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
 
-    await watchPosition(jest.fn());
+    await watchPosition(vi.fn());
 
     expect(Geolocation.checkPermissions).not.toHaveBeenCalled();
     expect(Geolocation.watchPosition).toHaveBeenCalled();
   });
 
   it('should pass on nothing for an empty callback', async () => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({
       location: 'granted',
     });
-    const onPosition = jest.fn();
-    const onError = jest.fn();
+    const onPosition = vi.fn();
+    const onError = vi.fn();
 
     await watchPosition(onPosition, onError);
-    const [, callback] = (Geolocation.watchPosition as jest.Mock).mock.calls[0];
+    const [, callback] = (Geolocation.watchPosition as Mock).mock.calls[0];
     callback(null);
 
     expect(onPosition).not.toHaveBeenCalled();
@@ -330,24 +326,24 @@ describe(watchPosition.name, () => {
   });
 
   it('should ignore a watch failure when no error handler is given', async () => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({
       location: 'granted',
     });
-    const onPosition = jest.fn();
+    const onPosition = vi.fn();
 
     await watchPosition(onPosition);
-    const [, callback] = (Geolocation.watchPosition as jest.Mock).mock.calls[0];
+    const [, callback] = (Geolocation.watchPosition as Mock).mock.calls[0];
 
     expect(() => callback(null, new Error('no fix'))).not.toThrow();
     expect(onPosition).not.toHaveBeenCalled();
   });
 
   it('should clear the watch it started', async () => {
-    (Geolocation.checkPermissions as jest.Mock).mockResolvedValue({
+    (Geolocation.checkPermissions as Mock).mockResolvedValue({
       location: 'granted',
     });
 
-    const stop = await watchPosition(jest.fn());
+    const stop = await watchPosition(vi.fn());
     await stop();
 
     expect(Geolocation.clearWatch).toHaveBeenCalledWith({ id: 'watch-1' });

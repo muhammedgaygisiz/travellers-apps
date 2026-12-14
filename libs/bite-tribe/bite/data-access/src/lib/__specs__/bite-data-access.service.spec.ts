@@ -25,6 +25,7 @@ import {
   BiteDataAccessService,
   STALLED_UPLOAD_TIMEOUT_MS,
 } from '../bite-data-access.service';
+import type { Mock } from 'vitest';
 
 const SAVED_BITE_ID = 'saved-bite-id';
 
@@ -43,7 +44,7 @@ const biteWithImage = (): Bite =>
  */
 const captureUploadCallback = async (
   service: BiteDataAccessService,
-  api: { uploadImage: jest.Mock },
+  api: { uploadImage: Mock },
 ): Promise<(p: CreateAndUploadImageCallbackParams) => void> => {
   await service.submitNewBite(biteWithImage());
 
@@ -53,42 +54,42 @@ const captureUploadCallback = async (
 };
 
 // A Capacitor plugin is a proxy: it is mocked here, not spied on.
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 describe(BiteDataAccessService.name, () => {
   let service: BiteDataAccessService;
   let api: {
-    saveNewBite: jest.Mock;
-    uploadImage: jest.Mock;
-    setBiteImageStatus: jest.Mock;
-    findLocalBiteImage: jest.Mock;
-    uploadBiteImageFromLocalFile: jest.Mock;
-    searchPlaces: jest.Mock;
-    searchNearbyPlaces: jest.Mock;
-    getCurrencyByPosition: jest.Mock;
-    hasBitesByUser: jest.Mock;
-    saveBitePhotoPosition: jest.Mock;
-    loadBitePhotoPosition: jest.Mock;
-    loadRestaurantsNear: jest.Mock;
-    loadMobileVendorsNear: jest.Mock;
-    loadRestaurant: jest.Mock;
+    saveNewBite: Mock;
+    uploadImage: Mock;
+    setBiteImageStatus: Mock;
+    findLocalBiteImage: Mock;
+    uploadBiteImageFromLocalFile: Mock;
+    searchPlaces: Mock;
+    searchNearbyPlaces: Mock;
+    getCurrencyByPosition: Mock;
+    hasBitesByUser: Mock;
+    saveBitePhotoPosition: Mock;
+    loadBitePhotoPosition: Mock;
+    loadRestaurantsNear: Mock;
+    loadMobileVendorsNear: Mock;
+    loadRestaurant: Mock;
   };
   let position: WritableSignal<Geopoint | undefined>;
   let nearbyFromBites: WritableSignal<NearbyRestaurant[] | undefined>;
   let store: {
-    saveNewBite: jest.Mock;
-    savedNewBite: jest.Mock;
-    createdNewBite: jest.Mock;
-    saveEditedBite: jest.Mock;
-    setEditingBite: jest.Mock;
-    clearCachedBite: jest.Mock;
-    setBiteTriedOutStatus: jest.Mock;
+    saveNewBite: Mock;
+    savedNewBite: Mock;
+    createdNewBite: Mock;
+    saveEditedBite: Mock;
+    setEditingBite: Mock;
+    clearCachedBite: Mock;
+    setBiteTriedOutStatus: Mock;
   };
   let bucketlists: WritableSignal<Bucketlist[]>;
-  let analytics: { logEvent: jest.Mock };
-  let profileApi: { fetchFollowingWithDetails: jest.Mock };
+  let analytics: { logEvent: Mock };
+  let profileApi: { fetchFollowingWithDetails: Mock };
   let blockedUserIds: WritableSignal<string[]>;
   const biteIdFromUrl = signal<string | undefined>(undefined);
   let publicUser: WritableSignal<Partial<PublicUser> | undefined>;
@@ -100,41 +101,41 @@ describe(BiteDataAccessService.name, () => {
     user.set({ uid: 'leela' });
     // The stall watchdog is a timer, and every upload started in this file arms
     // one, so the clock is controlled for the whole suite.
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     api = {
-      saveNewBite: jest
+      saveNewBite: vi
         .fn()
         .mockImplementation(async (bite: Omit<Bite, 'image'>) => ({
           ...bite,
           id: SAVED_BITE_ID,
         })),
-      uploadImage: jest.fn().mockResolvedValue(undefined),
-      setBiteImageStatus: jest.fn().mockResolvedValue(undefined),
-      findLocalBiteImage: jest.fn().mockResolvedValue(undefined),
-      uploadBiteImageFromLocalFile: jest.fn().mockResolvedValue(undefined),
-      searchPlaces: jest.fn().mockResolvedValue([]),
-      searchNearbyPlaces: jest.fn().mockResolvedValue([]),
-      getCurrencyByPosition: jest.fn().mockResolvedValue(undefined),
-      hasBitesByUser: jest.fn().mockResolvedValue(false),
-      saveBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
-      loadRestaurantsNear: jest.fn().mockResolvedValue([]),
-      loadMobileVendorsNear: jest.fn().mockResolvedValue([]),
-      loadRestaurant: jest.fn().mockResolvedValue(undefined),
-      loadBitePhotoPosition: jest.fn().mockResolvedValue(undefined),
+      uploadImage: vi.fn().mockResolvedValue(undefined),
+      setBiteImageStatus: vi.fn().mockResolvedValue(undefined),
+      findLocalBiteImage: vi.fn().mockResolvedValue(undefined),
+      uploadBiteImageFromLocalFile: vi.fn().mockResolvedValue(undefined),
+      searchPlaces: vi.fn().mockResolvedValue([]),
+      searchNearbyPlaces: vi.fn().mockResolvedValue([]),
+      getCurrencyByPosition: vi.fn().mockResolvedValue(undefined),
+      hasBitesByUser: vi.fn().mockResolvedValue(false),
+      saveBitePhotoPosition: vi.fn().mockResolvedValue(undefined),
+      loadRestaurantsNear: vi.fn().mockResolvedValue([]),
+      loadMobileVendorsNear: vi.fn().mockResolvedValue([]),
+      loadRestaurant: vi.fn().mockResolvedValue(undefined),
+      loadBitePhotoPosition: vi.fn().mockResolvedValue(undefined),
     };
     store = {
-      saveNewBite: jest.fn(),
-      savedNewBite: jest.fn(),
-      createdNewBite: jest.fn(),
-      saveEditedBite: jest.fn(),
-      setEditingBite: jest.fn(),
-      clearCachedBite: jest.fn(),
-      setBiteTriedOutStatus: jest.fn(),
+      saveNewBite: vi.fn(),
+      savedNewBite: vi.fn(),
+      createdNewBite: vi.fn(),
+      saveEditedBite: vi.fn(),
+      setEditingBite: vi.fn(),
+      clearCachedBite: vi.fn(),
+      setBiteTriedOutStatus: vi.fn(),
     };
     bucketlists = signal<Bucketlist[]>([]);
-    analytics = { logEvent: jest.fn() };
-    profileApi = { fetchFollowingWithDetails: jest.fn().mockResolvedValue([]) };
+    analytics = { logEvent: vi.fn() };
+    profileApi = { fetchFollowingWithDetails: vi.fn().mockResolvedValue([]) };
     blockedUserIds = signal<string[]>([]);
     position = signal<Geopoint | undefined>(undefined);
     nearbyFromBites = signal<NearbyRestaurant[] | undefined>(undefined);
@@ -174,8 +175,8 @@ describe(BiteDataAccessService.name, () => {
   });
 
   afterEach(() => {
-    jest.clearAllTimers();
-    jest.useRealTimers();
+    vi.clearAllTimers();
+    vi.useRealTimers();
   });
 
   /** See GitHub issue #2308. */
@@ -514,7 +515,7 @@ describe(BiteDataAccessService.name, () => {
       blockedUserIds.set(['blocked-1']);
 
       TestBed.tick();
-      await jest.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(0);
       TestBed.tick();
 
       expect(profileApi.fetchFollowingWithDetails).toHaveBeenCalledWith(
@@ -531,7 +532,7 @@ describe(BiteDataAccessService.name, () => {
       profileApi.fetchFollowingWithDetails.mockResolvedValue([profile('anna')]);
 
       TestBed.tick();
-      await jest.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(0);
       TestBed.tick();
 
       expect(service.taggableUsers().map((user) => user.userId)).toEqual([
@@ -588,7 +589,7 @@ describe(BiteDataAccessService.name, () => {
 
   describe('biteLoader', () => {
     it('loads a bite document and preserves its id', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           id: 'bite-123',
           data: { name: 'Pizza' },
@@ -608,7 +609,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('does not read Firestore without a bite id', async () => {
-      const getDocument = jest
+      const getDocument = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockClear();
 
@@ -638,9 +639,9 @@ describe(BiteDataAccessService.name, () => {
     // bound it as its first input, so the whole page froze rather than saying
     // the Bite could not be loaded. See GitHub issue #1232.
     it('answers with no bite and reports the failure', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockRejectedValue(new Error('permission-denied'));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+        new Error('permission-denied'),
+      );
       biteIdFromUrl.set('bite-123');
 
       await settle();
@@ -729,7 +730,7 @@ describe(BiteDataAccessService.name, () => {
     it('should mark the bite failed when the retry stalls', async () => {
       await service.retryImageUpload(failedBite(), 'file:///local.jpg');
 
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
       expect(api.setBiteImageStatus).toHaveBeenLastCalledWith(
         SAVED_BITE_ID,
@@ -761,7 +762,7 @@ describe(BiteDataAccessService.name, () => {
         unacknowledgedWrite();
 
         await service.retryImageUpload(failedBite(), 'file:///local.jpg');
-        jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+        vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
         expect(api.setBiteImageStatus).toHaveBeenLastCalledWith(
           SAVED_BITE_ID,
@@ -776,7 +777,7 @@ describe(BiteDataAccessService.name, () => {
         unacknowledgedWrite();
 
         await service.retryImageUpload(failedBite(), 'file:///local.jpg');
-        jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+        vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
         await service.retryImageUpload(failedBite(), 'file:///local.jpg');
 
         expect(api.uploadBiteImageFromLocalFile).toHaveBeenCalledTimes(2);
@@ -829,7 +830,7 @@ describe(BiteDataAccessService.name, () => {
     it('should mark a bite whose upload never reports back as failed', async () => {
       await service.submitNewBite(biteWithImage());
 
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
       expect(api.setBiteImageStatus).toHaveBeenCalledWith(
         SAVED_BITE_ID,
@@ -848,7 +849,7 @@ describe(BiteDataAccessService.name, () => {
     it('should hold the pending state until the bound is reached', async () => {
       await service.submitNewBite(biteWithImage());
 
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
 
       expect(api.setBiteImageStatus).not.toHaveBeenCalled();
     });
@@ -856,15 +857,15 @@ describe(BiteDataAccessService.name, () => {
     it('should keep waiting while the upload is still making progress', async () => {
       const callback = await captureUploadCallback(service, api);
 
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
       callback({
         uploadParams: { evt: { completed: false } } as UploadParams,
       } as CreateAndUploadImageCallbackParams);
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS - 1);
 
       expect(api.setBiteImageStatus).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
 
       expect(api.setBiteImageStatus).toHaveBeenCalledWith(
         SAVED_BITE_ID,
@@ -878,7 +879,7 @@ describe(BiteDataAccessService.name, () => {
       callback({
         uploadParams: { evt: { completed: true } } as UploadParams,
       } as CreateAndUploadImageCallbackParams);
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
       expect(api.setBiteImageStatus).not.toHaveBeenCalled();
     });
@@ -889,7 +890,7 @@ describe(BiteDataAccessService.name, () => {
       callback({
         uploadParams: { err: new Error('network down') } as UploadParams,
       } as CreateAndUploadImageCallbackParams);
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
       expect(api.setBiteImageStatus).toHaveBeenCalledTimes(1);
     });
@@ -899,7 +900,7 @@ describe(BiteDataAccessService.name, () => {
       void image;
 
       await service.submitNewBite(biteWithoutImage as Bite);
-      jest.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
+      vi.advanceTimersByTime(STALLED_UPLOAD_TIMEOUT_MS);
 
       expect(api.setBiteImageStatus).not.toHaveBeenCalled();
     });
@@ -1081,7 +1082,7 @@ describe(BiteDataAccessService.name, () => {
       biteIdFromUrl.set('bite-1');
 
       TestBed.tick();
-      await jest.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(0);
       TestBed.tick();
 
       expect(api.loadBitePhotoPosition).toHaveBeenCalledWith('bite-1');
@@ -1141,7 +1142,7 @@ describe(BiteDataAccessService.name, () => {
     const request = { dishName: 'Mantı', language: 'en' };
 
     it('asks the backend for a description', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { status: 'ok', description: 'Tiny dumplings.' },
       });
 
@@ -1156,9 +1157,9 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('reads a failed call as unavailable', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('offline'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('offline'),
+      );
 
       await expect(service.generateDescription(request)).resolves.toEqual({
         status: 'unavailable',
@@ -1166,9 +1167,9 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('reads an empty answer as unavailable', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockResolvedValue({ data: undefined } as never);
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        data: undefined,
+      } as never);
 
       await expect(service.generateDescription(request)).resolves.toEqual({
         status: 'unavailable',
@@ -1183,10 +1184,10 @@ describe(BiteDataAccessService.name, () => {
   describe('checkBiteContent (issue #1610)', () => {
     const bite = { id: '', name: 'Ramen', tags: ['noodles'], description: '' };
 
-    afterEach(() => jest.useRealTimers());
+    afterEach(() => vi.useRealTimers());
 
     it('sends the text and reads the answer', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { status: 'refused', field: 'name' },
       });
 
@@ -1198,7 +1199,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('names the Bite when it is an edit', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { status: 'allowed' },
       });
 
@@ -1213,9 +1214,9 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('sends empty text for fields the Bite does not have, and reads no data as allowed', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockResolvedValue({ data: undefined } as never);
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        data: undefined,
+      } as never);
 
       await expect(service.checkBiteContent({ id: '' } as never)).resolves.toBe(
         'allowed',
@@ -1227,7 +1228,7 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('does not ask while offline', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockClear();
+      vi.mocked(FirebaseFunctions.callByName).mockClear();
       service.networkStatus = (() => ({
         connected: false,
         connectionType: 'none',
@@ -1238,21 +1239,21 @@ describe(BiteDataAccessService.name, () => {
     });
 
     it('reads a failed call as unchecked', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('internal'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('internal'),
+      );
 
       await expect(service.checkBiteContent(bite)).resolves.toBe('unchecked');
     });
 
     it('stops waiting for a call that does not answer', async () => {
-      jest.useFakeTimers();
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockReturnValue(new Promise(() => undefined) as never);
+      vi.useFakeTimers();
+      vi.mocked(FirebaseFunctions.callByName).mockReturnValue(
+        new Promise(() => undefined) as never,
+      );
 
       const check = service.checkBiteContent(bite);
-      jest.advanceTimersByTime(BITE_CONTENT_CHECK_TIMEOUT_MS);
+      vi.advanceTimersByTime(BITE_CONTENT_CHECK_TIMEOUT_MS);
 
       await expect(check).resolves.toBe('unchecked');
     });

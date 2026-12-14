@@ -1,11 +1,10 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { hasBitesByUser } from '../has-bites-by-user';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { MockInstance } from 'vitest';
 
 describe('hasBitesByUser', () => {
-  const getCollection = (snapshots: unknown[]): jest.SpyInstance =>
-    jest
+  const getCollection = (snapshots: unknown[]): MockInstance =>
+    vi
       .spyOn(FirebaseFirestore, 'getCollection')
       .mockResolvedValue({ snapshots } as Awaited<
         ReturnType<typeof FirebaseFirestore.getCollection>

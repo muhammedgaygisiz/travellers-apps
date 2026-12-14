@@ -270,8 +270,8 @@ describe(RestaurantOverviewComponent.name, () => {
         {
           provide: TranslocoService,
           useValue: {
-            translate: jest.fn((key: string): string => key),
-            config: { reRenderOnLangChange: jest.fn() },
+            translate: vi.fn((key: string): string => key),
+            config: { reRenderOnLangChange: vi.fn() },
             langChanges$: of(),
           },
         },
@@ -368,8 +368,8 @@ describe(RestaurantOverviewComponent.name, () => {
   });
 
   it('opens the menu from its row, or creates one when there is none', () => {
-    const edited = jest.fn();
-    const created = jest.fn();
+    const edited = vi.fn();
+    const created = vi.fn();
     component.editMenu.subscribe(edited);
     component.createMenu.subscribe(created);
     const menuRow = (): HTMLElement | null =>
@@ -445,7 +445,7 @@ describe(RestaurantOverviewComponent.name, () => {
 
   it('opens the section of the row that was tapped', () => {
     show(COMPLETE);
-    const opened = jest.fn();
+    const opened = vi.fn();
     component.openSection.subscribe(opened);
 
     el()
@@ -457,7 +457,7 @@ describe(RestaurantOverviewComponent.name, () => {
 
   it('opens the menu code from its action', () => {
     show(COMPLETE);
-    const opened = jest.fn();
+    const opened = vi.fn();
     component.openSection.subscribe(opened);
 
     el()
@@ -470,8 +470,8 @@ describe(RestaurantOverviewComponent.name, () => {
   });
 
   it('edits the menu a restaurant has, and creates one it does not', () => {
-    const edited = jest.fn();
-    const created = jest.fn();
+    const edited = vi.fn();
+    const created = vi.fn();
     component.editMenu.subscribe(edited);
     component.createMenu.subscribe(created);
 
@@ -504,7 +504,7 @@ describe(RestaurantOverviewComponent.name, () => {
     });
 
     it('says how many Bites wait on a mobile vendor without a menu', () => {
-      const opened = jest.fn();
+      const opened = vi.fn();
       component.openGuestBites.subscribe(opened);
       fixture.componentRef.setInput('guestBitesToLink', 2);
       show({ ...BARE, mobile: true } as Restaurant);
@@ -529,7 +529,7 @@ describe(RestaurantOverviewComponent.name, () => {
     ['edit-restaurant-table-plan', 'openTablePlan'],
   ] as const)('%s emits %s', (testId, outputName) => {
     show(COMPLETE);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     component[outputName].subscribe(emitted);
 
     el().querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.click();

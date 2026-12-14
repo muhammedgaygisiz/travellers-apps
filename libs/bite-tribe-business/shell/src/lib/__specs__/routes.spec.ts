@@ -13,8 +13,7 @@ import { ToastService } from 'toast';
 import { authGuard, AuthService, startGuard } from 'ta-firestore';
 import { BiteTribeRole } from 'utils';
 import { ROUTES } from '../routes';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { Mock } from 'vitest';
 
 /**
  * The gate is only as good as its weakest route, and a route is added by
@@ -85,7 +84,7 @@ describe('business ROUTES', () => {
    */
   describe('which roles the gate admits', () => {
     let held: BiteTribeRole[];
-    let endRejectedSession: jest.Mock;
+    let endRejectedSession: Mock;
 
     const roleGuardOf = (route: Route): CanActivateFn =>
       (route.canActivate ?? [])[1] as CanActivateFn;
@@ -104,7 +103,7 @@ describe('business ROUTES', () => {
 
     beforeEach(() => {
       held = [];
-      endRejectedSession = jest.fn(async () => undefined);
+      endRejectedSession = vi.fn(async () => undefined);
 
       TestBed.configureTestingModule({
         providers: [
@@ -126,7 +125,7 @@ describe('business ROUTES', () => {
                 ({ url }) as unknown as UrlTree,
             },
           },
-          { provide: Store, useValue: { dispatch: jest.fn() } },
+          { provide: Store, useValue: { dispatch: vi.fn() } },
         ],
       });
     });
@@ -229,7 +228,7 @@ describe('business ROUTES', () => {
     /** Set by the two cases that are about the caller rather than the document. */
     let signedOut = false;
     let withoutRestaurantId = false;
-    let present: jest.Mock;
+    let present: Mock;
 
     const run = (path: string): Promise<boolean | UrlTree> =>
       TestBed.runInInjectionContext(
@@ -246,7 +245,7 @@ describe('business ROUTES', () => {
       );
 
     const assignedTo = (owner: string): void => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: { id: 'restaurant-1', data: { ownerUserIds: [owner] } },
       } as unknown as Awaited<
         ReturnType<typeof FirebaseFirestore.getDocument>
@@ -254,10 +253,10 @@ describe('business ROUTES', () => {
     };
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       signedOut = false;
       withoutRestaurantId = false;
-      present = jest.fn();
+      present = vi.fn();
 
       TestBed.configureTestingModule({
         providers: [
@@ -328,7 +327,7 @@ describe('business ROUTES', () => {
      * not.
      */
     const heldBySet = (ownerUserIds: string[]): void => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: { id: 'restaurant-1', data: { ownerUserIds } },
       } as unknown as Awaited<
         ReturnType<typeof FirebaseFirestore.getDocument>
@@ -361,7 +360,7 @@ describe('business ROUTES', () => {
     it.each(EDIT_PATHS)(
       'refuses an account named only in a leftover single-owner field on %s',
       async (path) => {
-        jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
           snapshot: { id: 'restaurant-1', data: { ownerUserId: 'user-1' } },
         } as unknown as Awaited<
           ReturnType<typeof FirebaseFirestore.getDocument>
@@ -389,9 +388,8 @@ describe('business ROUTES', () => {
      */
     describe('the live table view and the order queue', () => {
       const worksAt = (restaurantId: string | undefined): void => {
-        jest
-          .spyOn(FirebaseFirestore, 'getDocument')
-          .mockImplementation(({ reference }) =>
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockImplementation(
+          ({ reference }) =>
             Promise.resolve({
               snapshot: reference.startsWith('restaurantStaff/')
                 ? { id: 'user-1', data: { restaurantId } }
@@ -402,7 +400,7 @@ describe('business ROUTES', () => {
             } as unknown as Awaited<
               ReturnType<typeof FirebaseFirestore.getDocument>
             >),
-          );
+        );
       };
 
       it.each(STAFF_PATHS)(
@@ -434,9 +432,9 @@ describe('business ROUTES', () => {
 
       /** Guards fail closed: a read that failed is never "and therefore yours". */
       it('refuses when neither document can be read', async () => {
-        jest
-          .spyOn(FirebaseFirestore, 'getDocument')
-          .mockRejectedValue(new Error('offline'));
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+          new Error('offline'),
+        );
 
         await expect(run(TABLES_PATH)).resolves.toEqual({
           url: '/restaurants',
@@ -538,7 +536,7 @@ describe('business ROUTES', () => {
       );
 
     const worksAt = (restaurantId: string | undefined): void => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: { id: 'user-1', data: { restaurantId } },
       } as unknown as Awaited<
         ReturnType<typeof FirebaseFirestore.getDocument>
@@ -546,7 +544,7 @@ describe('business ROUTES', () => {
     };
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       signedOut = false;
 
       TestBed.configureTestingModule({
@@ -591,9 +589,9 @@ describe('business ROUTES', () => {
 
     /** Not a gate: an unreadable association gets the page it used to get. */
     it('leaves the account alone when the association cannot be read', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockRejectedValue(new Error('offline'));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+        new Error('offline'),
+      );
 
       await expect(run(DASHBOARD_PATH)).resolves.toBe(true);
     });

@@ -1,8 +1,8 @@
 import { getCloseBites } from '../get-close-bites';
 import type { Bite } from 'model';
 
-const haversineDistanceMock = jest.fn();
-jest.mock('utils', () => ({
+const haversineDistanceMock = vi.hoisted(() => vi.fn());
+vi.mock('utils', () => ({
   haversineDistance: (): void => haversineDistanceMock(),
 }));
 
@@ -27,7 +27,7 @@ describe('getCloseBites', () => {
   ] as Bite[];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should return bites within 200 meters', () => {

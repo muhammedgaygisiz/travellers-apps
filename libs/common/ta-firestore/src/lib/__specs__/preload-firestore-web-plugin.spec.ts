@@ -1,23 +1,23 @@
 import { Capacitor } from '@capacitor/core';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { preloadFirestoreWebPlugin } from '../preload-firestore-web-plugin';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { removeSnapshotListener: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { removeSnapshotListener: vi.fn() },
 }));
 
-const removeSnapshotListener =
-  FirebaseFirestore.removeSnapshotListener as jest.Mock;
+const removeSnapshotListener = FirebaseFirestore.removeSnapshotListener as Mock;
 
 describe(preloadFirestoreWebPlugin.name, () => {
   beforeEach(() => {
     removeSnapshotListener.mockReset().mockResolvedValue(undefined);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('loads the web implementation with a call that changes nothing', async () => {
-    jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
 
     await preloadFirestoreWebPlugin();
 
@@ -25,7 +25,7 @@ describe(preloadFirestoreWebPlugin.name, () => {
   });
 
   it('leaves native platforms alone', async () => {
-    jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
 
     await preloadFirestoreWebPlugin();
 
@@ -33,8 +33,8 @@ describe(preloadFirestoreWebPlugin.name, () => {
   });
 
   it('never fails startup', async () => {
-    jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
-    jest.spyOn(console, 'warn').mockImplementation();
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     removeSnapshotListener.mockRejectedValue(new Error('chunk failed'));
 
     await expect(preloadFirestoreWebPlugin()).resolves.toBeUndefined();
@@ -46,12 +46,12 @@ describe(preloadFirestoreWebPlugin.name, () => {
  * implementation is built once per call that arrives while the first load is
  * still in flight, so per-instance state such as a listener id counter splits.
  */
-describe('Capacitor web plugin loading', () => {
-  // `jest.requireActual` because this file mocks nothing of `@capacitor/core`,
-  // but a later edit could; the race lives in the real loader.
-  const { registerPlugin } =
-    jest.requireActual<typeof import('@capacitor/core')>('@capacitor/core');
+// `vi.importActual` because this file mocks nothing of `@capacitor/core`, but
+// a later edit could; the race lives in the real loader.
+const { registerPlugin } =
+  await vi.importActual<typeof import('@capacitor/core')>('@capacitor/core');
 
+describe('Capacitor web plugin loading', () => {
   /** A stand-in for a plugin that numbers listeners per instance. */
   class CountingWeb {
     private lastId = 0;

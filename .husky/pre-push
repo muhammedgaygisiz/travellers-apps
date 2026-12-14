@@ -1,1 +1,1 @@
-nx affected --base=develop -t test --parallel --coverage --coverageReporters=text
+nx affected --base=develop -t test --parallel -c coverage

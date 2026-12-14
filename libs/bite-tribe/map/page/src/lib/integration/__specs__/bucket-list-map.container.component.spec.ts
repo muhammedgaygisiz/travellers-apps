@@ -4,8 +4,7 @@ import { addNecessaryIcons } from 'utils';
 import { MapService } from '../map.service';
 import { BucketListMapContainerComponent } from '../bucket-list-map.container.component';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
@@ -35,10 +34,10 @@ describe('BucketListMapContainerComponent', () => {
   });
 
   describe('ionViewDidEnter', () => {
-    let setCurrentScreenSpy: jest.SpyInstance;
+    let setCurrentScreenSpy: MockInstance;
 
     beforeEach(() => {
-      setCurrentScreenSpy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      setCurrentScreenSpy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     });
 
     it('should call FirebaseAnalytics.setCurrentScreen with correct screen name', () => {

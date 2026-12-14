@@ -137,7 +137,7 @@ describe(TablePlanComponent.name, () => {
   });
 
   describe('with a room', () => {
-    beforeEach(() =>
+    beforeEach(() => {
       setInputs({
         rooms: [room('room-1', 'Dining'), room('room-2', 'Terrace')],
         selectedRoom: room('room-1', 'Dining'),
@@ -145,8 +145,8 @@ describe(TablePlanComponent.name, () => {
         roomTableCount: 1,
         summary,
         liveStatus: 'live',
-      }),
-    );
+      });
+    });
 
     it('counts every status of the room', () => {
       expect(query('table-plan-count-available')?.textContent).toContain('5');
@@ -264,9 +264,9 @@ describe(TablePlanComponent.name, () => {
     });
 
     describe('the selected table', () => {
-      beforeEach(() =>
-        setInputs({ selectedIds: ['table-1'], selectedTable: detail }),
-      );
+      beforeEach(() => {
+        setInputs({ selectedIds: ['table-1'], selectedTable: detail });
+      });
 
       /**
        * The two things the plan has no room for: a sentence somebody left on

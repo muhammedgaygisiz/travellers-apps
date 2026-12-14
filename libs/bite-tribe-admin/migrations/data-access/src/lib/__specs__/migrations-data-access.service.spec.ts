@@ -15,6 +15,7 @@ import {
   RESTAURANT_CLUSTERING_ELIGIBLE_BITES_LIMIT,
   TIMELINE_BACKFILL_CALL_TIMEOUT_MS,
 } from '../migrations-data-access.service';
+import type { Mock } from 'vitest';
 
 type CollectionResult = Awaited<
   ReturnType<typeof FirebaseFirestore.getCollection>
@@ -26,14 +27,12 @@ type AllBitesLoaderArg = Parameters<
   MigrationsDataAccessService['allBitesLoader']
 >[0];
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/storage');
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
-jest.mock('bite-tribe/store', () => ({
+vi.mock('bite-tribe/store', () => ({
   BiteTribeStoreService: class BiteTribeStoreService {},
 }));
 
@@ -61,13 +60,13 @@ const bite = (override: Partial<Bite>): Bite =>
   }) as Bite;
 
 describe(MigrationsDataAccessService.name, () => {
-  let logout: jest.Mock;
+  let logout: Mock;
 
   beforeEach(() => {
     // Several assertions read `mock.calls[0]`, and the Firestore/Storage mocks
     // are module-level, so usage has to be cleared between tests.
-    jest.clearAllMocks();
-    logout = jest.fn();
+    vi.clearAllMocks();
+    logout = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -91,7 +90,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('activeRestaurantCandidatesLoader', () => {
     it('should load pending restaurant candidates from Firestore', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [
           {
             id: 'candidate-1',
@@ -132,7 +131,7 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('should return an empty list when Firestore returns no snapshots', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [],
       } as unknown as CollectionResult);
 
@@ -147,7 +146,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('allBitesLoader', () => {
     it('should load historical Bites from Firestore', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [
           {
             id: 'bite-1',
@@ -177,7 +176,7 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('should return an empty list when no Bite snapshots are found', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
         snapshots: [],
       } as unknown as CollectionResult);
 
@@ -193,7 +192,7 @@ describe(MigrationsDataAccessService.name, () => {
   describe('restaurantClusteringEligibleBites', () => {
     it('should call getRestaurantClusteringEligibleBites with restaurantClusteringBites and activeRestaurantCandidates values', async () => {
       const service = TestBed.inject(MigrationsDataAccessService);
-      const eligibleBitesSpy = jest.spyOn(
+      const eligibleBitesSpy = vi.spyOn(
         service,
         'restaurantClusteringEligibleBites',
       );
@@ -223,7 +222,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('clusterRestaurantCandidateForBite', () => {
     it('should call the manual restaurant candidate clustering callable and refresh migration resources', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           candidateId: 'candidate-1',
           evidenceCount: 1,
@@ -238,11 +237,11 @@ describe(MigrationsDataAccessService.name, () => {
         },
       });
       const service = TestBed.inject(MigrationsDataAccessService);
-      const activeCandidatesReloadSpy = jest.spyOn(
+      const activeCandidatesReloadSpy = vi.spyOn(
         service.activeRestaurantCandidates,
         'reload',
       );
-      const allBitesReloadSpy = jest.spyOn(service.allBites, 'reload');
+      const allBitesReloadSpy = vi.spyOn(service.allBites, 'reload');
 
       const result = await service.clusterRestaurantCandidateForBite(
         bite({ id: 'bite-1' }),
@@ -271,14 +270,14 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('backfillBiteAddress', () => {
     it('should call the address backfill callable with the selected Bite and refresh migration Bites', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           biteId: 'bite-1',
           status: 'resolved',
         },
       });
       const service = TestBed.inject(MigrationsDataAccessService);
-      const allBitesReloadSpy = jest.spyOn(service.allBites, 'reload');
+      const allBitesReloadSpy = vi.spyOn(service.allBites, 'reload');
 
       const result = await service.backfillBiteAddress(bite({ id: 'bite-1' }));
 
@@ -296,7 +295,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('sendNewVersionNotification', () => {
     it('should call the release announcement callable for the selected store', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { platform: 'ios', tokenCount: 42, userCount: 100 },
       });
       const service = TestBed.inject(MigrationsDataAccessService);
@@ -315,7 +314,7 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('should announce to Android separately from iOS', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { platform: 'android', tokenCount: 7, userCount: 100 },
       });
       const service = TestBed.inject(MigrationsDataAccessService);
@@ -331,7 +330,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('backfillFollowerAcceptance', () => {
     it('calls the follower acceptance migration and returns its counts', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: { processed: 10, private: 3, stamped: 7 },
       });
       const service = TestBed.inject(MigrationsDataAccessService);
@@ -356,8 +355,7 @@ describe(MigrationsDataAccessService.name, () => {
         unavailable: 1,
         skipped: 4,
       };
-      jest
-        .mocked(FirebaseFunctions.callByName)
+      vi.mocked(FirebaseFunctions.callByName)
         .mockResolvedValueOnce({
           data: { ...counts, checked: 20, mode: 'report', complete: false },
         })
@@ -379,9 +377,9 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('rejects when a call fails, so the next press continues the run', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('failed-precondition'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('failed-precondition'),
+      );
       const service = TestBed.inject(MigrationsDataAccessService);
 
       await expect(service.runImageModerationBackfill('apply')).rejects.toThrow(
@@ -394,8 +392,7 @@ describe(MigrationsDataAccessService.name, () => {
     // One call answers one page of authors (issue #2386), so one press calls
     // until the run is complete and reports the counts after every page.
     it('calls until the run is complete, reporting the counts of each page', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
+      vi.mocked(FirebaseFunctions.callByName)
         .mockResolvedValueOnce({
           data: {
             dryRun: true,
@@ -415,7 +412,7 @@ describe(MigrationsDataAccessService.name, () => {
           },
         });
       const service = TestBed.inject(MigrationsDataAccessService);
-      const onProgress = jest.fn();
+      const onProgress = vi.fn();
 
       const result = await service.backfillTimelines(true, onProgress);
 
@@ -434,9 +431,9 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('rejects when a call fails, so the next press continues the run', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('deadline-exceeded'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('deadline-exceeded'),
+      );
       const service = TestBed.inject(MigrationsDataAccessService);
 
       await expect(service.backfillTimelines(false)).rejects.toThrow(
@@ -447,7 +444,7 @@ describe(MigrationsDataAccessService.name, () => {
 
   describe('migrateRestaurantOwnerIds', () => {
     it('calls the migration and keeps only the counts the page renders', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: {
           processed: 5,
           migrated: 3,
@@ -484,7 +481,7 @@ describe(MigrationsDataAccessService.name, () => {
         emptied: 2,
         tallies: 3,
       };
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data });
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data });
       const service = TestBed.inject(MigrationsDataAccessService);
 
       const result = await service.migrateDietaryVotesToDisputesOnly();
@@ -516,7 +513,7 @@ describe(MigrationsDataAccessService.name, () => {
         bite({ id: 'bite-1', image: INLINE_IMAGE }),
       );
 
-      const [request] = jest.mocked(FirebaseStorage.uploadFile).mock.calls[0];
+      const [request] = vi.mocked(FirebaseStorage.uploadFile).mock.calls[0];
       expect(request.path).toMatch(
         new RegExp(`^images/${BITE_COLLECTION}/bite-1/[0-9a-f-]+\\.png$`),
       );
@@ -530,7 +527,7 @@ describe(MigrationsDataAccessService.name, () => {
     // moved the image without freeing anything.
     it('should repoint the document at Storage and drop the inline copy', async () => {
       const service = TestBed.inject(MigrationsDataAccessService);
-      const reload = jest.spyOn(service.allBites, 'reload');
+      const reload = vi.spyOn(service.allBites, 'reload');
 
       await service.migrateBiteImage(
         bite({ id: 'bite-1', image: INLINE_IMAGE }),
@@ -551,13 +548,13 @@ describe(MigrationsDataAccessService.name, () => {
     });
 
     it('should leave the document alone when the upload reports an error', async () => {
-      jest
-        .mocked(FirebaseStorage.uploadFile)
-        .mockImplementationOnce((_request, callback) => {
+      vi.mocked(FirebaseStorage.uploadFile).mockImplementationOnce(
+        (_request, callback) => {
           callback?.(null, new Error('upload failed'));
           return Promise.resolve();
-        });
-      const consoleError = jest
+        },
+      );
+      const consoleError = vi
         .spyOn(console, 'error')
         .mockImplementation(() => undefined);
       const service = TestBed.inject(MigrationsDataAccessService);
@@ -577,7 +574,7 @@ describe(MigrationsDataAccessService.name, () => {
   describe('addGeohashToBite', () => {
     it('should derive the geohash from the position the Bite already carries', async () => {
       const service = TestBed.inject(MigrationsDataAccessService);
-      const reload = jest.spyOn(service.allBites, 'reload');
+      const reload = vi.spyOn(service.allBites, 'reload');
 
       await service.addGeohashToBite(
         bite({

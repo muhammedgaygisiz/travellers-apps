@@ -14,8 +14,7 @@ import {
   type PublicMenuView,
 } from 'bite-tribe/menu-data-access';
 import { PublicMenu } from '../public-menu.component';
-
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -66,8 +65,8 @@ const en = {
 describe(PublicMenu.name, () => {
   let fixture: ComponentFixture<PublicMenu>;
   let state: WritableSignal<PublicMenuView>;
-  let load: jest.Mock;
-  let retry: jest.Mock;
+  let load: Mock;
+  let retry: Mock;
 
   const show = (next: PublicMenuView): void => {
     state.set(next);
@@ -86,8 +85,8 @@ describe(PublicMenu.name, () => {
 
   beforeEach(() => {
     state = signal<PublicMenuView>({ kind: 'loading' });
-    load = jest.fn().mockResolvedValue(undefined);
-    retry = jest.fn().mockResolvedValue(undefined);
+    load = vi.fn().mockResolvedValue(undefined);
+    retry = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       imports: [

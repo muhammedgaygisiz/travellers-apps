@@ -6,12 +6,10 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
-jest.mock('@capacitor-firebase/analytics');
-
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -40,7 +38,9 @@ describe(DeleteAccount.name, () => {
     describe('given year 2026', () => {
       it('should return 2026', () => {
         const mockDate = new Date('2026-01-01T00:00:00Z');
-        jest.spyOn(global, 'Date').mockImplementation(() => mockDate);
+        vi.spyOn(global, 'Date').mockImplementation(function () {
+          return mockDate;
+        });
 
         expect(component.year).toBe('2026');
       });
@@ -49,7 +49,7 @@ describe(DeleteAccount.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to Privacy Policy', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
 
       component.ionViewDidEnter();
 

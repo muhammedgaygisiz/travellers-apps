@@ -14,7 +14,7 @@ describe(StartupNavigationService.name, () => {
   it('keeps a waiter pending while startup navigation is still running', async () => {
     // A deep target that resolves here too early is exactly what the startup
     // navigation would overwrite (issue #1244).
-    const settled = jest.fn();
+    const settled = vi.fn();
     void service.whenSettled().then(settled);
 
     await Promise.resolve();
@@ -23,7 +23,7 @@ describe(StartupNavigationService.name, () => {
   });
 
   it('releases waiters once startup navigation has settled', async () => {
-    const settled = jest.fn();
+    const settled = vi.fn();
     void service.whenSettled().then(settled);
 
     service.markSettled();

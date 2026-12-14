@@ -7,7 +7,7 @@ import { addNecessaryIcons } from 'utils';
 import { EditRestaurantService } from '../edit-restaurant.service';
 import { RestaurantOverviewContainer } from '../restaurant-overview-container.component';
 
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
@@ -27,8 +27,8 @@ describe(RestaurantOverviewContainer.name, () => {
         {
           provide: TranslocoService,
           useValue: {
-            translate: jest.fn((key: string): string => key),
-            config: { reRenderOnLangChange: jest.fn() },
+            translate: vi.fn((key: string): string => key),
+            config: { reRenderOnLangChange: vi.fn() },
             langChanges$: of(),
           },
         },

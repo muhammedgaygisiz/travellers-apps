@@ -8,63 +8,85 @@ Testing should prove the changed contract with the smallest reliable command.
 
 1. Identify touched projects with `git diff --name-only`.
 2. Read the nearest `project.json` for the actual Nx project name.
-3. For narrow Jest-only library changes, prefer the direct Jest command against the project's own `jest.config.ts` or `jest.config.cts`.
+3. For narrow library changes, prefer the direct Vitest command against the project's own `vite.config.mts`.
 4. Run focused Nx tests when the project graph behavior itself needs coverage or when a target has no direct equivalent.
-5. Fall back to direct Jest when Nx is silent, slow, or blocked by project graph issues.
+5. Fall back to direct Vitest when Nx is silent, slow, or blocked by project graph issues.
 6. Run specialized validation for Firebase Functions, locale JSON, Storybook, or native sync when the touched files require it.
 7. Finish with `git diff --check`.
 
 ## Focused Nx Test
 
 ```bash
-NX_DAEMON=false npx nx test "<project-name>" --runInBand
+NX_DAEMON=false npx nx test "<project-name>"
 ```
 
-Run one Nx target at a time.
+Run one Nx target at a time. Do not pass `--runInBand`: it is a Jest flag, and Vitest refuses it.
 
 If Nx starts without useful output for roughly 10 seconds, stop it and use the direct command for the touched project. Report that Nx was bypassed because of the recurring silent startup/project-graph stall.
 
 ## Where The Test Target Comes From
 
-`project.json` no longer declares a Jest target. `@nx/jest/plugin` infers one `test` target per project from the `jest.config.{ts,cts}` sitting in the project root (issue [#1379]), and `nx.json` `targetDefaults.test` carries the shared cache inputs, `passWithNoTests`, and the `ci` configuration. Read [Architecture - Nx Workspace](../architecture/nx-workspace.md) for the inference rule and the two excluded roots.
+The Angular apps and libraries run their unit tests on Vitest 4 with the AnalogJS Angular plugin (issue [#2507]); until then they ran on Jest with `jest-preset-angular`. `project.json` declares no test target. The `@nx/vitest` plugin infers one `test` target per project from the `vite.config.mts` in the project root, and `nx.json` `targetDefaults.test` carries the shared cache inputs, `passWithNoTests`, and two configurations:
 
-Two consequences for validation:
+- `ci` turns on coverage with the Cobertura report Codecov reads, and two workers per project.
+- `coverage` turns on coverage with a text report. The pre-push hook and `npm test` use it.
 
-- `nx show project <name>` is the only accurate view of a `test` target. Reading `project.json` will show you no Jest target at all.
-- The Nx target now shells out to `jest` with `cwd` set to the project root, so the direct fallback below runs the same Jest that Nx runs.
+Every `vite.config.mts` is two lines: it calls `angularVitestConfig` from `tools/vitest/angular.preset.mts`, which holds the whole configuration. Change the preset, not a project's config. Read [Architecture - Nx Workspace](../architecture/nx-workspace.md) for the inference rule and the excluded roots.
 
-`model` gained a `test` target with issue [#1080] and is the workspace's one non-Angular Jest config: it takes the `ts-jest` transform straight from `jest.preset.js` instead of overriding it with `jest-preset-angular`, because a types-only library has no component to compile. Its `tsconfig.spec.json` sets `allowJs`, since `jest.preset.js` adds the workspace `__mocks__` directory to every project's roots and `ts-jest` otherwise warns about compiling the JavaScript setup files listed below.
+The Cloud Functions project, `apps/bite-tribe-firebase/functions`, still runs Jest with `ts-jest` through its own `nx:run-commands` target, and so do the emulator and rules suites. That is why `jest`, `ts-jest` and `@types/jest` remain in the root `package.json`.
+
+Consequences for validation:
+
+- `nx show project <name>` is the only accurate view of a `test` target. Reading `project.json` will show you no test target at all.
+- The Nx target runs `vitest` with `cwd` set to the project root, so the direct fallback below runs the same Vitest that Nx runs.
+- `npx vitest run` at the workspace root runs every project at once through the root `vitest.config.mts`. It needs more memory than a laptop has to spare; prefer one project at a time.
+
+### Type Checking
+
+Vitest strips types without checking them. Under Jest, five projects ran their specs through plain `ts-jest` without `isolatedModules`, which type-checks every spec, so a type error failed the run: `model`, `app-settings`, `media-location`, `push-notifications` and `social-share`. Some depend on it: the `model` specs (issue [#1080]) are compile-time assertions with nothing to check at run time. Their `vite.config.mts` passes `{ typecheck: true }` to the preset, which runs `tsc --noEmit` on the project's `tsconfig.spec.json` before the specs (`tools/vitest/typecheck.ts`); a type error fails the run. The projects on `jest-preset-angular` were never type-checked by their tests and still are not; the app builds catch their errors.
 
 ### Shared Setup Files
 
-`jest.preset.js` loads three files from the workspace `__mocks__` directory into every project through `setupFilesAfterEnv`:
+`tools/vitest/setup-workspace.ts` runs before every project's own `src/test-setup.ts`:
 
-- `fetch.js` replaces `fetch` with a mock that resolves `{ ok: true }` with an empty `json()`.
-- `resize-observer.js` stubs `ResizeObserver`, which jsdom lacks.
-- `ionic-asset-path.js` sets Ionic's asset path to the jsdom origin (issue [#1814]). An `ion-icon` whose name was not registered through `addIcons()` resolves `svg/<name>.svg` against that path. Left empty, jsdom rejects the base URL, and every such icon printed a stack trace and an Ionicons warning: about 4 900 of each in one CI run. With the path set, the lookup reaches the `fetch` mock and the icon renders empty, as it did before, without logging. Projects whose `transformIgnorePatterns` do not cover `@ionic` cannot load the module, and the file skips them.
+- It replaces `fetch` with a mock that resolves `{ ok: true }` with an empty `json()`.
+- It stubs `ResizeObserver`, which jsdom lacks.
+- It sets Ionic's asset path to the jsdom origin (issue [#1814]). An `ion-icon` whose name was not registered through `addIcons()` resolves `svg/<name>.svg` against that path. Left empty, jsdom rejects the base URL, and every such icon printed a stack trace and an Ionicons warning: about 4 900 of each in one CI run. With the path set, the lookup reaches the `fetch` mock and the icon renders empty, without logging.
 
-Its specs are compile-time assertions: `ts-jest` type-checks the spec, so a shape the model can no longer express fails the run before any expectation is evaluated. A coverage run collects nothing, which the 80% threshold in `jest.preset.js` tolerates because there is no instrumented file to measure.
+A project's `src/test-setup.ts` imports `setupZonelessTestEnv` or `setupZoneTestEnv` from `tools/vitest/setup-env`. The zoneless one also provides an `ErrorHandler` that rethrows, as `jest-preset-angular`'s did, so an error inside a component fails the spec instead of being logged.
 
 ### Node Module Mocks
 
-Because the workspace `__mocks__` directory is one of every project's roots, a folder in it named after a package replaces that package in every unit test without a `jest.mock()` call (`leaflet`, `swiper`, `memoizee` and others). Two of them stand in for packages that ship only ES modules, which the transform skips in `node_modules` (issue [#2444]):
+Jest replaced a package with the folder of the same name in the workspace `__mocks__` directory without a `jest.mock()` call. Vitest has no such rule, so `setup-workspace.ts` registers each of those folders with `vi.mock()` for every spec (`leaflet`, `swiper`, `memoizee`, the Capacitor plugins and others). A new folder in `__mocks__` does nothing until it is added to that list. Two of them stand in for packages that ship only ES modules (issue [#2444]):
 
 - `uuid` answers `v4` with Node's `randomUUID`. A spec that needs a fixed id still mocks `uuid` itself.
-- `leaflet.markercluster` exports a `MarkerClusterGroup` mock. `position-camera.spec.ts` runs the real plugin; the map library's `transformIgnorePatterns` lets Jest transform it, and the spec stubs `matchMedia` and `Element.getAnimations`, which the plugin calls and jsdom lacks.
+- `leaflet.markercluster` exports a `MarkerClusterGroup` mock. `position-camera.spec.ts` runs the real plugin with `vi.unmock`, and stubs `matchMedia` and `Element.getAnimations`, which the plugin calls and jsdom lacks.
 
-## Direct Jest Fallback
+Do not write a bare `vi.mock('<package>')` for a package on that list. In Jest it picked up the folder; in Vitest it replaces the folder's mock with an automock of the real package.
 
-Find the touched project's `jest.config.ts` or `jest.config.cts` in its root, then run it directly.
+### Writing Specs For Vitest
 
-For small Angular/Ionic library edits, this direct Jest path is acceptable as the primary validation command. It preserves the project's Jest transform/setup while avoiding the recurring Nx daemon/project-graph startup stall.
+Three differences from Jest that each broke specs during the move:
+
+- `vi.mock()` is hoisted above the imports. A factory that reads a variable declared in the spec fails with `Cannot access '<name>' before initialization`; declare that variable with `vi.hoisted(() => ...)`.
+- `vi.fn` takes one type argument, the function type: `vi.fn<typeof getDistance>()`, not Jest's `jest.fn<ReturnType, Args>()`.
+- Vitest has no `done` callback. Return a promise instead: `it('...', () => new Promise<void>((done) => { ... }))`.
+
+## Direct Vitest Fallback
+
+Find the touched project's `vite.config.mts` in its root, then run it directly.
+
+For small Angular/Ionic library edits, this direct Vitest path is acceptable as the primary validation command. It runs the project's own configuration while avoiding the recurring Nx daemon/project-graph startup stall.
 
 Examples:
 
 ```bash
-npx jest --config libs/bite-tribe/profile/page/jest.config.ts --runInBand
-npx jest --config libs/bite-tribe/api/jest.config.ts --runInBand
-npx jest --config libs/bite-tribe/search/data-access/jest.config.ts --runInBand
+npx vitest run --config libs/bite-tribe/profile/page/vite.config.mts
+npx vitest run --config libs/bite-tribe/api/vite.config.mts
+npx vitest run --config libs/bite-tribe/search/data-access/vite.config.mts
 ```
+
+Add a spec file's path to run only that file.
 
 ## Other Checks
 
@@ -310,7 +332,6 @@ differs, compare the PNG sizes before calling it a regression.
 - [Current State - Nx And Dependency Migration Roadmap](../current-state/nx-and-dependency-migration-roadmap.md)
 
 [#1080]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1080
-[#1379]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1379
 [#1547]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1547
 [#1549]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1549
 [#1814]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1814
@@ -321,3 +342,4 @@ differs, compare the PNG sizes before calling it a regression.
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
+[#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507

@@ -17,14 +17,14 @@ const userIdFromUrl = signal<string | undefined>('test-user-id');
 
 class MockFollowersDataAccessService {
   users = {
-    reload: jest.fn(),
+    reload: vi.fn(),
     isLoading: usersLoading,
   };
   usersValue = usersValue;
   usersFailed = usersFailed;
   type = followType;
-  isLoading = jest.fn();
-  unfollowUser = jest.fn();
+  isLoading = vi.fn();
+  unfollowUser = vi.fn();
 }
 
 class MockBiteTribeStoreService {
@@ -36,9 +36,9 @@ const followSuggestionsMock = {
   suggestions: signal<FollowSuggestion[]>([]),
   pendingIds: signal<ReadonlySet<string>>(new Set()),
   isLoading: signal(false),
-  request: jest.fn(),
-  follow: jest.fn(),
-  trackShown: jest.fn(),
+  request: vi.fn(),
+  follow: vi.fn(),
+  trackShown: vi.fn(),
 };
 
 describe(FollowersService.name, () => {
@@ -47,7 +47,7 @@ describe(FollowersService.name, () => {
   let navController: NavController;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     usersLoading.set(false);
     usersFailed.set(false);
     usersValue.set([]);
@@ -78,9 +78,9 @@ describe(FollowersService.name, () => {
   describe('userClicked', () => {
     it('should navigate to the user profile', () => {
       const user = { userId: 'user123' } as PublicUser;
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(navController, 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.userClicked(user);
       expect(navigateSpy).toHaveBeenCalledWith([PATH.PROFILE, 'user123']);
     });
@@ -89,7 +89,7 @@ describe(FollowersService.name, () => {
   describe('unfollowClicked', () => {
     it('should call unfollowUser on dataAccessService', async () => {
       const user = { userId: 'user123' } as PublicUser;
-      const unfollowSpy = jest
+      const unfollowSpy = vi
         .spyOn(dataAccessService, 'unfollowUser')
         .mockResolvedValue();
       await service.unfollowClicked(user);
@@ -98,11 +98,11 @@ describe(FollowersService.name, () => {
 
     it('should not attempt to reload when loggedInUserId is empty', async () => {
       const user = { userId: 'user123' } as PublicUser;
-      jest.spyOn(dataAccessService, 'unfollowUser').mockResolvedValue();
+      vi.spyOn(dataAccessService, 'unfollowUser').mockResolvedValue();
 
       // Mock loggedInUserId to return empty string
       Object.defineProperty(service, 'loggedInUserId', {
-        get: jest.fn((): (() => string) => () => ''),
+        get: vi.fn((): (() => string) => () => ''),
         configurable: true,
       });
 
@@ -113,10 +113,12 @@ describe(FollowersService.name, () => {
 
     it('should handle errors gracefully', async () => {
       const user = { userId: 'user123' } as PublicUser;
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .spyOn(dataAccessService, 'unfollowUser')
-        .mockRejectedValue(new Error('Test error'));
+      const consoleErrorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      vi.spyOn(dataAccessService, 'unfollowUser').mockRejectedValue(
+        new Error('Test error'),
+      );
       await service.unfollowClicked(user);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         'Error unfollowing user:',
@@ -189,9 +191,9 @@ describe(FollowersService.name, () => {
     });
 
     it('opens a suggested profile', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(navController, 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.suggestionClicked('ana');
 

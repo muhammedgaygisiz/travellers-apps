@@ -59,7 +59,7 @@ describe(`${ProfileComponent.name} mobile vendor cards`, () => {
         }),
         {
           provide: HapticsService,
-          useValue: { warning: jest.fn().mockResolvedValue(undefined) },
+          useValue: { warning: vi.fn().mockResolvedValue(undefined) },
         },
       ],
     });

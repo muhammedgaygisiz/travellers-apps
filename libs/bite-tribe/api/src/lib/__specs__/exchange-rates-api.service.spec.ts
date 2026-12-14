@@ -2,8 +2,6 @@ import { ExchangeRatesApiService } from '../exchange-rates-api.service';
 import { TestBed } from '@angular/core/testing';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 
-jest.mock('@capacitor-firebase/firestore');
-
 describe(ExchangeRatesApiService.name, () => {
   let service: ExchangeRatesApiService;
 
@@ -17,7 +15,7 @@ describe(ExchangeRatesApiService.name, () => {
 
   describe('getExchangeRates', () => {
     it('should call FirebaseFirestore.getDocument', async () => {
-      const getDocumentMock = jest
+      const getDocumentMock = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValue({
           snapshot: {
@@ -34,7 +32,7 @@ describe(ExchangeRatesApiService.name, () => {
 
     describe('given no exchange rates', () => {
       it('should return default exchange rate', async () => {
-        jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
           snapshot: {} as any,
         });
 
@@ -46,9 +44,9 @@ describe(ExchangeRatesApiService.name, () => {
 
     describe('given doc is undefined', () => {
       it('should return default exchange rate', async () => {
-        jest
-          .spyOn(FirebaseFirestore, 'getDocument')
-          .mockResolvedValue(undefined as any);
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+          undefined as any,
+        );
 
         const rates = await service.getExchangeRates();
 

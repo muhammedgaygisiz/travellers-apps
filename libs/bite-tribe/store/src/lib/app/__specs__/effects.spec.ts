@@ -13,12 +13,13 @@ import type { PublicUser, Settings } from 'model';
 import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { Action, Store } from '@ngrx/store';
 import { getEffectsMetadata } from '@ngrx/effects';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { gpsPosition, publicUser } from '../selectors';
 import { LocationPermissionNotGrantedError } from 'geolocation';
+import type { MockInstance } from 'vitest';
 
-const getCurrentPositionMock = jest.fn();
-jest.mock('geolocation', () => ({
+const getCurrentPositionMock = vi.hoisted(() => vi.fn());
+vi.mock('geolocation', () => ({
   getCurrentPosition: (): void => getCurrentPositionMock(),
   // Mirrors the real error so the effect's `instanceof` branch is exercised
   // without pulling the Capacitor plugin into this spec.
@@ -38,33 +39,33 @@ const PlatformMock = {};
 
 const BiteTribeApiServiceMock = {
   publicProfile$: of({ displayName: 'test' } as PublicUser),
-  loadSettings: jest.fn(),
-  saveSettings: jest.fn(),
-  saveUser: jest.fn(),
-  updateUser: jest.fn(),
-  deleteUser: jest.fn(),
-  getExchangeRates: jest.fn(),
-  reloadGPSPosition: jest.fn(),
-  followUser: jest.fn(),
-  followsAnyone: jest.fn(),
-  requestFollow: jest.fn(),
-  withdrawFollowRequest: jest.fn(),
-  getTotalNumberOfBites: jest.fn(),
-  getTotalNumberOfUsers: jest.fn(),
-  unfollowUser: jest.fn(),
-  fetchFollowMetadata: jest.fn(),
-  updateLastSeen: jest.fn(),
-  updateUserMetadata: jest.fn(),
-  syncEmailVerificationStatus: jest.fn(),
-  claimFirstBiteActivation: jest.fn(),
-  blockUser: jest.fn(),
-  unblockUser: jest.fn(),
-  fetchBlockedUserIds: jest.fn(),
+  loadSettings: vi.fn(),
+  saveSettings: vi.fn(),
+  saveUser: vi.fn(),
+  updateUser: vi.fn(),
+  deleteUser: vi.fn(),
+  getExchangeRates: vi.fn(),
+  reloadGPSPosition: vi.fn(),
+  followUser: vi.fn(),
+  followsAnyone: vi.fn(),
+  requestFollow: vi.fn(),
+  withdrawFollowRequest: vi.fn(),
+  getTotalNumberOfBites: vi.fn(),
+  getTotalNumberOfUsers: vi.fn(),
+  unfollowUser: vi.fn(),
+  fetchFollowMetadata: vi.fn(),
+  updateLastSeen: vi.fn(),
+  updateUserMetadata: vi.fn(),
+  syncEmailVerificationStatus: vi.fn(),
+  claimFirstBiteActivation: vi.fn(),
+  blockUser: vi.fn(),
+  unblockUser: vi.fn(),
+  fetchBlockedUserIds: vi.fn(),
 };
 
 const NavControllerMock = {};
 const AnalyticsServiceMock = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 describe(AppEffect.name, () => {
@@ -104,12 +105,12 @@ describe(AppEffect.name, () => {
     BiteTribeApiServiceMock.syncEmailVerificationStatus.mockResolvedValue(
       emailVerificationMetadata,
     );
-    jest
-      .spyOn(storeService, 'user')
-      .mockReturnValue({ uid: '1' } as unknown as ReturnType<
-        typeof storeService.user
-      >);
-    dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
+    vi.spyOn(storeService, 'user').mockReturnValue({
+      uid: '1',
+    } as unknown as ReturnType<typeof storeService.user>);
+    dispatchSpy = vi
+      .spyOn(store, 'dispatch')
+      .mockImplementation(() => undefined);
   });
 
   describe('loadSettingsFromApi$', () => {
@@ -120,13 +121,11 @@ describe(AppEffect.name, () => {
 
     describe('given settings with dark theme exist', () => {
       beforeEach(() => {
-        jest
-          .spyOn(apiService, 'loadSettings')
-          .mockReturnValue(
-            of({ theme: 'dark' }) as unknown as ReturnType<
-              BiteTribeApiService['loadSettings']
-            >,
-          );
+        vi.spyOn(apiService, 'loadSettings').mockReturnValue(
+          of({ theme: 'dark' }) as unknown as ReturnType<
+            BiteTribeApiService['loadSettings']
+          >,
+        );
       });
 
       it('should load settings from API on fromAuth.AuthActions.loadedUser', () => {
@@ -160,13 +159,11 @@ describe(AppEffect.name, () => {
 
     describe('given settings without theme', () => {
       beforeEach(() => {
-        jest
-          .spyOn(apiService, 'loadSettings')
-          .mockReturnValue(
-            of({} as Settings) as unknown as ReturnType<
-              BiteTribeApiService['loadSettings']
-            >,
-          );
+        vi.spyOn(apiService, 'loadSettings').mockReturnValue(
+          of({} as Settings) as unknown as ReturnType<
+            BiteTribeApiService['loadSettings']
+          >,
+        );
       });
 
       it('should not set theme on document element', () => {
@@ -416,7 +413,9 @@ describe(AppEffect.name, () => {
     });
 
     it('should emit errorLoadingGpsPosition and show alert on error', () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const errorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
       const error = new Error('GPS Error');
       scheduler.run(({ cold, expectObservable }) => {
         getCurrentPositionMock.mockReturnValue(cold('#', {}, error));
@@ -443,7 +442,9 @@ describe(AppEffect.name, () => {
     // The read refuses to prompt, so it is the only place that already knows
     // whether the OS still has a prompt left or only settings can help.
     it('should forward the permission state that blocked the read', () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const errorSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
       const error = new LocationPermissionNotGrantedError('denied');
 
       scheduler.run(({ cold, expectObservable }) => {
@@ -469,13 +470,11 @@ describe(AppEffect.name, () => {
 
   describe('loadExchangeRatesFromApi$', () => {
     beforeEach(() => {
-      jest
-        .spyOn(apiService, 'getExchangeRates')
-        .mockReturnValue(
-          of({ USD: 1, EUR: 0.85 }) as unknown as ReturnType<
-            BiteTribeApiService['getExchangeRates']
-          >,
-        );
+      vi.spyOn(apiService, 'getExchangeRates').mockReturnValue(
+        of({ USD: 1, EUR: 0.85 }) as unknown as ReturnType<
+          BiteTribeApiService['getExchangeRates']
+        >,
+      );
     });
 
     it('should load exchange rates from API on fromAuth.loadedUser', () => {
@@ -507,9 +506,9 @@ describe(AppEffect.name, () => {
     let updateUserMetadataSpy: SpyInstance;
 
     beforeEach(() => {
-      updateUserMetadataSpy = jest
+      updateUserMetadataSpy = vi
         .spyOn(apiService, 'updateUserMetadata')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       updateUserMetadataSpy.mockClear();
     });
 
@@ -581,7 +580,9 @@ describe(AppEffect.name, () => {
     };
 
     beforeEach(() => {
-      jest.spyOn(apiService, 'updateUserMetadata').mockImplementation();
+      vi.spyOn(apiService, 'updateUserMetadata').mockImplementation(
+        () => undefined,
+      );
       BiteTribeApiServiceMock.syncEmailVerificationStatus.mockClear();
       AnalyticsServiceMock.logEvent.mockClear();
       dispatchSpy.mockClear();

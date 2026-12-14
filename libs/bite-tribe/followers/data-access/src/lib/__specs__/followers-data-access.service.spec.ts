@@ -5,6 +5,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ProfileApiService } from 'bite-tribe/api';
 import { PublicUser } from 'model';
 import { signal } from '@angular/core';
+import type { MockInstance } from 'vitest';
 
 type UsersLoaderArg = Parameters<FollowersDataAccessService['usersLoader']>[0];
 
@@ -17,9 +18,9 @@ class MockBiteTribeStoreService {
 }
 
 class MockProfileApiService {
-  fetchFollowersWithDetails = jest.fn();
-  fetchFollowingWithDetails = jest.fn();
-  unfollowUser = jest.fn();
+  fetchFollowersWithDetails = vi.fn();
+  fetchFollowingWithDetails = vi.fn();
+  unfollowUser = vi.fn();
 }
 
 describe('FollowersDataAccessService', () => {
@@ -120,15 +121,15 @@ describe('FollowersDataAccessService', () => {
 
   describe('users', () => {
     const userId = 'some-user-id';
-    let fetchFollowersWithDetailsSpy: jest.SpyInstance;
-    let fetchFollowingWithDetailsSpy: jest.SpyInstance;
+    let fetchFollowersWithDetailsSpy: MockInstance;
+    let fetchFollowingWithDetailsSpy: MockInstance;
 
     beforeEach(() => {
-      fetchFollowersWithDetailsSpy = jest.spyOn(
+      fetchFollowersWithDetailsSpy = vi.spyOn(
         profileApiService,
         'fetchFollowersWithDetails',
       );
-      fetchFollowingWithDetailsSpy = jest.spyOn(
+      fetchFollowingWithDetailsSpy = vi.spyOn(
         profileApiService,
         'fetchFollowingWithDetails',
       );
@@ -211,9 +212,10 @@ describe('FollowersDataAccessService', () => {
         service: FollowersDataAccessService,
         store: MockBiteTribeStoreService,
       ) => {
-        jest
-          .spyOn(profileApiService, 'fetchFollowersWithDetails')
-          .mockRejectedValue(new Error('permission-denied'));
+        vi.spyOn(
+          profileApiService,
+          'fetchFollowersWithDetails',
+        ).mockRejectedValue(new Error('permission-denied'));
         store.userIdFromUrl.set('user1');
         store.type.set('followers');
 
@@ -236,12 +238,13 @@ describe('FollowersDataAccessService', () => {
         service: FollowersDataAccessService,
         store: MockBiteTribeStoreService,
       ) => {
-        jest
-          .spyOn(profileApiService, 'fetchFollowersWithDetails')
-          .mockResolvedValue([
-            { userId: 'kept', displayName: 'Kept' } as PublicUser,
-            { userId: 'blocked', displayName: 'Blocked' } as PublicUser,
-          ]);
+        vi.spyOn(
+          profileApiService,
+          'fetchFollowersWithDetails',
+        ).mockResolvedValue([
+          { userId: 'kept', displayName: 'Kept' } as PublicUser,
+          { userId: 'blocked', displayName: 'Blocked' } as PublicUser,
+        ]);
         store.userIdFromUrl.set('user1');
         store.type.set('followers');
         blockedUserIds.set(['blocked']);
@@ -266,7 +269,7 @@ describe('FollowersDataAccessService', () => {
           userId: 'user1',
           displayName: 'User 1',
         } as PublicUser;
-        const unfollowSpy = jest
+        const unfollowSpy = vi
           .spyOn(profileApiService, 'unfollowUser')
           .mockResolvedValue();
 

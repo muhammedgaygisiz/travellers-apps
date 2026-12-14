@@ -13,6 +13,7 @@ import { ComponentRef, signal } from '@angular/core';
 import { addNecessaryIcons } from 'utils';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -23,10 +24,10 @@ const en = {
   'image-upload-delete': 'Delete image',
 };
 
-jest.mock('@capacitor/camera', () => ({
+vi.mock('@capacitor/camera', () => ({
   Camera: {
-    requestPermissions: jest.fn(),
-    getPhoto: jest.fn(),
+    requestPermissions: vi.fn(),
+    getPhoto: vi.fn(),
   },
   CameraResultType: {
     Base64: 'base64',
@@ -36,25 +37,25 @@ jest.mock('@capacitor/camera', () => ({
     Camera: 'camera',
   },
 }));
-jest.mock('image-compression');
-jest.mock('heic2any', () => jest.fn());
-jest.mock('@capawesome/capacitor-file-picker', () => ({
+vi.mock('image-compression');
+vi.mock('heic2any', () => vi.fn());
+vi.mock('@capawesome/capacitor-file-picker', () => ({
   FilePicker: {
-    pickImages: jest.fn(),
-    pickFiles: jest.fn(),
-    requestPermissions: jest.fn(),
+    pickImages: vi.fn(),
+    pickFiles: vi.fn(),
+    requestPermissions: vi.fn(),
   },
 }));
 
-jest.mock('../utils/get-exif-data-from-file');
-jest.mock('../utils/get-exif-data-from-photo');
-jest.mock('../utils/get-exif-data-from-file-path', () => ({
-  getExifDataFromFilePath: jest.fn(),
+vi.mock('../utils/get-exif-data-from-file');
+vi.mock('../utils/get-exif-data-from-photo');
+vi.mock('../utils/get-exif-data-from-file-path', () => ({
+  getExifDataFromFilePath: vi.fn(),
 }));
 
 type MockFileReader = {
-  readAsDataURL: jest.Mock;
-  addEventListener?: jest.Mock;
+  readAsDataURL: Mock;
+  addEventListener?: Mock;
   onload: null | (() => void);
   result: string;
   EMPTY: 0;
@@ -66,7 +67,7 @@ type ImageUploadInternals = {
   alertController: Partial<AlertController>;
   fileUpload: () =>
     { nativeElement: Pick<HTMLInputElement, 'click' | 'value'> } | undefined;
-  cropModal: () => { dismiss: jest.Mock } | undefined;
+  cropModal: () => { dismiss: Mock } | undefined;
   getImageFromNative: () => Promise<void>;
   takePhotoWithCamera: () => Promise<void>;
   patchPositionFromFilePath: (filePath: string) => Promise<void>;
@@ -78,7 +79,7 @@ const getInternals = (component: ImageUploadComponent): ImageUploadInternals =>
 
 const createMockFileReader = (autoLoad = true): MockFileReader => {
   const reader: MockFileReader = {
-    readAsDataURL: jest.fn(),
+    readAsDataURL: vi.fn(),
     onload: null,
     result: 'data:image/jpeg;base64,abc',
     EMPTY: 0,
@@ -102,23 +103,23 @@ describe('ImageUploadComponent', () => {
   let platformMock: Partial<Platform>;
   let navControllerMock: Partial<NavController>;
   let alertControllerMock: Partial<AlertController>;
-  let mockEmit: jest.Mock;
+  let mockEmit: Mock;
   let originalConsoleError: typeof console.error;
 
   beforeEach(async () => {
     platformMock = {
-      is: jest.fn((key: string) => key === 'web'),
+      is: vi.fn((key: string) => key === 'web'),
     };
     navControllerMock = {
-      navigateForward: jest.fn(),
+      navigateForward: vi.fn(),
     };
     alertControllerMock = {
-      create: jest.fn(),
+      create: vi.fn(),
     };
 
     // Save original console.error and mock it
     originalConsoleError = console.error;
-    jest.spyOn(console, 'error').mockImplementation(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {
       console.log('error was thrown in test suite');
     });
 
@@ -143,22 +144,22 @@ describe('ImageUploadComponent', () => {
     fixture = TestBed.createComponent(ImageUploadComponent);
     component = fixture.componentInstance;
     compRef = fixture.componentRef;
-    mockEmit = jest.fn();
+    mockEmit = vi.fn();
 
     // Mock the output event emitter
-    jest
-      .spyOn(component.positionFromImage, 'emit')
-      .mockImplementation(mockEmit);
+    vi.spyOn(component.positionFromImage, 'emit').mockImplementation(mockEmit);
 
     // Mock the viewChild fileUpload
     Object.defineProperty(component, 'fileUpload', {
       value: () => ({
-        nativeElement: { click: jest.fn(), value: '' },
+        nativeElement: { click: vi.fn(), value: '' },
       }),
     });
 
     // @ts-expect-error - Mocking FileReader
-    global.FileReader = jest.fn(() => createMockFileReader());
+    global.FileReader = vi.fn(function () {
+      return createMockFileReader();
+    });
 
     component.value.set(null);
     component.disabled.set(false);
@@ -171,7 +172,7 @@ describe('ImageUploadComponent', () => {
 
   describe('onImageUploadClick', () => {
     it('should call clickOnFileUploader on web', () => {
-      const spy = jest.spyOn(
+      const spy = vi.spyOn(
         component as unknown as { clickOnFileUploader: () => void },
         'clickOnFileUploader',
       );
@@ -188,18 +189,18 @@ describe('ImageUploadComponent', () => {
       component.isWeb = signal(false);
 
       // Set up spy on the private method
-      const getImageFromNativeSpy = jest.spyOn(
+      const getImageFromNativeSpy = vi.spyOn(
         component as unknown as { getImageFromNative: () => Promise<void> },
         'getImageFromNative',
       );
 
       // Setup other required mocks
-      jest
-        .spyOn(component.positionFromImage, 'emit')
-        .mockImplementation(mockEmit);
+      vi.spyOn(component.positionFromImage, 'emit').mockImplementation(
+        mockEmit,
+      );
       Object.defineProperty(component, 'fileUpload', {
         value: () => ({
-          nativeElement: { click: jest.fn(), value: '' },
+          nativeElement: { click: vi.fn(), value: '' },
         }),
       });
 
@@ -217,11 +218,11 @@ describe('ImageUploadComponent', () => {
     describe('given an event with a file', () => {
       it('should emit position from file on file select', async () => {
         const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-        (getExifDataFromFile as jest.Mock).mockResolvedValue({
+        (getExifDataFromFile as Mock).mockResolvedValue({
           latitude: 1,
           longitude: 2,
         });
-        (compressFile as jest.Mock).mockResolvedValue(file);
+        (compressFile as Mock).mockResolvedValue(file);
 
         const event = {
           target: { files: [file] },
@@ -248,7 +249,7 @@ describe('ImageUploadComponent', () => {
   describe('clickOnFileUploader', () => {
     describe('given a fileUpload element', () => {
       it('should trigger click on file upload element', () => {
-        const clickMock = jest.fn();
+        const clickMock = vi.fn();
         getInternals(component).fileUpload = (): ReturnType<
           ImageUploadInternals['fileUpload']
         > => ({ nativeElement: { click: clickMock, value: '' } });
@@ -277,13 +278,13 @@ describe('ImageUploadComponent', () => {
       it('should emit position from photo on native image', async () => {
         const photo = { base64String: 'abc', format: 'jpeg' };
 
-        (Camera.requestPermissions as jest.Mock).mockResolvedValue(undefined);
-        (Camera.getPhoto as jest.Mock).mockResolvedValue(photo);
-        (getExifDataFromPhoto as jest.Mock).mockReturnValue({
+        (Camera.requestPermissions as Mock).mockResolvedValue(undefined);
+        (Camera.getPhoto as Mock).mockResolvedValue(photo);
+        (getExifDataFromPhoto as Mock).mockReturnValue({
           latitude: 3,
           longitude: 4,
         });
-        (compressPhoto as jest.Mock).mockResolvedValue(
+        (compressPhoto as Mock).mockResolvedValue(
           new File(['dummy'], 'test.jpg', { type: 'image/jpeg' }),
         );
 
@@ -291,7 +292,9 @@ describe('ImageUploadComponent', () => {
         const mockFileReader = createMockFileReader();
 
         // @ts-expect-error - Mocking FileReader
-        global.FileReader = jest.fn(() => mockFileReader);
+        global.FileReader = vi.fn(function () {
+          return mockFileReader;
+        });
 
         const privateComponent = component as unknown as {
           getImageFromNative: () => Promise<void>;
@@ -308,7 +311,7 @@ describe('ImageUploadComponent', () => {
     describe('given an error accured', () => {
       it('should log the error', async () => {
         const error = new Error('Camera error');
-        (Camera.requestPermissions as jest.Mock).mockRejectedValue(error);
+        (Camera.requestPermissions as Mock).mockRejectedValue(error);
 
         const privateComponent = component as unknown as {
           getImageFromNative: () => Promise<void>;
@@ -327,10 +330,10 @@ describe('ImageUploadComponent', () => {
   describe('showImageSourceDialog', () => {
     it('should create and present alert dialog', async () => {
       const alertMock = {
-        present: jest.fn(),
-        onDidDismiss: jest.fn().mockResolvedValue({ role: 'cancel' }),
+        present: vi.fn(),
+        onDidDismiss: vi.fn().mockResolvedValue({ role: 'cancel' }),
       };
-      alertControllerMock.create = jest.fn().mockResolvedValue(alertMock);
+      alertControllerMock.create = vi.fn().mockResolvedValue(alertMock);
 
       getInternals(component).alertController = alertControllerMock;
       await component.showImageSourceDialog();
@@ -359,21 +362,21 @@ describe('ImageUploadComponent', () => {
     it('should start gallery processing after the dialog is dismissed', async () => {
       let resolveDismiss!: (value: { role: string }) => void;
       const alertMock = {
-        present: jest.fn(),
-        onDidDismiss: jest.fn(
+        present: vi.fn(),
+        onDidDismiss: vi.fn(
           () =>
             new Promise<{ role: string }>((resolve) => {
               resolveDismiss = resolve;
             }),
         ),
       };
-      alertControllerMock.create = jest.fn().mockResolvedValue(alertMock);
+      alertControllerMock.create = vi.fn().mockResolvedValue(alertMock);
       Object.defineProperty(component, 'alertController', {
         value: alertControllerMock,
       });
-      jest
-        .spyOn(component, 'pickImageFromGallery')
-        .mockReturnValue(new Promise(() => undefined));
+      vi.spyOn(component, 'pickImageFromGallery').mockReturnValue(
+        new Promise(() => undefined),
+      );
 
       const dialog = component.showImageSourceDialog();
       await Promise.resolve();
@@ -390,14 +393,14 @@ describe('ImageUploadComponent', () => {
 
     it('should start camera processing after the dialog is dismissed', async () => {
       const alertMock = {
-        present: jest.fn(),
-        onDidDismiss: jest.fn().mockResolvedValue({ role: 'camera' }),
+        present: vi.fn(),
+        onDidDismiss: vi.fn().mockResolvedValue({ role: 'camera' }),
       };
-      alertControllerMock.create = jest.fn().mockResolvedValue(alertMock);
+      alertControllerMock.create = vi.fn().mockResolvedValue(alertMock);
       Object.defineProperty(component, 'alertController', {
         value: alertControllerMock,
       });
-      const takePhotoWithCamera = jest
+      const takePhotoWithCamera = vi
         .spyOn(
           component as unknown as {
             takePhotoWithCamera: () => Promise<void>;
@@ -424,7 +427,7 @@ describe('ImageUploadComponent', () => {
     it('should spin from selecting a file until the image has painted', async () => {
       const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
       let resolveCompression!: (file: File) => void;
-      (compressFile as jest.Mock).mockReturnValue(
+      (compressFile as Mock).mockReturnValue(
         new Promise<File>((resolve) => {
           resolveCompression = resolve;
         }),
@@ -456,10 +459,8 @@ describe('ImageUploadComponent', () => {
 
     it('should show the loading state while the native picker is still resolving', async () => {
       component.isWeb.set(false);
-      (Camera.requestPermissions as jest.Mock).mockResolvedValue(undefined);
-      (Camera.getPhoto as jest.Mock).mockReturnValue(
-        new Promise(() => undefined),
-      );
+      (Camera.requestPermissions as Mock).mockResolvedValue(undefined);
+      (Camera.getPhoto as Mock).mockReturnValue(new Promise(() => undefined));
 
       void getInternals(component).getImageFromNative();
       await Promise.resolve();
@@ -473,8 +474,8 @@ describe('ImageUploadComponent', () => {
     });
 
     it('should clear the loading state when the native picker is cancelled', async () => {
-      (Camera.requestPermissions as jest.Mock).mockResolvedValue(undefined);
-      (Camera.getPhoto as jest.Mock).mockRejectedValue(new Error('cancelled'));
+      (Camera.requestPermissions as Mock).mockResolvedValue(undefined);
+      (Camera.getPhoto as Mock).mockRejectedValue(new Error('cancelled'));
 
       await expect(
         getInternals(component).getImageFromNative(),
@@ -485,9 +486,7 @@ describe('ImageUploadComponent', () => {
 
     it('should clear the loading state when processing fails', async () => {
       const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      (compressFile as jest.Mock).mockRejectedValue(
-        new Error('Compression failed'),
-      );
+      (compressFile as Mock).mockRejectedValue(new Error('Compression failed'));
 
       await expect(
         component.onFileSelected({
@@ -565,7 +564,7 @@ describe('ImageUploadComponent', () => {
       component.onImageLoad();
       getInternals(component).cropModal = (): ReturnType<
         ImageUploadInternals['cropModal']
-      > => ({ dismiss: jest.fn() });
+      > => ({ dismiss: vi.fn() });
       component.croppedImage.set('data:image/jpeg;base64,cropped');
 
       component.confirmCropping();
@@ -619,7 +618,7 @@ describe('ImageUploadComponent', () => {
     describe('given a photo', () => {
       it('should emit position from photo', () => {
         const photo = { base64String: 'abc', format: 'jpeg' } as Photo;
-        (getExifDataFromPhoto as jest.Mock).mockReturnValue({
+        (getExifDataFromPhoto as Mock).mockReturnValue({
           latitude: 7,
           longitude: 8,
         });
@@ -634,7 +633,7 @@ describe('ImageUploadComponent', () => {
     describe('given no exif data returned', () => {
       it('should not emit position from photo', () => {
         const photo = { base64String: 'abc', format: 'jpeg' } as Photo;
-        (getExifDataFromPhoto as jest.Mock).mockReturnValue(undefined);
+        (getExifDataFromPhoto as Mock).mockReturnValue(undefined);
 
         component.readAndEmitPositionFrom(photo);
 
@@ -647,10 +646,10 @@ describe('ImageUploadComponent', () => {
       it('should handle errors when emitting position from photo', () => {
         const photo = { base64String: 'abc', format: 'jpeg' } as Photo;
         const error = new Error('EXIF error');
-        (getExifDataFromPhoto as jest.Mock).mockImplementation(() => {
+        (getExifDataFromPhoto as Mock).mockImplementation(() => {
           throw error;
         });
-        const warnSpy = jest
+        const warnSpy = vi
           .spyOn(console, 'warn')
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           .mockImplementation(() => {});
@@ -670,7 +669,7 @@ describe('ImageUploadComponent', () => {
     describe('given a file', () => {
       it('should emit position from file', async () => {
         const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-        (getExifDataFromFile as jest.Mock).mockResolvedValue({
+        (getExifDataFromFile as Mock).mockResolvedValue({
           latitude: 9,
           longitude: 10,
         });
@@ -686,7 +685,7 @@ describe('ImageUploadComponent', () => {
 
       it('should not emit if no EXIF data found in file', async () => {
         const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-        (getExifDataFromFile as jest.Mock).mockResolvedValue(undefined);
+        (getExifDataFromFile as Mock).mockResolvedValue(undefined);
 
         const privateComponent = component as unknown as {
           patchPositionFromFile: (file: File | undefined) => Promise<void>;
@@ -700,8 +699,8 @@ describe('ImageUploadComponent', () => {
       it('should handle errors when emitting position from file', async () => {
         const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
         const error = new Error('EXIF error');
-        (getExifDataFromFile as jest.Mock).mockRejectedValue(error);
-        const warnSpy = jest
+        (getExifDataFromFile as Mock).mockRejectedValue(error);
+        const warnSpy = vi
           .spyOn(console, 'warn')
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           .mockImplementation(() => {});
@@ -721,7 +720,7 @@ describe('ImageUploadComponent', () => {
 
     describe('given no file', () => {
       beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
       });
 
       it('should do nothing', async () => {
@@ -738,13 +737,13 @@ describe('ImageUploadComponent', () => {
 
   describe('readAndEmitPositionFrom', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     describe('given a file', () => {
       it('should emit position from photo', () => {
         const photo = { base64String: 'abc', format: 'jpeg' } as Photo;
-        (getExifDataFromPhoto as jest.Mock).mockReturnValue({
+        (getExifDataFromPhoto as Mock).mockReturnValue({
           latitude: 7,
           longitude: 8,
         });
@@ -767,11 +766,11 @@ describe('ImageUploadComponent', () => {
       it('should handle errors when emitting position from photo', () => {
         const photo = { base64String: 'abc', format: 'jpeg' } as Photo;
         const error = new Error('EXIF error');
-        (getExifDataFromPhoto as jest.Mock).mockImplementation(() => {
+        (getExifDataFromPhoto as Mock).mockImplementation(() => {
           throw error;
         });
 
-        const warnSpy = jest
+        const warnSpy = vi
           .spyOn(console, 'warn')
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           .mockImplementation(() => {});
@@ -790,8 +789,8 @@ describe('ImageUploadComponent', () => {
   describe('setValueAndTriggerChange', () => {
     it('should set value and trigger change on setValueAndTriggerChange', () => {
       const testFile = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      const onChange = jest.fn();
-      const onTouch = jest.fn();
+      const onChange = vi.fn();
+      const onTouch = vi.fn();
       component._onChange = onChange;
       component._onTouch = onTouch;
 
@@ -799,7 +798,9 @@ describe('ImageUploadComponent', () => {
       const mockFileReader = createMockFileReader(false);
 
       // @ts-expect-error - Mocking FileReader
-      global.FileReader = jest.fn(() => mockFileReader);
+      global.FileReader = vi.fn(function () {
+        return mockFileReader;
+      });
 
       void getInternals(component).setValueAndTriggerChange(testFile);
 
@@ -835,7 +836,7 @@ describe('ImageUploadComponent', () => {
 
   describe('onDragOver', () => {
     it('should prevent default and set isDragging to true', () => {
-      const event = { preventDefault: jest.fn() } as unknown as DragEvent;
+      const event = { preventDefault: vi.fn() } as unknown as DragEvent;
       component.onDragOver(event);
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.isDragging()).toBe(true);
@@ -844,7 +845,7 @@ describe('ImageUploadComponent', () => {
 
   describe('onDragLeave', () => {
     it('should prevent default and set isDragging to false', () => {
-      const event = { preventDefault: jest.fn() } as unknown as DragEvent;
+      const event = { preventDefault: vi.fn() } as unknown as DragEvent;
       component.onDragLeave(event);
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.isDragging()).toBe(false);
@@ -853,7 +854,7 @@ describe('ImageUploadComponent', () => {
 
   describe('onDrop', () => {
     it('should prevent default and set isDragging to false', () => {
-      const event = { preventDefault: jest.fn() } as unknown as DragEvent;
+      const event = { preventDefault: vi.fn() } as unknown as DragEvent;
       component.onDrop(event);
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.isDragging()).toBe(false);
@@ -863,7 +864,7 @@ describe('ImageUploadComponent', () => {
   describe('cancelCropping', () => {
     describe('given crop modal is defined', () => {
       it('should dismiss crop modal', () => {
-        const dismissMock = jest.fn();
+        const dismissMock = vi.fn();
         getInternals(component).cropModal = (): ReturnType<
           ImageUploadInternals['cropModal']
         > => ({ dismiss: dismissMock });
@@ -887,13 +888,13 @@ describe('ImageUploadComponent', () => {
   describe('confirmCropping', () => {
     describe('given croppedImage is defined', () => {
       it('should set value, trigger change, and dismiss modal on confirmCropping', () => {
-        const dismissMock = jest.fn();
+        const dismissMock = vi.fn();
         getInternals(component).cropModal = (): ReturnType<
           ImageUploadInternals['cropModal']
         > => ({ dismiss: dismissMock });
         component.croppedImage.set('data:image/jpeg;base64,croppedImage');
-        const onChange = jest.fn();
-        const onTouch = jest.fn();
+        const onChange = vi.fn();
+        const onTouch = vi.fn();
         component._onChange = onChange;
         component._onTouch = onTouch;
 
@@ -955,7 +956,7 @@ describe('ImageUploadComponent', () => {
 
   describe('registerOnChange', () => {
     it('should register the onChange function', () => {
-      const onChangeMock = jest.fn();
+      const onChangeMock = vi.fn();
       component.registerOnChange(onChangeMock);
       component._onChange('testValue');
       expect(onChangeMock).toHaveBeenCalledWith('testValue');
@@ -964,7 +965,7 @@ describe('ImageUploadComponent', () => {
 
   describe('registerOnTouched', () => {
     it('should register the onTouch function', () => {
-      const onTouchMock = jest.fn();
+      const onTouchMock = vi.fn();
       component.registerOnTouched(onTouchMock);
       component._onTouch();
       expect(onTouchMock).toHaveBeenCalled();
@@ -983,11 +984,11 @@ describe('ImageUploadComponent', () => {
   describe('Android-specific methods', () => {
     beforeEach(() => {
       // Only clear specific mocks, not the alertController mock
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       // Reset alertController mock
-      alertControllerMock.create = jest.fn();
+      alertControllerMock.create = vi.fn();
       // Ensure platform is recognized as hybrid (not web) for all mobile tests
-      platformMock.is = jest.fn((key: string) => {
+      platformMock.is = vi.fn((key: string) => {
         if (key === 'hybrid') return true;
         if (key === 'web') return false;
         return false;
@@ -998,13 +999,13 @@ describe('ImageUploadComponent', () => {
 
     describe('onImageUploadClick', () => {
       it('should call showImageSourceDialog on Android platform', async () => {
-        platformMock.is = jest.fn((key: string) => {
+        platformMock.is = vi.fn((key: string) => {
           if (key === 'hybrid') return true;
           if (key === 'android') return true;
           return false;
         });
         component.isWeb.set(!platformMock.is('hybrid'));
-        const showImageSourceDialogSpy = jest
+        const showImageSourceDialogSpy = vi
           .spyOn(component, 'showImageSourceDialog')
           .mockResolvedValue(undefined);
 
@@ -1014,14 +1015,14 @@ describe('ImageUploadComponent', () => {
       });
 
       it('should call getImageFromNative on iOS platform', async () => {
-        platformMock.is = jest.fn((key: string) => {
+        platformMock.is = vi.fn((key: string) => {
           if (key === 'hybrid') return true;
           if (key === 'ios') return true;
           if (key === 'android') return false;
           return false;
         });
         component.isWeb.set(!platformMock.is('hybrid'));
-        const getImageFromNativeSpy = jest
+        const getImageFromNativeSpy = vi
           .spyOn(getInternals(component), 'getImageFromNative')
           .mockResolvedValue(undefined);
 
@@ -1036,22 +1037,22 @@ describe('ImageUploadComponent', () => {
     describe('takePhotoWithCamera', () => {
       it('should request permissions and take photo with camera', async () => {
         const photo = { base64: 'abc123', format: 'jpeg' };
-        (Camera.requestPermissions as jest.Mock).mockResolvedValue({
+        (Camera.requestPermissions as Mock).mockResolvedValue({
           camera: 'granted',
         });
-        (Camera.getPhoto as jest.Mock).mockResolvedValue(photo);
-        (getExifDataFromPhoto as jest.Mock).mockReturnValue({
+        (Camera.getPhoto as Mock).mockResolvedValue(photo);
+        (getExifDataFromPhoto as Mock).mockReturnValue({
           latitude: 5,
           longitude: 5,
         });
-        (compressPhoto as jest.Mock).mockResolvedValue(
-          new File([''], 'photo.jpg'),
-        );
+        (compressPhoto as Mock).mockResolvedValue(new File([''], 'photo.jpg'));
 
         // Mock FileReader
         const mockFileReader = createMockFileReader();
         // @ts-expect-error - Mocking FileReader
-        global.FileReader = jest.fn(() => mockFileReader);
+        global.FileReader = vi.fn(function () {
+          return mockFileReader;
+        });
 
         await getInternals(component).takePhotoWithCamera();
 
@@ -1065,7 +1066,7 @@ describe('ImageUploadComponent', () => {
 
       it('should handle errors when taking photo', async () => {
         const error = new Error('Camera error');
-        (Camera.requestPermissions as jest.Mock).mockRejectedValue(error);
+        (Camera.requestPermissions as Mock).mockRejectedValue(error);
 
         await getInternals(component).takePhotoWithCamera();
 
@@ -1082,25 +1083,25 @@ describe('ImageUploadComponent', () => {
             name: 'image.jpg',
             mimeType: 'image/jpeg',
           };
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [pickedFile],
           });
-          (getExifDataFromFilePath as jest.Mock).mockResolvedValue({
+          (getExifDataFromFilePath as Mock).mockResolvedValue({
             latitude: 10,
             longitude: 20,
           });
-          (compressFile as jest.Mock).mockResolvedValue(
-            new File([''], 'image.jpg'),
-          );
+          (compressFile as Mock).mockResolvedValue(new File([''], 'image.jpg'));
 
-          global.fetch = jest.fn().mockResolvedValue({
-            blob: jest.fn().mockResolvedValue(new Blob(['test'])),
+          global.fetch = vi.fn().mockResolvedValue({
+            blob: vi.fn().mockResolvedValue(new Blob(['test'])),
           });
 
           // Mock FileReader
           const mockFileReader = createMockFileReader();
           // @ts-expect-error - Mocking FileReader
-          global.FileReader = jest.fn(() => mockFileReader);
+          global.FileReader = vi.fn(function () {
+            return mockFileReader;
+          });
 
           await component.pickImageFromGallery();
 
@@ -1120,7 +1121,7 @@ describe('ImageUploadComponent', () => {
 
       describe('given the picker is opened', () => {
         it('should not request a media permission first', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [],
           });
 
@@ -1140,22 +1141,20 @@ describe('ImageUploadComponent', () => {
             name: 'image.jpg',
             mimeType: 'image/jpeg',
           };
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [pickedFile],
           });
-          (getExifDataFromFilePath as jest.Mock).mockResolvedValue({
+          (getExifDataFromFilePath as Mock).mockResolvedValue({
             latitude: 10,
             longitude: 20,
           });
-          (compressFile as jest.Mock).mockResolvedValue(
-            new File([''], 'image.jpg'),
-          );
+          (compressFile as Mock).mockResolvedValue(new File([''], 'image.jpg'));
 
-          global.fetch = jest.fn().mockResolvedValue({
-            blob: jest.fn().mockResolvedValue(new Blob(['test'])),
+          global.fetch = vi.fn().mockResolvedValue({
+            blob: vi.fn().mockResolvedValue(new Blob(['test'])),
           });
 
-          const patchPositionFromFilePathSpy = jest.spyOn(
+          const patchPositionFromFilePathSpy = vi.spyOn(
             getInternals(component),
             'patchPositionFromFilePath',
           );
@@ -1167,7 +1166,7 @@ describe('ImageUploadComponent', () => {
 
       describe('given no file was picked', () => {
         it('should return early if no files are picked', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [],
           });
 
@@ -1180,7 +1179,7 @@ describe('ImageUploadComponent', () => {
       describe('given an error occured', () => {
         it('should handle errors when picking image', async () => {
           const error = new Error('Picker error');
-          (FilePicker.pickImages as jest.Mock).mockRejectedValue(error);
+          (FilePicker.pickImages as Mock).mockRejectedValue(error);
 
           await component.pickImageFromGallery();
 
@@ -1201,19 +1200,19 @@ describe('ImageUploadComponent', () => {
         };
 
         beforeEach(() => {
-          (compressFile as jest.Mock).mockResolvedValue(
-            new File([''], 'image.jpg'),
-          );
-          global.fetch = jest.fn().mockResolvedValue({
-            blob: jest.fn().mockResolvedValue(new Blob(['test'])),
+          (compressFile as Mock).mockResolvedValue(new File([''], 'image.jpg'));
+          global.fetch = vi.fn().mockResolvedValue({
+            blob: vi.fn().mockResolvedValue(new Blob(['test'])),
           });
           const mockFileReader = createMockFileReader();
           // @ts-expect-error - Mocking FileReader
-          global.FileReader = jest.fn(() => mockFileReader);
+          global.FileReader = vi.fn(function () {
+            return mockFileReader;
+          });
         });
 
         it('should retry through the document picker for a file:// path', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [
               {
                 path: 'file:///storage/emulated/0/DCIM/image.jpg',
@@ -1223,7 +1222,7 @@ describe('ImageUploadComponent', () => {
               },
             ],
           });
-          (FilePicker.pickFiles as jest.Mock).mockResolvedValue({
+          (FilePicker.pickFiles as Mock).mockResolvedValue({
             files: [readableFile],
           });
 
@@ -1240,7 +1239,7 @@ describe('ImageUploadComponent', () => {
         });
 
         it('should retry through the document picker when the data is empty', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [
               {
                 path: 'content://media/external/images/media/7',
@@ -1250,7 +1249,7 @@ describe('ImageUploadComponent', () => {
               },
             ],
           });
-          (FilePicker.pickFiles as jest.Mock).mockResolvedValue({
+          (FilePicker.pickFiles as Mock).mockResolvedValue({
             files: [readableFile],
           });
 
@@ -1260,7 +1259,7 @@ describe('ImageUploadComponent', () => {
         });
 
         it('should not retry when the picked file is readable', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({
+          (FilePicker.pickImages as Mock).mockResolvedValue({
             files: [readableFile],
           });
 
@@ -1270,7 +1269,7 @@ describe('ImageUploadComponent', () => {
         });
 
         it('should not retry when the user cancelled the first pick', async () => {
-          (FilePicker.pickImages as jest.Mock).mockResolvedValue({ files: [] });
+          (FilePicker.pickImages as Mock).mockResolvedValue({ files: [] });
 
           await component.pickImageFromGallery();
 
@@ -1283,7 +1282,7 @@ describe('ImageUploadComponent', () => {
 
     describe('patchPositionFromFilePath', () => {
       it('should extract and emit EXIF data from file path', async () => {
-        (getExifDataFromFilePath as jest.Mock).mockResolvedValue({
+        (getExifDataFromFilePath as Mock).mockResolvedValue({
           latitude: 15,
           longitude: 25,
         });
@@ -1299,7 +1298,7 @@ describe('ImageUploadComponent', () => {
       });
 
       it('should do nothing if exifData is undefined', async () => {
-        (getExifDataFromFilePath as jest.Mock).mockResolvedValue(undefined);
+        (getExifDataFromFilePath as Mock).mockResolvedValue(undefined);
 
         await getInternals(component).patchPositionFromFilePath(
           '/path/to/file.jpg',
@@ -1313,7 +1312,7 @@ describe('ImageUploadComponent', () => {
 
       it('should handle errors when extracting EXIF data', async () => {
         const error = new Error('EXIF error');
-        (getExifDataFromFilePath as jest.Mock).mockRejectedValue(error);
+        (getExifDataFromFilePath as Mock).mockRejectedValue(error);
 
         await getInternals(component).patchPositionFromFilePath(
           '/path/to/file.jpg',

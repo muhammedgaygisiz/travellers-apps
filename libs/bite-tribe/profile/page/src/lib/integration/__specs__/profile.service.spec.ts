@@ -14,46 +14,47 @@ import { AnalyticsService } from 'ta-firestore';
 import { provideRouter, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { signal } from '@angular/core';
+import type { Mock } from 'vitest';
 
-const logEvent = jest.fn();
+const logEvent = vi.fn();
 
 const emailVerificationMock = {
-  promptVisible: jest.fn(() => false),
-  resendRunning: jest.fn(() => false),
-  trackPromptShown: jest.fn(),
-  resend: jest.fn().mockResolvedValue(undefined),
+  promptVisible: vi.fn(() => false),
+  resendRunning: vi.fn(() => false),
+  trackPromptShown: vi.fn(),
+  resend: vi.fn().mockResolvedValue(undefined),
 };
 
-const toastPresent = jest.fn().mockResolvedValue(undefined);
+const toastPresent = vi.fn().mockResolvedValue(undefined);
 const toastServiceMock = { present: toastPresent };
 
 class Mock {
-  logout = jest.fn();
-  navigateForward = jest.fn();
-  submitLikeClick = jest.fn();
-  submitFollowClick = jest.fn();
-  savePublicProfile = jest.fn().mockResolvedValue(undefined);
-  retryProfilePhotoUpload = jest.fn().mockResolvedValue(true);
-  submitUnfollowClick = jest.fn();
-  submitWithdrawFollowRequestClick = jest.fn();
-  reportUser = jest.fn();
-  claimDisplayName = jest.fn().mockResolvedValue({
+  logout = vi.fn();
+  navigateForward = vi.fn();
+  submitLikeClick = vi.fn();
+  submitFollowClick = vi.fn();
+  savePublicProfile = vi.fn().mockResolvedValue(undefined);
+  retryProfilePhotoUpload = vi.fn().mockResolvedValue(true);
+  submitUnfollowClick = vi.fn();
+  submitWithdrawFollowRequestClick = vi.fn();
+  reportUser = vi.fn();
+  claimDisplayName = vi.fn().mockResolvedValue({
     displayName: '',
     normalizedDisplayName: '',
   });
-  myUser = jest.fn((): PublicUser | undefined => undefined);
-  isAuthenticated = jest.fn(() => false);
-  pendingFollowRequests = { reload: jest.fn() };
-  pendingFollowRequestCount = jest.fn(() => 0);
+  myUser = vi.fn((): PublicUser | undefined => undefined);
+  isAuthenticated = vi.fn(() => false);
+  pendingFollowRequests = { reload: vi.fn() };
+  pendingFollowRequestCount = vi.fn(() => 0);
 }
 
 const mockBiteDataAccessService = {
-  findLocalImageForBite: jest.fn().mockResolvedValue(undefined),
-  retryImageUpload: jest.fn().mockResolvedValue(undefined),
+  findLocalImageForBite: vi.fn().mockResolvedValue(undefined),
+  retryImageUpload: vi.fn().mockResolvedValue(undefined),
 };
 
 const mockLocalImagePicker = {
-  pick: jest.fn().mockResolvedValue(undefined),
+  pick: vi.fn().mockResolvedValue(undefined),
 };
 
 const vendorSharingMock = {
@@ -62,9 +63,9 @@ const vendorSharingMock = {
   starting: signal(undefined),
   problem: signal(undefined),
   stalled: signal(false),
-  reloadMobileVendors: jest.fn(),
-  start: jest.fn().mockResolvedValue(undefined),
-  stop: jest.fn().mockResolvedValue(undefined),
+  reloadMobileVendors: vi.fn(),
+  start: vi.fn().mockResolvedValue(undefined),
+  stop: vi.fn().mockResolvedValue(undefined),
 };
 
 describe(ProfileService.name, () => {
@@ -101,9 +102,7 @@ describe(ProfileService.name, () => {
     service = TestBed.inject(ProfileService);
     profileDataAccessService = TestBed.inject(ProfileDataAccessService);
     // A save ends in a navigation, which an empty router cannot resolve.
-    jest
-      .spyOn(service['navController'], 'navigateBack')
-      .mockResolvedValue(true);
+    vi.spyOn(service['navController'], 'navigateBack').mockResolvedValue(true);
   });
 
   it('should create the service', () => {
@@ -112,19 +111,15 @@ describe(ProfileService.name, () => {
 
   describe('isMyProfileLoading', () => {
     it('should be loading while an authenticated user has no profile yet', () => {
-      (profileDataAccessService.isAuthenticated as jest.Mock).mockReturnValue(
-        true,
-      );
-      (profileDataAccessService.myUser as jest.Mock).mockReturnValue(undefined);
+      (profileDataAccessService.isAuthenticated as Mock).mockReturnValue(true);
+      (profileDataAccessService.myUser as Mock).mockReturnValue(undefined);
 
       expect(service.isMyProfileLoading()).toBe(true);
     });
 
     it('should not be loading once the profile arrived', () => {
-      (profileDataAccessService.isAuthenticated as jest.Mock).mockReturnValue(
-        true,
-      );
-      (profileDataAccessService.myUser as jest.Mock).mockReturnValue({
+      (profileDataAccessService.isAuthenticated as Mock).mockReturnValue(true);
+      (profileDataAccessService.myUser as Mock).mockReturnValue({
         displayName: 'Mo',
       } as PublicUser);
 
@@ -132,10 +127,8 @@ describe(ProfileService.name, () => {
     });
 
     it('should not be loading when the user is not authenticated', () => {
-      (profileDataAccessService.isAuthenticated as jest.Mock).mockReturnValue(
-        false,
-      );
-      (profileDataAccessService.myUser as jest.Mock).mockReturnValue(undefined);
+      (profileDataAccessService.isAuthenticated as Mock).mockReturnValue(false);
+      (profileDataAccessService.myUser as Mock).mockReturnValue(undefined);
 
       expect(service.isMyProfileLoading()).toBe(false);
     });
@@ -143,7 +136,7 @@ describe(ProfileService.name, () => {
 
   describe('logout', () => {
     it('should call logout on dataAccess', () => {
-      const logoutSpy = jest.spyOn(profileDataAccessService, 'logout');
+      const logoutSpy = vi.spyOn(profileDataAccessService, 'logout');
       service.logout();
       expect(logoutSpy).toHaveBeenCalled();
     });
@@ -151,9 +144,9 @@ describe(ProfileService.name, () => {
 
   describe('goToSettings', () => {
     it('should navigate to settings', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoSettings();
       expect(navigateSpy).toHaveBeenCalledWith(['settings']);
     });
@@ -161,9 +154,9 @@ describe(ProfileService.name, () => {
 
   describe('gotoMyBucketlists', () => {
     it('should navigate to my-bucketlists', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoMyBucketlists();
       expect(navigateSpy).toHaveBeenCalledWith(['my-bucketlists']);
     });
@@ -171,9 +164,9 @@ describe(ProfileService.name, () => {
 
   describe('gotoMyBites', () => {
     it('should navigate to my-bites', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoMyBites();
       expect(navigateSpy).toHaveBeenCalledWith(['my-bites']);
     });
@@ -182,9 +175,9 @@ describe(ProfileService.name, () => {
   // GitHub issue #2165.
   describe('follow requests', () => {
     it('opens the follow requests page', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoFollowRequests();
       expect(navigateSpy).toHaveBeenCalledWith(['follow-requests']);
     });
@@ -199,9 +192,9 @@ describe(ProfileService.name, () => {
 
   describe('gotoEditProfile', () => {
     it('should navigate to edit-profile', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoEditProfile();
       expect(navigateSpy).toHaveBeenCalledWith(['edit-profile']);
     });
@@ -209,9 +202,9 @@ describe(ProfileService.name, () => {
 
   describe('gotoMyProfileClicked', () => {
     it('should navigate to my-profile', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoMyProfileClicked();
       expect(navigateSpy).toHaveBeenCalledWith(['my-profile']);
     });
@@ -220,7 +213,7 @@ describe(ProfileService.name, () => {
   describe('likeButtonClicked', () => {
     it('should call submitLikeClick on dataAccess with correct parameters', () => {
       const likeClick = { likeType: 'like', biteId: '123' };
-      const submitLikeClickSpy = jest.spyOn(
+      const submitLikeClickSpy = vi.spyOn(
         profileDataAccessService,
         'submitLikeClick',
       );
@@ -232,9 +225,9 @@ describe(ProfileService.name, () => {
   describe('biteClicked', () => {
     it('should navigate to the correct bite', () => {
       const bite = { id: 'bite123' } as unknown as Bite;
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.biteClicked(bite);
       expect(navigateSpy).toHaveBeenCalledWith(['bite', 'bite123']);
     });
@@ -243,11 +236,11 @@ describe(ProfileService.name, () => {
   describe('saveProfile', () => {
     it('should save the profile without claiming when the display name is unchanged', async () => {
       const publicUser = { id: 'user123' } as unknown as PublicUser;
-      const savePublicProfileSpy = jest.spyOn(
+      const savePublicProfileSpy = vi.spyOn(
         profileDataAccessService,
         'savePublicProfile',
       );
-      const claimSpy = jest.spyOn(profileDataAccessService, 'claimDisplayName');
+      const claimSpy = vi.spyOn(profileDataAccessService, 'claimDisplayName');
 
       await service.saveProfile(publicUser);
 
@@ -257,11 +250,11 @@ describe(ProfileService.name, () => {
 
     it('should claim a changed display name before saving', async () => {
       const publicUser = { displayName: 'NewName' } as unknown as PublicUser;
-      const savePublicProfileSpy = jest.spyOn(
+      const savePublicProfileSpy = vi.spyOn(
         profileDataAccessService,
         'savePublicProfile',
       );
-      const claimSpy = jest.spyOn(profileDataAccessService, 'claimDisplayName');
+      const claimSpy = vi.spyOn(profileDataAccessService, 'claimDisplayName');
 
       await service.saveProfile(publicUser);
 
@@ -271,10 +264,11 @@ describe(ProfileService.name, () => {
 
     it('should show a localized error and not save when the display name is taken', async () => {
       const publicUser = { displayName: 'Taken' } as unknown as PublicUser;
-      jest
-        .spyOn(profileDataAccessService, 'claimDisplayName')
-        .mockRejectedValueOnce({ message: 'display_name_taken' });
-      const savePublicProfileSpy = jest.spyOn(
+      vi.spyOn(
+        profileDataAccessService,
+        'claimDisplayName',
+      ).mockRejectedValueOnce({ message: 'display_name_taken' });
+      const savePublicProfileSpy = vi.spyOn(
         profileDataAccessService,
         'savePublicProfile',
       );
@@ -291,10 +285,11 @@ describe(ProfileService.name, () => {
     /** Issue #1610: refused text says so rather than "could not be saved". */
     it('says a refused display name broke the guidelines, and saves nothing', async () => {
       const publicUser = { displayName: 'Bad' } as unknown as PublicUser;
-      jest
-        .spyOn(profileDataAccessService, 'claimDisplayName')
-        .mockRejectedValueOnce({ message: 'display_name_refused' });
-      const savePublicProfileSpy = jest.spyOn(
+      vi.spyOn(
+        profileDataAccessService,
+        'claimDisplayName',
+      ).mockRejectedValueOnce({ message: 'display_name_refused' });
+      const savePublicProfileSpy = vi.spyOn(
         profileDataAccessService,
         'savePublicProfile',
       );
@@ -309,9 +304,10 @@ describe(ProfileService.name, () => {
     });
 
     it('says refused profile text broke the guidelines', async () => {
-      jest
-        .spyOn(profileDataAccessService, 'savePublicProfile')
-        .mockRejectedValueOnce(new ContentRefusedError('about'));
+      vi.spyOn(
+        profileDataAccessService,
+        'savePublicProfile',
+      ).mockRejectedValueOnce(new ContentRefusedError('about'));
 
       await service.saveProfile({ userId: 'user123' } as PublicUser);
 
@@ -325,22 +321,20 @@ describe(ProfileService.name, () => {
     describe('leaving Edit Profile', () => {
       const givenPreviousNavigation = (hasPrevious: boolean): void => {
         const router = TestBed.inject(Router);
-        jest
-          .spyOn(router, 'lastSuccessfulNavigation', 'get')
-          .mockReturnValue(
-            signal(
-              hasPrevious
-                ? ({ previousNavigation: {} } as never)
-                : ({ previousNavigation: null } as never),
-            ),
-          );
+        vi.spyOn(router, 'lastSuccessfulNavigation', 'get').mockReturnValue(
+          signal(
+            hasPrevious
+              ? ({ previousNavigation: {} } as never)
+              : ({ previousNavigation: null } as never),
+          ),
+        );
       };
 
       it('goes back once the profile is written', async () => {
         givenPreviousNavigation(true);
-        const backSpy = jest
+        const backSpy = vi
           .spyOn(TestBed.inject(Location), 'back')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         await service.saveProfile({ userId: 'user123' } as PublicUser);
 
@@ -349,10 +343,10 @@ describe(ProfileService.name, () => {
 
       it('opens the own profile when Edit Profile was the first page', async () => {
         givenPreviousNavigation(false);
-        const backSpy = jest
+        const backSpy = vi
           .spyOn(TestBed.inject(Location), 'back')
-          .mockImplementation();
-        const navigateBackSpy = jest
+          .mockImplementation(() => undefined);
+        const navigateBackSpy = vi
           .spyOn(service['navController'], 'navigateBack')
           .mockResolvedValue(true);
 
@@ -363,13 +357,14 @@ describe(ProfileService.name, () => {
       });
 
       it('stays on the form and says so when the write fails', async () => {
-        jest
-          .spyOn(profileDataAccessService, 'savePublicProfile')
-          .mockRejectedValueOnce(new Error('denied'));
-        const backSpy = jest
+        vi.spyOn(
+          profileDataAccessService,
+          'savePublicProfile',
+        ).mockRejectedValueOnce(new Error('denied'));
+        const backSpy = vi
           .spyOn(TestBed.inject(Location), 'back')
-          .mockImplementation();
-        jest.spyOn(console, 'error').mockImplementation();
+          .mockImplementation(() => undefined);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
         await service.saveProfile({ userId: 'user123' } as PublicUser);
 
@@ -383,13 +378,16 @@ describe(ProfileService.name, () => {
 
       it('marks the save as running until it is written', async () => {
         givenPreviousNavigation(true);
-        jest.spyOn(TestBed.inject(Location), 'back').mockImplementation();
+        vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(
+          () => undefined,
+        );
         let finishWrite = (): void => undefined;
-        jest
-          .spyOn(profileDataAccessService, 'savePublicProfile')
-          .mockReturnValueOnce(
-            new Promise<void>((resolve) => (finishWrite = resolve)),
-          );
+        vi.spyOn(
+          profileDataAccessService,
+          'savePublicProfile',
+        ).mockReturnValueOnce(
+          new Promise<void>((resolve) => (finishWrite = resolve)),
+        );
 
         const saving = service.saveProfile({ userId: 'user123' } as PublicUser);
         await Promise.resolve();
@@ -407,9 +405,9 @@ describe(ProfileService.name, () => {
   /** GitHub issue #1953. */
   describe('retryProfilePhotoUpload', () => {
     it('sends the photo again', async () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       await service.retryProfilePhotoUpload();
 
@@ -420,12 +418,13 @@ describe(ProfileService.name, () => {
     });
 
     it('has the photo chosen again when this device no longer holds it', async () => {
-      jest
-        .spyOn(profileDataAccessService, 'retryProfilePhotoUpload')
-        .mockResolvedValueOnce(false);
-      const navigateSpy = jest
+      vi.spyOn(
+        profileDataAccessService,
+        'retryProfilePhotoUpload',
+      ).mockResolvedValueOnce(false);
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       await service.retryProfilePhotoUpload();
 
@@ -436,16 +435,17 @@ describe(ProfileService.name, () => {
     it('opens the photo picker for a photo the check refused', async () => {
       // The service holds the mock's `myUser` itself, so it is stubbed in
       // place rather than replaced.
-      jest.mocked(profileDataAccessService.myUser).mockReturnValueOnce({
+      vi.mocked(profileDataAccessService.myUser).mockReturnValueOnce({
         userId: 'me',
         photoStatus: 'refused',
       } as PublicUser);
-      jest
-        .spyOn(profileDataAccessService, 'retryProfilePhotoUpload')
-        .mockResolvedValueOnce(false);
-      const navigateSpy = jest
+      vi.spyOn(
+        profileDataAccessService,
+        'retryProfilePhotoUpload',
+      ).mockResolvedValueOnce(false);
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       await service.retryProfilePhotoUpload();
 
@@ -458,7 +458,7 @@ describe(ProfileService.name, () => {
   describe('followButtonClicked', () => {
     it('should call submitFollowClick on dataAccess with correct parameters', () => {
       const user = { id: 'user123' } as unknown as PublicUser;
-      const submitFollowClickSpy = jest.spyOn(
+      const submitFollowClickSpy = vi.spyOn(
         profileDataAccessService,
         'submitFollowClick',
       );
@@ -494,7 +494,7 @@ describe(ProfileService.name, () => {
   describe('withdrawFollowRequestClicked', () => {
     it('hands the withdrawal to dataAccess', () => {
       const user = { userId: 'private-id', public: false } as PublicUser;
-      const spy = jest.spyOn(
+      const spy = vi.spyOn(
         profileDataAccessService,
         'submitWithdrawFollowRequestClick',
       );
@@ -508,7 +508,7 @@ describe(ProfileService.name, () => {
   describe('unfollowButtonClicked', () => {
     it('should call submitUnfollowClick on dataAccess with correct parameters', () => {
       const user = { id: 'user123' } as unknown as PublicUser;
-      const submitUnfollowClickSpy = jest.spyOn(
+      const submitUnfollowClickSpy = vi.spyOn(
         profileDataAccessService,
         'submitUnfollowClick',
       );
@@ -522,7 +522,7 @@ describe(ProfileService.name, () => {
     const user = { userId: 'user123' } as PublicUser;
 
     it('reports the profile and says it was received', async () => {
-      const reportSpy = jest
+      const reportSpy = vi
         .spyOn(profileDataAccessService, 'reportUser')
         .mockResolvedValue({ reported: true });
 
@@ -536,9 +536,9 @@ describe(ProfileService.name, () => {
     });
 
     it('says a second report was already sent', async () => {
-      jest
-        .spyOn(profileDataAccessService, 'reportUser')
-        .mockResolvedValue({ reported: false });
+      vi.spyOn(profileDataAccessService, 'reportUser').mockResolvedValue({
+        reported: false,
+      });
 
       await service.reportUser({ user, reason: 'spam' });
 
@@ -549,10 +549,10 @@ describe(ProfileService.name, () => {
     });
 
     it('says the report was not sent when it failed', async () => {
-      jest
-        .spyOn(profileDataAccessService, 'reportUser')
-        .mockRejectedValue(new Error('internal'));
-      jest.spyOn(console, 'error').mockImplementation();
+      vi.spyOn(profileDataAccessService, 'reportUser').mockRejectedValue(
+        new Error('internal'),
+      );
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
       await service.reportUser({ user, reason: 'spam' });
 
@@ -565,12 +565,14 @@ describe(ProfileService.name, () => {
 
   /** GitHub issue #1787. */
   describe('the world page', () => {
-    beforeEach(() => logEvent.mockClear());
+    beforeEach(() => {
+      logEvent.mockClear();
+    });
 
     it('should open the world page of the given profile', () => {
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.gotoWorld('user123');
 
@@ -596,7 +598,7 @@ describe(ProfileService.name, () => {
     });
 
     it("should count the user's Bites per country", async () => {
-      profileDataAccessService.loadBitesByUser = jest
+      profileDataAccessService.loadBitesByUser = vi
         .fn()
         .mockResolvedValue([
           { countryCode: 'AT' },
@@ -625,9 +627,9 @@ describe(ProfileService.name, () => {
   describe('gotoFollowers', () => {
     it('should navigate to the correct followers page', () => {
       const userId = 'user123';
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoFollowers(userId);
       expect(navigateSpy).toHaveBeenCalledWith([
         'followers',
@@ -640,9 +642,9 @@ describe(ProfileService.name, () => {
   describe('gotoFollowing', () => {
     it('should navigate to the correct following page', () => {
       const userId = 'user123';
-      const navigateSpy = jest
+      const navigateSpy = vi
         .spyOn(service['navController'], 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service.gotoFollowing(userId);
       expect(navigateSpy).toHaveBeenCalledWith([
         'followers',

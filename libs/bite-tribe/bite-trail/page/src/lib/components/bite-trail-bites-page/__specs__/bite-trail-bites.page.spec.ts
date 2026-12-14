@@ -6,9 +6,9 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -55,7 +55,7 @@ describe(BiteTrailBitesPage.name, () => {
     });
 
     it('should offer the read again', () => {
-      jest.spyOn(component.retryClick, 'emit');
+      vi.spyOn(component.retryClick, 'emit');
       fixture.componentRef.setInput('hasError', true);
       fixture.detectChanges();
 

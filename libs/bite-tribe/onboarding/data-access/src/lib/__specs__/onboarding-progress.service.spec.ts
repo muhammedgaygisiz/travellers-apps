@@ -2,14 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from 'ta-firestore';
 import { Preferences } from '@capacitor/preferences';
 import { OnboardingProgressService } from '../onboarding-progress.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn(), remove: vi.fn() },
 }));
 
-const get = Preferences.get as jest.Mock;
-const set = Preferences.set as jest.Mock;
-const remove = Preferences.remove as jest.Mock;
+const get = Preferences.get as Mock;
+const set = Preferences.set as Mock;
+const remove = Preferences.remove as Mock;
 
 describe('OnboardingProgressService', () => {
   let service: OnboardingProgressService;
@@ -30,7 +31,7 @@ describe('OnboardingProgressService', () => {
     service = TestBed.inject(OnboardingProgressService);
   };
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('loadCompletedSteps', () => {
     it('returns an empty list when there is no authenticated user', async () => {

@@ -147,7 +147,7 @@ Run the smallest validation that proves the touched contract.
 Preferred order:
 
 1. Focused Nx target for the owning project.
-2. Direct Jest, build, or lint fallback when Nx is silent or blocked.
+2. Direct Vitest, build, or lint fallback when Nx is silent or blocked.
 3. Specialized checks for Firebase Functions, locale JSON, Storybook, or Capacitor changes.
 4. `git diff --check` before finishing.
 

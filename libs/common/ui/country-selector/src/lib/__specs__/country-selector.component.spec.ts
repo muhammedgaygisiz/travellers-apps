@@ -7,10 +7,10 @@ import { CountrySelectorComponent } from '../country-selector.component';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -109,7 +109,7 @@ describe('CountrySelectorComponent', () => {
 
   describe('selection', () => {
     it('should emit the selected country code', () => {
-      const countrySelected = jest.fn();
+      const countrySelected = vi.fn();
       component.countrySelected.subscribe(countrySelected);
 
       rowFor('CH').click();
@@ -118,7 +118,7 @@ describe('CountrySelectorComponent', () => {
     });
 
     it('should emit on cancel', () => {
-      const selectionCancel = jest.fn();
+      const selectionCancel = vi.fn();
       component.selectionCancel.subscribe(selectionCancel);
 
       component.cancel();

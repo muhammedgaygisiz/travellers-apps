@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { Preferences } from '@capacitor/preferences';
 import { ORDER_ALERT_KEY, OrderAlertService } from '../order-alert.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
-const preferences = Preferences as unknown as Record<string, jest.Mock>;
+const preferences = Preferences as unknown as Record<string, Mock>;
 
 /** A minimal `AudioContext`, enough to record that a chime was scheduled. */
 const stubAudio = (): { starts: number[] } => {
@@ -46,7 +47,7 @@ describe(OrderAlertService.name, () => {
   let service: OrderAlertService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete (globalThis as Record<string, unknown>)['AudioContext'];
 
     TestBed.configureTestingModule({ providers: [OrderAlertService] });

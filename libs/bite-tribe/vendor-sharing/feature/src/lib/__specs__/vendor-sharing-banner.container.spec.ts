@@ -12,10 +12,10 @@ import {
 } from '../vendor-sharing-banner.container';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: { reRenderOnLangChange: false },
   langChanges$: of('en'),
-  _loadDependencies: jest.fn(() => of({})),
+  _loadDependencies: vi.fn(() => of({})),
 };
 
 describe(VendorSharingBannerContainer.name, () => {
@@ -24,7 +24,7 @@ describe(VendorSharingBannerContainer.name, () => {
   const service = {
     sharing,
     stalled,
-    stop: jest.fn().mockResolvedValue(undefined),
+    stop: vi.fn().mockResolvedValue(undefined),
   };
 
   const render = (): ComponentFixture<VendorSharingBannerContainer> => {

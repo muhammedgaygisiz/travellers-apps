@@ -7,16 +7,16 @@ import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('heic2any', () => jest.fn());
-jest.mock('image-compression', () => ({
-  compressFile: jest.fn((f: File) => Promise.resolve(f)),
+vi.mock('heic2any', () => vi.fn());
+vi.mock('image-compression', () => ({
+  compressFile: vi.fn((f: File) => Promise.resolve(f)),
 }));
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -36,11 +36,11 @@ describe(NewRestaurantContainer.name, () => {
             googlePlacesLoading: signal(false),
             placeDetails: signal(undefined),
             placeDetailsLoading: signal(false),
-            submitNewRestaurant: jest.fn(),
-            biteClicked: jest.fn(),
-            searchPrefillPlaces: jest.fn(),
-            searchGooglePlaces: jest.fn(),
-            loadPlaceDetails: jest.fn(),
+            submitNewRestaurant: vi.fn(),
+            biteClicked: vi.fn(),
+            searchPrefillPlaces: vi.fn(),
+            searchGooglePlaces: vi.fn(),
+            loadPlaceDetails: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },

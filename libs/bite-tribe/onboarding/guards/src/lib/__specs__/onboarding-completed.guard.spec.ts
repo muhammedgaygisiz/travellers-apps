@@ -3,10 +3,11 @@ import { Router, UrlTree } from '@angular/router';
 import { OnboardingDataAccessService } from 'bite-tribe/onboarding-data-access';
 import { RequestedUrlService } from 'ta-firestore';
 import { onboardingCompletedGuard } from '../onboarding-completed.guard';
+import type { Mock } from 'vitest';
 
 describe('onboardingCompletedGuard', () => {
-  let isOnboardingComplete: jest.Mock;
-  let parseUrl: jest.Mock;
+  let isOnboardingComplete: Mock;
+  let parseUrl: Mock;
   let requestedUrlService: RequestedUrlService;
 
   const runGuard = (): Promise<boolean | UrlTree> =>
@@ -15,10 +16,8 @@ describe('onboardingCompletedGuard', () => {
     );
 
   beforeEach(() => {
-    isOnboardingComplete = jest.fn();
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
+    isOnboardingComplete = vi.fn();
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [
@@ -33,7 +32,7 @@ describe('onboardingCompletedGuard', () => {
     requestedUrlService = TestBed.inject(RequestedUrlService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('allows viewing the onboarding route when incomplete', async () => {
     isOnboardingComplete.mockResolvedValue(false);

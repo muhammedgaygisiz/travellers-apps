@@ -13,6 +13,7 @@ import {
   PENDING_ORDER_MAX_AGE_MS,
   type PendingTableOrder,
 } from '../pending-table-order';
+import type { Mock } from 'vitest';
 
 /**
  * Sending a cart over a restaurant's wifi (GitHub issue #1108).
@@ -37,9 +38,9 @@ import {
  * order did not arrive; a phone whose call came back with nothing does not.
  */
 
-const mockDeviceStorage = new Map<string, string>();
+const mockDeviceStorage = vi.hoisted(() => new Map<string, string>());
 
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
     get: ({ key }: { key: string }): Promise<{ value: string | null }> =>
       Promise.resolve({ value: mockDeviceStorage.get(key) ?? null }),
@@ -80,7 +81,7 @@ const PAST_EVERY_BACKOFF =
 
 describe(TableOrderSubmissionService.name, () => {
   let service: TableOrderSubmissionService;
-  let submit: jest.Mock;
+  let submit: Mock;
   let status: ReturnType<typeof signal<ConnectionStatus | undefined>>;
 
   const build = (): TableOrderSubmissionService => {
@@ -100,7 +101,7 @@ describe(TableOrderSubmissionService.name, () => {
   const settle = async <TResult>(
     running: Promise<TResult>,
   ): Promise<TResult> => {
-    await jest.advanceTimersByTimeAsync(PAST_EVERY_BACKOFF);
+    await vi.advanceTimersByTimeAsync(PAST_EVERY_BACKOFF);
 
     return running;
   };
@@ -112,18 +113,18 @@ describe(TableOrderSubmissionService.name, () => {
   };
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockDeviceStorage.clear();
     status = signal<ConnectionStatus | undefined>({
       connected: true,
       connectionType: 'wifi',
     });
-    submit = jest.fn().mockResolvedValue(ORDER);
+    submit = vi.fn().mockResolvedValue(ORDER);
     service = build();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('an order that goes through', () => {

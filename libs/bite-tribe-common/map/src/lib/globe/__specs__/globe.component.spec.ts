@@ -10,6 +10,7 @@ import {
   type GlobeDetail,
 } from '../model/globe-outlines';
 import { readWorldAtlas } from '../model/__specs__/world-atlas';
+import type { Mock } from 'vitest';
 
 /** The canvas is 420 px square in jsdom, which lays nothing out. */
 const MIDDLE = 210;
@@ -36,9 +37,10 @@ const pointer = (
 describe('GlobeComponent', () => {
   let fixture: ComponentFixture<GlobeComponent>;
   let component: GlobeComponent;
-  let loader: jest.Mock<
-    ReturnType<typeof readWorldAtlas> extends infer T ? Promise<T> : never,
-    [GlobeDetail]
+  let loader: Mock<
+    (
+      ...args: [GlobeDetail]
+    ) => ReturnType<typeof readWorldAtlas> extends infer T ? Promise<T> : never
   >;
 
   const render = async (countryCodes: string[]): Promise<void> => {
@@ -54,8 +56,8 @@ describe('GlobeComponent', () => {
 
   beforeEach(() => {
     addIcons({ addOutline, globeOutline, removeOutline });
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    loader = jest.fn(async (detail: GlobeDetail) => readWorldAtlas(detail));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    loader = vi.fn(async (detail: GlobeDetail) => readWorldAtlas(detail));
 
     TestBed.configureTestingModule({
       imports: [GlobeComponent],
@@ -69,7 +71,7 @@ describe('GlobeComponent', () => {
     });
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('should load the coarse outlines only, when they draw every country', async () => {
     await render(['AT', 'TH']);
@@ -136,7 +138,7 @@ describe('GlobeComponent', () => {
     component.zoomed.subscribe((control) => zooms.push(control));
     component.onWheel({
       deltaY: -1000,
-      preventDefault: jest.fn(),
+      preventDefault: vi.fn(),
     } as unknown as WheelEvent);
 
     expect(zooms).toEqual(['gesture']);

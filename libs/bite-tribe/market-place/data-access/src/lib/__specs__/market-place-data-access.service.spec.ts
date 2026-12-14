@@ -14,10 +14,10 @@ type BiteTrailsLoaderArg = Parameters<
   MarketPlaceDataAccessService['biteTrailsLoader']
 >[0];
 
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    getCollection: jest.fn(),
-    getCountFromServer: jest.fn(),
+    getCollection: vi.fn(),
+    getCountFromServer: vi.fn(),
   },
 }));
 
@@ -32,7 +32,7 @@ describe(MarketPlaceDataAccessService.name, () => {
         {
           provide: ErrorHandler,
           useValue: {
-            handleError: jest.fn(),
+            handleError: vi.fn(),
           },
         },
       ],
@@ -64,9 +64,8 @@ describe(MarketPlaceDataAccessService.name, () => {
       ];
 
       beforeEach(() => {
-        jest
-          .spyOn(FirebaseFirestore, 'getCollection')
-          .mockImplementation(({ reference }) => {
+        vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+          ({ reference }) => {
             if (reference === 'biteTrails') {
               return Promise.resolve({
                 snapshots: mockBiteTrails.map(({ id, ...data }) => ({
@@ -94,10 +93,10 @@ describe(MarketPlaceDataAccessService.name, () => {
             return Promise.resolve({
               snapshots: [],
             } as unknown as CollectionResult);
-          });
-        jest
-          .spyOn(FirebaseFirestore, 'getCountFromServer')
-          .mockImplementation(({ reference }) => {
+          },
+        );
+        vi.spyOn(FirebaseFirestore, 'getCountFromServer').mockImplementation(
+          ({ reference }) => {
             if (reference === 'biteTrails/trail-1/sells') {
               return Promise.resolve({
                 count: 2,
@@ -113,7 +112,8 @@ describe(MarketPlaceDataAccessService.name, () => {
             return Promise.resolve({
               count: 0,
             } as unknown as CountResult);
-          });
+          },
+        );
       });
 
       it('should call getCollection with biteTrails reference', async () => {
@@ -153,9 +153,8 @@ describe(MarketPlaceDataAccessService.name, () => {
       });
 
       it('should return soldCount as 0 and handle error when sells loading fails', async () => {
-        jest
-          .spyOn(FirebaseFirestore, 'getCollection')
-          .mockImplementation(({ reference }) => {
+        vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+          ({ reference }) => {
             if (reference === 'biteTrails') {
               return Promise.resolve({
                 snapshots: mockBiteTrails.map(({ id, ...data }) => ({
@@ -172,10 +171,10 @@ describe(MarketPlaceDataAccessService.name, () => {
             return Promise.resolve({
               snapshots: [],
             } as unknown as CollectionResult);
-          });
-        jest
-          .spyOn(FirebaseFirestore, 'getCountFromServer')
-          .mockImplementation(({ reference }) => {
+          },
+        );
+        vi.spyOn(FirebaseFirestore, 'getCountFromServer').mockImplementation(
+          ({ reference }) => {
             if (reference === 'biteTrails/trail-1/sells') {
               return Promise.reject(new Error('sells failed'));
             }
@@ -189,7 +188,8 @@ describe(MarketPlaceDataAccessService.name, () => {
             return Promise.resolve({
               count: 0,
             } as unknown as CountResult);
-          });
+          },
+        );
 
         const result = await service.biteTrailsLoader(
           {} as unknown as BiteTrailsLoaderArg,
@@ -213,7 +213,7 @@ describe(MarketPlaceDataAccessService.name, () => {
 
     describe('given no bite trails in firestore', () => {
       beforeEach(() => {
-        jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
+        vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue({
           snapshots: [],
         } as unknown as CollectionResult);
       });

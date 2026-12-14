@@ -3,12 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from 'ta-firestore';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import * as loadBucketlistsByUserIdUtil from '../utils/load-bucketlists-by-user-id';
+import type { MockInstance } from 'vitest';
 
-jest.mock('../utils/load-bucketlists-by-user-id', () => ({
-  loadBucketlistsByUserId: jest.fn().mockResolvedValue([]),
+vi.mock('../utils/load-bucketlists-by-user-id', () => ({
+  loadBucketlistsByUserId: vi.fn().mockResolvedValue([]),
 }));
-
-jest.mock('@capacitor-firebase/firestore');
 
 const MockedAuthService = {
   getUser: (): any => ({ uid: '123' }),
@@ -19,8 +18,8 @@ describe(BucketlistApiService.name, () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
 
     TestBed.configureTestingModule({
       providers: [{ provide: AuthService, useValue: MockedAuthService }],
@@ -44,14 +43,14 @@ describe(BucketlistApiService.name, () => {
   });
 
   describe('saveBiteIdToBucketList', () => {
-    let getDocumentSpy: jest.SpyInstance;
+    let getDocumentSpy: MockInstance;
 
     beforeEach(() => {
-      getDocumentSpy = jest.spyOn(FirebaseFirestore, 'getDocument');
+      getDocumentSpy = vi.spyOn(FirebaseFirestore, 'getDocument');
     });
 
     afterEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('should call FirebaseFirestore.getDocument', async () => {
@@ -98,11 +97,11 @@ describe(BucketlistApiService.name, () => {
   describe('createBucketListAndSaveBiteIdToBucketList', () => {
     describe('given a biteId', () => {
       it('should create a new bucketlist and save biteId to it', async () => {
-        const addDocumentMock = jest
+        const addDocumentMock = vi
           .spyOn(FirebaseFirestore, 'addDocument')
           .mockResolvedValue({ reference: { path: 'path' } } as any);
 
-        const getDocumentMock = jest
+        const getDocumentMock = vi
           .spyOn(FirebaseFirestore, 'getDocument')
           .mockResolvedValue({
             snapshot: { data: {} },
@@ -132,11 +131,11 @@ describe(BucketlistApiService.name, () => {
 
     describe('given no biteId', () => {
       it('should create a new bucketlist with empty biteIds', async () => {
-        const addDocumentMock = jest
+        const addDocumentMock = vi
           .spyOn(FirebaseFirestore, 'addDocument')
           .mockResolvedValue({ reference: { path: 'path' } } as any);
 
-        jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
           snapshot: { data: {} } as any,
         });
 
@@ -163,14 +162,14 @@ describe(BucketlistApiService.name, () => {
 
   describe('createBucketListFromBiteTrail', () => {
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it('should throw when user is not authenticated', async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
-      jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
-      const addDocumentMock = jest.spyOn(FirebaseFirestore, 'addDocument');
+      vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
+      const addDocumentMock = vi.spyOn(FirebaseFirestore, 'addDocument');
 
       await expect(
         service.createBucketListFromBiteTrail({
@@ -184,9 +183,9 @@ describe(BucketlistApiService.name, () => {
     });
 
     it('should create bucketlist and write sell in bite trail sub-collection', async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
-      const addDocumentMock = jest
+      const addDocumentMock = vi
         .spyOn(FirebaseFirestore, 'addDocument')
         .mockResolvedValueOnce({
           reference: { path: 'bucketlists/new-bucketlist' },
@@ -195,7 +194,7 @@ describe(BucketlistApiService.name, () => {
           reference: { path: 'biteTrails/trail-1/sells/sell-1' },
         } as any);
 
-      const getDocumentMock = jest
+      const getDocumentMock = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValue({
           snapshot: { data: { id: 'new-bucketlist' } },
@@ -234,16 +233,15 @@ describe(BucketlistApiService.name, () => {
     });
 
     it('should rollback bucketlist creation if sell write fails', async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       const error = new Error('Failed to save sell');
-      jest
-        .spyOn(FirebaseFirestore, 'addDocument')
+      vi.spyOn(FirebaseFirestore, 'addDocument')
         .mockResolvedValueOnce({
           reference: { path: 'bucketlists/new-bucketlist' },
         } as any)
         .mockRejectedValueOnce(error);
-      const deleteDocumentMock = jest
+      const deleteDocumentMock = vi
         .spyOn(FirebaseFirestore, 'deleteDocument')
         .mockResolvedValue({} as any);
 
@@ -262,12 +260,12 @@ describe(BucketlistApiService.name, () => {
   });
 
   describe('removeBiteFromBucketlist', () => {
-    let getDocumentSpy: jest.SpyInstance;
-    let updateDocumentMock: jest.SpyInstance;
+    let getDocumentSpy: MockInstance;
+    let updateDocumentMock: MockInstance;
 
     beforeEach(() => {
-      getDocumentSpy = jest.spyOn(FirebaseFirestore, 'getDocument');
-      updateDocumentMock = jest.spyOn(FirebaseFirestore, 'updateDocument');
+      getDocumentSpy = vi.spyOn(FirebaseFirestore, 'getDocument');
+      updateDocumentMock = vi.spyOn(FirebaseFirestore, 'updateDocument');
     });
 
     afterEach(() => {
@@ -326,9 +324,9 @@ describe(BucketlistApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle error', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         getDocumentSpy.mockRejectedValue(new Error('Failed to get document'));
 
@@ -347,10 +345,10 @@ describe(BucketlistApiService.name, () => {
   });
 
   describe('createBucketList', () => {
-    let addDocumentMock: jest.SpyInstance;
+    let addDocumentMock: MockInstance;
 
     beforeEach(() => {
-      addDocumentMock = jest.spyOn(FirebaseFirestore, 'addDocument');
+      addDocumentMock = vi.spyOn(FirebaseFirestore, 'addDocument');
     });
 
     afterEach(() => {
@@ -377,9 +375,9 @@ describe(BucketlistApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle error', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         addDocumentMock.mockRejectedValue(new Error('Failed to add document'));
 
@@ -398,10 +396,10 @@ describe(BucketlistApiService.name, () => {
   });
 
   describe('deleteBucketlist', () => {
-    let deleteDocumentMock: jest.SpyInstance;
+    let deleteDocumentMock: MockInstance;
 
     beforeEach(() => {
-      deleteDocumentMock = jest.spyOn(FirebaseFirestore, 'deleteDocument');
+      deleteDocumentMock = vi.spyOn(FirebaseFirestore, 'deleteDocument');
     });
 
     afterEach(() => {
@@ -422,9 +420,9 @@ describe(BucketlistApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle error', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         deleteDocumentMock.mockRejectedValue(
           new Error('Failed to delete document'),
@@ -445,10 +443,10 @@ describe(BucketlistApiService.name, () => {
   });
 
   describe('updateBucketlistName', () => {
-    let updateDocumentMock: jest.SpyInstance;
+    let updateDocumentMock: MockInstance;
 
     beforeEach(() => {
-      updateDocumentMock = jest.spyOn(FirebaseFirestore, 'updateDocument');
+      updateDocumentMock = vi.spyOn(FirebaseFirestore, 'updateDocument');
     });
 
     afterEach(() => {
@@ -474,9 +472,9 @@ describe(BucketlistApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle error', async () => {
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = vi
           .spyOn(console, 'error')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         updateDocumentMock.mockRejectedValue(
           new Error('Failed to update document'),
@@ -498,7 +496,7 @@ describe(BucketlistApiService.name, () => {
 
   describe('updateBucketlistTriedOutStatus', () => {
     it('should add tried out bite when checked is true', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: {
             triedOutBites: [
@@ -512,7 +510,7 @@ describe(BucketlistApiService.name, () => {
         },
       } as any);
 
-      const updateDocumentSpy = jest.spyOn(FirebaseFirestore, 'updateDocument');
+      const updateDocumentSpy = vi.spyOn(FirebaseFirestore, 'updateDocument');
       updateDocumentSpy.mockResolvedValue({} as any);
 
       await service.updateBucketlistTriedOutStatus({
@@ -543,7 +541,7 @@ describe(BucketlistApiService.name, () => {
     });
 
     it('should remove tried out bite when checked is false', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: {
             triedOutBites: [
@@ -562,7 +560,7 @@ describe(BucketlistApiService.name, () => {
         },
       } as any);
 
-      const updateDocumentSpy = jest.spyOn(FirebaseFirestore, 'updateDocument');
+      const updateDocumentSpy = vi.spyOn(FirebaseFirestore, 'updateDocument');
       updateDocumentSpy.mockResolvedValue({} as any);
 
       await service.updateBucketlistTriedOutStatus({

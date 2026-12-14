@@ -197,7 +197,7 @@ jobs:
         run: npm run nx -- affected -t stylelint
 
   # The unit tests are split over four runners (issue #1813). A change to a
-  # shared library affects most of the 118 Jest projects, and on one runner that
+  # shared library affects most of the unit-test projects, and on one runner that
   # took 10 to 14 minutes. Every shard lists the same affected projects, sorts
   # them and takes every fourth one, so the shards agree on the split without a
   # job to hand it out. `tests` folds the legs back into the one result the
@@ -236,18 +236,6 @@ jobs:
         with:
           key-suffix: ${{ matrix.shard }}
 
-      # jest.preset.js points Jest's cache at tmp/jest-cache instead of /tmp, so
-      # it survives the job. Jest keys every transform by content, so a cache
-      # saved under an older commit is still safe; the lockfile key keeps the
-      # transforms of the Angular and Ionic .mjs files, the expensive part.
-      - name: Jest transform cache
-        uses: actions/cache@v6
-        with:
-          path: tmp/jest-cache
-          key: jest-cache-v1-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ matrix.shard }}
-          restore-keys: |
-            jest-cache-v1-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
-
       - name: Pick this shard's projects
         id: projects
         run: |
@@ -257,16 +245,17 @@ jobs:
           echo "Shard $SHARD/$SHARDS: ${list:-no affected projects}"
           echo "list=$list" >> "$GITHUB_OUTPUT"
 
-      # Two projects at a time with two Jest workers each fills the four vCPUs
-      # of a runner. Nx's default of three projects, each starting `cpus - 1`
+      # Two projects at a time with two workers each fills the four vCPUs of a
+      # runner. Nx's default of three projects, each starting `cpus - 1`
       # workers, put nine workers on four cores. The `ci` configuration in
-      # nx.json adds `--ci` and `--coverage`.
+      # nx.json turns on coverage with the Cobertura report Codecov reads, and
+      # the two workers, for the Vitest projects (issue #2507); the Cloud
+      # Functions project still runs Jest and ignores it.
       - name: Run Unit Tests
         if: ${{ steps.projects.outputs.list != '' }}
         run: >-
           npm run nx -- run-many -t test -c ci --parallel=2
           -p '${{ steps.projects.outputs.list }}'
-          --coverageReporters=cobertura --maxWorkers=2
 
       # Codecov merges every upload for a commit, so each shard sends its own
       # projects under the same flag.

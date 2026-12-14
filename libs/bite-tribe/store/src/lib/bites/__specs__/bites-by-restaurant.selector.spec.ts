@@ -4,23 +4,23 @@ import {
   sortedBitesByRestaurant,
 } from '../bites-by-restaurant.selector';
 
-const getBitesByRestaurantNameMock = jest.fn();
-jest.mock('../utils/get-bites-by-restaurant-name', () => ({
+const getBitesByRestaurantNameMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/get-bites-by-restaurant-name', () => ({
   getBitesByRestaurantName: (): void => getBitesByRestaurantNameMock(),
 }));
 
-const normalizeMock = jest.fn();
-jest.mock('utils', () => ({
+const normalizeMock = vi.hoisted(() => vi.fn());
+vi.mock('utils', () => ({
   normalize: (): void => normalizeMock(),
 }));
 
-const getBitesByRestaurantIdOrNameMock = jest.fn();
-jest.mock('../utils/get-bites-by-restaurant-id-or-name', () => ({
+const getBitesByRestaurantIdOrNameMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/get-bites-by-restaurant-id-or-name', () => ({
   getBitesByRestaurantIdOrName: (): void => getBitesByRestaurantIdOrNameMock(),
 }));
 
-const getCloseBitesMock = jest.fn();
-jest.mock('../utils/get-close-bites', () => ({
+const getCloseBitesMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/get-close-bites', () => ({
   getCloseBites: (): void => getCloseBitesMock(),
 }));
 

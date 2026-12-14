@@ -5,10 +5,10 @@ import { of } from 'rxjs';
 import { VendorSharingCard } from '../vendor-sharing-card';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: { reRenderOnLangChange: false },
   langChanges$: of('en'),
-  _loadDependencies: jest.fn(() => of({})),
+  _loadDependencies: vi.fn(() => of({})),
 };
 
 describe(VendorSharingCard.name, () => {

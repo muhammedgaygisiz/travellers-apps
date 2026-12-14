@@ -1,8 +1,6 @@
 export const Filesystem = {
-  readFile: jest.fn(),
-  checkPermissions: jest.fn(() =>
-    Promise.resolve({ publicStorage: 'granted' }),
-  ),
+  readFile: vi.fn(),
+  checkPermissions: vi.fn(() => Promise.resolve({ publicStorage: 'granted' })),
 };
 
 /**

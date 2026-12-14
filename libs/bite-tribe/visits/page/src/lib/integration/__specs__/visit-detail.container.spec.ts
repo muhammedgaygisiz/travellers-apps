@@ -7,6 +7,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { TableVisitBillLine, VisitSummary } from 'model';
 import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
 import { VisitDetailContainer } from '../visit-detail.container';
+import type { Mock } from 'vitest';
 
 const SUMMARY = {
   id: 'visit-1',
@@ -36,14 +37,14 @@ const LINE = {
  */
 describe(VisitDetailContainer.name, () => {
   let container: VisitDetailContainer;
-  let readOne: jest.Mock;
-  let logEvent: jest.Mock;
-  let cacheBite: jest.Mock;
+  let readOne: Mock;
+  let logEvent: Mock;
+  let cacheBite: Mock;
 
   beforeEach(() => {
-    readOne = jest.fn().mockResolvedValue({ ok: true, summary: SUMMARY });
-    logEvent = jest.fn();
-    cacheBite = jest.fn();
+    readOne = vi.fn().mockResolvedValue({ ok: true, summary: SUMMARY });
+    logEvent = vi.fn();
+    cacheBite = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -51,7 +52,7 @@ describe(VisitDetailContainer.name, () => {
         VisitDetailContainer,
         { provide: MyVisitsService, useValue: { readOne } },
         { provide: BiteTribeStoreService, useValue: { cacheBite } },
-        { provide: NavController, useValue: { navigateForward: jest.fn() } },
+        { provide: NavController, useValue: { navigateForward: vi.fn() } },
         { provide: AnalyticsService, useValue: { logEvent } },
         // Reached only through the route this page is behind, so a member is
         // the ordinary case here rather than the exception it is at a table.

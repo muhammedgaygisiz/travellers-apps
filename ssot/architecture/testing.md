@@ -6,8 +6,8 @@ Testing protects feature behavior, shared UI states, store effects/selectors, Fi
 
 ## Test Strategy
 
-- Use focused Jest/Nx targets for touched libraries.
-- Use direct Jest when Nx graph or daemon behavior is noisy.
+- Use focused Nx `test` targets (Vitest) for touched libraries.
+- Use direct Vitest when Nx graph or daemon behavior is noisy.
 - Update Storybook stories when shared UI states or component behavior change.
 - Validate Firebase functions with focused function build/test commands when backend contracts change.
 - Use Playwright as the workspace's only E2E framework for launch-critical consumer and business flows that need the real app, browser APIs, and Firebase emulators together.
@@ -26,8 +26,8 @@ Testing protects feature behavior, shared UI states, store effects/selectors, Fi
 
 ```text
 libs/**/__specs__
-libs/**/jest.config.ts
-libs/**/jest.config.cts
+libs/**/vite.config.mts
+tools/vitest/
 apps/bite-tribe-firebase/functions/src/**/*.spec.ts
 apps/bite-tribe-e2e/src/tests
 apps/bite-tribe-business-e2e/src/tests

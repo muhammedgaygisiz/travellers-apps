@@ -30,7 +30,8 @@ import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
 import { ContentRefusedError } from 'utils';
 import { Capacitor } from '@capacitor/core';
 import { AnalyticsService } from 'ta-firestore';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
+import type { Mock, MockInstance } from 'vitest';
 
 type MockDetailsDataAccessService = Omit<
   Partial<DetailsDataAccessService>,
@@ -38,7 +39,7 @@ type MockDetailsDataAccessService = Omit<
 > & {
   bite?: {
     value: ReturnType<typeof signal<Bite | undefined>>;
-    reload?: jest.Mock;
+    reload?: Mock;
   };
 };
 
@@ -53,7 +54,7 @@ const createMockDataAccess = (
   const base = {
     bite: {
       value: signal(mockBite),
-      reload: jest.fn(),
+      reload: vi.fn(),
     },
     biteValue: signal(mockBite),
     biteCreatorValue: signal(undefined),
@@ -63,88 +64,88 @@ const createMockDataAccess = (
     bucketlists: signal([]),
     userId: signal('user1'),
     isAuthenticated: signal(true),
-    saveNewTags: jest.fn(),
-    saveNewReview: jest.fn().mockResolvedValue(undefined),
-    saveReviewReply: jest.fn().mockResolvedValue(undefined),
-    updateReview: jest.fn().mockResolvedValue(undefined),
-    deleteReview: jest.fn().mockResolvedValue(undefined),
-    saveToBucketList: jest.fn(),
-    createAndSaveToBucketList: jest.fn(),
-    removeBiteFromBucketlist: jest.fn(),
-    submitLikeClick: jest.fn(),
-    currentPosition: jest.fn(),
-    logout: jest.fn(),
-    cacheBite: jest.fn(),
-    shareBite: jest.fn(),
-    canShareImageFiles: jest.fn().mockReturnValue(true),
-    canShareImageTo: jest.fn().mockResolvedValue(true),
-    shareBiteImageTo: jest.fn().mockResolvedValue(undefined),
-    saveBiteImage: jest.fn().mockResolvedValue(undefined),
-    reloadBite: jest.fn(),
-    reportBite: jest.fn().mockResolvedValue({ reported: true }),
-    reportReview: jest.fn().mockResolvedValue({ reported: true }),
-    removeSelfFromBiteTags: jest.fn().mockResolvedValue(undefined),
-    ownBites: jest.fn().mockResolvedValue([]),
+    saveNewTags: vi.fn(),
+    saveNewReview: vi.fn().mockResolvedValue(undefined),
+    saveReviewReply: vi.fn().mockResolvedValue(undefined),
+    updateReview: vi.fn().mockResolvedValue(undefined),
+    deleteReview: vi.fn().mockResolvedValue(undefined),
+    saveToBucketList: vi.fn(),
+    createAndSaveToBucketList: vi.fn(),
+    removeBiteFromBucketlist: vi.fn(),
+    submitLikeClick: vi.fn(),
+    currentPosition: vi.fn(),
+    logout: vi.fn(),
+    cacheBite: vi.fn(),
+    shareBite: vi.fn(),
+    canShareImageFiles: vi.fn().mockReturnValue(true),
+    canShareImageTo: vi.fn().mockResolvedValue(true),
+    shareBiteImageTo: vi.fn().mockResolvedValue(undefined),
+    saveBiteImage: vi.fn().mockResolvedValue(undefined),
+    reloadBite: vi.fn(),
+    reportBite: vi.fn().mockResolvedValue({ reported: true }),
+    reportReview: vi.fn().mockResolvedValue({ reported: true }),
+    removeSelfFromBiteTags: vi.fn().mockResolvedValue(undefined),
+    ownBites: vi.fn().mockResolvedValue([]),
     biteDietaryTallies: signal({}),
     ownDietaryVotes: signal({ halal: 'dispute' as const }),
-    voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
+    voteDietaryLabel: vi.fn().mockResolvedValue({ status: 'saved' }),
   };
   return { ...base, ...overrides } as MockDetailsDataAccessService;
 };
 
 const createNavControllerMock = (): Partial<NavController> => ({
-  navigateForward: jest.fn().mockResolvedValue(true),
+  navigateForward: vi.fn().mockResolvedValue(true),
 });
 
 const mockBiteDataAccessService = {
-  findLocalImageForBite: jest.fn().mockResolvedValue(undefined),
-  retryImageUpload: jest.fn().mockResolvedValue(undefined),
+  findLocalImageForBite: vi.fn().mockResolvedValue(undefined),
+  retryImageUpload: vi.fn().mockResolvedValue(undefined),
 };
 
 const mockLocalImagePicker = {
-  pick: jest.fn().mockResolvedValue(undefined),
+  pick: vi.fn().mockResolvedValue(undefined),
 };
 
 const mockToast = {
-  present: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
 };
 
 /** The share menu, answering with whichever entry a test picks. */
 const createShareMenu = (
   choice?: string,
-): { present: jest.Mock; onDidDismiss: jest.Mock } => ({
-  present: jest.fn().mockResolvedValue(undefined),
-  onDidDismiss: jest.fn().mockResolvedValue({ data: choice }),
+): { present: Mock; onDidDismiss: Mock } => ({
+  present: vi.fn().mockResolvedValue(undefined),
+  onDidDismiss: vi.fn().mockResolvedValue({ data: choice }),
 });
 
 const mockActionSheetController = {
-  create: jest.fn(),
+  create: vi.fn(),
 };
 
 const mockModal = {
-  present: jest.fn().mockResolvedValue(undefined),
-  dismiss: jest.fn().mockResolvedValue(true),
+  present: vi.fn().mockResolvedValue(undefined),
+  dismiss: vi.fn().mockResolvedValue(true),
 };
 
 const mockModalController = {
-  create: jest.fn().mockResolvedValue(mockModal),
+  create: vi.fn().mockResolvedValue(mockModal),
 };
 
 const mockTransloco = {
-  translate: jest.fn((key: string) => key),
-  getActiveLang: jest.fn(() => 'tr'),
+  translate: vi.fn((key: string) => key),
+  getActiveLang: vi.fn(() => 'tr'),
 };
 
 const mockExplanationDataAccess = {
-  explainBite: jest.fn(),
+  explainBite: vi.fn(),
 };
 
 const mockAnalytics = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 const mockDietaryDispute = {
-  run: jest.fn(
+  run: vi.fn(
     async (
       _target: unknown,
       send: (dispute: { label: string; reason: string }) => Promise<unknown>,
@@ -257,7 +258,7 @@ describe('DetailsService', () => {
 
     beforeEach(() => {
       // Reset mocks between tests
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       TestBed.resetTestingModule();
     });
 
@@ -265,7 +266,7 @@ describe('DetailsService', () => {
       // Arrange
       mockDataAccessService = {
         biteValue: signal({ id: 'bite123', name: 'Test Bite' } as Bite),
-        saveToBucketList: jest.fn(),
+        saveToBucketList: vi.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -304,7 +305,7 @@ describe('DetailsService', () => {
       // Arrange
       mockDataAccessService = {
         biteValue: signal(undefined),
-        saveToBucketList: jest.fn(),
+        saveToBucketList: vi.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -342,7 +343,7 @@ describe('DetailsService', () => {
 
   describe('saveBiteToBucketListWithNewList', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       TestBed.resetTestingModule();
     });
 
@@ -350,7 +351,7 @@ describe('DetailsService', () => {
       // Arrange
       mockDataAccessService = {
         biteValue: signal({ id: 'bite123', name: 'Test Bite' } as Bite),
-        createAndSaveToBucketList: jest.fn(),
+        createAndSaveToBucketList: vi.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -393,7 +394,7 @@ describe('DetailsService', () => {
       // Arrange
       mockDataAccessService = {
         biteValue: signal(undefined),
-        createAndSaveToBucketList: jest.fn(),
+        createAndSaveToBucketList: vi.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -429,14 +430,14 @@ describe('DetailsService', () => {
 
   describe('removeBiteFromBucketlist', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       TestBed.resetTestingModule();
     });
 
     it('should call dataAccess.removeBiteFromBucketlist with correct parameters', () => {
       // Arrange
       mockDataAccessService = {
-        removeBiteFromBucketlist: jest.fn(),
+        removeBiteFromBucketlist: vi.fn(),
       };
 
       TestBed.configureTestingModule({
@@ -494,7 +495,7 @@ describe('DetailsService', () => {
     });
 
     it('should trigger reload of bite after 1 sec', () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const likeClick: LikeClick = {
         likeType: 'thumbup',
         biteId: 'bite123',
@@ -503,7 +504,7 @@ describe('DetailsService', () => {
       service.likeButtonClicked(likeClick);
 
       // Fast-forward time
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(service.bite.reload).toHaveBeenCalled();
     });
@@ -581,9 +582,9 @@ describe('DetailsService', () => {
     let cacheBiteSpy: SpyInstance;
 
     beforeEach(() => {
-      cacheBiteSpy = jest
+      cacheBiteSpy = vi
         .spyOn(service.dataAccess, 'cacheBite')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     // The copy names its source but carries nothing personal (issue #2018).
@@ -627,7 +628,7 @@ describe('DetailsService', () => {
     } as Bite;
     const ownBite = { ...othersBite, userId: 'user1' } as Bite;
 
-    let isNative: jest.SpyInstance;
+    let isNative: MockInstance;
 
     beforeEach(() => {
       mockActionSheetController.create.mockReset();
@@ -635,9 +636,7 @@ describe('DetailsService', () => {
       mockModal.dismiss.mockClear();
       mockToast.present.mockClear();
       // A device, unless a test says it runs in a browser.
-      isNative = jest
-        .spyOn(Capacitor, 'isNativePlatform')
-        .mockReturnValue(true);
+      isNative = vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     });
 
     afterEach(() => isNative.mockRestore());
@@ -715,7 +714,9 @@ describe('DetailsService', () => {
     describe('sharing the composed image through the share sheet', () => {
       const image = new Blob(['jpeg'], { type: 'image/jpeg' });
 
-      beforeEach(() => isNative.mockReturnValue(false));
+      beforeEach(() => {
+        isNative.mockReturnValue(false);
+      });
 
       const openComposer = async (): Promise<(blob: Blob) => Promise<void>> => {
         mockActionSheetController.create.mockResolvedValue(
@@ -727,7 +728,7 @@ describe('DetailsService', () => {
       };
 
       it('hands the image to the data access', async () => {
-        mockDataAccessService.shareBiteImage = jest
+        mockDataAccessService.shareBiteImage = vi
           .fn()
           .mockResolvedValue(undefined);
 
@@ -743,7 +744,7 @@ describe('DetailsService', () => {
       });
 
       it('says nothing when the user closes the share sheet', async () => {
-        mockDataAccessService.shareBiteImage = jest
+        mockDataAccessService.shareBiteImage = vi
           .fn()
           .mockRejectedValue(new Error('Share canceled'));
 
@@ -755,7 +756,7 @@ describe('DetailsService', () => {
       });
 
       it('says when this browser cannot share an image', async () => {
-        mockDataAccessService.shareBiteImage = jest
+        mockDataAccessService.shareBiteImage = vi
           .fn()
           .mockRejectedValue(new ShareImageUnavailableError());
 
@@ -770,8 +771,8 @@ describe('DetailsService', () => {
       });
 
       it('reports any other failure', async () => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.shareBiteImage = jest
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        mockDataAccessService.shareBiteImage = vi
           .fn()
           .mockRejectedValue(new Error('disk full'));
 
@@ -860,7 +861,7 @@ describe('DetailsService', () => {
     ])(
       'leaves out the entries of an app that is not installed when %s',
       async (_, installed: Record<string, boolean>, expected) => {
-        mockDataAccessService.canShareImageTo = jest.fn(
+        mockDataAccessService.canShareImageTo = vi.fn(
           async (target: string) => installed[target],
         );
         mockActionSheetController.create.mockResolvedValue(createShareMenu());
@@ -892,10 +893,10 @@ describe('DetailsService', () => {
       };
 
       beforeEach(() => {
-        mockDataAccessService.shareBiteImageTo = jest
+        mockDataAccessService.shareBiteImageTo = vi
           .fn()
           .mockResolvedValue(undefined);
-        mockDataAccessService.shareBiteImage = jest
+        mockDataAccessService.shareBiteImage = vi
           .fn()
           .mockResolvedValue(undefined);
       });
@@ -924,8 +925,8 @@ describe('DetailsService', () => {
       ])(
         'falls back to the share sheet with the same image when %s',
         async (_, error) => {
-          jest.spyOn(console, 'error').mockImplementation(() => undefined);
-          mockDataAccessService.shareBiteImageTo = jest
+          vi.spyOn(console, 'error').mockImplementation(() => undefined);
+          mockDataAccessService.shareBiteImageTo = vi
             .fn()
             .mockRejectedValue(error);
 
@@ -944,7 +945,9 @@ describe('DetailsService', () => {
 
     /** A browser can open no app (UC-SBS R-1, R-12, issue #1732). */
     describe('in a browser', () => {
-      beforeEach(() => isNative.mockReturnValue(false));
+      beforeEach(() => {
+        isNative.mockReturnValue(false);
+      });
 
       const menuChoices = async (): Promise<(string | undefined)[]> => {
         mockActionSheetController.create.mockResolvedValue(createShareMenu());
@@ -965,7 +968,7 @@ describe('DetailsService', () => {
       });
 
       it('leaves out Share image… where the browser cannot share files', async () => {
-        mockDataAccessService.canShareImageFiles = jest
+        mockDataAccessService.canShareImageFiles = vi
           .fn()
           .mockReturnValue(false);
 
@@ -988,7 +991,7 @@ describe('DetailsService', () => {
       );
 
       it('gives the composer no Share action where the browser cannot share files', async () => {
-        mockDataAccessService.canShareImageFiles = jest
+        mockDataAccessService.canShareImageFiles = vi
           .fn()
           .mockReturnValue(false);
         mockActionSheetController.create.mockResolvedValue(
@@ -1047,7 +1050,7 @@ describe('DetailsService', () => {
       });
 
       it('points to Settings when adding photos was refused', async () => {
-        mockDataAccessService.saveBiteImage = jest
+        mockDataAccessService.saveBiteImage = vi
           .fn()
           .mockRejectedValue(new SaveImageDeniedError());
 
@@ -1060,8 +1063,8 @@ describe('DetailsService', () => {
       });
 
       it('reports any other failure', async () => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.saveBiteImage = jest
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        mockDataAccessService.saveBiteImage = vi
           .fn()
           .mockRejectedValue(new Error('disk full'));
 
@@ -1100,7 +1103,9 @@ describe('DetailsService', () => {
         await service.onShareBiteClick(ownBite);
       };
 
-      beforeEach(() => mockAnalytics.logEvent.mockClear());
+      beforeEach(() => {
+        mockAnalytics.logEvent.mockClear();
+      });
 
       it('counts the menu once it is shown, and nothing more when it is dismissed', async () => {
         mockActionSheetController.create.mockResolvedValue(createShareMenu());
@@ -1201,7 +1206,7 @@ describe('DetailsService', () => {
         };
 
         const openCelebrated = async (): Promise<void> => {
-          (service.dataAccess.ownBites as jest.Mock).mockResolvedValue([
+          (service.dataAccess.ownBites as Mock).mockResolvedValue([
             earlier,
             datedOwnBite,
           ]);
@@ -1230,10 +1235,10 @@ describe('DetailsService', () => {
         });
 
         it('offers no celebration where the own Bites cannot be read', async () => {
-          (service.dataAccess.ownBites as jest.Mock).mockRejectedValue(
+          (service.dataAccess.ownBites as Mock).mockRejectedValue(
             new Error('offline'),
           );
-          jest.spyOn(console, 'error').mockImplementation(() => undefined);
+          vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
           await openComposer();
           await settle();
@@ -1248,9 +1253,7 @@ describe('DetailsService', () => {
         });
 
         it('names a first Bite first_bite on the hand-off', async () => {
-          (service.dataAccess.ownBites as jest.Mock).mockResolvedValue([
-            earlier,
-          ]);
+          (service.dataAccess.ownBites as Mock).mockResolvedValue([earlier]);
           mockActionSheetController.create.mockResolvedValue(
             createShareMenu('instagram-story'),
           );
@@ -1299,11 +1302,11 @@ describe('DetailsService', () => {
       ])(
         'counts a direct hand-off that failed as %s, then the share sheet it fell back to',
         async (reason, error) => {
-          jest.spyOn(console, 'error').mockImplementation(() => undefined);
-          mockDataAccessService.shareBiteImageTo = jest
+          vi.spyOn(console, 'error').mockImplementation(() => undefined);
+          mockDataAccessService.shareBiteImageTo = vi
             .fn()
             .mockRejectedValue(error);
-          mockDataAccessService.shareBiteImage = jest
+          mockDataAccessService.shareBiteImage = vi
             .fn()
             .mockResolvedValue(undefined);
           await openComposer();
@@ -1330,11 +1333,9 @@ describe('DetailsService', () => {
         ['unavailable', new ShareImageUnavailableError()],
         ['failed', new Error('disk full')],
       ])('counts a share that did not leave as %s', async (reason, error) => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
         isNative.mockReturnValue(false);
-        mockDataAccessService.shareBiteImage = jest
-          .fn()
-          .mockRejectedValue(error);
+        mockDataAccessService.shareBiteImage = vi.fn().mockRejectedValue(error);
         await openComposer('share-image');
 
         await (
@@ -1352,10 +1353,8 @@ describe('DetailsService', () => {
         ['permission_denied', new SaveImageDeniedError()],
         ['failed', new Error('disk full')],
       ])('counts a save that did not happen as %s', async (reason, error) => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.saveBiteImage = jest
-          .fn()
-          .mockRejectedValue(error);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        mockDataAccessService.saveBiteImage = vi.fn().mockRejectedValue(error);
         await openComposer();
 
         await (
@@ -1425,7 +1424,9 @@ describe('DetailsService', () => {
 
   /** A tagged user taking themselves off a Bite (issue #1920). */
   describe('removeSelfFromBiteTags', () => {
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('removes the viewer and says so', async () => {
       await service.removeSelfFromBiteTags('bite123');
@@ -1440,10 +1441,10 @@ describe('DetailsService', () => {
     });
 
     it('says it failed rather than pretending it went through', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.removeSelfFromBiteTags)
-        .mockRejectedValueOnce(new Error('failed-precondition'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(
+        service.dataAccess.removeSelfFromBiteTags,
+      ).mockRejectedValueOnce(new Error('failed-precondition'));
 
       await service.removeSelfFromBiteTags('bite123');
 
@@ -1458,7 +1459,9 @@ describe('DetailsService', () => {
   describe('deleteReview', () => {
     const removal = { reviewId: 'review-1', biteId: 'bite123' };
 
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('deletes without a toast, since the thread shows the result', async () => {
       await service.deleteReview(removal);
@@ -1468,10 +1471,10 @@ describe('DetailsService', () => {
     });
 
     it('says the delete failed rather than leaving the review up silently', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.deleteReview)
-        .mockRejectedValueOnce(new Error('permission-denied'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(service.dataAccess.deleteReview).mockRejectedValueOnce(
+        new Error('permission-denied'),
+      );
 
       await service.deleteReview(removal);
 
@@ -1490,7 +1493,9 @@ describe('DetailsService', () => {
       review: 'Edited text',
     };
 
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('saves the edit without a toast, since the edited text is on screen', async () => {
       await service.updateReview(edit);
@@ -1500,10 +1505,10 @@ describe('DetailsService', () => {
     });
 
     it('says the edit failed rather than letting the text snap back silently', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.updateReview)
-        .mockRejectedValueOnce(new Error('permission-denied'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(service.dataAccess.updateReview).mockRejectedValueOnce(
+        new Error('permission-denied'),
+      );
 
       await service.updateReview(edit);
 
@@ -1514,9 +1519,9 @@ describe('DetailsService', () => {
     });
 
     it('says the edit was refused when the text broke the guidelines (issue #1610)', async () => {
-      jest
-        .mocked(service.dataAccess.updateReview)
-        .mockRejectedValueOnce(new ContentRefusedError('review'));
+      vi.mocked(service.dataAccess.updateReview).mockRejectedValueOnce(
+        new ContentRefusedError('review'),
+      );
 
       await service.updateReview(edit);
 
@@ -1532,7 +1537,9 @@ describe('DetailsService', () => {
     const review = { review: 'Text', biteId: 'bite123' };
     const reply = { ...review, parentReviewId: 'root-1', threadId: 'root-1' };
 
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('posts without a toast, since the review appears in the list', async () => {
       await service.saveReview(review);
@@ -1542,12 +1549,12 @@ describe('DetailsService', () => {
     });
 
     it('says a refused review or reply broke the guidelines', async () => {
-      jest
-        .mocked(service.dataAccess.saveNewReview)
-        .mockRejectedValueOnce(new ContentRefusedError('review'));
-      jest
-        .mocked(service.dataAccess.saveReviewReply)
-        .mockRejectedValueOnce(new ContentRefusedError('review'));
+      vi.mocked(service.dataAccess.saveNewReview).mockRejectedValueOnce(
+        new ContentRefusedError('review'),
+      );
+      vi.mocked(service.dataAccess.saveReviewReply).mockRejectedValueOnce(
+        new ContentRefusedError('review'),
+      );
 
       await service.saveReview(review);
       await service.saveReviewReply(reply);
@@ -1563,10 +1570,10 @@ describe('DetailsService', () => {
     });
 
     it('says a review that failed for any other reason was not posted', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.saveNewReview)
-        .mockRejectedValueOnce(new Error('offline'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(service.dataAccess.saveNewReview).mockRejectedValueOnce(
+        new Error('offline'),
+      );
 
       await service.saveReview(review);
 
@@ -1677,7 +1684,9 @@ describe('DetailsService', () => {
 
   /** Diners disputing the creator's labels (GitHub issue #2414). */
   describe('disputeDietaryLabels', () => {
-    beforeEach(() => mockDietaryDispute.run.mockClear());
+    beforeEach(() => {
+      mockDietaryDispute.run.mockClear();
+    });
 
     it("opens the sheet on the creator's labels, with the viewer's own disputes, and sends each as a dispute", async () => {
       (service.biteValue as unknown as { set: (bite: Bite) => void }).set({
@@ -1729,7 +1738,9 @@ describe('DetailsService', () => {
   });
 
   describe('reportBite', () => {
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('files the report and says it was received', async () => {
       await service.reportBite({ biteId: 'bite123', reason: 'spam' });
@@ -1745,9 +1756,9 @@ describe('DetailsService', () => {
     });
 
     it('says so when the account had already reported the Bite', async () => {
-      jest
-        .mocked(service.dataAccess.reportBite)
-        .mockResolvedValueOnce({ reported: false });
+      vi.mocked(service.dataAccess.reportBite).mockResolvedValueOnce({
+        reported: false,
+      });
 
       await service.reportBite({ biteId: 'bite123', reason: 'spam' });
 
@@ -1758,10 +1769,10 @@ describe('DetailsService', () => {
     });
 
     it('says the report failed rather than pretending it went through', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.reportBite)
-        .mockRejectedValueOnce(new Error('unavailable'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(service.dataAccess.reportBite).mockRejectedValueOnce(
+        new Error('unavailable'),
+      );
 
       await service.reportBite({ biteId: 'bite123', reason: 'spam' });
 
@@ -1773,7 +1784,9 @@ describe('DetailsService', () => {
   });
 
   describe('reportReview', () => {
-    beforeEach(() => mockToast.present.mockClear());
+    beforeEach(() => {
+      mockToast.present.mockClear();
+    });
 
     it('files the report and says it was received', async () => {
       await service.reportReview({ reviewId: 'reply-1', reason: 'hate' });
@@ -1789,9 +1802,9 @@ describe('DetailsService', () => {
     });
 
     it('says so when the account had already reported it', async () => {
-      jest
-        .mocked(service.dataAccess.reportReview)
-        .mockResolvedValueOnce({ reported: false });
+      vi.mocked(service.dataAccess.reportReview).mockResolvedValueOnce({
+        reported: false,
+      });
 
       await service.reportReview({ reviewId: 'reply-1', reason: 'spam' });
 
@@ -1802,10 +1815,10 @@ describe('DetailsService', () => {
     });
 
     it('says the report failed rather than pretending it went through', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
-      jest
-        .mocked(service.dataAccess.reportReview)
-        .mockRejectedValueOnce(new Error('unavailable'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.mocked(service.dataAccess.reportReview).mockRejectedValueOnce(
+        new Error('unavailable'),
+      );
 
       await service.reportReview({ reviewId: 'reply-1', reason: 'spam' });
 

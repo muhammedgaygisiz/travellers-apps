@@ -6,39 +6,37 @@ import type { ActiveDietaryFilter, DietaryLabel } from 'model';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { Menu } from 'model';
 import { of } from 'rxjs';
-
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/analytics');
+import type { Mock } from 'vitest';
 
 const dietaryFilter = {
   labels: signal<DietaryLabel[]>([]),
   settings: signal({ enabled: true, source: 'reported' }),
   active: signal<ActiveDietaryFilter | undefined>(undefined),
-  dishReports: jest.fn((): Record<string, DietaryLabel[]> => ({})),
-  ensureDishReports: jest.fn(),
-  setEnabled: jest.fn(),
-  setSource: jest.fn(),
+  dishReports: vi.fn((): Record<string, DietaryLabel[]> => ({})),
+  ensureDishReports: vi.fn(),
+  setEnabled: vi.fn(),
+  setSource: vi.fn(),
 };
 
 describe(MenuDataAccessService.name, () => {
   let service: MenuDataAccessService;
   let apiMock: {
-    saveMenu: jest.Mock;
-    saveMenuDietaryLabels: jest.Mock;
-    requestDietaryLabelRestoration: jest.Mock;
-    uploadDietaryEvidence: jest.Mock;
-    dietaryEvidenceVerdict$: jest.Mock;
-    confirmMenuAsOwn: jest.Mock;
-    loadMenuItemStats: jest.Mock;
-    loadBitesForMenuItem: jest.Mock;
-    loadBitesForRestaurant: jest.Mock;
-    linkBiteToMenuItem: jest.Mock;
-    listUnlinkedBitesForRestaurant: jest.Mock;
-    linkBiteToRestaurant: jest.Mock;
-    dismissUnlinkedBite: jest.Mock;
-    dietaryLabelTallies$: jest.Mock;
-    loadOwnDietaryVotes: jest.Mock;
-    voteDietaryLabel: jest.Mock;
+    saveMenu: Mock;
+    saveMenuDietaryLabels: Mock;
+    requestDietaryLabelRestoration: Mock;
+    uploadDietaryEvidence: Mock;
+    dietaryEvidenceVerdict$: Mock;
+    confirmMenuAsOwn: Mock;
+    loadMenuItemStats: Mock;
+    loadBitesForMenuItem: Mock;
+    loadBitesForRestaurant: Mock;
+    linkBiteToMenuItem: Mock;
+    listUnlinkedBitesForRestaurant: Mock;
+    linkBiteToRestaurant: Mock;
+    dismissUnlinkedBite: Mock;
+    dietaryLabelTallies$: Mock;
+    loadOwnDietaryVotes: Mock;
+    voteDietaryLabel: Mock;
   };
   let storeMock: {
     bite: Signal<unknown>;
@@ -46,9 +44,9 @@ describe(MenuDataAccessService.name, () => {
     menu: Signal<unknown>;
     isMenuLoading: Signal<boolean>;
     isMenuUnavailable: Signal<boolean>;
-    restaurantIdFromUrl: jest.Mock;
-    cacheBite: jest.Mock;
-    retryMenuLoad: jest.Mock;
+    restaurantIdFromUrl: Mock;
+    cacheBite: Mock;
+    retryMenuLoad: Mock;
     userId: Signal<string>;
     isAuthenticated: Signal<boolean>;
   };
@@ -58,30 +56,30 @@ describe(MenuDataAccessService.name, () => {
     dietaryFilter.dishReports.mockReturnValue({});
     dietaryFilter.ensureDishReports.mockClear();
     apiMock = {
-      saveMenu: jest.fn().mockResolvedValue(undefined),
-      saveMenuDietaryLabels: jest
+      saveMenu: vi.fn().mockResolvedValue(undefined),
+      saveMenuDietaryLabels: vi
         .fn()
         .mockResolvedValue({ status: 'saved', locked: [], pending: [] }),
-      requestDietaryLabelRestoration: jest
+      requestDietaryLabelRestoration: vi
         .fn()
         .mockResolvedValue({ status: 'requested', removalId: 'r1__m1__vegan' }),
-      uploadDietaryEvidence: jest.fn().mockResolvedValue(undefined),
-      dietaryEvidenceVerdict$: jest
+      uploadDietaryEvidence: vi.fn().mockResolvedValue(undefined),
+      dietaryEvidenceVerdict$: vi
         .fn()
         .mockReturnValue(
           of({ imageStatus: 'uploaded', imagePath: 'https://p' }),
         ),
-      confirmMenuAsOwn: jest.fn().mockResolvedValue(undefined),
-      loadMenuItemStats: jest.fn().mockResolvedValue({}),
-      loadBitesForMenuItem: jest.fn().mockResolvedValue([]),
-      loadBitesForRestaurant: jest.fn().mockResolvedValue([]),
-      linkBiteToMenuItem: jest.fn().mockResolvedValue({}),
-      listUnlinkedBitesForRestaurant: jest.fn().mockResolvedValue([]),
-      linkBiteToRestaurant: jest.fn().mockResolvedValue({}),
-      dismissUnlinkedBite: jest.fn().mockResolvedValue({}),
-      dietaryLabelTallies$: jest.fn().mockReturnValue(of({})),
-      loadOwnDietaryVotes: jest.fn().mockResolvedValue({ m1: {} }),
-      voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
+      confirmMenuAsOwn: vi.fn().mockResolvedValue(undefined),
+      loadMenuItemStats: vi.fn().mockResolvedValue({}),
+      loadBitesForMenuItem: vi.fn().mockResolvedValue([]),
+      loadBitesForRestaurant: vi.fn().mockResolvedValue([]),
+      linkBiteToMenuItem: vi.fn().mockResolvedValue({}),
+      listUnlinkedBitesForRestaurant: vi.fn().mockResolvedValue([]),
+      linkBiteToRestaurant: vi.fn().mockResolvedValue({}),
+      dismissUnlinkedBite: vi.fn().mockResolvedValue({}),
+      dietaryLabelTallies$: vi.fn().mockReturnValue(of({})),
+      loadOwnDietaryVotes: vi.fn().mockResolvedValue({ m1: {} }),
+      voteDietaryLabel: vi.fn().mockResolvedValue({ status: 'saved' }),
     };
     storeMock = {
       bite: signal(undefined),
@@ -89,9 +87,9 @@ describe(MenuDataAccessService.name, () => {
       menu: signal(undefined),
       isMenuLoading: signal(true),
       isMenuUnavailable: signal(false),
-      restaurantIdFromUrl: jest.fn().mockReturnValue('restaurant-1'),
-      cacheBite: jest.fn(),
-      retryMenuLoad: jest.fn(),
+      restaurantIdFromUrl: vi.fn().mockReturnValue('restaurant-1'),
+      cacheBite: vi.fn(),
+      retryMenuLoad: vi.fn(),
       userId: signal('member-1'),
       isAuthenticated: signal(true),
     };

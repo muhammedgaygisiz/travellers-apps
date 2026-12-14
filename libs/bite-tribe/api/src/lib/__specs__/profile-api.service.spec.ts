@@ -14,6 +14,7 @@ import { isBase64String } from 'utils';
 import { uploadBase64ToFirebaseStorage } from '../utils/upload-base64-to-firebase-storage';
 import { findLocalUploadedImage } from '../utils/local-image-file';
 import { readLocalImageAsDataUrl } from '../utils/read-local-image-as-data-url';
+import type { Mock, MockInstance } from 'vitest';
 
 /**
  * The automock, plus the deletion marker it leaves undefined: `FieldValue` is a
@@ -21,41 +22,43 @@ import { readLocalImageAsDataUrl } from '../utils/read-local-image-as-data-url';
  * `FieldValue.delete()` to remove cleared pronouns (issue #1826). The marker is
  * the plain `{ __type__ }` object the plugin builds.
  */
-jest.mock('@capacitor-firebase/firestore', () => ({
-  ...jest.createMockFromModule<object>('@capacitor-firebase/firestore'),
-  FieldValue: { delete: jest.fn(() => ({ __type__: 'delete' })) },
+vi.mock('@capacitor-firebase/firestore', async () => ({
+  ...(await import('../../../../../../__mocks__/@capacitor-firebase/firestore/index')),
+  FieldValue: { delete: vi.fn(() => ({ __type__: 'delete' })) },
 }));
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', async () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
-jest.mock('utils', () => ({
-  ContentRefusedError: jest.requireActual('utils').ContentRefusedError,
-  isContentRefused: jest.requireActual('utils').isContentRefused,
-  isBase64String: jest.fn(),
-  getDownloadUrlFromFirebaseStorage: jest.fn(),
-  loadAppRelease: jest
+vi.mock('utils', async () => ({
+  ContentRefusedError: (await vi.importActual<Record<string, unknown>>('utils'))
+    .ContentRefusedError,
+  isContentRefused: (await vi.importActual<Record<string, unknown>>('utils'))
+    .isContentRefused,
+  isBase64String: vi.fn(),
+  getDownloadUrlFromFirebaseStorage: vi.fn(),
+  loadAppRelease: vi
     .fn()
     .mockResolvedValue({ version: '1.0.1', buildNumber: '93' }),
 }));
 
-jest.mock('../utils/local-image-file', () => ({
-  findLocalUploadedImage: jest.fn(),
+vi.mock('../utils/local-image-file', async () => ({
+  findLocalUploadedImage: vi.fn(),
 }));
 
-jest.mock('../utils/read-local-image-as-data-url', () => ({
-  readLocalImageAsDataUrl: jest.fn(),
+vi.mock('../utils/read-local-image-as-data-url', async () => ({
+  readLocalImageAsDataUrl: vi.fn(),
 }));
 
-jest.mock('../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest.fn(),
+vi.mock('../utils/upload-base64-to-firebase-storage', async () => ({
+  uploadBase64ToFirebaseStorage: vi.fn(),
 }));
 
-jest.mock('../utils/user-metadata-throttle', () => ({
-  shouldUpdateUserMetadata: jest.fn().mockResolvedValue(true),
-  markUserMetadataUpdated: jest.fn().mockResolvedValue(undefined),
+vi.mock('../utils/user-metadata-throttle', async () => ({
+  shouldUpdateUserMetadata: vi.fn().mockResolvedValue(true),
+  markUserMetadataUpdated: vi.fn().mockResolvedValue(undefined),
 }));
 
 const MockedAuthService = {
@@ -67,17 +70,17 @@ const MockedAuthService = {
 };
 
 const MockedErrorHandler = {
-  handleError: jest.fn(),
+  handleError: vi.fn(),
 };
 
 describe(ProfileApiService.name, () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
     // `updateProfileText` accepts the text unless a test says otherwise.
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: { status: 'saved' },
     });
     TestBed.configureTestingModule({
@@ -96,8 +99,8 @@ describe(ProfileApiService.name, () => {
   ));
 
   describe('publicProfile$', () => {
-    let addCollectionSnapshotListenerSpy: jest.SpyInstance;
-    let removeSnapshotListenerSpy: jest.SpyInstance;
+    let addCollectionSnapshotListenerSpy: MockInstance;
+    let removeSnapshotListenerSpy: MockInstance;
 
     const CALLBACK_ID = 'mocked-callback-id';
 
@@ -111,11 +114,11 @@ describe(ProfileApiService.name, () => {
     beforeEach(() => {
       // The spies outlive the test that installed them, so each case has to
       // start from a clean call history to read `mock.calls[0]` as its own.
-      addCollectionSnapshotListenerSpy = jest
+      addCollectionSnapshotListenerSpy = vi
         .spyOn(FirebaseFirestore, 'addCollectionSnapshotListener')
         .mockClear()
         .mockResolvedValue(CALLBACK_ID);
-      removeSnapshotListenerSpy = jest
+      removeSnapshotListenerSpy = vi
         .spyOn(FirebaseFirestore, 'removeSnapshotListener')
         .mockClear()
         .mockResolvedValue();
@@ -317,7 +320,7 @@ describe(ProfileApiService.name, () => {
     it('should call FirebaseFirestore.setDocument', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const setDocumentSpy = jest
+        const setDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'setDocument')
           .mockResolvedValue();
 
@@ -361,7 +364,7 @@ describe(ProfileApiService.name, () => {
       it('should not seed fullName from the display name', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const setDocumentSpy = jest
+          const setDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'setDocument')
             .mockResolvedValue();
 
@@ -383,9 +386,9 @@ describe(ProfileApiService.name, () => {
       it('should handle the error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(FirebaseFirestore, 'setDocument')
-            .mockRejectedValue(new Error('Failed to save user'));
+          vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+            new Error('Failed to save user'),
+          );
 
           try {
             await service.saveUser(true);
@@ -406,7 +409,7 @@ describe(ProfileApiService.name, () => {
       it('should call FirebaseFirestore.updateDocument', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const updateDocumentSpy = jest
+          const updateDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'updateDocument')
             .mockResolvedValue();
 
@@ -436,13 +439,13 @@ describe(ProfileApiService.name, () => {
 
     describe('pronouns (issue #1826)', () => {
       const sentText = (): Record<string, unknown> => {
-        const calls = jest.mocked(FirebaseFunctions.callByName).mock.calls;
+        const calls = vi.mocked(FirebaseFunctions.callByName).mock.calls;
 
         return calls[calls.length - 1][0].data as Record<string, unknown>;
       };
 
       beforeEach(() => {
-        jest.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
+        vi.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
       });
 
       it('sends the pronouns trimmed', inject(
@@ -477,13 +480,13 @@ describe(ProfileApiService.name, () => {
       it('takes an answer without data as saved, and writes the rest', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const updateDocument = jest
+          const updateDocument = vi
             .spyOn(FirebaseFirestore, 'updateDocument')
             .mockResolvedValue();
           updateDocument.mockClear();
-          jest
-            .mocked(FirebaseFunctions.callByName)
-            .mockResolvedValue({ data: undefined } as never);
+          vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+            data: undefined,
+          } as never);
 
           await service.saveProfile({ userId: '123' } as PublicUser);
 
@@ -494,11 +497,11 @@ describe(ProfileApiService.name, () => {
       it('throws the refusal with its field and writes nothing', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const updateDocument = jest
+          const updateDocument = vi
             .spyOn(FirebaseFirestore, 'updateDocument')
             .mockResolvedValue();
           updateDocument.mockClear();
-          jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+          vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
             data: { status: 'refused', field: 'about' },
           });
 
@@ -515,13 +518,13 @@ describe(ProfileApiService.name, () => {
 
     describe('given a user with base64 string as photoUrl', () => {
       beforeEach(() => {
-        (isBase64String as jest.Mock).mockReturnValue(true);
-        (uploadBase64ToFirebaseStorage as jest.Mock).mockResolvedValue(
+        (isBase64String as Mock).mockReturnValue(true);
+        (uploadBase64ToFirebaseStorage as Mock).mockResolvedValue(
           Promise.resolve('new-photo-url'),
         );
-        jest
-          .spyOn(FirebaseFirestore, 'updateDocument')
-          .mockResolvedValue(Promise.resolve());
+        vi.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue(
+          Promise.resolve(),
+        );
       });
 
       /**
@@ -533,12 +536,12 @@ describe(ProfileApiService.name, () => {
         [ProfileApiService],
         async (service: ProfileApiService) => {
           const order: string[] = [];
-          jest
-            .mocked(FirebaseFirestore.updateDocument)
-            .mockImplementation(async () => {
+          vi.mocked(FirebaseFirestore.updateDocument).mockImplementation(
+            async () => {
               order.push('write');
-            });
-          (uploadBase64ToFirebaseStorage as jest.Mock).mockImplementation(
+            },
+          );
+          (uploadBase64ToFirebaseStorage as Mock).mockImplementation(
             async () => {
               order.push('upload');
 
@@ -581,7 +584,7 @@ describe(ProfileApiService.name, () => {
       it('marks the photo failed when the upload fails', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          (uploadBase64ToFirebaseStorage as jest.Mock).mockRejectedValue(
+          (uploadBase64ToFirebaseStorage as Mock).mockRejectedValue(
             new Error('offline'),
           );
 
@@ -618,8 +621,7 @@ describe(ProfileApiService.name, () => {
 
           // The shared spy accumulates calls across this describe, so read the
           // one this test just made rather than the first ever recorded.
-          const calls = jest.mocked(FirebaseFirestore.updateDocument).mock
-            .calls;
+          const calls = vi.mocked(FirebaseFirestore.updateDocument).mock.calls;
           const written = calls[calls.length - 1][0].data as Record<
             string,
             unknown
@@ -641,9 +643,9 @@ describe(ProfileApiService.name, () => {
       it('should handle the error and return undefined', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(FirebaseFirestore, 'updateDocument')
-            .mockRejectedValue(new Error('Failed to update user'));
+          vi.spyOn(FirebaseFirestore, 'updateDocument').mockRejectedValue(
+            new Error('Failed to update user'),
+          );
 
           const publicUser = {
             userId: '123',
@@ -660,7 +662,7 @@ describe(ProfileApiService.name, () => {
 
   describe('updateLastSeen', () => {
     beforeEach(() => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: undefined,
       });
     });
@@ -668,9 +670,7 @@ describe(ProfileApiService.name, () => {
     it('should call updateLastSeen firebase function', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const updateDocumentMock = jest.mocked(
-          FirebaseFirestore.updateDocument,
-        );
+        const updateDocumentMock = vi.mocked(FirebaseFirestore.updateDocument);
         const updateDocumentCallCount = updateDocumentMock.mock.calls.length;
 
         await service.updateLastSeen();
@@ -689,7 +689,7 @@ describe(ProfileApiService.name, () => {
         [ProfileApiService],
         async (service: ProfileApiService) => {
           const error = new Error('Failed to update last seen');
-          jest.mocked(FirebaseFunctions.callByName).mockRejectedValue(error);
+          vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(error);
 
           await service.updateLastSeen();
 
@@ -701,7 +701,7 @@ describe(ProfileApiService.name, () => {
 
   describe('updateUserMetadata', () => {
     beforeEach(() => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: undefined,
       });
     });
@@ -709,9 +709,7 @@ describe(ProfileApiService.name, () => {
     it('should call updateUserMetadata firebase function', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const updateDocumentMock = jest.mocked(
-          FirebaseFirestore.updateDocument,
-        );
+        const updateDocumentMock = vi.mocked(FirebaseFirestore.updateDocument);
         const updateDocumentCallCount = updateDocumentMock.mock.calls.length;
 
         await service.updateUserMetadata();
@@ -731,7 +729,7 @@ describe(ProfileApiService.name, () => {
     it('should mark the metadata as updated after a successful call', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        (shouldUpdateUserMetadata as jest.Mock).mockResolvedValue(true);
+        (shouldUpdateUserMetadata as Mock).mockResolvedValue(true);
 
         await service.updateUserMetadata();
 
@@ -742,9 +740,9 @@ describe(ProfileApiService.name, () => {
     it('should skip the Cloud Function when throttled', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        (shouldUpdateUserMetadata as jest.Mock).mockResolvedValue(false);
-        jest.mocked(FirebaseFunctions.callByName).mockClear();
-        (markUserMetadataUpdated as jest.Mock).mockClear();
+        (shouldUpdateUserMetadata as Mock).mockResolvedValue(false);
+        vi.mocked(FirebaseFunctions.callByName).mockClear();
+        (markUserMetadataUpdated as Mock).mockClear();
 
         await service.updateUserMetadata();
 
@@ -757,9 +755,9 @@ describe(ProfileApiService.name, () => {
       it('should handle the error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          (shouldUpdateUserMetadata as jest.Mock).mockResolvedValue(true);
+          (shouldUpdateUserMetadata as Mock).mockResolvedValue(true);
           const error = new Error('Failed to update user metadata');
-          jest.mocked(FirebaseFunctions.callByName).mockRejectedValue(error);
+          vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(error);
 
           await service.updateUserMetadata();
 
@@ -778,7 +776,7 @@ describe(ProfileApiService.name, () => {
           emailVerificationRequired: true,
           emailVerificationProvider: 'password',
         } as const;
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: metadata,
         });
 
@@ -797,8 +795,8 @@ describe(ProfileApiService.name, () => {
     it('sends a request through the requestFollow callable', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFirestore.setDocument).mockClear();
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFirestore.setDocument).mockClear();
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { requested: true },
         });
 
@@ -816,9 +814,9 @@ describe(ProfileApiService.name, () => {
     it('lets a refused request through to the caller', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFunctions.callByName)
-          .mockRejectedValue(new Error('failed-precondition'));
+        vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+          new Error('failed-precondition'),
+        );
 
         await expect(service.requestFollow('owner-uid')).rejects.toThrow(
           'failed-precondition',
@@ -829,7 +827,7 @@ describe(ProfileApiService.name, () => {
     it('withdraws through the withdrawFollowRequest callable', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { withdrawn: true },
         });
 
@@ -846,7 +844,7 @@ describe(ProfileApiService.name, () => {
     it('reads the pending request by its owner-then-requester id', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+        vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
           snapshot: {
             id: 'owner-uid_123',
             path: '',
@@ -866,16 +864,16 @@ describe(ProfileApiService.name, () => {
     it('answers no request when there is none, or it cannot be read', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFirestore.getDocument).mockResolvedValueOnce({
+        vi.mocked(FirebaseFirestore.getDocument).mockResolvedValueOnce({
           snapshot: { id: 'owner-uid_123', path: '', data: null },
         } as any);
         await expect(service.followRequestPending('owner-uid')).resolves.toBe(
           false,
         );
 
-        jest
-          .mocked(FirebaseFirestore.getDocument)
-          .mockRejectedValueOnce(new Error('permission-denied'));
+        vi.mocked(FirebaseFirestore.getDocument).mockRejectedValueOnce(
+          new Error('permission-denied'),
+        );
         await expect(service.followRequestPending('owner-uid')).resolves.toBe(
           false,
         );
@@ -885,9 +883,9 @@ describe(ProfileApiService.name, () => {
     it('answers no request when the read returns no snapshot', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFirestore.getDocument)
-          .mockResolvedValueOnce({} as any);
+        vi.mocked(FirebaseFirestore.getDocument).mockResolvedValueOnce(
+          {} as any,
+        );
 
         await expect(service.followRequestPending('owner-uid')).resolves.toBe(
           false,
@@ -898,10 +896,10 @@ describe(ProfileApiService.name, () => {
     it('reads nothing while signed out', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const getUser = jest
+        const getUser = vi
           .spyOn(MockedAuthService, 'getUser')
           .mockReturnValue(undefined);
-        jest.mocked(FirebaseFirestore.getDocument).mockClear();
+        vi.mocked(FirebaseFirestore.getDocument).mockClear();
 
         await expect(service.followRequestPending('owner-uid')).resolves.toBe(
           false,
@@ -914,7 +912,7 @@ describe(ProfileApiService.name, () => {
     it('reads nothing for the own profile', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFirestore.getDocument).mockClear();
+        vi.mocked(FirebaseFirestore.getDocument).mockClear();
 
         await expect(service.followRequestPending('123')).resolves.toBe(false);
         expect(FirebaseFirestore.getDocument).not.toHaveBeenCalled();
@@ -926,9 +924,9 @@ describe(ProfileApiService.name, () => {
     it('counts the requests addressed to the signed-in user', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFirestore.getCountFromServer)
-          .mockResolvedValueOnce({ count: 3 });
+        vi.mocked(FirebaseFirestore.getCountFromServer).mockResolvedValueOnce({
+          count: 3,
+        });
 
         await expect(service.countPendingFollowRequests()).resolves.toBe(3);
         expect(FirebaseFirestore.getCountFromServer).toHaveBeenCalledWith({
@@ -951,15 +949,15 @@ describe(ProfileApiService.name, () => {
     it('counts none when the count fails or nobody is signed in', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFirestore.getCountFromServer)
-          .mockRejectedValueOnce(new Error('permission-denied'));
+        vi.mocked(FirebaseFirestore.getCountFromServer).mockRejectedValueOnce(
+          new Error('permission-denied'),
+        );
         await expect(service.countPendingFollowRequests()).resolves.toBe(0);
 
-        const getUser = jest
+        const getUser = vi
           .spyOn(MockedAuthService, 'getUser')
           .mockReturnValue(undefined);
-        jest.mocked(FirebaseFirestore.getCountFromServer).mockClear();
+        vi.mocked(FirebaseFirestore.getCountFromServer).mockClear();
 
         await expect(service.countPendingFollowRequests()).resolves.toBe(0);
         expect(FirebaseFirestore.getCountFromServer).not.toHaveBeenCalled();
@@ -973,9 +971,9 @@ describe(ProfileApiService.name, () => {
         const requests = [
           { requesterUid: 'r-1', displayName: 'Pia', createdAt: '2026-11-19' },
         ];
-        jest
-          .mocked(FirebaseFunctions.callByName)
-          .mockResolvedValueOnce({ data: { requests } });
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValueOnce({
+          data: { requests },
+        });
 
         await expect(service.listFollowRequests()).resolves.toEqual(requests);
         expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
@@ -988,8 +986,7 @@ describe(ProfileApiService.name, () => {
     it('accepts and declines through their callables', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFunctions.callByName)
+        vi.mocked(FirebaseFunctions.callByName)
           .mockResolvedValueOnce({ data: { accepted: true } })
           .mockResolvedValueOnce({ data: { declined: true } });
 
@@ -1015,7 +1012,7 @@ describe(ProfileApiService.name, () => {
     it('should call resendEmailVerification firebase function', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { status: 'sent' },
         });
 
@@ -1036,7 +1033,7 @@ describe(ProfileApiService.name, () => {
           displayName: 'Foodie',
           normalizedDisplayName: 'foodie',
         };
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: claim,
         });
 
@@ -1056,7 +1053,7 @@ describe(ProfileApiService.name, () => {
     it('should call the blockUser firebase function for the account', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { blocked: true },
         });
 
@@ -1072,9 +1069,9 @@ describe(ProfileApiService.name, () => {
     it('should leave a failure to the caller', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFunctions.callByName)
-          .mockRejectedValue(new Error('internal'));
+        vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+          new Error('internal'),
+        );
 
         await expect(service.blockUser('other')).rejects.toThrow('internal');
       },
@@ -1086,7 +1083,7 @@ describe(ProfileApiService.name, () => {
     it('should call the reportUser firebase function with the reason', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { reported: false },
         });
 
@@ -1104,9 +1101,9 @@ describe(ProfileApiService.name, () => {
     it('should leave a failure to the caller', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFunctions.callByName)
-          .mockRejectedValue(new Error('internal'));
+        vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+          new Error('internal'),
+        );
 
         await expect(service.reportUser('other', 'spam')).rejects.toThrow(
           'internal',
@@ -1119,7 +1116,7 @@ describe(ProfileApiService.name, () => {
     it('should call the unblockUser firebase function for the account', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: { blocked: false },
         });
 
@@ -1137,7 +1134,7 @@ describe(ProfileApiService.name, () => {
     it("should read the signed-in user's own block list", inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+        vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
           snapshots: [{ id: 'a' }, { id: 'b' }],
         } as never);
 
@@ -1153,9 +1150,9 @@ describe(ProfileApiService.name, () => {
     it('should answer with no blocks when the read fails', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(FirebaseFirestore.getCollection)
-          .mockRejectedValue(new Error('permission-denied'));
+        vi.mocked(FirebaseFirestore.getCollection).mockRejectedValue(
+          new Error('permission-denied'),
+        );
 
         await expect(service.fetchBlockedUserIds()).resolves.toEqual([]);
         expect(MockedErrorHandler.handleError).toHaveBeenCalled();
@@ -1165,7 +1162,7 @@ describe(ProfileApiService.name, () => {
     it('should answer with no blocks without a signed-in user', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const getUser = jest
+        const getUser = vi
           .spyOn(MockedAuthService, 'getUser')
           .mockReturnValue(undefined);
 
@@ -1184,7 +1181,7 @@ describe(ProfileApiService.name, () => {
           available: true,
           normalizedDisplayName: 'foodie',
         };
-        jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
           data: availability,
         });
 
@@ -1218,7 +1215,7 @@ describe(ProfileApiService.name, () => {
       it('should resolve without a creator and without reading a user', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const getDocumentSpy = jest.spyOn(FirebaseFirestore, 'getDocument');
+          const getDocumentSpy = vi.spyOn(FirebaseFirestore, 'getDocument');
 
           const result = await service.getUserByBiteId({
             id: 'bite-1',
@@ -1244,11 +1241,11 @@ describe(ProfileApiService.name, () => {
             },
           } as any;
 
-          const getDocumentSpy = jest
+          const getDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'getDocument')
             .mockResolvedValue(mockedData);
 
-          const setDocumentSpy = jest
+          const setDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'setDocument')
             .mockResolvedValue(mockedData);
 
@@ -1276,15 +1273,15 @@ describe(ProfileApiService.name, () => {
 
     describe('given an error', () => {
       beforeEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
       });
 
       it('should handle the error and throw', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(FirebaseFirestore, 'getDocument')
-            .mockRejectedValue(new Error('Failed to fetch user'));
+          vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+            new Error('Failed to fetch user'),
+          );
 
           const bite = { userId: 'bite-user-id' } as any;
 
@@ -1321,7 +1318,7 @@ describe(ProfileApiService.name, () => {
             },
           } as any;
 
-          const getDocumentSpy = jest
+          const getDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'getDocument')
             .mockResolvedValue(mockedData);
 
@@ -1342,9 +1339,9 @@ describe(ProfileApiService.name, () => {
       it('should handle the error and return undefined', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(FirebaseFirestore, 'getDocument')
-            .mockRejectedValue(new Error('Failed to fetch user'));
+          vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+            new Error('Failed to fetch user'),
+          );
 
           const result = await service.getUserById('user-id-123');
 
@@ -1359,9 +1356,9 @@ describe(ProfileApiService.name, () => {
       [ProfileApiService],
       async (service: ProfileApiService) => {
         MockedErrorHandler.handleError.mockClear();
-        jest
-          .spyOn(FirebaseFirestore, 'setDocument')
-          .mockRejectedValue(new Error('permission-denied'));
+        vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+          new Error('permission-denied'),
+        );
 
         await expect(service.follow('followed-user-id')).rejects.toThrow(
           'permission-denied',
@@ -1376,7 +1373,7 @@ describe(ProfileApiService.name, () => {
       [ProfileApiService],
       async (service: ProfileApiService) => {
         const suggestions = [{ userId: 'ana' }];
-        (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+        (FirebaseFunctions.callByName as Mock).mockResolvedValue({
           data: suggestions,
         });
 
@@ -1393,7 +1390,7 @@ describe(ProfileApiService.name, () => {
     it('answers with nobody when the callable returns no data', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({});
+        (FirebaseFunctions.callByName as Mock).mockResolvedValue({});
 
         await expect(service.fetchFollowSuggestions()).resolves.toEqual([]);
       },
@@ -1402,7 +1399,7 @@ describe(ProfileApiService.name, () => {
     it('sends no position when it has none', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+        (FirebaseFunctions.callByName as Mock).mockResolvedValue({
           data: [],
         });
 
@@ -1420,7 +1417,7 @@ describe(ProfileApiService.name, () => {
     it('should build followRelationship and call FirebaseFirestore.setDocument for both users', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const setDocumentSpy = jest
+        const setDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'setDocument')
           .mockResolvedValue();
 
@@ -1463,9 +1460,9 @@ describe(ProfileApiService.name, () => {
       it('should handle the error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const publicUser = {
             userId: 'followed-user-id',
@@ -1483,8 +1480,8 @@ describe(ProfileApiService.name, () => {
   });
 
   describe('followsAnyone', () => {
-    const answer = (snapshots: unknown[]): jest.SpyInstance =>
-      jest
+    const answer = (snapshots: unknown[]): MockInstance =>
+      vi
         .spyOn(FirebaseFirestore, 'getCollection')
         .mockResolvedValue({ snapshots } as Awaited<
           ReturnType<typeof FirebaseFirestore.getCollection>
@@ -1525,10 +1522,10 @@ describe(ProfileApiService.name, () => {
     it('cannot tell when the read fails', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.spyOn(console, 'warn').mockImplementation();
-        jest
-          .spyOn(FirebaseFirestore, 'getCollection')
-          .mockRejectedValue(new Error('offline'));
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        vi.spyOn(FirebaseFirestore, 'getCollection').mockRejectedValue(
+          new Error('offline'),
+        );
 
         await expect(service.followsAnyone()).resolves.toBeUndefined();
       },
@@ -1555,7 +1552,7 @@ describe(ProfileApiService.name, () => {
 
   describe('unfollowUser', () => {
     beforeEach(() => {
-      jest.resetAllMocks();
+      vi.resetAllMocks();
     });
 
     describe('given current user is defined', () => {
@@ -1568,7 +1565,7 @@ describe(ProfileApiService.name, () => {
       it('should call delete followers and following entries', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const deleteDocumentSpy = jest
+          const deleteDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'deleteDocument')
             .mockResolvedValue();
 
@@ -1593,11 +1590,11 @@ describe(ProfileApiService.name, () => {
       it('should handle the error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
 
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const publicUser = {
             userId: 'unfollowed-user-id',
@@ -1627,7 +1624,7 @@ describe(ProfileApiService.name, () => {
           { id: 'follower2', data: (): any => ({}) },
         ];
 
-        const getCollectionSpy = jest
+        const getCollectionSpy = vi
           .spyOn(FirebaseFirestore, 'getCollection')
           .mockResolvedValue({ snapshots: mockedSnapshots } as any);
 
@@ -1644,14 +1641,14 @@ describe(ProfileApiService.name, () => {
       it('should return an empty array without logging an error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const refusal = new Error('Failed to fetch followers');
-          jest
-            .spyOn(FirebaseFirestore, 'getCollection')
-            .mockRejectedValue(refusal);
+          vi.spyOn(FirebaseFirestore, 'getCollection').mockRejectedValue(
+            refusal,
+          );
 
           const result = await service.fetchFollowers('user-id-123');
 
@@ -1673,7 +1670,7 @@ describe(ProfileApiService.name, () => {
           { id: 'following2', data: (): any => ({}) },
         ];
 
-        const getCollectionSpy = jest
+        const getCollectionSpy = vi
           .spyOn(FirebaseFirestore, 'getCollection')
           .mockResolvedValue({ snapshots: mockedSnapshots } as any);
 
@@ -1690,14 +1687,14 @@ describe(ProfileApiService.name, () => {
       it('should return an empty array without logging an error', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const refusal = new Error('Failed to fetch following');
-          jest
-            .spyOn(FirebaseFirestore, 'getCollection')
-            .mockRejectedValue(refusal);
+          vi.spyOn(FirebaseFirestore, 'getCollection').mockRejectedValue(
+            refusal,
+          );
 
           const result = await service.fetchFollowing('user-id-123');
 
@@ -1741,9 +1738,9 @@ describe(ProfileApiService.name, () => {
       it('should return false', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(MockedAuthService, 'getUser')
-            .mockReturnValue(Promise.resolve({ uid: 'current-user-id' }));
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(
+            Promise.resolve({ uid: 'current-user-id' }),
+          );
 
           const followers = [
             { id: 'follower1' },
@@ -1771,7 +1768,7 @@ describe(ProfileApiService.name, () => {
       it('should return false if current user is undefined', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
 
           const followers = [
             { id: 'follower1' },
@@ -1791,15 +1788,16 @@ describe(ProfileApiService.name, () => {
     beforeEach(() => {
       // Earlier tests in this file leave the shared MockedAuthService.getUser
       // spied to return undefined; pin it back to a signed-in user here.
-      jest
-        .spyOn(MockedAuthService, 'getUser')
-        .mockReturnValue({ uid: '123', providerData: [] } as any);
+      vi.spyOn(MockedAuthService, 'getUser').mockReturnValue({
+        uid: '123',
+        providerData: [],
+      } as any);
     });
 
     it('should return true when the follower relationship document exists', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const getDocumentSpy = jest
+        const getDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'getDocument')
           .mockResolvedValue({
             snapshot: { id: '123', data: { followerUid: '123' } },
@@ -1817,9 +1815,9 @@ describe(ProfileApiService.name, () => {
     it('should return false when the follower relationship document is missing', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .spyOn(FirebaseFirestore, 'getDocument')
-          .mockResolvedValue({ snapshot: { data: null } } as any);
+        vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+          snapshot: { data: null },
+        } as any);
 
         const result = await service.isFollowedByCurrentUser('profile-user-id');
 
@@ -1829,13 +1827,13 @@ describe(ProfileApiService.name, () => {
 
     describe('given current user is undefined', () => {
       beforeEach(() => {
-        jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
+        vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(undefined);
       });
 
       it('should return false without reading Firestore', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const getDocumentSpy = jest.spyOn(FirebaseFirestore, 'getDocument');
+          const getDocumentSpy = vi.spyOn(FirebaseFirestore, 'getDocument');
           getDocumentSpy.mockClear();
 
           const result =
@@ -1851,13 +1849,13 @@ describe(ProfileApiService.name, () => {
       it('should handle the error and return false', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
           consoleErrorSpy.mockClear();
-          jest
-            .spyOn(FirebaseFirestore, 'getDocument')
-            .mockRejectedValue(new Error('Failed to read follow relationship'));
+          vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+            new Error('Failed to read follow relationship'),
+          );
 
           const result =
             await service.isFollowedByCurrentUser('profile-user-id');
@@ -1874,7 +1872,7 @@ describe(ProfileApiService.name, () => {
 
   describe('fetchFollowersWithDetails', () => {
     beforeEach(() => {
-      jest.resetAllMocks();
+      vi.resetAllMocks();
     });
 
     describe('given followers found', () => {
@@ -1887,11 +1885,11 @@ describe(ProfileApiService.name, () => {
               { id: 'follower2', name: 'User follower2', userId: 'follower2' },
             ] as any;
 
-            const fetchFollowersSpy = jest
+            const fetchFollowersSpy = vi
               .spyOn(service, 'fetchFollowers')
               .mockResolvedValue(mockedFollowers);
 
-            const getDocumentSpy = jest
+            const getDocumentSpy = vi
               .spyOn(FirebaseFirestore, 'getDocument')
               .mockImplementation(({ reference }) => {
                 const userId = reference.split('/')[1];
@@ -1927,11 +1925,11 @@ describe(ProfileApiService.name, () => {
               { id: 'follower2', name: 'User follower2', userId: 'follower2' },
             ] as any;
 
-            const fetchFollowersSpy = jest
+            const fetchFollowersSpy = vi
               .spyOn(service, 'fetchFollowers')
               .mockResolvedValue(mockedFollowers);
 
-            const getDocumentSpy = jest
+            const getDocumentSpy = vi
               .spyOn(FirebaseFirestore, 'getDocument')
               .mockImplementation(({ reference }) => {
                 const userId = reference.split('/')[1];
@@ -1967,13 +1965,13 @@ describe(ProfileApiService.name, () => {
       it('should list a stand-in holding the uid alone', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(service, 'fetchFollowers')
-            .mockResolvedValue([{ id: 'private1' }, { id: 'public1' }] as any);
+          vi.spyOn(service, 'fetchFollowers').mockResolvedValue([
+            { id: 'private1' },
+            { id: 'public1' },
+          ] as any);
 
-          jest
-            .spyOn(FirebaseFirestore, 'getDocument')
-            .mockImplementation(({ reference }) =>
+          vi.spyOn(FirebaseFirestore, 'getDocument').mockImplementation(
+            ({ reference }) =>
               reference === 'users/private1'
                 ? Promise.reject(
                     new Error('Missing or insufficient permissions.'),
@@ -1984,7 +1982,7 @@ describe(ProfileApiService.name, () => {
                       data: { displayName: 'Mo', public: true },
                     },
                   } as any),
-            );
+          );
 
           const result = await service.fetchFollowersWithDetails('user-id-123');
 
@@ -2006,12 +2004,13 @@ describe(ProfileApiService.name, () => {
       it('should read their profiles at once, keeping the list order', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          jest
-            .spyOn(service, 'fetchFollowers')
-            .mockResolvedValue([{ id: 'slow' }, { id: 'fast' }] as any);
+          vi.spyOn(service, 'fetchFollowers').mockResolvedValue([
+            { id: 'slow' },
+            { id: 'fast' },
+          ] as any);
 
           const pending: ((value: unknown) => void)[] = [];
-          const getDocumentSpy = jest
+          const getDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'getDocument')
             .mockImplementation(
               ({ reference }) =>
@@ -2047,13 +2046,13 @@ describe(ProfileApiService.name, () => {
       it('should return empty array', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const fetchFollowersSpy = jest
+          const fetchFollowersSpy = vi
             .spyOn(service, 'fetchFollowers')
             .mockResolvedValue([]);
 
-          const getDocumentSpy = jest
+          const getDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'getDocument')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const result = await service.fetchFollowersWithDetails('user-id-123');
 
@@ -2068,13 +2067,13 @@ describe(ProfileApiService.name, () => {
       it('should handle the error and return empty array', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
-          jest
-            .spyOn(service, 'fetchFollowers')
-            .mockRejectedValue(new Error('Failed to fetch followers'));
+          vi.spyOn(service, 'fetchFollowers').mockRejectedValue(
+            new Error('Failed to fetch followers'),
+          );
 
           const result = await service.fetchFollowersWithDetails('user-id-123');
 
@@ -2090,7 +2089,7 @@ describe(ProfileApiService.name, () => {
 
   describe('fetchFollowingWithDetails', () => {
     beforeEach(() => {
-      jest.resetAllMocks();
+      vi.resetAllMocks();
     });
 
     describe('given followings found', () => {
@@ -2103,11 +2102,11 @@ describe(ProfileApiService.name, () => {
               { data: { followedUid: 'following2', name: 'User following2' } },
             ] as any;
 
-            const fetchFollowingSpy = jest
+            const fetchFollowingSpy = vi
               .spyOn(service, 'fetchFollowing')
               .mockResolvedValue(mockedFollowing);
 
-            const getDocumentSpy = jest
+            const getDocumentSpy = vi
               .spyOn(FirebaseFirestore, 'getDocument')
               .mockImplementation(({ reference }) => {
                 const userId = reference.split('/')[1];
@@ -2155,11 +2154,11 @@ describe(ProfileApiService.name, () => {
               { data: null },
             ] as any;
 
-            const fetchFollowingSpy = jest
+            const fetchFollowingSpy = vi
               .spyOn(service, 'fetchFollowing')
               .mockResolvedValue(mockedFollowing);
 
-            const getDocumentSpy = jest
+            const getDocumentSpy = vi
               .spyOn(FirebaseFirestore, 'getDocument')
               .mockImplementation(({ reference }) => {
                 const userId = reference.split('/')[1];
@@ -2198,13 +2197,13 @@ describe(ProfileApiService.name, () => {
       it('should return empty array', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const fetchFollowingSpy = jest
+          const fetchFollowingSpy = vi
             .spyOn(service, 'fetchFollowing')
             .mockResolvedValue([]);
 
-          const getDocumentSpy = jest
+          const getDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'getDocument')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const result = await service.fetchFollowingWithDetails('user-id-123');
 
@@ -2219,13 +2218,13 @@ describe(ProfileApiService.name, () => {
       it('should handle the error and return empty array', inject(
         [ProfileApiService],
         async (service: ProfileApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
-          jest
-            .spyOn(service, 'fetchFollowing')
-            .mockRejectedValue(new Error('Failed to fetch following'));
+          vi.spyOn(service, 'fetchFollowing').mockRejectedValue(
+            new Error('Failed to fetch following'),
+          );
 
           const result = await service.fetchFollowingWithDetails('user-id-123');
 
@@ -2241,13 +2240,13 @@ describe(ProfileApiService.name, () => {
 
   describe('saveProfile (issue #1953)', () => {
     const written = (): Record<string, unknown> => {
-      const calls = jest.mocked(FirebaseFirestore.updateDocument).mock.calls;
+      const calls = vi.mocked(FirebaseFirestore.updateDocument).mock.calls;
 
       return calls[calls.length - 1][0].data as Record<string, unknown>;
     };
 
     beforeEach(() => {
-      jest.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
     });
 
     it('marks the photo pending and keeps the current one on show', inject(
@@ -2286,9 +2285,9 @@ describe(ProfileApiService.name, () => {
     it('lets a failed write through', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .spyOn(FirebaseFirestore, 'updateDocument')
-          .mockRejectedValue(new Error('denied'));
+        vi.spyOn(FirebaseFirestore, 'updateDocument').mockRejectedValue(
+          new Error('denied'),
+        );
 
         await expect(
           service.saveProfile({ userId: '123' } as PublicUser),
@@ -2301,8 +2300,8 @@ describe(ProfileApiService.name, () => {
     it('uploads into the user folder and reports through the callback', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        const callbackFn = jest.fn();
-        (uploadBase64ToFirebaseStorage as jest.Mock).mockResolvedValue('path');
+        const callbackFn = vi.fn();
+        (uploadBase64ToFirebaseStorage as Mock).mockResolvedValue('path');
 
         await service.uploadProfilePhoto('123', 'data:photo', callbackFn);
 
@@ -2320,10 +2319,11 @@ describe(ProfileApiService.name, () => {
     it('reads the local copy back as a data URL', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest
-          .mocked(findLocalUploadedImage)
-          .mockResolvedValue({ name: 'users_123.jpg', uri: 'file://copy' });
-        jest.mocked(readLocalImageAsDataUrl).mockResolvedValue('data:copy');
+        vi.mocked(findLocalUploadedImage).mockResolvedValue({
+          name: 'users_123.jpg',
+          uri: 'file://copy',
+        });
+        vi.mocked(readLocalImageAsDataUrl).mockResolvedValue('data:copy');
 
         await expect(service.findLocalProfilePhoto('123')).resolves.toBe(
           'data:copy',
@@ -2335,7 +2335,7 @@ describe(ProfileApiService.name, () => {
     it('answers undefined when there is no copy', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.mocked(findLocalUploadedImage).mockResolvedValue(undefined);
+        vi.mocked(findLocalUploadedImage).mockResolvedValue(undefined);
 
         await expect(
           service.findLocalProfilePhoto('123'),
@@ -2348,7 +2348,7 @@ describe(ProfileApiService.name, () => {
     it('writes the status and the start time', inject(
       [ProfileApiService],
       async (service: ProfileApiService) => {
-        jest.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
+        vi.spyOn(FirebaseFirestore, 'updateDocument').mockResolvedValue();
 
         await service.setProfilePhotoStatus('123', 'pending', 42);
 
@@ -2363,9 +2363,7 @@ describe(ProfileApiService.name, () => {
       [ProfileApiService],
       async (service: ProfileApiService) => {
         const error = new Error('offline');
-        jest
-          .spyOn(FirebaseFirestore, 'updateDocument')
-          .mockRejectedValue(error);
+        vi.spyOn(FirebaseFirestore, 'updateDocument').mockRejectedValue(error);
 
         await service.setProfilePhotoStatus('123', 'failed');
 

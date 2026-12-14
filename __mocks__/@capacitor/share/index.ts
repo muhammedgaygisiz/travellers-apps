@@ -1,3 +1,3 @@
 export const Share = {
-  share: jest.fn(),
+  share: vi.fn(),
 };

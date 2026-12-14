@@ -20,53 +20,54 @@ import {
   ONBOARDING_VERSION,
   OnboardingDataAccessService,
 } from '../onboarding-data-access.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getDocument: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getDocument: vi.fn() },
 }));
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { set: vi.fn() },
 }));
 
-jest.mock('push-notifications', () => ({
-  enablePushOnThisDevice: jest.fn(),
-  getPushPermissionState: jest.fn(),
+vi.mock('push-notifications', () => ({
+  enablePushOnThisDevice: vi.fn(),
+  getPushPermissionState: vi.fn(),
 }));
 
-jest.mock('geolocation', () => ({
-  getLocationPermissionState: jest.fn(),
-  requestLocationPermission: jest.fn(),
+vi.mock('geolocation', () => ({
+  getLocationPermissionState: vi.fn(),
+  requestLocationPermission: vi.fn(),
 }));
 
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
-const preferencesSet = Preferences.set as jest.Mock;
-const enablePushOnThisDeviceMock = enablePushOnThisDevice as jest.Mock;
-const getPushPermissionStateMock = getPushPermissionState as jest.Mock;
-const requestLocationPermissionMock = requestLocationPermission as jest.Mock;
-const getLocationPermissionStateMock = getLocationPermissionState as jest.Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
+const preferencesSet = Preferences.set as Mock;
+const enablePushOnThisDeviceMock = enablePushOnThisDevice as Mock;
+const getPushPermissionStateMock = getPushPermissionState as Mock;
+const requestLocationPermissionMock = requestLocationPermission as Mock;
+const getLocationPermissionStateMock = getLocationPermissionState as Mock;
 
 describe('OnboardingDataAccessService', () => {
   let service: OnboardingDataAccessService;
-  let getUser: jest.Mock;
-  let whenAuthStateRestored: jest.Mock;
-  let setActiveLang: jest.Mock;
-  let load: jest.Mock;
-  let notifySavedSettings: jest.Mock;
-  let notifySavedProfile: jest.Mock;
+  let getUser: Mock;
+  let whenAuthStateRestored: Mock;
+  let setActiveLang: Mock;
+  let load: Mock;
+  let notifySavedSettings: Mock;
+  let notifySavedProfile: Mock;
   let platformMock: Platform;
   let apiMock: {
-    checkDisplayNameAvailability: jest.Mock;
-    claimDisplayName: jest.Mock;
-    updateUser: jest.Mock;
-    loadSettings: jest.Mock;
-    saveSettings: jest.Mock;
-    markOnboardingComplete: jest.Mock;
+    checkDisplayNameAvailability: Mock;
+    claimDisplayName: Mock;
+    updateUser: Mock;
+    loadSettings: Mock;
+    saveSettings: Mock;
+    markOnboardingComplete: Mock;
   };
 
   const setup = (uid: string | null = 'user-1'): void => {
-    whenAuthStateRestored = jest.fn(() => Promise.resolve());
-    getUser = jest.fn(() =>
+    whenAuthStateRestored = vi.fn(() => Promise.resolve());
+    getUser = vi.fn(() =>
       uid
         ? {
             uid,
@@ -77,24 +78,24 @@ describe('OnboardingDataAccessService', () => {
         : null,
     );
     apiMock = {
-      checkDisplayNameAvailability: jest.fn().mockResolvedValue({
+      checkDisplayNameAvailability: vi.fn().mockResolvedValue({
         available: true,
         normalizedDisplayName: 'foodie',
       }),
-      claimDisplayName: jest.fn().mockResolvedValue({
+      claimDisplayName: vi.fn().mockResolvedValue({
         displayName: 'Foodie',
         normalizedDisplayName: 'foodie',
       }),
-      updateUser: jest.fn(async (profile) => profile),
-      loadSettings: jest.fn().mockResolvedValue({}),
-      saveSettings: jest.fn().mockResolvedValue(undefined),
-      markOnboardingComplete: jest.fn().mockResolvedValue(undefined),
+      updateUser: vi.fn(async (profile) => profile),
+      loadSettings: vi.fn().mockResolvedValue({}),
+      saveSettings: vi.fn().mockResolvedValue(undefined),
+      markOnboardingComplete: vi.fn().mockResolvedValue(undefined),
     };
-    setActiveLang = jest.fn();
-    load = jest.fn(() => of({} as Translation));
-    notifySavedSettings = jest.fn();
-    notifySavedProfile = jest.fn();
-    platformMock = { is: jest.fn(() => true) } as unknown as Platform;
+    setActiveLang = vi.fn();
+    load = vi.fn(() => of({} as Translation));
+    notifySavedSettings = vi.fn();
+    notifySavedProfile = vi.fn();
+    platformMock = { is: vi.fn(() => true) } as unknown as Platform;
 
     TestBed.configureTestingModule({
       providers: [
@@ -120,7 +121,7 @@ describe('OnboardingDataAccessService', () => {
     service = TestBed.inject(OnboardingDataAccessService);
   };
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('returns false when there is no authenticated user', async () => {
     setup(null);

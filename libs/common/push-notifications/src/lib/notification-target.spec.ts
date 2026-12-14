@@ -1,6 +1,6 @@
 import { toNotificationTarget } from './notification-target';
 
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   PATH: {
     RESTAURANT: 'restaurant',
     BITE: 'bite',

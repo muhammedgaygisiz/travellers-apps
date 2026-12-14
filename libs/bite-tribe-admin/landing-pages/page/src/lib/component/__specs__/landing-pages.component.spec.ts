@@ -24,8 +24,8 @@ class MockTranslocoPipe implements PipeTransform {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -254,14 +254,14 @@ describe(LandingPagesComponent.name, () => {
     it('withdraws only once the confirmation is accepted', async () => {
       let buttons: AlertButton[] = [];
       const alert = document.createElement('ion-alert');
-      jest.spyOn(alert, 'present').mockResolvedValue();
-      jest.spyOn(alertController, 'create').mockImplementation((options) => {
+      vi.spyOn(alert, 'present').mockResolvedValue();
+      vi.spyOn(alertController, 'create').mockImplementation((options) => {
         buttons = (options?.buttons ?? []).filter(
           (button): button is AlertButton => typeof button !== 'string',
         );
         return Promise.resolve(alert);
       });
-      const withdraw = jest.fn();
+      const withdraw = vi.fn();
       component.withdraw.subscribe(withdraw);
 
       await component.onWithdraw();

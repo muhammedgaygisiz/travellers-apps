@@ -9,9 +9,9 @@ import { TranslocoService } from '@jsverse/transloco';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -29,7 +29,7 @@ describe(EditMenuContainer.name, () => {
           useValue: {
             restaurant: (): void => undefined,
             menu: (): void => undefined,
-            saveMenu: jest.fn(),
+            saveMenu: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },

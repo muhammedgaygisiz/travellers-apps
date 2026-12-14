@@ -9,17 +9,18 @@ import { authGuard } from '../auth.guard';
 import { AuthService } from '../auth.service';
 import { RequestedUrlService } from '../requested-url.service';
 import { isAccountDeletionPage, isPrivacyPage } from 'utils';
+import type { Mock } from 'vitest';
 
-jest.mock('utils', () => ({
-  ...jest.requireActual('utils'),
-  isPrivacyPage: jest.fn(() => false),
-  isAccountDeletionPage: jest.fn(() => false),
+vi.mock('utils', async () => ({
+  ...(await vi.importActual('utils')),
+  isPrivacyPage: vi.fn(() => false),
+  isAccountDeletionPage: vi.fn(() => false),
 }));
 
 describe('authGuard', () => {
-  let getMember: jest.Mock;
-  let whenAuthStateRestored: jest.Mock;
-  let parseUrl: jest.Mock;
+  let getMember: Mock;
+  let whenAuthStateRestored: Mock;
+  let parseUrl: Mock;
   let requestedUrlService: RequestedUrlService;
   let resolveRestored: () => void;
 
@@ -33,20 +34,18 @@ describe('authGuard', () => {
     );
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    (isPrivacyPage as jest.Mock).mockReturnValue(false);
-    (isAccountDeletionPage as jest.Mock).mockReturnValue(false);
+    (isPrivacyPage as Mock).mockReturnValue(false);
+    (isAccountDeletionPage as Mock).mockReturnValue(false);
 
-    getMember = jest.fn(() => undefined);
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
+    getMember = vi.fn(() => undefined);
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
 
     const restored = new Promise<void>((resolve) => {
       resolveRestored = resolve;
     });
-    whenAuthStateRestored = jest.fn(() => restored);
+    whenAuthStateRestored = vi.fn(() => restored);
 
     TestBed.configureTestingModule({
       providers: [
@@ -117,13 +116,13 @@ describe('authGuard', () => {
   });
 
   it('lets the public privacy page through', async () => {
-    (isPrivacyPage as jest.Mock).mockReturnValue(true);
+    (isPrivacyPage as Mock).mockReturnValue(true);
 
     await expect(runGuard('/privacy')).resolves.toBe(true);
   });
 
   it('lets the public account deletion page through', async () => {
-    (isAccountDeletionPage as jest.Mock).mockReturnValue(true);
+    (isAccountDeletionPage as Mock).mockReturnValue(true);
 
     await expect(runGuard('/account-deletion')).resolves.toBe(true);
   });

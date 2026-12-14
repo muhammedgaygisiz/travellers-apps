@@ -6,12 +6,10 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('@capacitor-firebase/analytics');
-
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -38,7 +36,7 @@ describe(MarketPlaceContainerComponent.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to Market Place', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
 
       component.ionViewDidEnter();
 

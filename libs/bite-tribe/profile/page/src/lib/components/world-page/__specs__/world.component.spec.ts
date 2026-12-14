@@ -34,7 +34,7 @@ describe(WorldComponent.name, () => {
       ?.textContent?.trim();
 
   beforeEach(() => {
-    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
     TestBed.configureTestingModule({
       providers: [
@@ -54,7 +54,7 @@ describe(WorldComponent.name, () => {
     fixture.componentRef.setInput('autoSpin', false);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('should call the own globe "Your Bite World"', () => {
     fixture.componentRef.setInput('isOwnProfile', true);

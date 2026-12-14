@@ -9,39 +9,33 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import type { getDistance } from '../../../../utils/get-distance';
 import type { getPosition } from '../../../../utils/get-position';
 
-jest.mock('leaflet');
-
-const getDistanceMock = jest.fn<
-  ReturnType<typeof getDistance>,
-  Parameters<typeof getDistance>
->();
-jest.mock('../../../../utils/get-distance', () => ({
+const getDistanceMock = vi.hoisted(() => vi.fn<typeof getDistance>());
+vi.mock('../../../../utils/get-distance', () => ({
   getDistance: (
     ...args: Parameters<typeof getDistance>
   ): ReturnType<typeof getDistance> => getDistanceMock(...args),
 }));
 
-const getPositionMock = jest.fn<
-  ReturnType<typeof getPosition>,
-  Parameters<typeof getPosition>
->();
-jest.mock('../../../../utils/get-position', () => ({
+const getPositionMock = vi.hoisted(() => vi.fn<typeof getPosition>());
+vi.mock('../../../../utils/get-position', () => ({
   getPosition: (
     ...args: Parameters<typeof getPosition>
   ): ReturnType<typeof getPosition> => getPositionMock(...args),
 }));
 
-const uniqueBitesByNameMock = jest.fn<Bite[], [Bite[]]>();
-jest.mock('../../../../utils/unique-bites-by-name', () => ({
+const uniqueBitesByNameMock = vi.hoisted(() =>
+  vi.fn<(bites: Bite[]) => Bite[]>(),
+);
+vi.mock('../../../../utils/unique-bites-by-name', () => ({
   uniqueBitesByName: (bites: Bite[]): Bite[] => uniqueBitesByNameMock(bites),
 }));
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -556,7 +550,7 @@ describe('RestaurantComponent', () => {
     });
 
     it('asks the page to toggle the follow', () => {
-      const clicks = jest.fn();
+      const clicks = vi.fn();
       component.followClick.subscribe(clicks);
 
       button(false)?.click();

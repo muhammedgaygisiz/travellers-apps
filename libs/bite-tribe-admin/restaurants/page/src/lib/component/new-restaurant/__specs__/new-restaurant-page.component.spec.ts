@@ -14,18 +14,17 @@ import {
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('heic2any', () => jest.fn());
-jest.mock('image-compression', () => ({
-  compressFile: jest.fn((f: File) => Promise.resolve(f)),
-  compressPhoto: jest.fn((p: unknown) => Promise.resolve(p)),
+vi.mock('heic2any', () => vi.fn());
+vi.mock('image-compression', () => ({
+  compressFile: vi.fn((f: File) => Promise.resolve(f)),
+  compressPhoto: vi.fn((p: unknown) => Promise.resolve(p)),
 }));
-jest.mock('leaflet');
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -35,7 +34,7 @@ describe('NewRestaurantPageComponent', () => {
   let componentRef: ComponentRef<NewRestaurantPageComponent>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     TestBed.configureTestingModule({
       providers: [
@@ -154,13 +153,13 @@ describe('NewRestaurantPageComponent', () => {
 
   describe('saveNewRestaurant', () => {
     it('should not emit when form is invalid', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       component.saveNewRestaurant();
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
     it('should emit restaurant when form is valid', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
@@ -176,7 +175,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit restaurant with address when address fields are filled', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
@@ -205,7 +204,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit restaurant with biteIds from input restaurant', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
 
       componentRef.setInput('restaurant', {
@@ -232,7 +231,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit restaurantCandidateId from input restaurant', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
 
       componentRef.setInput('restaurant', {
@@ -258,7 +257,7 @@ describe('NewRestaurantPageComponent', () => {
 
     // Issue #1504: a restaurant may be verified or created without a photo.
     it('should emit a restaurant without a photo', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       component.restaurantFormGroup.controls['name'].setValue('My Restaurant');
       component.restaurantFormGroup.controls['position'].setValue({
         latitude: 10,
@@ -274,7 +273,7 @@ describe('NewRestaurantPageComponent', () => {
     // Issue #1952: an undefined candidate id was emitted, and the web
     // Firestore SDK refused the whole restaurant for it.
     it('should not carry a candidate id at all without a candidate', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
       );
@@ -292,7 +291,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit restaurant with social media links when valid links are added', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
@@ -318,7 +317,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit empty socialMediaLinks when no links added', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
@@ -334,7 +333,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('should emit restaurant with the opening hours from the editor', () => {
-      const emitSpy = jest.spyOn(component.submitNewRestaurant, 'emit');
+      const emitSpy = vi.spyOn(component.submitNewRestaurant, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['image'].setValue(
         'data:image/png;base64,abc',
@@ -373,7 +372,7 @@ describe('NewRestaurantPageComponent', () => {
 
   describe('biteClick output', () => {
     it('should emit bite when biteClick is triggered', () => {
-      const emitSpy = jest.spyOn(component.biteClick, 'emit');
+      const emitSpy = vi.spyOn(component.biteClick, 'emit');
       const bite = { id: 'b1' } as Bite;
       component.biteClick.emit(bite);
       expect(emitSpy).toHaveBeenCalledWith(bite);
@@ -441,7 +440,7 @@ describe('NewRestaurantPageComponent', () => {
 
   describe('openPrefillSelector', () => {
     it('opens the selector and requests places seeded with name and position', () => {
-      const emitSpy = jest.spyOn(component.requestPrefillPlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestPrefillPlaces, 'emit');
       const position: Geopoint = { latitude: 10, longitude: 20 };
       component.restaurantFormGroup.controls['name'].setValue('My Place');
       component.restaurantFormGroup.controls['position'].setValue(position);
@@ -453,7 +452,7 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('does not request places when the name is empty', () => {
-      const emitSpy = jest.spyOn(component.requestPrefillPlaces, 'emit');
+      const emitSpy = vi.spyOn(component.requestPrefillPlaces, 'emit');
 
       component.openPrefillSelector();
 
@@ -464,7 +463,7 @@ describe('NewRestaurantPageComponent', () => {
 
   describe('onGooglePlaceSelected', () => {
     it('emits the placeId and closes the modal', () => {
-      const emitSpy = jest.spyOn(component.googlePlaceSelected, 'emit');
+      const emitSpy = vi.spyOn(component.googlePlaceSelected, 'emit');
       component.isPrefillModalOpen.set(true);
 
       component.onGooglePlaceSelected({
@@ -481,7 +480,7 @@ describe('NewRestaurantPageComponent', () => {
 
   describe('applying place details', () => {
     it('fills the prefillable fields on a clean form without a confirm dialog', () => {
-      const alertSpy = jest.spyOn(component['alertController'], 'create');
+      const alertSpy = vi.spyOn(component['alertController'], 'create');
       const details = placeDetailsFixture();
 
       componentRef.setInput('placeDetails', details);
@@ -540,11 +539,11 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('shows a confirm dialog before overwriting a dirty field', async () => {
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component['alertController'], 'create')
         .mockResolvedValue({
-          present: jest.fn().mockResolvedValue(undefined),
-          onDidDismiss: jest.fn().mockResolvedValue({ role: 'cancel' }),
+          present: vi.fn().mockResolvedValue(undefined),
+          onDidDismiss: vi.fn().mockResolvedValue({ role: 'cancel' }),
         } as never);
 
       component.restaurantFormGroup.controls['name'].setValue('Edited Name');
@@ -562,9 +561,9 @@ describe('NewRestaurantPageComponent', () => {
     });
 
     it('applies the details when the confirm dialog is accepted', async () => {
-      jest.spyOn(component['alertController'], 'create').mockResolvedValue({
-        present: jest.fn().mockResolvedValue(undefined),
-        onDidDismiss: jest.fn().mockResolvedValue({ role: 'confirm' }),
+      vi.spyOn(component['alertController'], 'create').mockResolvedValue({
+        present: vi.fn().mockResolvedValue(undefined),
+        onDidDismiss: vi.fn().mockResolvedValue({ role: 'confirm' }),
       } as never);
 
       component.restaurantFormGroup.controls['name'].setValue('Edited Name');

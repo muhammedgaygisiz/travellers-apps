@@ -43,10 +43,14 @@ describe('isAuthEntryUrl', () => {
 });
 
 describe('isAuthEntryPage', () => {
+  // `getHref` cannot be spied on: an ES module calls its own export directly.
+  // Moving jsdom's location exercises the same path.
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+  });
+
   it('reports on the page the browser currently shows', () => {
-    jest
-      .spyOn(isAuthEntryPageMod, 'getHref')
-      .mockReturnValue('https://example.com/bite/12345');
+    window.history.replaceState({}, '', '/bite/12345');
 
     expect(isAuthEntryPageMod.isAuthEntryPage()).toBe(false);
   });

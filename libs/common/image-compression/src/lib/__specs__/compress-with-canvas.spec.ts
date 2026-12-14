@@ -13,30 +13,25 @@ describe('compressWithCanvas', () => {
     } as HTMLImageElement;
 
     mockCtx = {
-      drawImage: jest.fn(),
+      drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D;
 
     mockCanvas = {
       width: 0,
       height: 0,
-      getContext: jest.fn(() => mockCtx),
-      toBlob: jest.fn(),
+      getContext: vi.fn(() => mockCtx),
+      toBlob: vi.fn(),
     } as unknown as HTMLCanvasElement;
 
-    global.URL.revokeObjectURL = jest.fn();
-    global.document.createElement = jest.fn((tagName: string) => {
+    global.URL.revokeObjectURL = vi.fn();
+    global.document.createElement = vi.fn((tagName: string) => {
       if (tagName === 'canvas') return mockCanvas;
       return {} as HTMLElement;
     });
   });
 
   it('should resize the canvas and draw the image', () => {
-    const mockResize = jest.fn(() => [800, 600]);
-    jest.mock('../resize-retaining-aspect-ratio', () => ({
-      resizeRetainingAspectRatio: mockResize,
-    }));
-
-    compressWithCanvas(mockImage, 'test.jpg', 800, 600, jest.fn(), 0.7);
+    compressWithCanvas(mockImage, 'test.jpg', 800, 600, vi.fn(), 0.7);
 
     expect(global.URL.revokeObjectURL).toHaveBeenCalledWith(mockImage.src);
     expect(mockCanvas.width).toBe(800);
@@ -44,38 +39,40 @@ describe('compressWithCanvas', () => {
     expect(mockCtx.drawImage).toHaveBeenCalledWith(mockImage, 0, 0, 800, 600);
   });
 
-  it('should resolve with a new File when toBlob succeeds', (done) => {
-    const mockBlob = new Blob(['mock-content'], { type: 'image/jpeg' });
-    mockCanvas.toBlob = jest.fn((callback) => callback(mockBlob));
+  it('should resolve with a new File when toBlob succeeds', () =>
+    new Promise<void>((done) => {
+      const mockBlob = new Blob(['mock-content'], { type: 'image/jpeg' });
+      mockCanvas.toBlob = vi.fn((callback) => callback(mockBlob));
 
-    compressWithCanvas(
-      mockImage,
-      'test.jpg',
-      800,
-      600,
-      (result) => {
-        expect(result).toBeInstanceOf(File);
-        expect((result as any).name).toBe('test.jpg');
-        expect((result as any).type).toBe('image/jpeg');
-        done();
-      },
-      0.7
-    );
-  });
+      compressWithCanvas(
+        mockImage,
+        'test.jpg',
+        800,
+        600,
+        (result) => {
+          expect(result).toBeInstanceOf(File);
+          expect((result as any).name).toBe('test.jpg');
+          expect((result as any).type).toBe('image/jpeg');
+          done();
+        },
+        0.7,
+      );
+    }));
 
-  it('should resolve with an empty object when toBlob fails', (done) => {
-    mockCanvas.toBlob = jest.fn((callback) => callback(null));
+  it('should resolve with an empty object when toBlob fails', () =>
+    new Promise<void>((done) => {
+      mockCanvas.toBlob = vi.fn((callback) => callback(null));
 
-    compressWithCanvas(
-      mockImage,
-      'test.jpg',
-      800,
-      600,
-      (result) => {
-        expect(result).toEqual({});
-        done();
-      },
-      0.7
-    );
-  });
+      compressWithCanvas(
+        mockImage,
+        'test.jpg',
+        800,
+        600,
+        (result) => {
+          expect(result).toEqual({});
+          done();
+        },
+        0.7,
+      );
+    }));
 });

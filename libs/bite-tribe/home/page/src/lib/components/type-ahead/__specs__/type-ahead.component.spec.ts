@@ -70,7 +70,7 @@ describe(TypeaheadComponent.name, () => {
   });
 
   it('should emit selectionChange on confirmChanges', () => {
-    const selectionChangeSpy = jest.spyOn(component.selectionChange, 'emit');
+    const selectionChangeSpy = vi.spyOn(component.selectionChange, 'emit');
     component.workingSelectedValues.set(['apple']);
     component.confirmChanges();
     expect(selectionChangeSpy).toHaveBeenCalledWith({
@@ -81,7 +81,7 @@ describe(TypeaheadComponent.name, () => {
   });
 
   it('should emit selectionCancel on cancelChanges', () => {
-    const selectionCancelSpy = jest.spyOn(component.selectionCancel, 'emit');
+    const selectionCancelSpy = vi.spyOn(component.selectionCancel, 'emit');
     component.cancelChanges();
     expect(selectionCancelSpy).toHaveBeenCalled();
   });
@@ -193,7 +193,7 @@ describe(TypeaheadComponent.name, () => {
 
   describe('clearAllFilters', () => {
     it('should emit clearFilters event', () => {
-      const clearFiltersSpy = jest.spyOn(component.clearFilters, 'emit');
+      const clearFiltersSpy = vi.spyOn(component.clearFilters, 'emit');
       component.clearAllFilters();
       expect(clearFiltersSpy).toHaveBeenCalled();
     });

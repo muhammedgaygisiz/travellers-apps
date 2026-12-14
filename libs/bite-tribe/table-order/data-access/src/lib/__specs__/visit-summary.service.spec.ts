@@ -4,6 +4,7 @@ import { VisitSummaryApiService } from 'bite-tribe/api';
 import type { VisitSummary } from 'model';
 import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
 import { VisitSummaryService } from '../visit-summary.service';
+import type { Mock } from 'vitest';
 
 const SUMMARY = {
   id: 'visit-1',
@@ -26,9 +27,9 @@ const SUMMARY = {
  */
 describe(VisitSummaryService.name, () => {
   let service: VisitSummaryService;
-  let read: jest.Mock;
-  let logEvent: jest.Mock;
-  let getMember: jest.Mock;
+  let read: Mock;
+  let logEvent: Mock;
+  let getMember: Mock;
 
   const build = (): VisitSummaryService => {
     TestBed.configureTestingModule({
@@ -37,7 +38,7 @@ describe(VisitSummaryService.name, () => {
         VisitSummaryService,
         {
           provide: VisitSummaryApiService,
-          useValue: { read, email: jest.fn() },
+          useValue: { read, email: vi.fn() },
         },
         { provide: AnalyticsService, useValue: { logEvent } },
         { provide: AuthService, useValue: { getMember } },
@@ -48,9 +49,9 @@ describe(VisitSummaryService.name, () => {
   };
 
   beforeEach(() => {
-    read = jest.fn().mockResolvedValue({ ok: true, summary: SUMMARY });
-    logEvent = jest.fn();
-    getMember = jest.fn().mockReturnValue(null);
+    read = vi.fn().mockResolvedValue({ ok: true, summary: SUMMARY });
+    logEvent = vi.fn();
+    getMember = vi.fn().mockReturnValue(null);
     service = build();
     service.watch(SUMMARY.id, SUMMARY.restaurantId, 'table-12');
   });

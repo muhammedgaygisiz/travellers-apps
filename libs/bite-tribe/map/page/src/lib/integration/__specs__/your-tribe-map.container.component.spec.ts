@@ -7,8 +7,6 @@ import type { Bite } from 'model';
 import { MapService } from '../map.service';
 import { YourTribeMapContainerComponent } from '../your-tribe-map.container.component';
 
-jest.mock('@capacitor-firebase/analytics');
-
 /** Stands in for the map, which needs a real canvas, to read what it is given. */
 @Component({ selector: 'map-page', template: '' })
 class MapPageStub {
@@ -23,7 +21,7 @@ class MapPageStub {
 describe(YourTribeMapContainerComponent.name, () => {
   it("puts the page's Bites on the map and no others", () => {
     const tribeBites = [{ id: 'b1' } as Bite];
-    const biteClicked = jest.fn();
+    const biteClicked = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [

@@ -8,22 +8,23 @@ import {
   TableStateDataAccessService,
   TableStateSnapshot,
 } from '../table-state-data-access.service';
+import type { Mock, MockInstance } from 'vitest';
 
 // The Firestore plugin is spied on in place below; the functions plugin has no
 // callable to spy on in a Node test, so it is replaced outright.
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
 
 type Listener = (event: unknown, error: unknown) => void;
 
 describe(TableStateDataAccessService.name, () => {
   let service: TableStateDataAccessService;
-  let handleError: jest.Mock;
-  let addListener: jest.SpyInstance;
-  let removeListener: jest.SpyInstance;
+  let handleError: Mock;
+  let addListener: MockInstance;
+  let removeListener: MockInstance;
   let listener: Listener;
 
   /** Resolves the registration promise the service chains its id off. */
@@ -33,9 +34,9 @@ describe(TableStateDataAccessService.name, () => {
   };
 
   beforeEach(() => {
-    handleError = jest.fn();
+    handleError = vi.fn();
 
-    addListener = jest
+    addListener = vi
       .spyOn(FirebaseFirestore, 'addCollectionSnapshotListener')
       .mockImplementation((_options, callback) => {
         listener = callback as unknown as Listener;
@@ -43,7 +44,7 @@ describe(TableStateDataAccessService.name, () => {
         return Promise.resolve('callback-1');
       });
 
-    removeListener = jest
+    removeListener = vi
       .spyOn(FirebaseFirestore, 'removeSnapshotListener')
       .mockResolvedValue(undefined);
 
@@ -57,7 +58,7 @@ describe(TableStateDataAccessService.name, () => {
     service = TestBed.inject(TableStateDataAccessService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('listens to the restaurant, not to one room', () => {
     const subscription = service.tableStates$('restaurant-1').subscribe();
@@ -122,7 +123,7 @@ describe(TableStateDataAccessService.name, () => {
 
   /** The arrival time is what the staff view measures staleness against. */
   it('stamps each delivery with the moment it arrived', () => {
-    jest.spyOn(Date, 'now').mockReturnValue(1_760_000_123_000);
+    vi.spyOn(Date, 'now').mockReturnValue(1_760_000_123_000);
 
     const seen: TableStateSnapshot[] = [];
     const subscription = service

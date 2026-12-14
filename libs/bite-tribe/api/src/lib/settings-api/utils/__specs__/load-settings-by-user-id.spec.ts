@@ -1,13 +1,12 @@
 import { loadSettingsByUserId } from '../load-settings-by-user-id';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { MockInstance } from 'vitest';
 
 describe(loadSettingsByUserId.name, () => {
-  let getDocumentSpy: jest.SpyInstance;
+  let getDocumentSpy: MockInstance;
 
   beforeEach(async () => {
-    getDocumentSpy = jest
+    getDocumentSpy = vi
       .spyOn(FirebaseFirestore, 'getDocument')
       .mockResolvedValue({
         snapshot: {

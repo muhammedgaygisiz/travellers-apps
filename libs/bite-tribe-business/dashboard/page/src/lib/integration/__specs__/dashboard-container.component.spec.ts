@@ -4,14 +4,15 @@ import { provideIonicAngular } from '@ionic/angular';
 import { DashboardContainer } from '../dashboard-container.component';
 import { DashboardService } from '../dashboard.service';
 import { DashboardComponent } from '../../component/page/dashboard.component';
+import type { Mock } from 'vitest';
 
 /** See GitHub issues #2126 and #2127. */
 describe(DashboardContainer.name, () => {
-  let refreshRestaurants: jest.Mock;
+  let refreshRestaurants: Mock;
   let container: DashboardContainer;
 
   beforeEach(() => {
-    refreshRestaurants = jest.fn();
+    refreshRestaurants = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -42,14 +43,14 @@ describe(DashboardContainer.name, () => {
   });
 
   it('re-reads when the tab becomes visible again, so an assignment shows without signing out', () => {
-    jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     document.dispatchEvent(new Event('visibilitychange'));
 
     expect(refreshRestaurants).toHaveBeenCalledTimes(1);
   });
 
   it('does not re-read when the tab is hidden', () => {
-    jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     document.dispatchEvent(new Event('visibilitychange'));
 
     expect(refreshRestaurants).not.toHaveBeenCalled();

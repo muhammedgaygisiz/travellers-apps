@@ -4,6 +4,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ToastService } from 'toast';
 import { BiteSearchDataAccessService } from 'bite-tribe-admin/bites-data-access';
 import { BiteSearchService } from '../bite-search.service';
+import type { Mock } from 'vitest';
 
 const bite = (over: Partial<SearchBite> = {}): SearchBite => ({
   id: 'b1',
@@ -14,17 +15,17 @@ const bite = (over: Partial<SearchBite> = {}): SearchBite => ({
 
 describe(BiteSearchService.name, () => {
   let service: BiteSearchService;
-  let search: jest.Mock;
-  let deleteBite: jest.Mock;
-  let logout: jest.Mock;
-  let present: jest.Mock;
+  let search: Mock;
+  let deleteBite: Mock;
+  let logout: Mock;
+  let present: Mock;
 
   beforeEach(() => {
-    search = jest.fn().mockResolvedValue([]);
-    deleteBite = jest.fn().mockResolvedValue({ biteId: 'b1' });
-    logout = jest.fn();
-    present = jest.fn().mockResolvedValue(undefined);
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    search = vi.fn().mockResolvedValue([]);
+    deleteBite = vi.fn().mockResolvedValue({ biteId: 'b1' });
+    logout = vi.fn();
+    present = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,7 +40,7 @@ describe(BiteSearchService.name, () => {
     service = TestBed.inject(BiteSearchService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('starts with nothing found and no search behind it', () => {
     expect(service.results()).toEqual([]);
@@ -79,7 +80,9 @@ describe(BiteSearchService.name, () => {
   });
 
   describe('a failed search', () => {
-    beforeEach(() => search.mockRejectedValue(new Error('unavailable')));
+    beforeEach(() => {
+      search.mockRejectedValue(new Error('unavailable'));
+    });
 
     // Telling an operator acting on a report that a Bite does not exist, when
     // the truth is that the search broke, is the failure worth avoiding here.
@@ -160,7 +163,9 @@ describe(BiteSearchService.name, () => {
 
     // An operator told a Bite was removed when it was not will not look again.
     describe('a failed delete', () => {
-      beforeEach(() => deleteBite.mockRejectedValue(new Error('unavailable')));
+      beforeEach(() => {
+        deleteBite.mockRejectedValue(new Error('unavailable'));
+      });
 
       it('says so rather than reporting a success', async () => {
         await service.deleteBite('b1', 'Not food');

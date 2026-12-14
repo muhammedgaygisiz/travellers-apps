@@ -14,8 +14,8 @@ import type { PublicUser } from 'model';
 import { ProfilePhotoStatus } from '../profile-photo-status';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -51,7 +51,7 @@ describe(ProfilePhotoStatus.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('shows nothing for a photo with no upload going on', () => {
@@ -73,7 +73,7 @@ describe(ProfilePhotoStatus.name, () => {
   });
 
   it('offers a retry for a failed upload and asks for it once on a tap', () => {
-    const retry = jest.fn();
+    const retry = vi.fn();
     fixture.componentInstance.retryPhotoUpload.subscribe(retry);
     render(user({ photoStatus: 'failed' }));
 
@@ -84,7 +84,7 @@ describe(ProfilePhotoStatus.name, () => {
   });
 
   it('retries on a tap anywhere on the avatar', () => {
-    const retry = jest.fn();
+    const retry = vi.fn();
     fixture.componentInstance.retryPhotoUpload.subscribe(retry);
     render(user({ photoStatus: 'failed' }));
 
@@ -110,8 +110,8 @@ describe(ProfilePhotoStatus.name, () => {
   });
 
   it('turns an upload that is left pending into a failure on screen', () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(1_000_000_000);
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000_000);
     render(
       user({
         photoStatus: 'pending',
@@ -119,8 +119,8 @@ describe(ProfilePhotoStatus.name, () => {
       }),
     );
 
-    jest.setSystemTime(1_000_000_000 + STALE_PENDING_UPLOAD_MS);
-    jest.advanceTimersByTime(PENDING_UPLOAD_RECHECK_MS);
+    vi.setSystemTime(1_000_000_000 + STALE_PENDING_UPLOAD_MS);
+    vi.advanceTimersByTime(PENDING_UPLOAD_RECHECK_MS);
     fixture.detectChanges();
 
     expect(query('profile-photo-failed')).not.toBeNull();
@@ -128,7 +128,7 @@ describe(ProfilePhotoStatus.name, () => {
 
   /** GitHub issue #2140. */
   it('marks a refused photo and has a different one chosen on a tap', () => {
-    const choose = jest.fn();
+    const choose = vi.fn();
     fixture.componentInstance.retryPhotoUpload.subscribe(choose);
     render(user({ photoStatus: 'refused', photoRefusalCategory: 'hate' }));
 

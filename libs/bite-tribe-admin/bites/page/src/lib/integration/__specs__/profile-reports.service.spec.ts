@@ -4,6 +4,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ToastService } from 'toast';
 import { UserReportsDataAccessService } from 'bite-tribe-admin/bites-data-access';
 import { ProfileReportsService } from '../profile-reports.service';
+import type { Mock } from 'vitest';
 
 const reported = (over: Partial<ReportedUser> = {}): ReportedUser => ({
   uid: 'u1',
@@ -29,22 +30,22 @@ const reported = (over: Partial<ReportedUser> = {}): ReportedUser => ({
 /** GitHub issue #1829. */
 describe(ProfileReportsService.name, () => {
   let service: ProfileReportsService;
-  let list: jest.Mock;
-  let dismiss: jest.Mock;
-  let blockAccount: jest.Mock;
-  let present: jest.Mock;
-  let logout: jest.Mock;
+  let list: Mock;
+  let dismiss: Mock;
+  let blockAccount: Mock;
+  let present: Mock;
+  let logout: Mock;
 
   beforeEach(() => {
-    list = jest.fn().mockResolvedValue({
+    list = vi.fn().mockResolvedValue({
       users: [reported(), reported({ uid: 'u2' })],
       truncated: false,
     });
-    dismiss = jest.fn().mockResolvedValue({ uid: 'u1', dismissedReports: 2 });
-    blockAccount = jest.fn().mockResolvedValue(undefined);
-    present = jest.fn().mockResolvedValue(undefined);
-    logout = jest.fn();
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    dismiss = vi.fn().mockResolvedValue({ uid: 'u1', dismissedReports: 2 });
+    blockAccount = vi.fn().mockResolvedValue(undefined);
+    present = vi.fn().mockResolvedValue(undefined);
+    logout = vi.fn();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -59,7 +60,7 @@ describe(ProfileReportsService.name, () => {
     service = TestBed.inject(ProfileReportsService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('loads the queue', async () => {
     await service.load();

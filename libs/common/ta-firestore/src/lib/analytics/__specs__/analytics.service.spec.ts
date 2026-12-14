@@ -2,18 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { AnalyticsService } from '../analytics.service';
 import { AnalyticsEvent } from '../analytics-events';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/analytics', () => ({
+vi.mock('@capacitor-firebase/analytics', () => ({
   FirebaseAnalytics: {
-    logEvent: jest.fn(),
-    setUserProperty: jest.fn(),
+    logEvent: vi.fn(),
+    setUserProperty: vi.fn(),
   },
 }));
 
 describe('AnalyticsService', (): void => {
   let service: AnalyticsService;
-  const logEventMock = FirebaseAnalytics.logEvent as jest.Mock;
-  const setUserPropertyMock = FirebaseAnalytics.setUserProperty as jest.Mock;
+  const logEventMock = FirebaseAnalytics.logEvent as Mock;
+  const setUserPropertyMock = FirebaseAnalytics.setUserProperty as Mock;
 
   /**
    * A fresh injector per surface, because the service reads the bundle flag
@@ -173,7 +174,9 @@ describe('AnalyticsService', (): void => {
 
   /** A property that cannot be written must not take the event with it. */
   it('still sends the event when the surface cannot be declared', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     setUserPropertyMock.mockRejectedValue(new Error('no analytics'));
 
     service.logEvent(AnalyticsEvent.BiteCreated);
@@ -192,7 +195,9 @@ describe('AnalyticsService', (): void => {
   });
 
   it('swallows tracking failures', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     logEventMock.mockRejectedValue(new Error('analytics down'));
 
     expect(() =>

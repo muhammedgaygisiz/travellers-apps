@@ -15,22 +15,23 @@ import {
 } from '../table-transition-queue.service';
 import { QueuedTransition } from '../table-transition-queue';
 import { v4 as uuid } from 'uuid';
+import type { Mock } from 'vitest';
 
 // Keys minted in order, reset per test, so an expectation can name one.
-jest.mock('uuid', () => ({ v4: jest.fn() }));
+vi.mock('uuid', () => ({ v4: vi.fn() }));
 
-const mintKey = uuid as jest.Mock;
+const mintKey = uuid as Mock;
 
 // Replaced outright rather than spied on: the Capacitor plugin proxies its
 // calls to a bridge that does not exist in a Node test, so there is no real
 // method to stand in front of.
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn(), remove: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn(), remove: vi.fn() },
 }));
 
-const preferencesGet = Preferences.get as jest.Mock;
-const preferencesSet = Preferences.set as jest.Mock;
-const preferencesRemove = Preferences.remove as jest.Mock;
+const preferencesGet = Preferences.get as Mock;
+const preferencesSet = Preferences.set as Mock;
+const preferencesRemove = Preferences.remove as Mock;
 
 const HOST = 'host-uid';
 const KEY = `${TRANSITION_QUEUE_KEY_PREFIX}${HOST}`;
@@ -46,7 +47,7 @@ const KEY = `${TRANSITION_QUEUE_KEY_PREFIX}${HOST}`;
  */
 describe(TableTransitionQueueService.name, () => {
   let service: TableTransitionQueueService;
-  let transition: jest.Mock;
+  let transition: Mock;
   let connected: WritableSignal<ConnectionStatus | undefined>;
   let stored: Record<string, string>;
 
@@ -77,7 +78,7 @@ describe(TableTransitionQueueService.name, () => {
 
   beforeEach(() => {
     stored = {};
-    transition = jest.fn();
+    transition = vi.fn();
     connected = signal<ConnectionStatus | undefined>(undefined);
 
     let minted = 0;
@@ -115,7 +116,7 @@ describe(TableTransitionQueueService.name, () => {
     service = TestBed.inject(TableTransitionQueueService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('sending a transition', () => {
     it('sends it straight through when there is a signal', async () => {

@@ -6,18 +6,17 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { PositionComponent } from 'bite-tribe-common/map';
 import { EditRestaurantComponent } from '../edit-restaurant.component';
 import { Address, DaySchedule, Geopoint, Link, Restaurant } from 'model';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-
-jest.mock('leaflet');
+import type { Mock, MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -93,7 +92,7 @@ describe('EditRestaurantComponent', () => {
       withOrdering({ enabled: false, timeZone: 'Europe/Berlin' });
       component.tableOrderingForm.patchValue({ enabled: true });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitTableOrderingSettings.subscribe(emitted);
       component.submitTableOrdering();
 
@@ -116,7 +115,7 @@ describe('EditRestaurantComponent', () => {
         pausedUntilTimestamp: 1789030800000,
       });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitTableOrderingSettings.subscribe(emitted);
       component.submitTableOrdering();
 
@@ -131,7 +130,7 @@ describe('EditRestaurantComponent', () => {
       withOrdering({ enabled: true, timeZone: 'Europe/Berlin' });
       component.tableOrderingForm.patchValue({ timeZone: '' });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitTableOrderingSettings.subscribe(emitted);
       component.submitTableOrdering();
 
@@ -290,7 +289,7 @@ describe('EditRestaurantComponent', () => {
       withFacilities({ genderNeutralRestroom: true });
       component.facilitiesForm.patchValue({ genderNeutralRestroom: answer });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitGenderNeutralRestroom.subscribe(emitted);
       component.saveFacilities();
 
@@ -328,7 +327,7 @@ describe('EditRestaurantComponent', () => {
       withCategories(['cafe']);
       component.categoriesForm.patchValue({ categories: ['bar', 'pub'] });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
@@ -342,7 +341,7 @@ describe('EditRestaurantComponent', () => {
       withCategories(['cafe']);
       component.categoriesForm.patchValue({ categories: [] });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
@@ -372,7 +371,7 @@ describe('EditRestaurantComponent', () => {
         mobile: true,
       });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
@@ -400,7 +399,7 @@ describe('EditRestaurantComponent', () => {
       });
       fixture.detectChanges();
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitCategories.subscribe(emitted);
       component.saveCategories();
 
@@ -439,7 +438,7 @@ describe('EditRestaurantComponent', () => {
         crossContaminationNote: '  No pork in the kitchen. ',
       });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitDietaryStatements.subscribe(emitted);
       component.saveDietary();
 
@@ -455,7 +454,7 @@ describe('EditRestaurantComponent', () => {
         crossContaminationNote: 'x'.repeat(501),
       });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitDietaryStatements.subscribe(emitted);
       component.saveDietary();
 
@@ -813,7 +812,7 @@ describe('EditRestaurantComponent', () => {
       { network: 'instagram', url: 'https://instagram.com/sakura' },
       { network: 'facebook', url: 'https://facebook.com/sakura' },
     ];
-    let emitted: jest.Mock;
+    let emitted: Mock;
 
     const show = (socialMediaLinks: Link[]): HTMLElement => {
       componentRef.setInput('restaurant', {
@@ -823,7 +822,7 @@ describe('EditRestaurantComponent', () => {
       } as Restaurant);
       componentRef.setInput('section', 'links');
       fixture.detectChanges();
-      emitted = jest.fn();
+      emitted = vi.fn();
       component.submitSocialMediaLinks.subscribe(emitted);
 
       return fixture.nativeElement as HTMLElement;
@@ -1138,7 +1137,7 @@ describe('EditRestaurantComponent', () => {
         position: { latitude: 47.4, longitude: 8.5 },
       });
 
-      const emitted = jest.fn();
+      const emitted = vi.fn();
       component.submitCurrentPosition.subscribe(emitted);
       component.saveCurrentLocation();
 
@@ -1163,8 +1162,8 @@ describe('EditRestaurantComponent', () => {
 
     it('asks the browser and clears through outputs', () => {
       const el = open({ mobile: true, currentPosition: live });
-      const located = jest.fn();
-      const cleared = jest.fn();
+      const located = vi.fn();
+      const cleared = vi.fn();
       component.useDeviceLocation.subscribe(located);
       component.clearCurrentPosition.subscribe(cleared);
 
@@ -1322,7 +1321,7 @@ describe('EditRestaurantComponent', () => {
 
   describe('saveDescription', () => {
     it('should emit submitDescription with description value', () => {
-      const emitSpy = jest.spyOn(component.submitDescription, 'emit');
+      const emitSpy = vi.spyOn(component.submitDescription, 'emit');
       componentRef.setInput('restaurant', {
         id: '1',
         name: 'Test Restaurant',
@@ -1334,7 +1333,7 @@ describe('EditRestaurantComponent', () => {
     });
 
     it('should emit empty string when description is empty', () => {
-      const emitSpy = jest.spyOn(component.submitDescription, 'emit');
+      const emitSpy = vi.spyOn(component.submitDescription, 'emit');
       component.saveDescription();
       expect(emitSpy).toHaveBeenCalledWith('');
     });
@@ -1344,7 +1343,7 @@ describe('EditRestaurantComponent', () => {
     let emitSpy: SpyInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.submitSocialMediaLinks, 'emit');
+      emitSpy = vi.spyOn(component.submitSocialMediaLinks, 'emit');
     });
 
     it('should emit save event if form is valid', () => {
@@ -1380,7 +1379,7 @@ describe('EditRestaurantComponent', () => {
     });
 
     it('should emit opening hours when called', () => {
-      const emitSpy = jest.spyOn(component.submitOpeningHours, 'emit');
+      const emitSpy = vi.spyOn(component.submitOpeningHours, 'emit');
       const hours: DaySchedule[] = [
         {
           day: 'monday',
@@ -1427,7 +1426,7 @@ describe('EditRestaurantComponent', () => {
 
   describe('saveAddress', () => {
     it('should emit submitAddress with address values', () => {
-      const emitSpy = jest.spyOn(component.submitAddress, 'emit');
+      const emitSpy = vi.spyOn(component.submitAddress, 'emit');
       component.addressForm.patchValue({
         street: '123 Main St',
         postcode: '12345',
@@ -1444,7 +1443,7 @@ describe('EditRestaurantComponent', () => {
     });
 
     it('should emit empty strings when address fields are empty', () => {
-      const emitSpy = jest.spyOn(component.submitAddress, 'emit');
+      const emitSpy = vi.spyOn(component.submitAddress, 'emit');
       component.saveAddress();
       expect(emitSpy).toHaveBeenCalledWith({
         street: '',
@@ -1479,7 +1478,7 @@ describe('EditRestaurantComponent', () => {
 
   describe('savePosition', () => {
     it('should emit submitPosition when position is set', () => {
-      const emitSpy = jest.spyOn(component.submitPosition, 'emit');
+      const emitSpy = vi.spyOn(component.submitPosition, 'emit');
       const position: Geopoint = { latitude: 52.52, longitude: 13.405 };
       component.positionForm.patchValue({ position });
       component.savePosition();
@@ -1487,7 +1486,7 @@ describe('EditRestaurantComponent', () => {
     });
 
     it('should not emit submitPosition when position is null', () => {
-      const emitSpy = jest.spyOn(component.submitPosition, 'emit');
+      const emitSpy = vi.spyOn(component.submitPosition, 'emit');
       component.positionForm.patchValue({ position: null });
       component.savePosition();
       expect(emitSpy).not.toHaveBeenCalled();

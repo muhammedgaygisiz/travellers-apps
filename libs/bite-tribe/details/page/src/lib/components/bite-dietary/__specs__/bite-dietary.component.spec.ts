@@ -17,9 +17,9 @@ class KeyPipe implements PipeTransform {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -175,7 +175,7 @@ describe(BiteDietaryComponent.name, () => {
     });
 
     it('opens the sheet on the tapped label, and on none from the link', () => {
-      const clicks = jest.fn();
+      const clicks = vi.fn();
 
       fixture.componentInstance.disputeClick.subscribe(clicks);
       const element = render({

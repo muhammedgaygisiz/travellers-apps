@@ -2,13 +2,13 @@ import L from 'leaflet';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
 import { addMarkerLayer } from '../add-marker-layer';
 
-jest.mock('leaflet');
-
 describe('addMarkerLayer', () => {
   const map = {} as L.Map;
   const markers = [{} as L.Marker, {} as L.Marker];
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('clusters markers by default', () => {
     addMarkerLayer(markers, map, { clusterMarkers: true, showRoute: false });

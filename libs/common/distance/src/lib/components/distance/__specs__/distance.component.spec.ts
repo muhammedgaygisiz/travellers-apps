@@ -4,13 +4,13 @@ import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { DistanceComponent } from '../distance.component';
 
-const toMetricMock = jest.fn();
-jest.mock('../../../utils/to-metric', () => ({
+const toMetricMock = vi.hoisted(() => vi.fn());
+vi.mock('../../../utils/to-metric', () => ({
   toMetric: (...args: unknown[]): void => toMetricMock(...args),
 }));
 
-const roundDistanceMock = jest.fn();
-jest.mock('../../../utils/round-distance', () => ({
+const roundDistanceMock = vi.hoisted(() => vi.fn());
+vi.mock('../../../utils/round-distance', () => ({
   roundDistance: (...args: unknown[]): void => roundDistanceMock(...args),
 }));
 

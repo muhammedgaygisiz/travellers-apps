@@ -37,8 +37,8 @@ describe(DietaryLabelApprovals.name, () => {
         {
           provide: TranslocoService,
           useValue: {
-            translate: jest.fn((key: string) => key),
-            config: { reRenderOnLangChange: jest.fn() },
+            translate: vi.fn((key: string) => key),
+            config: { reRenderOnLangChange: vi.fn() },
             langChanges$: of(),
           },
         },

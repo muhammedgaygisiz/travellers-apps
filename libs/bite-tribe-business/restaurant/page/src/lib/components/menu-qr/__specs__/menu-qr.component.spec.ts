@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { qrCode } from 'common/ui/qr-code';
 import { MenuQrComponent } from '../menu-qr.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -24,7 +25,7 @@ const URL = `https://bitetribe.app/m/${RESTAURANT_ID}`;
 describe('MenuQrComponent', () => {
   let fixture: ComponentFixture<MenuQrComponent>;
   let ref: ComponentRef<MenuQrComponent>;
-  let writeText: jest.Mock;
+  let writeText: Mock;
 
   const query = (testId: string): HTMLElement | null =>
     fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
@@ -35,10 +36,10 @@ describe('MenuQrComponent', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
 
-    writeText = jest.fn(async () => undefined);
+    writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
       configurable: true,
@@ -66,7 +67,7 @@ describe('MenuQrComponent', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('encodes the published menu address of its restaurant', () => {
@@ -100,7 +101,7 @@ describe('MenuQrComponent', () => {
 
     expect(query('menu-qr-copy')?.textContent).toContain('Copied');
 
-    jest.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(2000);
     fixture.detectChanges();
 
     expect(query('menu-qr-copy')?.textContent).toContain('Copy link');
@@ -127,14 +128,12 @@ describe('MenuQrComponent', () => {
 
     beforeEach(() => {
       printedAs = [];
-      jest
-        .spyOn(window, 'print')
-        .mockImplementation(() =>
-          printedAs.push(fixture.nativeElement.dataset.print),
-        );
+      vi.spyOn(window, 'print').mockImplementation(() =>
+        printedAs.push(fixture.nativeElement.dataset.print),
+      );
     });
 
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => vi.restoreAllMocks());
 
     /**
      * The print stylesheets keep only the format named on the host, so the
@@ -179,7 +178,9 @@ describe('MenuQrComponent', () => {
    * to have printed and glued to a window, so there is nothing to print yet.
    */
   describe('a restaurant with no menu', () => {
-    beforeEach(() => setInputs({ hasMenu: false }));
+    beforeEach(() => {
+      setInputs({ hasMenu: false });
+    });
 
     it('says what is missing instead of drawing a code', () => {
       expect(query('menu-qr-no-menu')).not.toBeNull();

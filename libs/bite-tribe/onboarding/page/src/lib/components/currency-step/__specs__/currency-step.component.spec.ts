@@ -5,9 +5,9 @@ import { of } from 'rxjs';
 import { CurrencyStepComponent } from '../currency-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
   getActiveLang: (): string => 'en',
@@ -62,8 +62,8 @@ describe(CurrencyStepComponent.name, () => {
 
   it('emits the chosen default currency and closes the picker', () => {
     fixture.detectChanges();
-    const currencyChange = jest.spyOn(component.currencyChange, 'emit');
-    const modal = { dismiss: jest.fn() } as unknown as IonModal;
+    const currencyChange = vi.spyOn(component.currencyChange, 'emit');
+    const modal = { dismiss: vi.fn() } as unknown as IonModal;
 
     component.selectCurrency('GBP', modal);
 
@@ -73,7 +73,7 @@ describe(CurrencyStepComponent.name, () => {
 
   it('emits a favorite toggle without closing the picker, so several can be picked', () => {
     fixture.detectChanges();
-    const favoriteCurrencyToggle = jest.spyOn(
+    const favoriteCurrencyToggle = vi.spyOn(
       component.favoriteCurrencyToggle,
       'emit',
     );

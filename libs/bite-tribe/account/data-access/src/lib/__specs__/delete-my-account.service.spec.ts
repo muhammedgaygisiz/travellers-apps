@@ -6,8 +6,7 @@ import { AnalyticsService, AuthService } from 'ta-firestore';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import type { PublicUser } from 'model';
 import { DeleteMyAccountService } from '../delete-my-account.service';
-
-jest.mock('@capacitor-firebase/authentication');
+import type { Mock } from 'vitest';
 
 const reauthRequired = (): Error =>
   Object.assign(new Error('reauth_required'), { code: 'failed-precondition' });
@@ -17,13 +16,13 @@ const CONFIRMED = { confirmedUid: 'user-1' };
 describe(DeleteMyAccountService.name, () => {
   let service: DeleteMyAccountService;
 
-  const deleteOwnAccount = jest.fn();
-  const logout = jest.fn();
-  const signInWithGoogleAccount = jest.fn();
-  const signInWithAppleAccount = jest.fn();
-  const loginWithUsernameAndPassword = jest.fn();
-  const getUser = jest.fn();
-  const logEvent = jest.fn();
+  const deleteOwnAccount = vi.fn();
+  const logout = vi.fn();
+  const signInWithGoogleAccount = vi.fn();
+  const signInWithAppleAccount = vi.fn();
+  const loginWithUsernameAndPassword = vi.fn();
+  const getUser = vi.fn();
+  const logEvent = vi.fn();
   const publicUser = signal<PublicUser | undefined>(undefined);
 
   const setCurrentUser = (
@@ -32,7 +31,7 @@ describe(DeleteMyAccountService.name, () => {
       providerData: [{ providerId: 'password' }],
     },
   ): void => {
-    (FirebaseAuthentication.getCurrentUser as jest.Mock).mockResolvedValue({
+    (FirebaseAuthentication.getCurrentUser as Mock).mockResolvedValue({
       user,
     });
   };
@@ -46,7 +45,7 @@ describe(DeleteMyAccountService.name, () => {
   const setProvider = (providerId: string): void => setProviders(providerId);
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     deleteOwnAccount.mockResolvedValue({ status: 'completed' });
     logout.mockResolvedValue(undefined);
     signInWithGoogleAccount.mockResolvedValue(undefined);

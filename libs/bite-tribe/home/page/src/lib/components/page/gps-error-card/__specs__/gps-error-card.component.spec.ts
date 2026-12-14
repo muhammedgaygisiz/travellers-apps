@@ -72,7 +72,7 @@ describe('GpsErrorCardComponent', () => {
 
   it('should emit retryClick when the retry button is clicked', () => {
     fixture.detectChanges();
-    const emitSpy = jest.spyOn(component.retryClick, 'emit');
+    const emitSpy = vi.spyOn(component.retryClick, 'emit');
 
     click('gps-error-retry');
 
@@ -81,7 +81,7 @@ describe('GpsErrorCardComponent', () => {
 
   it('should emit closeClick when the close button is clicked', () => {
     fixture.detectChanges();
-    const emitSpy = jest.spyOn(component.closeClick, 'emit');
+    const emitSpy = vi.spyOn(component.closeClick, 'emit');
 
     click('gps-error-close');
 
@@ -90,7 +90,7 @@ describe('GpsErrorCardComponent', () => {
 
   it('should emit enableLocationClick when the enable button is clicked', () => {
     fixture.detectChanges();
-    const emitSpy = jest.spyOn(component.enableLocationClick, 'emit');
+    const emitSpy = vi.spyOn(component.enableLocationClick, 'emit');
 
     // Retry cannot fix a missing permission, so this is the recovery route.
     click('gps-error-enable-location');

@@ -17,7 +17,7 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 };
 
 const BiteTribeApiServiceMock = {
-  loadRestaurant: jest.fn(),
+  loadRestaurant: vi.fn(),
 };
 
 const RESTAURANT = { id: 'restaurant-1', name: 'Khmer Kitchen' } as Restaurant;
@@ -70,7 +70,7 @@ describe(RestaurantEffects.name, () => {
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('loadRestaurantById$', () => {

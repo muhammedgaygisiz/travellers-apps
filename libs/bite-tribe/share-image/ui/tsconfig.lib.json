@@ -11,7 +11,7 @@
     "src/test-setup.ts",
     "**/*.spec.ts",
     "**/*.test.ts",
-    "jest.config.cts"
+    "vite.config.mts"
   ],
   "include": ["**/*.ts"]
 }

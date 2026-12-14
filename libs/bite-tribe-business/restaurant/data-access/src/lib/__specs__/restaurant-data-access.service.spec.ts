@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
-jest.mock('bite-tribe/store', () => ({
-  BiteTribeStoreService: jest.fn(),
+vi.mock('bite-tribe/store', () => ({
+  BiteTribeStoreService: vi.fn(),
 }));
-jest.mock('bite-tribe/api', () => ({
-  BiteTribeApiService: jest.fn(),
+vi.mock('bite-tribe/api', () => ({
+  BiteTribeApiService: vi.fn(),
 }));
-jest.mock('geolocation', () => ({
-  getCurrentPosition: jest.fn(),
+vi.mock('geolocation', () => ({
+  getCurrentPosition: vi.fn(),
 }));
 
 import { TestBed } from '@angular/core/testing';
@@ -15,45 +15,44 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { RestaurantDataAccessService } from '../restaurant-data-access.service';
 import { of, throwError } from 'rxjs';
 import { getCurrentPosition } from 'geolocation';
+import type { Mocked } from 'vitest';
 
 describe('RestaurantDataAccessService', () => {
   let service: RestaurantDataAccessService;
-  let storeServiceMock: jest.Mocked<BiteTribeStoreService>;
-  let apiMock: jest.Mocked<BiteTribeApiService>;
+  let storeServiceMock: Mocked<BiteTribeStoreService>;
+  let apiMock: Mocked<BiteTribeApiService>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     storeServiceMock = {
       restaurant: signal(undefined),
       position: signal(undefined),
-    } as unknown as jest.Mocked<BiteTribeStoreService>;
+    } as unknown as Mocked<BiteTribeStoreService>;
     apiMock = {
-      createMenuForRestaurant: jest.fn().mockResolvedValue('menu-1'),
-      listUnlinkedBitesForRestaurant: jest
+      createMenuForRestaurant: vi.fn().mockResolvedValue('menu-1'),
+      listUnlinkedBitesForRestaurant: vi
         .fn()
         .mockResolvedValue([{ id: 'b1' }, { id: 'b2' }]),
-      loadBitesForRestaurant: jest
+      loadBitesForRestaurant: vi
         .fn()
         .mockResolvedValue([
           { id: 'open' },
           { id: 'linked', menuItemId: 'm1' },
           { id: 'dismissed', menuLinkDismissed: true },
         ]),
-      saveSocialMediaLinksForRestaurant: jest.fn().mockResolvedValue(undefined),
-      saveDescriptionForRestaurant: jest.fn().mockResolvedValue(undefined),
-      saveOpeningHoursForRestaurant: jest.fn().mockResolvedValue(undefined),
-      saveGenderNeutralRestroomForRestaurant: jest
+      saveSocialMediaLinksForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveDescriptionForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveOpeningHoursForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveGenderNeutralRestroomForRestaurant: vi
         .fn()
         .mockResolvedValue(undefined),
-      saveCategoriesForRestaurant: jest.fn().mockResolvedValue(undefined),
-      saveDietaryStatementsForRestaurant: jest
-        .fn()
-        .mockResolvedValue(undefined),
-      saveAddressForRestaurant: jest.fn().mockResolvedValue(undefined),
-      savePositionForRestaurant: jest.fn().mockResolvedValue(undefined),
-      saveCurrentPositionForRestaurant: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<BiteTribeApiService>;
+      saveCategoriesForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveDietaryStatementsForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveAddressForRestaurant: vi.fn().mockResolvedValue(undefined),
+      savePositionForRestaurant: vi.fn().mockResolvedValue(undefined),
+      saveCurrentPositionForRestaurant: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Mocked<BiteTribeApiService>;
 
     TestBed.configureTestingModule({
       providers: [
@@ -201,7 +200,7 @@ describe('RestaurantDataAccessService', () => {
     });
 
     it('reads the device position fresh', async () => {
-      jest.mocked(getCurrentPosition).mockReturnValue(
+      vi.mocked(getCurrentPosition).mockReturnValue(
         of({
           coords: { latitude: 10.77, longitude: 106.7 },
         } as never),
@@ -214,9 +213,9 @@ describe('RestaurantDataAccessService', () => {
     });
 
     it('rejects when the browser cannot say where it is', async () => {
-      jest
-        .mocked(getCurrentPosition)
-        .mockReturnValue(throwError(() => new Error('denied')));
+      vi.mocked(getCurrentPosition).mockReturnValue(
+        throwError(() => new Error('denied')),
+      );
 
       await expect(service.locateDevice()).rejects.toThrow('denied');
     });

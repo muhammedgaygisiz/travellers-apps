@@ -14,17 +14,16 @@ import {
   CoachMarkComponent,
   CoachMarkStateService,
 } from 'bite-tribe/coach-mark';
+import type { MockInstance } from 'vitest';
 
-jest.mock('@capacitor-firebase/analytics');
-
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -33,8 +32,8 @@ describe(DetailsContainer.name, () => {
   let component: DetailsContainer;
   let fixture: ComponentFixture<DetailsContainer>;
   const biteSignal = signal<Bite | undefined>(undefined);
-  const biteReloadSpy = jest.fn();
-  const logEventMock = jest.fn();
+  const biteReloadSpy = vi.fn();
+  const logEventMock = vi.fn();
 
   beforeEach(() => {
     biteSignal.set(undefined);
@@ -60,7 +59,7 @@ describe(DetailsContainer.name, () => {
             position: {
               value: signal(undefined),
               error: signal(undefined),
-              reload: jest.fn(),
+              reload: vi.fn(),
             },
             reviewThreads: signal([]),
             highlightedThreadId: signal(undefined),
@@ -72,22 +71,22 @@ describe(DetailsContainer.name, () => {
             biteCreator: {
               value: signal(undefined),
               error: signal(undefined),
-              reload: jest.fn(),
+              reload: vi.fn(),
             },
             exchangeRates: signal({}),
             preferredCurrency: signal('EUR'),
             isAuthenticated: signal(true),
             biteNotFound: signal(false),
             biteUnavailable: signal(false),
-            goBack: jest.fn(),
-            retryBiteLoad: jest.fn(),
+            goBack: vi.fn(),
+            retryBiteLoad: vi.fn(),
           },
         },
         {
           provide: CoachMarkStateService,
           useValue: {
-            hasSeen: jest.fn(() => new Promise<boolean>(() => undefined)),
-            markSeen: jest.fn(),
+            hasSeen: vi.fn(() => new Promise<boolean>(() => undefined)),
+            markSeen: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
@@ -156,10 +155,10 @@ describe(DetailsContainer.name, () => {
   });
 
   describe('ionViewDidEnter', () => {
-    let setCurrentScreenSpy: jest.SpyInstance;
+    let setCurrentScreenSpy: MockInstance;
 
     beforeEach(() => {
-      setCurrentScreenSpy = jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      setCurrentScreenSpy = vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
     });
 
     it('should call FirebaseAnalytics.setCurrentScreen with correct screen name', () => {

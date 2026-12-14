@@ -94,11 +94,11 @@ describe(AppCheckReadinessService.name, () => {
   // afterwards. Everything below is the way back that page did not have.
   describe('mid-session recovery', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     /**
@@ -108,7 +108,7 @@ describe(AppCheckReadinessService.name, () => {
      */
     const runRecovery = async (): Promise<void> => {
       for (const delayMs of APP_CHECK_RECOVERY_DELAYS_MS) {
-        jest.advanceTimersByTime(delayMs);
+        vi.advanceTimersByTime(delayMs);
         await Promise.resolve();
         await Promise.resolve();
         await Promise.resolve();
@@ -244,7 +244,7 @@ describe(AppCheckReadinessService.name, () => {
     // A startup that never proved readiness is blocked already and has its own
     // recovery.
     it('should leave a startup that never became ready alone', async () => {
-      const handler = jest.fn();
+      const handler = vi.fn();
       service.registerRetryHandler(handler);
       service.markBlocked();
 

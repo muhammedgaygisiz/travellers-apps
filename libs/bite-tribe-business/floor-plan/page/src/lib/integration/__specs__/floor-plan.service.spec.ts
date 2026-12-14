@@ -20,12 +20,12 @@ import {
   FloorPlanService,
 } from '../floor-plan.service';
 import { RoomDraft } from '../room-draft';
+import type { Mock } from 'vitest';
 
 // Only the restaurant name is read this way; the rooms go through the
 // data-access mock below.
-jest.mock('@capacitor-firebase/firestore');
 
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
 
 const room = (over: Partial<Room> = {}): Room => ({
   id: 'room-1',
@@ -65,18 +65,18 @@ describe(FloorPlanService.name, () => {
   let stored: Room[];
   let restaurantId: ReturnType<typeof signal<string | undefined>>;
 
-  let loadRooms: jest.Mock;
-  let createRoom: jest.Mock;
-  let saveRoom: jest.Mock;
-  let deleteRoom: jest.Mock;
-  let loadTables: jest.Mock;
-  let saveTable: jest.Mock;
-  let deleteTable: jest.Mock;
+  let loadRooms: Mock;
+  let createRoom: Mock;
+  let saveRoom: Mock;
+  let deleteRoom: Mock;
+  let loadTables: Mock;
+  let saveTable: Mock;
+  let deleteTable: Mock;
   let storedTables: RestaurantTable[];
-  let loadDraft: jest.Mock;
-  let saveDraft: jest.Mock;
-  let discardDraft: jest.Mock;
-  let issueTableQrTokens: jest.Mock;
+  let loadDraft: Mock;
+  let saveDraft: Mock;
+  let discardDraft: Mock;
+  let issueTableQrTokens: Mock;
   let storedDraft: FloorPlanDraft | undefined;
 
   /**
@@ -127,21 +127,21 @@ describe(FloorPlanService.name, () => {
       snapshot: { id: 'china-wok', data: { name: 'China Wok' } },
     });
 
-    loadRooms = jest.fn(() => Promise.resolve(stored));
-    createRoom = jest.fn((_restaurantId: string, next: NewRoom) =>
+    loadRooms = vi.fn(() => Promise.resolve(stored));
+    createRoom = vi.fn((_restaurantId: string, next: NewRoom) =>
       Promise.resolve({ ...next, id: 'room-2', version: 1 } as Room),
     );
-    saveRoom = jest.fn((_restaurantId: string, next: Room) =>
+    saveRoom = vi.fn((_restaurantId: string, next: Room) =>
       Promise.resolve({ ...next, version: next.version + 1 }),
     );
-    deleteRoom = jest.fn(() => Promise.resolve());
+    deleteRoom = vi.fn(() => Promise.resolve());
     storedTables = [];
-    loadTables = jest.fn(() => Promise.resolve(storedTables));
+    loadTables = vi.fn(() => Promise.resolve(storedTables));
     // The table mocks write into `storedTables`, because publishing re-reads
     // them: `qrTokenId` is backend-owned, so the editor has to pick up what the
     // backend wrote (issue #1086). A mock that ignored the write would answer
     // that reload with the plan as it was before the publish.
-    saveTable = jest.fn((_restaurantId: string, next: RestaurantTable) => {
+    saveTable = vi.fn((_restaurantId: string, next: RestaurantTable) => {
       const index = storedTables.findIndex((entry) => entry.id === next.id);
 
       storedTables =
@@ -151,14 +151,14 @@ describe(FloorPlanService.name, () => {
 
       return Promise.resolve(next);
     });
-    deleteTable = jest.fn((_restaurantId: string, tableId: string) => {
+    deleteTable = vi.fn((_restaurantId: string, tableId: string) => {
       storedTables = storedTables.filter((entry) => entry.id !== tableId);
 
       return Promise.resolve();
     });
     storedDraft = undefined;
-    loadDraft = jest.fn(() => Promise.resolve(storedDraft));
-    saveDraft = jest.fn(
+    loadDraft = vi.fn(() => Promise.resolve(storedDraft));
+    saveDraft = vi.fn(
       (
         _restaurantId: string,
         _roomId: string,
@@ -171,8 +171,8 @@ describe(FloorPlanService.name, () => {
           updatedAt: 1_700_000_000_000,
         } as FloorPlanDraft),
     );
-    discardDraft = jest.fn(() => Promise.resolve());
-    issueTableQrTokens = jest.fn(() =>
+    discardDraft = vi.fn(() => Promise.resolve());
+    issueTableQrTokens = vi.fn(() =>
       Promise.resolve({
         restaurantId: 'china-wok',
         tokens: [],
@@ -219,7 +219,7 @@ describe(FloorPlanService.name, () => {
           useValue: {
             restaurantIdFromUrl: restaurantId,
             isAuthenticated: signal(true),
-            logout: jest.fn(),
+            logout: vi.fn(),
           },
         },
         {
@@ -343,7 +343,7 @@ describe(FloorPlanService.name, () => {
     });
 
     it('reports a failure without losing the rooms already loaded', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       createRoom.mockRejectedValueOnce(new Error('offline'));
 
       await service.createRoom({ name: 'Terrace', width: 4000, height: 5000 });
@@ -399,7 +399,7 @@ describe(FloorPlanService.name, () => {
     });
 
     it('reports anything else as a plain failure', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       saveRoom.mockRejectedValueOnce(new Error('permission-denied'));
 
       await publishWith({ name: 'Mine', width: 6000, height: 9000 });
@@ -498,16 +498,16 @@ describe(FloorPlanService.name, () => {
 
     /** Runs the debounce out and lets the write settle. */
     const autosave = async (): Promise<void> => {
-      jest.advanceTimersByTime(DRAFT_AUTOSAVE_DELAY_MS);
+      vi.advanceTimersByTime(DRAFT_AUTOSAVE_DELAY_MS);
       await loaded();
     };
 
     beforeEach(() => {
-      jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
+      vi.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     /**
@@ -658,7 +658,7 @@ describe(FloorPlanService.name, () => {
       });
 
       it('reports any other failure without stopping', async () => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
         saveDraft.mockRejectedValueOnce(new Error('offline'));
         service.place({ variant: 'chair', position: { x: 1000, y: 1000 } });
         await autosave();
@@ -701,7 +701,7 @@ describe(FloorPlanService.name, () => {
       });
 
       it('keeps the published plan when the codes cannot be issued', async () => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
         issueTableQrTokens.mockRejectedValueOnce(new Error('unavailable'));
         await withDraft();
 
@@ -795,7 +795,7 @@ describe(FloorPlanService.name, () => {
       });
 
       it('reports a failure and keeps the draft on screen', async () => {
-        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
         await withDraft();
         discardDraft.mockRejectedValueOnce(new Error('offline'));
 
@@ -884,7 +884,7 @@ describe(FloorPlanService.name, () => {
     });
 
     it('reports anything else as a plain failure', async () => {
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       deleteRoom.mockRejectedValueOnce(new Error('offline'));
 
       await service.deleteRoom(room());

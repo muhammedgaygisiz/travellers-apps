@@ -31,7 +31,7 @@ const southOfBite = {
 };
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string, params?: Record<string, string>): string => {
+  translate: vi.fn((key: string, params?: Record<string, string>): string => {
     if (!params) {
       return key;
     }
@@ -41,9 +41,10 @@ const MockTranslocoService = {
       key,
     );
   }),
-  getActiveLang: jest.fn(() => 'en'),
+  getActiveLang: vi.fn(() => 'en'),
+  _loadDependencies: vi.fn(() => of({})),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of('en'),
 };
@@ -135,7 +136,7 @@ describe('RestaurantSelectorComponent', () => {
   });
 
   it('should emit restaurantSelected when a restaurant is selected', () => {
-    const emitSpy = jest.spyOn(component.restaurantSelected, 'emit');
+    const emitSpy = vi.spyOn(component.restaurantSelected, 'emit');
     const restaurantName = 'Test Restaurant';
 
     component.selectRestaurant(restaurantName);
@@ -144,7 +145,7 @@ describe('RestaurantSelectorComponent', () => {
   });
 
   it('should emit restaurantSelected with custom text when custom option is selected', () => {
-    const emitSpy = jest.spyOn(component.restaurantSelected, 'emit');
+    const emitSpy = vi.spyOn(component.restaurantSelected, 'emit');
     const customText = 'New Restaurant Name';
     component.rawSearchTerm.set(customText);
 
@@ -179,7 +180,7 @@ describe('RestaurantSelectorComponent', () => {
     });
 
     it('selects the typed name in one tap', () => {
-      const emitSpy = jest.spyOn(component.restaurantSelected, 'emit');
+      const emitSpy = vi.spyOn(component.restaurantSelected, 'emit');
       component.rawSearchTerm.set('Food stand');
       fixture.detectChanges();
 
@@ -197,7 +198,7 @@ describe('RestaurantSelectorComponent', () => {
   });
 
   it('should emit selectionCancel when cancel is called', () => {
-    const emitSpy = jest.spyOn(component.selectionCancel, 'emit');
+    const emitSpy = vi.spyOn(component.selectionCancel, 'emit');
 
     component.cancel();
 
@@ -278,7 +279,7 @@ describe('RestaurantSelectorComponent', () => {
   });
 
   it('should emit searchInGoogleMaps and remember the searched term', () => {
-    const emitSpy = jest.spyOn(component.searchInGoogleMaps, 'emit');
+    const emitSpy = vi.spyOn(component.searchInGoogleMaps, 'emit');
     component.rawSearchTerm.set('sushi corner');
 
     component.searchGoogleMaps();
@@ -300,7 +301,7 @@ describe('RestaurantSelectorComponent', () => {
   });
 
   it('should emit googlePlaceSelected when a Google place is selected', () => {
-    const emitSpy = jest.spyOn(component.googlePlaceSelected, 'emit');
+    const emitSpy = vi.spyOn(component.googlePlaceSelected, 'emit');
     const place = {
       placeId: 'place-1',
       name: 'Sushi Corner',

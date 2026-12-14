@@ -10,10 +10,11 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { GalleryPage } from '../gallery.page';
+import type { MockInstance } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -85,11 +86,11 @@ describe(GalleryPage.name, () => {
     const modal = fixture.debugElement.query(
       By.directive(IonModal),
     ).componentInstance;
-    jest.spyOn(modal, 'dismiss').mockImplementation(async () => {
+    vi.spyOn(modal, 'dismiss').mockImplementation(async () => {
       order.push('dismiss');
       return true;
     });
-    jest.spyOn(component.openBite, 'emit').mockImplementation(() => {
+    vi.spyOn(component.openBite, 'emit').mockImplementation(() => {
       order.push('navigate');
     });
 
@@ -105,7 +106,7 @@ describe(GalleryPage.name, () => {
       { name: 'IMG_0417.jpg', src: 'first-uri' },
     ]);
     fixture.detectChanges();
-    jest.spyOn(component.openBite, 'emit');
+    vi.spyOn(component.openBite, 'emit');
 
     await component.goToBite(0);
 
@@ -128,11 +129,11 @@ describe(GalleryPage.name, () => {
     const renderWith = (
       scrollTop: number,
       galleryImages = images,
-    ): jest.SpyInstance => {
+    ): MockInstance => {
       fixture.componentRef.setInput('images', galleryImages);
       fixture.detectChanges();
 
-      const scrollToPoint = jest
+      const scrollToPoint = vi
         .spyOn(contentInstance(), 'scrollToPoint')
         .mockResolvedValue(undefined);
 
@@ -177,9 +178,9 @@ describe(GalleryPage.name, () => {
     it('reports the current offset for the way out', async () => {
       fixture.componentRef.setInput('images', images);
       fixture.detectChanges();
-      jest
-        .spyOn(contentInstance(), 'getScrollElement')
-        .mockResolvedValue({ scrollTop: 180 } as HTMLElement);
+      vi.spyOn(contentInstance(), 'getScrollElement').mockResolvedValue({
+        scrollTop: 180,
+      } as HTMLElement);
 
       expect(await component.currentScrollTop()).toBe(180);
     });
@@ -200,17 +201,17 @@ describe(GalleryPage.name, () => {
   });
 
   it('emits deleteAll after destructive confirmation', async () => {
-    const present = jest.fn();
+    const present = vi.fn();
     let destructiveHandler: (() => void) | undefined;
-    jest
-      .spyOn(TestBed.inject(AlertController), 'create')
-      .mockImplementation(async (options) => {
+    vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+      async (options) => {
         destructiveHandler = (
           options?.buttons as { role?: string; handler?: () => void }[]
         ).find(({ role }) => role === 'destructive')?.handler;
         return { present } as never;
-      });
-    jest.spyOn(component.deleteAll, 'emit');
+      },
+    );
+    vi.spyOn(component.deleteAll, 'emit');
 
     await component.confirmDeleteAll();
     destructiveHandler?.();

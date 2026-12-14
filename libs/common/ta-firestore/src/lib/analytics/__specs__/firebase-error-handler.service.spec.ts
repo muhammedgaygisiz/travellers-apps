@@ -6,23 +6,23 @@ import { Capacitor } from '@capacitor/core';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { FirebaseCrashlytics } from '@capacitor-firebase/crashlytics';
 
-jest.mock('@capacitor/core');
-jest.mock('@capacitor-firebase/analytics', () => {
+vi.mock('@capacitor/core');
+vi.mock('@capacitor-firebase/analytics', () => {
   return {
     FirebaseAnalytics: {
-      logEvent: jest.fn(),
+      logEvent: vi.fn(),
     },
   };
 });
-jest.mock('firebase/analytics', () => {
+vi.mock('firebase/analytics', () => {
   return {
-    logEvent: jest.fn(),
+    logEvent: vi.fn(),
   };
 });
-jest.mock('@capacitor-firebase/crashlytics', () => {
+vi.mock('@capacitor-firebase/crashlytics', () => {
   return {
     FirebaseCrashlytics: {
-      recordException: jest.fn(),
+      recordException: vi.fn(),
     },
   };
 });
@@ -30,14 +30,16 @@ jest.mock('@capacitor-firebase/crashlytics', () => {
 describe('FirebaseErrorHandlerService', (): void => {
   let service: FirebaseErrorHandlerService;
   const testError = new Error('Test error');
-  const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+  const consoleErrorSpy = vi
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
 
   beforeEach(() => {
     // Both analytics transports are asserted as *not* used on the platform they
     // do not belong to, so their call history must not leak between tests.
-    jest.mocked(logEvent).mockClear();
-    jest.mocked(FirebaseAnalytics.logEvent).mockClear();
-    jest.mocked(FirebaseAnalytics.logEvent).mockResolvedValue(undefined);
+    vi.mocked(logEvent).mockClear();
+    vi.mocked(FirebaseAnalytics.logEvent).mockClear();
+    vi.mocked(FirebaseAnalytics.logEvent).mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -147,7 +149,7 @@ describe('FirebaseErrorHandlerService', (): void => {
 
   describe('given native platform', () => {
     beforeEach(() => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     });
 
     // Every other analytics call on a native platform goes through the
@@ -155,7 +157,7 @@ describe('FirebaseErrorHandlerService', (): void => {
     // the one that did not, so it reported on a different measurement path
     // than the events from the same device (issue #1387).
     it('should emit the exception event through the native plugin', async () => {
-      jest.spyOn(FirebaseCrashlytics, 'recordException').mockResolvedValue();
+      vi.spyOn(FirebaseCrashlytics, 'recordException').mockResolvedValue();
 
       await service.handleError(testError);
 
@@ -167,11 +169,13 @@ describe('FirebaseErrorHandlerService', (): void => {
     });
 
     it('should keep reporting the error when the exception event fails', async () => {
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
-      jest
-        .mocked(FirebaseAnalytics.logEvent)
-        .mockRejectedValue(new Error('Analytics error'));
-      jest.spyOn(FirebaseCrashlytics, 'recordException').mockResolvedValue();
+      const consoleWarnSpy = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      vi.mocked(FirebaseAnalytics.logEvent).mockRejectedValue(
+        new Error('Analytics error'),
+      );
+      vi.spyOn(FirebaseCrashlytics, 'recordException').mockResolvedValue();
 
       await service.handleError(testError);
 
@@ -191,9 +195,9 @@ describe('FirebaseErrorHandlerService', (): void => {
     });
 
     it('should log error on exception in recordException', async () => {
-      jest
-        .spyOn(FirebaseCrashlytics, 'recordException')
-        .mockRejectedValue(new Error('Crashlytics error'));
+      vi.spyOn(FirebaseCrashlytics, 'recordException').mockRejectedValue(
+        new Error('Crashlytics error'),
+      );
 
       await service.handleError(testError);
 
@@ -204,7 +208,7 @@ describe('FirebaseErrorHandlerService', (): void => {
     });
 
     it('should call logEvent, FirebaseCrashlytics.recordException and log error to console', async () => {
-      const recordExceptionSpy = jest
+      const recordExceptionSpy = vi
         .spyOn(FirebaseCrashlytics, 'recordException')
         .mockResolvedValue();
 
@@ -224,8 +228,8 @@ describe('FirebaseErrorHandlerService', (): void => {
   describe('given no message in error', () => {
     it('should record exception with fallback message', () => {
       const errorWithoutMessage = { stack: 'stack trace' };
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
-      const recordExceptionSpy = jest
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      const recordExceptionSpy = vi
         .spyOn(FirebaseCrashlytics, 'recordException')
         .mockResolvedValue();
 
@@ -241,8 +245,8 @@ describe('FirebaseErrorHandlerService', (): void => {
   describe('given no stack in error', () => {
     it('should use empty string as stacktrace', () => {
       const errorWithoutStack = { message: 'Some error' };
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
-      const recordExceptionSpy = jest
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      const recordExceptionSpy = vi
         .spyOn(FirebaseCrashlytics, 'recordException')
         .mockResolvedValue();
 

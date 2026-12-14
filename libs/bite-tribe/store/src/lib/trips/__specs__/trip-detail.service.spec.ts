@@ -4,6 +4,7 @@ import { BiteTribeStoreService } from '../../bite-tribe-store.service';
 import { BehaviorSubject } from 'rxjs';
 import type { Bite, Trip } from 'model';
 import { TripDetailService } from '../trip-detail.service';
+import type { Mock } from 'vitest';
 
 const trip: Trip = {
   id: 'trip-1',
@@ -19,10 +20,10 @@ describe(TripDetailService.name, () => {
   let bites$: BehaviorSubject<Bite[] | undefined>;
   let store: {
     tripsLoaded: WritableSignal<boolean>;
-    tripById$: jest.Mock;
-    tripBites$: jest.Mock;
-    loadMyTrips: jest.Mock;
-    loadTripBites: jest.Mock;
+    tripById$: Mock;
+    tripBites$: Mock;
+    loadMyTrips: Mock;
+    loadTripBites: Mock;
   };
   let service: TripDetailService;
 
@@ -32,10 +33,10 @@ describe(TripDetailService.name, () => {
     bites$ = new BehaviorSubject<Bite[] | undefined>(undefined);
     store = {
       tripsLoaded: loaded,
-      tripById$: jest.fn(() => trip$),
-      tripBites$: jest.fn(() => bites$),
-      loadMyTrips: jest.fn(),
-      loadTripBites: jest.fn(),
+      tripById$: vi.fn(() => trip$),
+      tripBites$: vi.fn(() => bites$),
+      loadMyTrips: vi.fn(),
+      loadTripBites: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [

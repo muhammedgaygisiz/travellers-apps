@@ -8,42 +8,45 @@ import {
   openMediaLocationSettings,
   requestMediaLocationPermission,
 } from './media-location';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core');
+vi.mock('@capacitor/core');
 
 // Automocking these modules yields undefined members - they export objects
 // built by `registerPlugin`, not classes - so stub them out.
-jest.mock('@capawesome/capacitor-file-picker', () => ({
-  FilePicker: { checkPermissions: jest.fn(), requestPermissions: jest.fn() },
+vi.mock('@capawesome/capacitor-file-picker', () => ({
+  FilePicker: { checkPermissions: vi.fn(), requestPermissions: vi.fn() },
 }));
-jest.mock('@capacitor/app-launcher', () => ({
-  AppLauncher: { openUrl: jest.fn() },
+vi.mock('@capacitor/app-launcher', () => ({
+  AppLauncher: { openUrl: vi.fn() },
 }));
-jest.mock('app-settings', () => ({
+vi.mock('app-settings', () => ({
   AppSettings: {
-    openNotificationSettings: jest.fn(),
-    openAppDetailsSettings: jest.fn(),
+    openNotificationSettings: vi.fn(),
+    openAppDetailsSettings: vi.fn(),
   },
 }));
 
 const onPlatform = (platform: string): void => {
-  (Capacitor.getPlatform as jest.Mock).mockReturnValue(platform);
+  (Capacitor.getPlatform as Mock).mockReturnValue(platform);
 };
 
 const checkResolves = (accessMediaLocation: string): void => {
-  (FilePicker.checkPermissions as jest.Mock).mockResolvedValue({
+  (FilePicker.checkPermissions as Mock).mockResolvedValue({
     accessMediaLocation,
     readExternalStorage: 'denied',
   });
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe(getMediaLocationPermissionState.name, () => {
   describe('given Android', () => {
-    beforeEach(() => onPlatform('android'));
+    beforeEach(() => {
+      onPlatform('android');
+    });
 
     it('should report a granted permission', async () => {
       checkResolves('granted');
@@ -66,7 +69,7 @@ describe(getMediaLocationPermissionState.name, () => {
     });
 
     it('should report a failed check as denied', async () => {
-      (FilePicker.checkPermissions as jest.Mock).mockRejectedValue(
+      (FilePicker.checkPermissions as Mock).mockRejectedValue(
         new Error('no such method'),
       );
 
@@ -75,7 +78,9 @@ describe(getMediaLocationPermissionState.name, () => {
   });
 
   describe.each(['ios', 'web'])('given %s', (platform) => {
-    beforeEach(() => onPlatform(platform));
+    beforeEach(() => {
+      onPlatform(platform);
+    });
 
     it('should report the permission as unsupported without asking the picker', async () => {
       await expect(getMediaLocationPermissionState()).resolves.toBe(
@@ -103,10 +108,12 @@ describe(hasMediaLocationPermission.name, () => {
 
 describe(requestMediaLocationPermission.name, () => {
   describe('given Android', () => {
-    beforeEach(() => onPlatform('android'));
+    beforeEach(() => {
+      onPlatform('android');
+    });
 
     it('should request only the media location permission', async () => {
-      (FilePicker.requestPermissions as jest.Mock).mockResolvedValue({
+      (FilePicker.requestPermissions as Mock).mockResolvedValue({
         accessMediaLocation: 'granted',
       });
 
@@ -117,7 +124,7 @@ describe(requestMediaLocationPermission.name, () => {
     });
 
     it('should report anything short of a grant as denied', async () => {
-      (FilePicker.requestPermissions as jest.Mock).mockResolvedValue({
+      (FilePicker.requestPermissions as Mock).mockResolvedValue({
         accessMediaLocation: 'prompt',
       });
 
@@ -125,7 +132,7 @@ describe(requestMediaLocationPermission.name, () => {
     });
 
     it('should report a failed request as denied', async () => {
-      (FilePicker.requestPermissions as jest.Mock).mockRejectedValue(
+      (FilePicker.requestPermissions as Mock).mockRejectedValue(
         new Error('rejected'),
       );
 
@@ -144,7 +151,7 @@ describe(requestMediaLocationPermission.name, () => {
 describe(openMediaLocationSettings.name, () => {
   it('should open the app details page on Android', async () => {
     onPlatform('android');
-    (AppSettings.openAppDetailsSettings as jest.Mock).mockResolvedValue({
+    (AppSettings.openAppDetailsSettings as Mock).mockResolvedValue({
       opened: true,
     });
 
@@ -153,7 +160,7 @@ describe(openMediaLocationSettings.name, () => {
 
   it('should report an Android page that did not open', async () => {
     onPlatform('android');
-    (AppSettings.openAppDetailsSettings as jest.Mock).mockResolvedValue({
+    (AppSettings.openAppDetailsSettings as Mock).mockResolvedValue({
       opened: false,
     });
 
@@ -162,7 +169,7 @@ describe(openMediaLocationSettings.name, () => {
 
   it('should use the app settings URL scheme on iOS', async () => {
     onPlatform('ios');
-    (AppLauncher.openUrl as jest.Mock).mockResolvedValue(undefined);
+    (AppLauncher.openUrl as Mock).mockResolvedValue(undefined);
 
     await expect(openMediaLocationSettings()).resolves.toBe(true);
     expect(AppLauncher.openUrl).toHaveBeenCalledWith({ url: 'app-settings:' });
@@ -176,7 +183,7 @@ describe(openMediaLocationSettings.name, () => {
 
   it('should report a throwing settings call as not opened', async () => {
     onPlatform('android');
-    (AppSettings.openAppDetailsSettings as jest.Mock).mockRejectedValue(
+    (AppSettings.openAppDetailsSettings as Mock).mockRejectedValue(
       new Error('no activity'),
     );
 

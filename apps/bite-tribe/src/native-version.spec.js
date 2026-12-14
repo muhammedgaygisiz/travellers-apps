@@ -1,16 +1,16 @@
-const { readFileSync, writeFileSync } = require('node:fs');
-const {
+import { readFileSync, writeFileSync } from 'node:fs';
+import {
   ANDROID_BUILD_GRADLE_PATH,
   IOS_PROJECT_PATH,
   readNativeVersion,
   readPackageVersion,
   writeNativeVersion,
-} = require('../../../tools/native-version.mjs');
+} from '../../../tools/native-version.mjs';
 
-jest.mock('node:fs', () => ({
-  readFileSync: jest.fn(),
-  writeFileSync: jest.fn(),
-}));
+vi.mock('node:fs', () => {
+  const fs = { readFileSync: vi.fn(), writeFileSync: vi.fn() };
+  return { ...fs, default: fs };
+});
 
 const BUILD_GRADLE = [
   'android {',
@@ -49,7 +49,7 @@ const writtenTo = (suffix) =>
 
 describe('native-version', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe(readPackageVersion.name, () => {

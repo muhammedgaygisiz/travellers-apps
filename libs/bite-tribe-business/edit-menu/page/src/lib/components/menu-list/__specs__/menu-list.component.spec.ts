@@ -138,7 +138,7 @@ describe(MenuListComponent.name, () => {
   });
 
   it('opens the dish that was tapped', () => {
-    const opened = jest.fn();
+    const opened = vi.fn();
     component.openDish.subscribe(opened);
 
     el()
@@ -151,7 +151,7 @@ describe(MenuListComponent.name, () => {
   });
 
   it('opens a category from its edit button and from its extras', () => {
-    const opened = jest.fn();
+    const opened = vi.fn();
     component.openCategory.subscribe(opened);
 
     el()
@@ -166,7 +166,7 @@ describe(MenuListComponent.name, () => {
   });
 
   it('adds a dish to the category it was asked from', () => {
-    const added = jest.fn();
+    const added = vi.fn();
     component.addDish.subscribe(added);
 
     el()
@@ -179,7 +179,7 @@ describe(MenuListComponent.name, () => {
   });
 
   it('passes a switched variant on with where it sits', () => {
-    const changed = jest.fn();
+    const changed = vi.fn();
     component.availabilityChange.subscribe(changed);
 
     el()
@@ -200,9 +200,9 @@ describe(MenuListComponent.name, () => {
   ] as const)(
     'reports a reorder of %s and leaves the order to the saved menu',
     (group, from, to, outputName, expected) => {
-      const moved = jest.fn();
+      const moved = vi.fn();
       component[outputName].subscribe(moved);
-      const complete = jest.fn();
+      const complete = vi.fn();
       const target = el().querySelector(
         group === 'categories'
           ? 'ion-reorder-group.categories'
@@ -219,14 +219,14 @@ describe(MenuListComponent.name, () => {
   );
 
   it('reports nothing when a reorder ends where it started', () => {
-    const moved = jest.fn();
+    const moved = vi.fn();
     component.moveCategory.subscribe(moved);
 
     el()
       .querySelector('ion-reorder-group.categories')
       ?.dispatchEvent(
         new CustomEvent('ionItemReorder', {
-          detail: { from: 1, to: 1, complete: jest.fn() },
+          detail: { from: 1, to: 1, complete: vi.fn() },
         }),
       );
 

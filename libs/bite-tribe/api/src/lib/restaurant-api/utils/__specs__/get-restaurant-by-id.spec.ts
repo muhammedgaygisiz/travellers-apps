@@ -1,12 +1,10 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { getRestaurantById } from '../get-restaurant-by-id';
 
-jest.mock('@capacitor-firebase/firestore');
-
 describe('getRestaurantById', () => {
   describe('given a found restaurant', () => {
     it('should process response and call FirebaseFirestore.getDocument', async () => {
-      const getDocumentSpy = jest
+      const getDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValue({
           snapshot: {
@@ -43,7 +41,7 @@ describe('getRestaurantById', () => {
       ];
 
       it('should query top 10 restaurants and try to match by name', async () => {
-        const getDocumentSpy = jest
+        const getDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'getDocument')
           .mockResolvedValue({
             snapshot: {
@@ -51,7 +49,7 @@ describe('getRestaurantById', () => {
             },
           } as any);
 
-        const getCollectionSpy = jest
+        const getCollectionSpy = vi
           .spyOn(FirebaseFirestore, 'getCollection')
           .mockResolvedValue({
             snapshots: RESTAURANTS_WITH_MATCHING_NAME,
@@ -79,7 +77,7 @@ describe('getRestaurantById', () => {
 
     describe('with no mathing restaurant by name', () => {
       it('should return undefined', async () => {
-        const getDocumentSpy = jest
+        const getDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'getDocument')
           .mockResolvedValue({
             snapshot: {
@@ -87,7 +85,7 @@ describe('getRestaurantById', () => {
             },
           } as any);
 
-        const getCollectionSpy = jest
+        const getCollectionSpy = vi
           .spyOn(FirebaseFirestore, 'getCollection')
           .mockResolvedValue({
             snapshots: [],
@@ -112,7 +110,7 @@ describe('getRestaurantById', () => {
 
     describe('with no snapshots in queryResult', () => {
       it('should return undefined', async () => {
-        const getDocumentSpy = jest
+        const getDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'getDocument')
           .mockResolvedValue({
             snapshot: {
@@ -120,7 +118,7 @@ describe('getRestaurantById', () => {
             },
           } as any);
 
-        const getCollectionSpy = jest
+        const getCollectionSpy = vi
           .spyOn(FirebaseFirestore, 'getCollection')
           .mockResolvedValue({
             snapshots: undefined,
@@ -146,7 +144,7 @@ describe('getRestaurantById', () => {
 
   describe('given an error', () => {
     it('should catch error and return undefined', async () => {
-      const getDocumentSpy = jest
+      const getDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockRejectedValue(new Error('Firestore error'));
 

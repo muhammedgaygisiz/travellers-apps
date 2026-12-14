@@ -15,16 +15,17 @@ import {
   VendorSharingService,
 } from '../vendor-sharing.service';
 import { MAX_FIX_AGE_MS, REPORT_EVERY_MS } from '../report-rule';
+import type { Mock } from 'vitest';
 
-jest.mock('geolocation', () => ({
-  getCurrentPosition: jest.fn(),
-  getLocationPermissionState: jest.fn(),
-  requestLocationPermission: jest.fn(),
-  watchPosition: jest.fn(),
+vi.mock('geolocation', () => ({
+  getCurrentPosition: vi.fn(),
+  getLocationPermissionState: vi.fn(),
+  requestLocationPermission: vi.fn(),
+  watchPosition: vi.fn(),
 }));
 
-jest.mock('@capacitor/app', () => ({
-  App: { addListener: jest.fn() },
+vi.mock('@capacitor/app', () => ({
+  App: { addListener: vi.fn() },
 }));
 
 const NOW = 1_800_000_000_000;
@@ -52,14 +53,14 @@ const flush = async (): Promise<void> => {
 describe(VendorSharingService.name, () => {
   let service: VendorSharingService;
   let api: {
-    saveCurrentPositionForRestaurant: jest.Mock;
-    loadMobileVendorsHeldBy: jest.Mock;
+    saveCurrentPositionForRestaurant: Mock;
+    loadMobileVendorsHeldBy: Mock;
   };
   let userId$: WritableSignal<string>;
   let onFix: (position: FakePosition) => void;
   let onAppState: (state: { isActive: boolean }) => void;
-  let stopWatching: jest.Mock;
-  let removeListener: jest.Mock;
+  let stopWatching: Mock;
+  let removeListener: Mock;
 
   const setUp = (supported = true): void => {
     TestBed.configureTestingModule({
@@ -67,7 +68,7 @@ describe(VendorSharingService.name, () => {
         { provide: BiteTribeApiService, useValue: api },
         { provide: BiteTribeStoreService, useValue: { userId: userId$ } },
         { provide: VENDOR_SHARING_SUPPORTED, useValue: supported },
-        { provide: ErrorHandler, useValue: { handleError: jest.fn() } },
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
       ],
     });
     service = TestBed.inject(VendorSharingService);
@@ -77,23 +78,23 @@ describe(VendorSharingService.name, () => {
     api.saveCurrentPositionForRestaurant.mock.calls.map(([, value]) => value);
 
   beforeEach(() => {
-    jest.useFakeTimers({ now: NOW });
-    jest.clearAllMocks();
+    vi.useFakeTimers({ now: NOW });
+    vi.clearAllMocks();
     api = {
-      saveCurrentPositionForRestaurant: jest.fn().mockResolvedValue(undefined),
-      loadMobileVendorsHeldBy: jest.fn().mockResolvedValue([]),
+      saveCurrentPositionForRestaurant: vi.fn().mockResolvedValue(undefined),
+      loadMobileVendorsHeldBy: vi.fn().mockResolvedValue([]),
     };
     userId$ = signal('owner-1');
-    stopWatching = jest.fn().mockResolvedValue(undefined);
-    removeListener = jest.fn();
-    (getLocationPermissionState as jest.Mock).mockResolvedValue('granted');
-    (getCurrentPosition as jest.Mock).mockReturnValue(of(positionAt(10.7769)));
-    (watchPosition as jest.Mock).mockImplementation(async (callback) => {
+    stopWatching = vi.fn().mockResolvedValue(undefined);
+    removeListener = vi.fn();
+    (getLocationPermissionState as Mock).mockResolvedValue('granted');
+    (getCurrentPosition as Mock).mockReturnValue(of(positionAt(10.7769)));
+    (watchPosition as Mock).mockImplementation(async (callback) => {
       onFix = callback;
 
       return stopWatching;
     });
-    (App.addListener as jest.Mock).mockImplementation((_event, callback) => {
+    (App.addListener as Mock).mockImplementation((_event, callback) => {
       onAppState = callback;
 
       return Promise.resolve({ remove: removeListener });
@@ -101,7 +102,7 @@ describe(VendorSharingService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('switching on', () => {
@@ -128,8 +129,8 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should ask for location access when it was never asked', async () => {
-      (getLocationPermissionState as jest.Mock).mockResolvedValue('prompt');
-      (requestLocationPermission as jest.Mock).mockResolvedValue('granted');
+      (getLocationPermissionState as Mock).mockResolvedValue('prompt');
+      (requestLocationPermission as Mock).mockResolvedValue('granted');
       setUp();
 
       await service.start(VENDOR);
@@ -139,7 +140,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should stay off and say why when location access is refused', async () => {
-      (getLocationPermissionState as jest.Mock).mockResolvedValue('denied');
+      (getLocationPermissionState as Mock).mockResolvedValue('denied');
       setUp();
 
       await service.start(VENDOR);
@@ -153,7 +154,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should stay off and say why when no position is found', async () => {
-      (getCurrentPosition as jest.Mock).mockReturnValue(
+      (getCurrentPosition as Mock).mockReturnValue(
         throwError(() => new Error('timeout')),
       );
       setUp();
@@ -182,7 +183,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should not report a fix that is neither 60 seconds nor 50 metres on', async () => {
-      jest.advanceTimersByTime(20_000);
+      vi.advanceTimersByTime(20_000);
       onFix(positionAt(10.777));
       await flush();
 
@@ -190,7 +191,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should report once the phone moved 50 metres', async () => {
-      jest.setSystemTime(NOW + 20_000);
+      vi.setSystemTime(NOW + 20_000);
       onFix(positionAt(10.7774));
       await flush();
 
@@ -201,9 +202,9 @@ describe(VendorSharingService.name, () => {
 
     it('should report every 60 seconds while the phone stands still', async () => {
       onFix(positionAt(10.7769));
-      jest.setSystemTime(NOW + REPORT_EVERY_MS - 1_000);
+      vi.setSystemTime(NOW + REPORT_EVERY_MS - 1_000);
       onFix(positionAt(10.7769));
-      await jest.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(15_000);
 
       expect(writes()).toEqual([
         expect.objectContaining({
@@ -217,10 +218,10 @@ describe(VendorSharingService.name, () => {
       api.saveCurrentPositionForRestaurant.mockRejectedValueOnce(
         new Error('offline'),
       );
-      jest.setSystemTime(NOW + REPORT_EVERY_MS);
+      vi.setSystemTime(NOW + REPORT_EVERY_MS);
       onFix(positionAt(10.7769));
       await flush();
-      jest.setSystemTime(NOW + REPORT_EVERY_MS + 15_000);
+      vi.setSystemTime(NOW + REPORT_EVERY_MS + 15_000);
       onFix(positionAt(10.7769));
       await flush();
 
@@ -235,8 +236,8 @@ describe(VendorSharingService.name, () => {
       expect(stopWatching).toHaveBeenCalled();
       expect(service.sharing()).toBeDefined();
 
-      jest.setSystemTime(NOW + 10 * 60 * 1000);
-      await jest.advanceTimersByTimeAsync(60_000);
+      vi.setSystemTime(NOW + 10 * 60 * 1000);
+      await vi.advanceTimersByTimeAsync(60_000);
       expect(api.saveCurrentPositionForRestaurant).not.toHaveBeenCalled();
 
       onAppState({ isActive: true });
@@ -250,18 +251,18 @@ describe(VendorSharingService.name, () => {
 
     it('should not count a phone that keeps sending fixes as stalled', async () => {
       for (let second = 30; second <= 300; second += 30) {
-        jest.setSystemTime(NOW + second * 1000);
+        vi.setSystemTime(NOW + second * 1000);
         onFix(positionAt(10.7769));
-        await jest.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersByTimeAsync(0);
       }
-      await jest.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(15_000);
 
       expect(service.stalled()).toBe(false);
       expect(watchPosition).toHaveBeenCalledTimes(1);
     });
 
     it('should say so and watch again when no fix arrived for 2 minutes', async () => {
-      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      await vi.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
 
       expect(service.stalled()).toBe(true);
       expect(stopWatching).toHaveBeenCalled();
@@ -270,7 +271,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should report again and clear the warning once a fix arrives', async () => {
-      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      await vi.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
       onFix(positionAt(10.7779));
       await flush();
 
@@ -281,7 +282,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should keep the warning when the new watch only hands back the old fix', async () => {
-      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      await vi.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
       onFix(positionAt(10.7769, NOW));
       await flush();
 
@@ -289,7 +290,7 @@ describe(VendorSharingService.name, () => {
     });
 
     it('should keep the warning when the new watch hands back a last known fix it never sent', async () => {
-      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      await vi.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
       // The phone kept a fix from 30 s after the start that no watch got.
       onFix(positionAt(10.7769, NOW + 30_000));
       await flush();
@@ -300,16 +301,16 @@ describe(VendorSharingService.name, () => {
     it('should not count the time in the background as stalled', async () => {
       onAppState({ isActive: false });
       await flush();
-      jest.setSystemTime(NOW + 10 * 60 * 1000);
+      vi.setSystemTime(NOW + 10 * 60 * 1000);
       onAppState({ isActive: true });
       await flush();
-      await jest.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(15_000);
 
       expect(service.stalled()).toBe(false);
     });
 
     it('should clear the warning when sharing stops', async () => {
-      await jest.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
+      await vi.advanceTimersByTimeAsync(MAX_FIX_AGE_MS + 15_000);
 
       await service.stop();
 
@@ -333,7 +334,7 @@ describe(VendorSharingService.name, () => {
       api.saveCurrentPositionForRestaurant.mockImplementationOnce(
         () => new Promise<void>((resolve) => (finishReport = resolve)),
       );
-      jest.setSystemTime(NOW + REPORT_EVERY_MS);
+      vi.setSystemTime(NOW + REPORT_EVERY_MS);
       onFix(positionAt(10.7769));
 
       const stopping = service.stop();
@@ -374,7 +375,7 @@ describe(VendorSharingService.name, () => {
       ]);
       setUp();
       TestBed.tick();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
 
       expect(api.loadMobileVendorsHeldBy).toHaveBeenCalledWith('owner-1');
       expect(service.mobileVendors()).toEqual([{ ...VENDOR, mobile: true }]);
@@ -383,7 +384,7 @@ describe(VendorSharingService.name, () => {
     it('should read nothing off the phone app', async () => {
       setUp(false);
       TestBed.tick();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
 
       expect(api.loadMobileVendorsHeldBy).not.toHaveBeenCalled();
       expect(service.mobileVendors()).toEqual([]);

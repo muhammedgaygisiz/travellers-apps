@@ -13,30 +13,31 @@ import {
   registerPushInstallation,
   setPushInstallationEnabled,
 } from './push-installation';
+import type { Mock } from 'vitest';
 
 // Automocking these packages yields undefined members, so stub them outright
 // rather than transforming their ESM for a handful of document writes.
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    setDocument: jest.fn(),
-    deleteDocument: jest.fn(),
-    getCollection: jest.fn(),
+    setDocument: vi.fn(),
+    deleteDocument: vi.fn(),
+    getCollection: vi.fn(),
   },
 }));
-jest.mock('@capacitor-firebase/messaging', () => ({
-  FirebaseMessaging: { getToken: jest.fn() },
+vi.mock('@capacitor-firebase/messaging', () => ({
+  FirebaseMessaging: { getToken: vi.fn() },
 }));
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: jest.fn(() => 'ios') },
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { getPlatform: vi.fn(() => 'ios') },
 }));
-jest.mock('@capacitor/app', () => ({
-  App: { getInfo: jest.fn() },
+vi.mock('@capacitor/app', () => ({
+  App: { getInfo: vi.fn() },
 }));
-jest.mock('@capacitor/device', () => ({
-  Device: { getInfo: jest.fn() },
+vi.mock('@capacitor/device', () => ({
+  Device: { getInfo: vi.fn() },
 }));
 
 const INSTALLATION_ID = 'installation-a';
@@ -47,14 +48,14 @@ interface StoredToken {
 }
 
 const storedTokens = (...snapshots: StoredToken[]): void => {
-  (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+  (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
     snapshots,
   });
 };
 
 /** The data written to a given document reference. */
 const writtenTo = (reference: string): Record<string, unknown> | undefined =>
-  (FirebaseFirestore.setDocument as jest.Mock).mock.calls.find(
+  (FirebaseFirestore.setDocument as Mock).mock.calls.find(
     ([call]) => call.reference === reference,
   )?.[0]?.data;
 
@@ -67,25 +68,23 @@ const setUserAgent = (userAgent: string): void => {
 
 describe('push-installation', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'warn').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
+    vi.clearAllMocks();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    (Capacitor.getPlatform as jest.Mock).mockReturnValue('ios');
-    (Preferences.get as jest.Mock).mockResolvedValue({
+    (Capacitor.getPlatform as Mock).mockReturnValue('ios');
+    (Preferences.get as Mock).mockResolvedValue({
       value: INSTALLATION_ID,
     });
-    (Preferences.set as jest.Mock).mockResolvedValue(undefined);
-    (App.getInfo as jest.Mock).mockResolvedValue({
+    (Preferences.set as Mock).mockResolvedValue(undefined);
+    (App.getInfo as Mock).mockResolvedValue({
       version: '1.0.1',
       build: '88',
     });
-    (Device.getInfo as jest.Mock).mockResolvedValue({ osVersion: '26.5.2' });
-    (FirebaseFirestore.setDocument as jest.Mock).mockResolvedValue(undefined);
-    (FirebaseFirestore.deleteDocument as jest.Mock).mockResolvedValue(
-      undefined,
-    );
-    (FirebaseMessaging.getToken as jest.Mock).mockResolvedValue({
+    (Device.getInfo as Mock).mockResolvedValue({ osVersion: '26.5.2' });
+    (FirebaseFirestore.setDocument as Mock).mockResolvedValue(undefined);
+    (FirebaseFirestore.deleteDocument as Mock).mockResolvedValue(undefined);
+    (FirebaseMessaging.getToken as Mock).mockResolvedValue({
       token: 'fcm-token',
     });
     storedTokens();
@@ -97,7 +96,7 @@ describe('push-installation', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe(readInstallationId.name, () => {
@@ -109,14 +108,14 @@ describe('push-installation', () => {
     it('creates nothing where this installation has no id yet', async () => {
       // Listing devices on the web build, or before push was ever set up, must
       // not leave a stored identity behind.
-      (Preferences.get as jest.Mock).mockResolvedValue({ value: null });
+      (Preferences.get as Mock).mockResolvedValue({ value: null });
 
       await expect(readInstallationId()).resolves.toBeUndefined();
       expect(Preferences.set).not.toHaveBeenCalled();
     });
 
     it('creates nothing when the preference store cannot be read', async () => {
-      (Preferences.get as jest.Mock).mockRejectedValue(new Error('boom'));
+      (Preferences.get as Mock).mockRejectedValue(new Error('boom'));
 
       await expect(readInstallationId()).resolves.toBeUndefined();
       expect(Preferences.set).not.toHaveBeenCalled();
@@ -130,7 +129,7 @@ describe('push-installation', () => {
     });
 
     it('generates and persists an id on first use', async () => {
-      (Preferences.get as jest.Mock).mockResolvedValue({ value: null });
+      (Preferences.get as Mock).mockResolvedValue({ value: null });
 
       const installationId = await getInstallationId();
 
@@ -142,7 +141,7 @@ describe('push-installation', () => {
     });
 
     it('still yields an id when the preference store cannot be read', async () => {
-      (Preferences.get as jest.Mock).mockRejectedValue(new Error('boom'));
+      (Preferences.get as Mock).mockRejectedValue(new Error('boom'));
 
       await expect(getInstallationId()).resolves.toHaveLength(36);
     });
@@ -165,8 +164,8 @@ describe('push-installation', () => {
       // The Android user agent happens to be truthful about the version, but
       // both native platforms answer from the same source rather than one
       // being trusted for being accidentally right.
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('android');
-      (Device.getInfo as jest.Mock).mockResolvedValue({ osVersion: '15' });
+      (Capacitor.getPlatform as Mock).mockReturnValue('android');
+      (Device.getInfo as Mock).mockResolvedValue({ osVersion: '15' });
       setUserAgent(
         'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A) AppleWebKit/537.36',
       );
@@ -181,7 +180,7 @@ describe('push-installation', () => {
     });
 
     it('omits the version rather than the frozen one when the device cannot be read', async () => {
-      (Device.getInfo as jest.Mock).mockRejectedValue(new Error('boom'));
+      (Device.getInfo as Mock).mockRejectedValue(new Error('boom'));
 
       await expect(describeCurrentInstallation()).resolves.toEqual(
         expect.objectContaining({ deviceLabel: 'iPhone', osVersion: '' }),
@@ -191,8 +190,8 @@ describe('push-installation', () => {
     it('falls back to the browser name where there is no native app info', async () => {
       // A browser has no device OS worth printing next to its name, so the web
       // path never asks for one.
-      (Capacitor.getPlatform as jest.Mock).mockReturnValue('web');
-      (App.getInfo as jest.Mock).mockRejectedValue(new Error('not native'));
+      (Capacitor.getPlatform as Mock).mockReturnValue('web');
+      (App.getInfo as Mock).mockRejectedValue(new Error('not native'));
       setUserAgent('Mozilla/5.0 (Macintosh) Chrome/120.0.0.0 Safari/537.36');
 
       await expect(describeCurrentInstallation()).resolves.toEqual({
@@ -267,7 +266,7 @@ describe('push-installation', () => {
     });
 
     it('returns nothing when the tokens cannot be read', async () => {
-      (FirebaseFirestore.getCollection as jest.Mock).mockRejectedValue(
+      (FirebaseFirestore.getCollection as Mock).mockRejectedValue(
         new Error('boom'),
       );
 
@@ -401,7 +400,7 @@ describe('push-installation', () => {
     it.each([[''], ['   '], [null]])(
       'registers nothing when the token comes back as %p',
       async (token) => {
-        (FirebaseMessaging.getToken as jest.Mock).mockResolvedValue({ token });
+        (FirebaseMessaging.getToken as Mock).mockResolvedValue({ token });
 
         await expect(registerCurrentPushInstallation('user-1')).resolves.toBe(
           false,
@@ -411,9 +410,7 @@ describe('push-installation', () => {
     );
 
     it('registers nothing when the token cannot be read', async () => {
-      (FirebaseMessaging.getToken as jest.Mock).mockRejectedValue(
-        new Error('boom'),
-      );
+      (FirebaseMessaging.getToken as Mock).mockRejectedValue(new Error('boom'));
 
       await expect(registerCurrentPushInstallation('user-1')).resolves.toBe(
         false,

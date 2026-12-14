@@ -26,12 +26,12 @@ describe(CoachMarkOverlayComponent.name, () => {
 
   /** jsdom reports a zero layout box, so the card measures itself as 0 high. */
   const stubCardHeight = (height: number): void => {
-    jest
-      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
-      .mockReturnValue(height);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
+      height,
+    );
   };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -56,7 +56,7 @@ describe(CoachMarkOverlayComponent.name, () => {
   });
 
   it('emits dismiss only from the explicit action, not the backdrop', () => {
-    const dismiss = jest.spyOn(component.dismiss, 'emit');
+    const dismiss = vi.spyOn(component.dismiss, 'emit');
     fixture.detectChanges();
 
     (fixture.debugElement.nativeElement as HTMLElement)

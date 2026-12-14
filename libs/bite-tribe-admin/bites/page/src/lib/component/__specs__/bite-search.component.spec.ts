@@ -16,8 +16,8 @@ class MockTranslocoPipe implements PipeTransform {
 
 /** The confirmation dialog resolves its own copy, so the service is needed too. */
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -137,7 +137,9 @@ describe(BiteSearchComponent.name, () => {
       fixture.nativeElement.querySelector('[data-testid="admin-bite-delete"]')
         .disabled;
 
-    beforeEach(() => setInputs({ results: [selected], selected }));
+    beforeEach(() => {
+      setInputs({ results: [selected], selected });
+    });
 
     // The callable requires a reason, and a rejected call is a worse way to
     // learn that than a disabled button.
@@ -176,8 +178,8 @@ describe(BiteSearchComponent.name, () => {
     it('confirms before emitting anything', async () => {
       const emitted: unknown[] = [];
       component.deleteBite.subscribe((value) => emitted.push(value));
-      const alert = { present: jest.fn().mockResolvedValue(undefined) };
-      const create = jest
+      const alert = { present: vi.fn().mockResolvedValue(undefined) };
+      const create = vi
         .spyOn(component['alertController'], 'create')
         .mockResolvedValue(alert as never);
       component.onReasonChange('Not food');
@@ -192,7 +194,7 @@ describe(BiteSearchComponent.name, () => {
     it('emits the id and the trimmed reason when the confirmation is accepted', async () => {
       const emitted: unknown[] = [];
       component.deleteBite.subscribe((value) => emitted.push(value));
-      jest.spyOn(component['alertController'], 'create').mockImplementation(
+      vi.spyOn(component['alertController'], 'create').mockImplementation(
         (options): never =>
           ({
             present: async (): Promise<void> => {
@@ -215,7 +217,7 @@ describe(BiteSearchComponent.name, () => {
     });
 
     it('does not open the confirmation when there is no reason', async () => {
-      const create = jest.spyOn(component['alertController'], 'create');
+      const create = vi.spyOn(component['alertController'], 'create');
 
       await component.onDelete();
 

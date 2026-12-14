@@ -1,13 +1,12 @@
 import { deleteFileInFirebaseStorage } from '../delete-file-in-firebasestorage';
 import { FirebaseStorage } from '@capacitor-firebase/storage';
-
-jest.mock('@capacitor-firebase/storage');
+import type { MockInstance } from 'vitest';
 
 describe('deleteFileInFirebaseStorage', () => {
-  let deleteFileSpy: jest.SpyInstance;
+  let deleteFileSpy: MockInstance;
 
   beforeEach(() => {
-    deleteFileSpy = jest
+    deleteFileSpy = vi
       .spyOn(FirebaseStorage, 'deleteFile')
       .mockResolvedValue(Promise.resolve());
   });

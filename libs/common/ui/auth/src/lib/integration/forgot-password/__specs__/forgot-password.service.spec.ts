@@ -4,22 +4,22 @@ import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
 import { ForgotPasswordService } from '../forgot-password.service';
 
 const MockedAuthService = {
-  sendPasswordResetEmail: jest.fn(),
+  sendPasswordResetEmail: vi.fn(),
 };
 
 const MockedAnalyticsService = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 const MockedNavController = {
-  navigateBack: jest.fn(),
+  navigateBack: vi.fn(),
 };
 
 describe(ForgotPasswordService.name, () => {
   let service: ForgotPasswordService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     MockedAuthService.sendPasswordResetEmail.mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({

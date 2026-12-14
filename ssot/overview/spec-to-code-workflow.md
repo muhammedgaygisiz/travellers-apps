@@ -69,8 +69,8 @@ Run the smallest reliable checks for the touched surface.
 Common checks:
 
 ```bash
-NX_DAEMON=false npx nx test "<project-name>" --runInBand
-npx jest --config path/to/jest.config.ts --runInBand
+NX_DAEMON=false npx nx test "<project-name>"
+npx vitest run --config path/to/vite.config.mts
 npm run build
 npm run build:storybook
 git diff --check
@@ -79,7 +79,7 @@ git diff --check
 Validation rules:
 
 - Use focused Nx targets when they behave.
-- If Nx is silent or blocked by project graph issues, switch to direct Jest with the touched project's Jest config.
+- If Nx is silent or blocked by project graph issues, switch to direct Vitest with the touched project's `vite.config.mts`.
 - For Firebase Functions, run build and lint from `apps/bite-tribe-firebase/functions`.
 - For locale JSON changes, parse every relevant locale file.
 - Always finish with `git diff --check`.

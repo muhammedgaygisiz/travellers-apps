@@ -4,22 +4,23 @@ import {
 } from '../local-image-file';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { localImageDirectory } from 'utils';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/filesystem', () => ({
+vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Documents: 'DOCUMENTS' },
-  Filesystem: { readdir: jest.fn() },
+  Filesystem: { readdir: vi.fn() },
 }));
 
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   LOCAL_IMAGE_DIRECTORY: 'DATA',
-  localImageDirectory: jest.fn(() => Promise.resolve('user-1')),
+  localImageDirectory: vi.fn(() => Promise.resolve('user-1')),
 }));
 
-const readdir = Filesystem.readdir as jest.Mock;
-const localImageDirectoryMock = localImageDirectory as jest.Mock;
+const readdir = Filesystem.readdir as Mock;
+const localImageDirectoryMock = localImageDirectory as Mock;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   localImageDirectoryMock.mockResolvedValue('user-1');
 });
 

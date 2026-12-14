@@ -1,5 +1,5 @@
 export const Geolocation = {
-  checkPermissions: jest.fn(),
-  requestPermissions: jest.fn(),
-  getCurrentPosition: jest.fn(),
+  checkPermissions: vi.fn(),
+  requestPermissions: vi.fn(),
+  getCurrentPosition: vi.fn(),
 };

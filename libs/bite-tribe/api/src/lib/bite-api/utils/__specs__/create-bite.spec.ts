@@ -3,17 +3,17 @@ import { Bite } from 'model';
 import { User } from '@capacitor-firebase/authentication/dist/esm/definitions';
 import { geohashForLocation } from 'geofire-common';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
+import type { Mock } from 'vitest';
 
-jest.mock('geofire-common', () => ({ geohashForLocation: jest.fn() }));
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('geofire-common', () => ({ geohashForLocation: vi.fn() }));
 
 describe('createBite', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const mockDate = new Date('2024-03-15T12:00:00Z');
-    jest.setSystemTime(mockDate);
-    (geohashForLocation as jest.Mock).mockReturnValue('123');
-    (FirebaseFirestore.addDocument as jest.Mock).mockReturnValue({
+    vi.setSystemTime(mockDate);
+    (geohashForLocation as Mock).mockReturnValue('123');
+    (FirebaseFirestore.addDocument as Mock).mockReturnValue({
       reference: { id: '7' },
     });
   });
@@ -81,9 +81,9 @@ describe('createBite', () => {
         null,
       );
 
-      const { data } = (
-        FirebaseFirestore.setDocument as jest.Mock
-      ).mock.calls.at(-1)[0];
+      const { data } = (FirebaseFirestore.setDocument as Mock).mock.calls.at(
+        -1,
+      )[0];
 
       expect(data).not.toHaveProperty('imagePath');
       expect(data).not.toHaveProperty('imageRefusalCategory');
@@ -93,9 +93,9 @@ describe('createBite', () => {
     it('drops an image status the client may not write', () => {
       createBite({ ...bite, imageStatus: 'uploaded' }, null);
 
-      const { data } = (
-        FirebaseFirestore.setDocument as jest.Mock
-      ).mock.calls.at(-1)[0];
+      const { data } = (FirebaseFirestore.setDocument as Mock).mock.calls.at(
+        -1,
+      )[0];
 
       expect(data).not.toHaveProperty('imageStatus');
     });

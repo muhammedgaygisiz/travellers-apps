@@ -5,34 +5,34 @@ import { LoadingController, NavController } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { BiteTrail } from 'model';
 import { ToastService } from 'toast';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe-creator/create-bite-trail-data-access');
-jest.mock('@capacitor-firebase/firestore');
+vi.mock('bite-tribe-creator/create-bite-trail-data-access');
 
 describe('CreateBiteTrailService', () => {
   let service: CreateBiteTrailService;
-  let dataAccessMock: jest.Mocked<CreateBiteTrailDataAccessService>;
-  let navControllerMock: { navigateBack: jest.Mock };
-  let toastMock: { present: jest.Mock };
-  let loading: { present: jest.Mock; dismiss: jest.Mock };
+  let dataAccessMock: Mocked<CreateBiteTrailDataAccessService>;
+  let navControllerMock: { navigateBack: Mock };
+  let toastMock: { present: Mock };
+  let loading: { present: Mock; dismiss: Mock };
 
   beforeEach(() => {
-    const mockResource = { value: jest.fn().mockReturnValue(undefined) };
+    const mockResource = { value: vi.fn().mockReturnValue(undefined) };
 
     dataAccessMock = {
       bites: mockResource,
       owner: mockResource,
-      createBiteTrail: jest.fn().mockResolvedValue(undefined),
-      updateBiteTrail: jest.fn().mockResolvedValue(undefined),
-      editedBiteTrailId: { set: jest.fn() },
-    } as unknown as jest.Mocked<CreateBiteTrailDataAccessService>;
+      createBiteTrail: vi.fn().mockResolvedValue(undefined),
+      updateBiteTrail: vi.fn().mockResolvedValue(undefined),
+      editedBiteTrailId: { set: vi.fn() },
+    } as unknown as Mocked<CreateBiteTrailDataAccessService>;
 
-    navControllerMock = { navigateBack: jest.fn() };
+    navControllerMock = { navigateBack: vi.fn() };
 
-    toastMock = { present: jest.fn().mockResolvedValue(undefined) };
+    toastMock = { present: vi.fn().mockResolvedValue(undefined) };
     loading = {
-      present: jest.fn().mockResolvedValue(undefined),
-      dismiss: jest.fn().mockResolvedValue(true),
+      present: vi.fn().mockResolvedValue(undefined),
+      dismiss: vi.fn().mockResolvedValue(true),
     };
 
     TestBed.configureTestingModule({
@@ -52,7 +52,7 @@ describe('CreateBiteTrailService', () => {
         },
         {
           provide: LoadingController,
-          useValue: { create: jest.fn().mockResolvedValue(loading) },
+          useValue: { create: vi.fn().mockResolvedValue(loading) },
         },
         {
           provide: TranslocoService,
@@ -152,7 +152,7 @@ describe('CreateBiteTrailService', () => {
       const withPhoto = { ...trailData, image: 'data:image/png;base64,abc' };
 
       it('says the photo is still being checked when the check has not answered', async () => {
-        dataAccessMock.createBiteTrail = jest.fn().mockResolvedValue(undefined);
+        dataAccessMock.createBiteTrail = vi.fn().mockResolvedValue(undefined);
 
         await service.submitBiteTrail(withPhoto);
 
@@ -163,7 +163,7 @@ describe('CreateBiteTrailService', () => {
       });
 
       it('says the trail was created when the check passed its photo', async () => {
-        dataAccessMock.createBiteTrail = jest.fn().mockResolvedValue({
+        dataAccessMock.createBiteTrail = vi.fn().mockResolvedValue({
           imageStatus: 'uploaded',
           imagePath: 'https://example.test/trail.jpg',
         });
@@ -177,7 +177,7 @@ describe('CreateBiteTrailService', () => {
       });
 
       it('says why the check refused the photo', async () => {
-        dataAccessMock.createBiteTrail = jest.fn().mockResolvedValue({
+        dataAccessMock.createBiteTrail = vi.fn().mockResolvedValue({
           imageStatus: 'refused',
           imageRefusalCategory: 'violence',
         });
@@ -194,7 +194,7 @@ describe('CreateBiteTrailService', () => {
     });
 
     it('should show error toast and not navigate when createBiteTrail fails', async () => {
-      dataAccessMock.createBiteTrail = jest
+      dataAccessMock.createBiteTrail = vi
         .fn()
         .mockRejectedValue(new Error('Firebase error'));
 
@@ -255,7 +255,7 @@ describe('CreateBiteTrailService', () => {
     });
 
     it('says why a replacement photo was refused', async () => {
-      dataAccessMock.updateBiteTrail = jest.fn().mockResolvedValue({
+      dataAccessMock.updateBiteTrail = vi.fn().mockResolvedValue({
         imageStatus: 'refused',
         imageRefusalCategory: 'violence',
       });
@@ -271,7 +271,7 @@ describe('CreateBiteTrailService', () => {
 
     it('ignores a second save while the first is saving', async () => {
       let finish: (value: undefined) => void = () => undefined;
-      dataAccessMock.updateBiteTrail = jest.fn(
+      dataAccessMock.updateBiteTrail = vi.fn(
         () => new Promise<undefined>((resolve) => (finish = resolve)),
       );
 
@@ -286,7 +286,7 @@ describe('CreateBiteTrailService', () => {
     });
 
     it('says the save failed and stays on the form', async () => {
-      dataAccessMock.updateBiteTrail = jest
+      dataAccessMock.updateBiteTrail = vi
         .fn()
         .mockRejectedValue(new Error('denied'));
 

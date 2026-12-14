@@ -6,12 +6,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 
-jest.mock('@capacitor-firebase/analytics');
-
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -19,7 +17,7 @@ const MockTranslocoService = {
 describe(UnverifiedRestaurantContainer.name, () => {
   let component: UnverifiedRestaurantContainer;
   let fixture: ComponentFixture<UnverifiedRestaurantContainer>;
-  const logEventMock = jest.fn();
+  const logEventMock = vi.fn();
 
   beforeEach(() => {
     logEventMock.mockClear();
@@ -44,11 +42,9 @@ describe(UnverifiedRestaurantContainer.name, () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set current screen on ionViewDidEnter', () => {
-    const { FirebaseAnalytics } = jest.requireMock(
-      '@capacitor-firebase/analytics',
-    );
-    FirebaseAnalytics.setCurrentScreen = jest.fn();
+  it('should set current screen on ionViewDidEnter', async () => {
+    const { FirebaseAnalytics } = await import('@capacitor-firebase/analytics');
+    FirebaseAnalytics.setCurrentScreen = vi.fn();
 
     component.ionViewDidEnter();
 

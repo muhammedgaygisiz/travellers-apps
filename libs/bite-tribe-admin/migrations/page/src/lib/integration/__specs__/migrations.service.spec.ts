@@ -5,12 +5,12 @@ import { MigrationsService } from '../migrations.service';
 const aDataAccess = (
   override: Partial<MigrationsDataAccessService> = {},
 ): Partial<MigrationsDataAccessService> => ({
-  bites: jest.fn(),
-  addressBackfillBites: jest.fn(),
-  restaurantClusteringEligibleBites: jest.fn(),
-  sendNewVersionNotification: jest.fn(),
-  backfillReviewTimestamps: jest.fn(),
-  backfillMenuItemIds: jest.fn(),
+  bites: vi.fn(),
+  addressBackfillBites: vi.fn(),
+  restaurantClusteringEligibleBites: vi.fn(),
+  sendNewVersionNotification: vi.fn(),
+  backfillReviewTimestamps: vi.fn(),
+  backfillMenuItemIds: vi.fn(),
   ...override,
 });
 
@@ -41,7 +41,7 @@ describe(MigrationsService.name, () => {
 
     it('should mark the announcement as in flight while it is sending', async () => {
       let release: (() => void) | undefined;
-      const sendNewVersionNotification = jest.fn(
+      const sendNewVersionNotification = vi.fn(
         () =>
           new Promise((resolve) => {
             release = (): void =>
@@ -68,7 +68,7 @@ describe(MigrationsService.name, () => {
     it('should keep the reach of a finished announcement', async () => {
       const service = configure(
         aDataAccess({
-          sendNewVersionNotification: jest.fn().mockResolvedValue({
+          sendNewVersionNotification: vi.fn().mockResolvedValue({
             platform: 'android',
             tokenCount: 3,
             userCount: 5,
@@ -88,10 +88,10 @@ describe(MigrationsService.name, () => {
     it('should surface a failure as state instead of rethrowing', async () => {
       // The page is the only trigger, so a rejected call has to end up
       // somewhere the operator can see it.
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       const service = configure(
         aDataAccess({
-          sendNewVersionNotification: jest
+          sendNewVersionNotification: vi
             .fn()
             .mockRejectedValue(new Error('unavailable')),
         } as Partial<MigrationsDataAccessService>),
@@ -116,7 +116,7 @@ describe(MigrationsService.name, () => {
     });
 
     it('should call the callable the migration name stands for', async () => {
-      const backfillReviewTimestamps = jest.fn().mockResolvedValue({
+      const backfillReviewTimestamps = vi.fn().mockResolvedValue({
         processed: 12,
         filled: 4,
         skipped: 7,
@@ -137,7 +137,7 @@ describe(MigrationsService.name, () => {
       let release: (() => void) | undefined;
       const service = configure(
         aDataAccess({
-          backfillReviewTimestamps: jest.fn(
+          backfillReviewTimestamps: vi.fn(
             () =>
               new Promise((resolve) => {
                 release = (): void => resolve({ processed: 0 });
@@ -165,7 +165,7 @@ describe(MigrationsService.name, () => {
       };
       const service = configure(
         aDataAccess({
-          backfillReviewTimestamps: jest.fn().mockResolvedValue(result),
+          backfillReviewTimestamps: vi.fn().mockResolvedValue(result),
         } as Partial<MigrationsDataAccessService>),
       );
 
@@ -179,10 +179,10 @@ describe(MigrationsService.name, () => {
     it('should surface a failure as state instead of rethrowing', async () => {
       // Same reasoning as the release announcement: this page is the only
       // trigger, so a rejected call has to end up where the operator can see it.
-      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       const service = configure(
         aDataAccess({
-          backfillReviewTimestamps: jest
+          backfillReviewTimestamps: vi
             .fn()
             .mockRejectedValue(new Error('unavailable')),
         } as Partial<MigrationsDataAccessService>),
@@ -211,8 +211,8 @@ describe(MigrationsService.name, () => {
         categories: 3,
         items: 9,
       };
-      const backfillMenuItemIds = jest.fn().mockResolvedValue(result);
-      const backfillReviewTimestamps = jest.fn();
+      const backfillMenuItemIds = vi.fn().mockResolvedValue(result);
+      const backfillReviewTimestamps = vi.fn();
       const service = configure(
         aDataAccess({
           backfillMenuItemIds,
@@ -231,8 +231,8 @@ describe(MigrationsService.name, () => {
 
     it('should call the restaurant owner migration for its own name', async () => {
       const result = { processed: 3, migrated: 2, skipped: 1, conflicting: 0 };
-      const migrateRestaurantOwnerIds = jest.fn().mockResolvedValue(result);
-      const backfillMenuItemIds = jest.fn();
+      const migrateRestaurantOwnerIds = vi.fn().mockResolvedValue(result);
+      const backfillMenuItemIds = vi.fn();
       const service = configure(
         aDataAccess({
           migrateRestaurantOwnerIds,
@@ -251,7 +251,7 @@ describe(MigrationsService.name, () => {
 
     it('should call the dietary disputes-only migration for its own name', async () => {
       const result = { processed: 2, migrated: 1, skipped: 1 };
-      const migrateDietaryVotesToDisputesOnly = jest
+      const migrateDietaryVotesToDisputesOnly = vi
         .fn()
         .mockResolvedValue(result);
       const service = configure(
@@ -270,7 +270,7 @@ describe(MigrationsService.name, () => {
 
     it('should call the Bite image status backfill for its own name', async () => {
       const result = { inspected: 3, uploaded: 1, failed: 1, skipped: 1 };
-      const backfillBiteImageStatus = jest.fn().mockResolvedValue(result);
+      const backfillBiteImageStatus = vi.fn().mockResolvedValue(result);
       const service = configure(
         aDataAccess({
           backfillBiteImageStatus,
@@ -288,7 +288,7 @@ describe(MigrationsService.name, () => {
 
     it('should call the follower acceptance backfill for its own name', async () => {
       const result = { processed: 10, private: 3, stamped: 7 };
-      const backfillFollowerAcceptance = jest.fn().mockResolvedValue(result);
+      const backfillFollowerAcceptance = vi.fn().mockResolvedValue(result);
       const service = configure(
         aDataAccess({
           backfillFollowerAcceptance,
@@ -314,7 +314,7 @@ describe(MigrationsService.name, () => {
         unavailable: 0,
         skipped: 2,
       };
-      const runImageModerationBackfill = jest.fn().mockResolvedValue(result);
+      const runImageModerationBackfill = vi.fn().mockResolvedValue(result);
       const service = configure(
         aDataAccess({
           runImageModerationBackfill,
@@ -344,7 +344,7 @@ describe(MigrationsService.name, () => {
         ((progress: Record<string, number>) => void) | undefined;
       let finish: (() => void) | undefined;
       const final = { users: 30, follows: 6, entries: 42 };
-      const backfillTimelines = jest.fn(
+      const backfillTimelines = vi.fn(
         (_dryRun: boolean, onProgress: typeof reportProgress) =>
           new Promise((resolve) => {
             reportProgress = onProgress;
@@ -383,7 +383,7 @@ describe(MigrationsService.name, () => {
     });
 
     it('should run the timeline back-fill for real under its own name', async () => {
-      const backfillTimelines = jest
+      const backfillTimelines = vi
         .fn()
         .mockResolvedValue({ users: 1, follows: 1, entries: 1 });
       const service = configure(
@@ -399,7 +399,7 @@ describe(MigrationsService.name, () => {
 
     it('should call the Bite countries rebuild for its own name', async () => {
       const result = { countries: 12 };
-      const rebuildBiteCountries = jest.fn().mockResolvedValue(result);
+      const rebuildBiteCountries = vi.fn().mockResolvedValue(result);
       const service = configure(
         aDataAccess({
           rebuildBiteCountries,
@@ -423,10 +423,8 @@ describe(MigrationsService.name, () => {
     it('should keep the two migrations states apart', async () => {
       const service = configure(
         aDataAccess({
-          backfillReviewTimestamps: jest
-            .fn()
-            .mockResolvedValue({ processed: 1 }),
-          backfillMenuItemIds: jest.fn().mockResolvedValue({ processed: 2 }),
+          backfillReviewTimestamps: vi.fn().mockResolvedValue({ processed: 1 }),
+          backfillMenuItemIds: vi.fn().mockResolvedValue({ processed: 2 }),
         } as Partial<MigrationsDataAccessService>),
       );
 

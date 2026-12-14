@@ -1,11 +1,12 @@
 import { Filesystem } from '@capacitor/filesystem';
 import { readLocalImageAsDataUrl } from '../read-local-image-as-data-url';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/filesystem', () => ({
-  Filesystem: { readFile: jest.fn() },
+vi.mock('@capacitor/filesystem', () => ({
+  Filesystem: { readFile: vi.fn() },
 }));
 
-const readFile = Filesystem.readFile as jest.Mock;
+const readFile = Filesystem.readFile as Mock;
 
 describe(readLocalImageAsDataUrl.name, () => {
   it.each([

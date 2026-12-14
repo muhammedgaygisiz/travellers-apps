@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { Menu } from 'model';
 import { EditMenuPage } from '../edit-menu-page.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -73,7 +74,7 @@ describe(EditMenuPage.name, () => {
     withMenu({ ...MENU, currency: undefined });
     component.currency.set('JPY');
 
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.saveCurrencyCode.subscribe(saved);
     component.saveCurrency();
 
@@ -91,7 +92,7 @@ describe(EditMenuPage.name, () => {
     withMenu(MENU);
     component.currency.set('');
 
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.saveCurrencyCode.subscribe(saved);
     component.saveCurrency();
 
@@ -107,7 +108,7 @@ describe(EditMenuPage.name, () => {
     withMenu(MENU);
     component.currency.set('JPY');
 
-    const savedMenu = jest.fn();
+    const savedMenu = vi.fn();
     component.saveMenu.subscribe(savedMenu);
     component.saveCurrency();
 
@@ -117,7 +118,7 @@ describe(EditMenuPage.name, () => {
   it('saves nothing when there is no menu to save', () => {
     withMenu(undefined);
 
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.saveCurrencyCode.subscribe(saved);
     component.saveCurrency();
 
@@ -182,7 +183,7 @@ describe(EditMenuPage.name, () => {
 
     it('says where the suggestion comes from, and uses it in one tap', () => {
       at(48.137, 11.575);
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.saveCurrencyCode.subscribe(saved);
 
       const el = fixture.nativeElement as HTMLElement;
@@ -214,7 +215,9 @@ describe(EditMenuPage.name, () => {
   });
 
   describe('the currency picker (#2255)', () => {
-    beforeEach(() => withMenu(MENU));
+    beforeEach(() => {
+      withMenu(MENU);
+    });
 
     it.each([
       ['code', 'chf', 'CHF'],
@@ -236,7 +239,7 @@ describe(EditMenuPage.name, () => {
     });
 
     it('saves the chosen currency and closes', () => {
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.saveCurrencyCode.subscribe(saved);
       component.openCurrencyPicker();
 
@@ -248,7 +251,7 @@ describe(EditMenuPage.name, () => {
     });
 
     it('unsets the currency with "Not set"', () => {
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.saveCurrencyCode.subscribe(saved);
 
       component.chooseCurrency('');
@@ -258,7 +261,7 @@ describe(EditMenuPage.name, () => {
     });
 
     it('saves nothing when the same currency is chosen again', () => {
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.saveCurrencyCode.subscribe(saved);
 
       component.chooseCurrency('EUR');
@@ -281,10 +284,10 @@ describe(EditMenuPage.name, () => {
       ],
     };
 
-    let saved: jest.Mock;
+    let saved: Mock;
 
     beforeEach(() => {
-      saved = jest.fn();
+      saved = vi.fn();
       component.saveMenu.subscribe(saved);
       withMenu(FULL);
     });
@@ -455,8 +458,8 @@ describe(EditMenuPage.name, () => {
   describe('menu built from Bites', () => {
     type AlertOptions = Parameters<AlertController['create']>[0];
     let alertOptions: AlertOptions | undefined;
-    let present: jest.Mock;
-    let confirmed: jest.Mock;
+    let present: Mock;
+    let confirmed: Mock;
 
     const notice = (): Element | null =>
       fixture.nativeElement.querySelector(
@@ -465,15 +468,15 @@ describe(EditMenuPage.name, () => {
 
     beforeEach(() => {
       alertOptions = undefined;
-      present = jest.fn();
-      jest
-        .spyOn(TestBed.inject(AlertController), 'create')
-        .mockImplementation(async (options) => {
+      present = vi.fn();
+      vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+        async (options) => {
           alertOptions = options;
 
           return { present } as unknown as HTMLIonAlertElement;
-        });
-      confirmed = jest.fn();
+        },
+      );
+      confirmed = vi.fn();
       component.confirmAsOwn.subscribe(confirmed);
     });
 
@@ -522,7 +525,7 @@ describe(EditMenuPage.name, () => {
 
     it('never confirms through a menu save', () => {
       withMenu({ ...MENU, derivedFromBites: true });
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.saveMenu.subscribe(saved);
 
       component.openCategory('c1');

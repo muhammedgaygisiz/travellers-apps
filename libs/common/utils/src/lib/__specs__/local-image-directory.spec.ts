@@ -7,29 +7,30 @@ import {
   localImagePath,
   resetLocalImageDirectoryForTesting,
 } from '../local-image-directory';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: jest.fn() },
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { isNativePlatform: vi.fn() },
 }));
 
-jest.mock('@capacitor/filesystem', () => ({
+vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Documents: 'DOCUMENTS' },
   Filesystem: {
-    checkPermissions: jest.fn(),
-    deleteFile: jest.fn(),
-    mkdir: jest.fn(),
-    readdir: jest.fn(),
-    rename: jest.fn(),
+    checkPermissions: vi.fn(),
+    deleteFile: vi.fn(),
+    mkdir: vi.fn(),
+    readdir: vi.fn(),
+    rename: vi.fn(),
   },
 }));
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const getCurrentUser = FirebaseAuthentication.getCurrentUser as jest.Mock;
-const checkPermissions = Filesystem.checkPermissions as jest.Mock;
-const deleteFile = Filesystem.deleteFile as jest.Mock;
-const mkdir = Filesystem.mkdir as jest.Mock;
-const readdir = Filesystem.readdir as jest.Mock;
-const rename = Filesystem.rename as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const getCurrentUser = FirebaseAuthentication.getCurrentUser as Mock;
+const checkPermissions = Filesystem.checkPermissions as Mock;
+const deleteFile = Filesystem.deleteFile as Mock;
+const mkdir = Filesystem.mkdir as Mock;
+const readdir = Filesystem.readdir as Mock;
+const rename = Filesystem.rename as Mock;
 
 const signedInAs = (uid: string | undefined): void => {
   getCurrentUser.mockResolvedValue({ user: uid ? { uid } : null });
@@ -46,7 +47,7 @@ const legacyDirectoryHolds = (contents: Record<string, LegacyFile[]>): void => {
 
 describe('localImageDirectory', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resetLocalImageDirectoryForTesting();
 
     isNativePlatform.mockReturnValue(false);
@@ -83,7 +84,7 @@ describe('localImageDirectory', () => {
   });
 
   it('gives no directory when the current user cannot be read', async () => {
-    jest.spyOn(console, 'error').mockImplementation();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     getCurrentUser.mockRejectedValue(new Error('auth unavailable'));
 
     expect(await localImageDirectory()).toBeUndefined();
@@ -169,7 +170,7 @@ describe('localImageDirectory', () => {
     });
 
     it('keeps going when one of them cannot be migrated', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       signedInAs('user-1');
       deleteFile
         .mockRejectedValueOnce(new Error('delete failed'))
@@ -180,7 +181,7 @@ describe('localImageDirectory', () => {
     });
 
     it('still answers when the old directory cannot be read', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       signedInAs('user-1');
       readdir.mockRejectedValue(new Error('no dir'));
 
@@ -275,7 +276,7 @@ describe('localImageDirectory', () => {
 
 describe('localImagePath', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resetLocalImageDirectoryForTesting();
 
     isNativePlatform.mockReturnValue(false);

@@ -1174,6 +1174,8 @@
   "spot-navigate": "Navigieren",
   "spot-create-bite": "Hier Bite erstellen",
   "spot-remove": "Aus dem Plan entfernen",
+  "trip-map-legend-eaten": "Gegessen",
+  "trip-map-legend-spots": "Noch probieren",
   "your-tribe": "Dein Tribe",
   "your-tribe-empty": "Noch keine Bites aus deinem Tribe. Folge Leuten, um hier zu sehen, was sie essen.",
   "tribe-slot-new-title": "{{count}} neue aus deinem Tribe",

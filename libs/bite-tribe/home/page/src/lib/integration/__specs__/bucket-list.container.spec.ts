@@ -6,12 +6,14 @@ import {
   CoachMarkComponent,
   CoachMarkStateService,
 } from 'bite-tribe/coach-mark';
-import type { Bite, Bucketlist } from 'model';
+import type { Bite, Bucketlist, Spot } from 'model';
 import { of } from 'rxjs';
 import { BiteTribeHomeComponent } from '../../components/page/home.component';
 import { AddSpotSheetComponent } from '../add-spot-sheet.component';
 import { PlanListComponent } from '../../components/plan-list/plan-list.component';
-import { PlanSpotSheetComponent } from '../plan-spot-sheet.component';
+import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
+import { NavController } from '@ionic/angular';
+import { PATH } from 'utils';
 import {
   PlanDataAccessService,
   type PlanItem,
@@ -56,7 +58,11 @@ const planData = {
   list: signal<Bucketlist | null | undefined>(undefined),
   spotItems: signal<PlanItem[]>([]),
   refresh: vi.fn(),
+  distanceTo: vi.fn(() => '0.50'),
+  prepareBiteAt: vi.fn(),
+  removeSpot: vi.fn(),
 };
+const navController = { navigateForward: vi.fn() };
 
 describe(BucketListContainer.name, () => {
   let fixture: ComponentFixture<BucketListContainer>;
@@ -80,6 +86,7 @@ describe(BucketListContainer.name, () => {
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },
+        { provide: NavController, useValue: navController },
       ],
     }).overrideComponent(BucketListContainer, {
       remove: {
@@ -87,7 +94,7 @@ describe(BucketListContainer.name, () => {
           AddSpotSheetComponent,
           BiteTribeHomeComponent,
           PlanListComponent,
-          PlanSpotSheetComponent,
+          SpotSheetModalComponent,
         ],
         providers: [PlanDataAccessService],
       },
@@ -143,24 +150,35 @@ describe(BucketListContainer.name, () => {
   it('opens a spot to try in its sheet and a tried spot as its Bite (issue #2503)', () => {
     const container = fixture.componentInstance as unknown as {
       openItem: (item: PlanItem) => void;
-      openSpot: () => PlanItem | undefined;
+      openSpot: () => Spot | undefined;
+      openSpotDistance: () => string | undefined;
+      createBiteAt: (spot: Spot) => void;
+      removeSpot: (spot: Spot) => void;
       ionViewWillEnter: () => void;
     };
-    const spot = { placeId: 'p' };
-    const open: PlanItem = {
-      kind: 'spot',
-      key: 'spot:p',
-      spot: spot as never,
-      tried: false,
-    };
+    const spot = { placeId: 'p' } as Spot;
+    const open: PlanItem = { kind: 'spot', key: 'spot:p', spot, tried: false };
     const bite = { id: 'b' } as Bite;
 
     container.openItem(open);
+    const distance = container.openSpotDistance();
     container.openItem({ ...open, bite, tried: true });
     container.ionViewWillEnter();
 
-    expect(container.openSpot()).toBe(open);
+    expect(container.openSpot()).toBe(spot);
+    expect(distance).toBe('0.50');
     expect(MockHomeService.biteClicked).toHaveBeenCalledWith(bite);
     expect(planData.refresh).toHaveBeenCalled();
+
+    container.createBiteAt(spot);
+    expect(planData.prepareBiteAt).toHaveBeenCalledWith(spot);
+    expect(navController.navigateForward).toHaveBeenCalledWith([PATH.NEW_BITE]);
+    expect(container.openSpot()).toBeUndefined();
+
+    container.openItem(open);
+    container.removeSpot(spot);
+    expect(planData.removeSpot).toHaveBeenCalledWith(spot);
+    expect(container.openSpot()).toBeUndefined();
+    expect(container.openSpotDistance()).toBeUndefined();
   });
 });

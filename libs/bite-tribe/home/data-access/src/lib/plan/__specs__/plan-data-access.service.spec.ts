@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { Bite, Bucketlist, Spot } from 'model';
+import { PlaceNavigationService } from 'utils';
 import { PlanDataAccessService } from '../plan-data-access.service';
 
 const spot = {
@@ -38,6 +39,7 @@ describe(PlanDataAccessService.name, () => {
     removeSpotFromBucketlist: ReturnType<typeof vi.fn>;
   };
   let service: PlanDataAccessService;
+  const placeNavigation = { open: vi.fn() };
 
   const settle = async (): Promise<void> => {
     for (let round = 0; round < 4; round++) {
@@ -62,6 +64,7 @@ describe(PlanDataAccessService.name, () => {
         PlanDataAccessService,
         { provide: BiteTribeApiService, useValue: api },
         { provide: BiteTribeStoreService, useValue: store },
+        { provide: PlaceNavigationService, useValue: placeNavigation },
       ],
     });
     service = TestBed.inject(PlanDataAccessService);
@@ -146,6 +149,18 @@ describe(PlanDataAccessService.name, () => {
         restaurantId: 'r-1',
       }),
     );
+  });
+
+  it('navigates to a spot and reads its distance', async () => {
+    store.position.set({ latitude: 13.75, longitude: 100.5 });
+    service.list.set(list);
+    await settle();
+
+    service.navigateTo(spot);
+
+    expect(placeNavigation.open).toHaveBeenCalledWith(spot);
+    expect(service.distanceTo(spot)).toBeDefined();
+    expect(service.distanceTo(known)).toBeUndefined();
   });
 
   it('removes a spot from its list, and nothing without one', () => {

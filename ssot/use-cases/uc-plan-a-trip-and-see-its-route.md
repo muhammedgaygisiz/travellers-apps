@@ -69,6 +69,10 @@ Once a trip is saved:
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.
+- Beside the route, the trip's map shows the plan's spots still to try as un-numbered pins
+  of their own, with a legend telling stops and spots apart ([#2504]). A tried spot drops
+  off. Tapping a pin opens the spot sheet. A trip with spots to try offers the map even
+  before it has a Bite, and the map then opens on the spots.
 - User renames or re-dates the trip; its Bites follow the new range.
 - User deletes the trip after confirming. Its Bites stay.
 
@@ -122,7 +126,7 @@ asks for no location permission.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
 - Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs;
   issue [#2502] - adding a spot by search, as a list or on a map; issue [#2503] - the plan
-  list, the spot sheet and the tried state.
+  list, the spot sheet and the tried state; issue [#2504] - the open spots on the trip map.
 
 ## Related Domains
 
@@ -147,3 +151,4 @@ asks for no location permission.
 [#2501]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2501
 [#2502]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2502
 [#2503]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2503
+[#2504]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2504

@@ -2,7 +2,11 @@ import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { Bite, Bucketlist, Spot } from 'model';
-import { bucketlistProgress, resourceValue } from 'utils';
+import {
+  bucketlistProgress,
+  PlaceNavigationService,
+  resourceValue,
+} from 'utils';
 import { planItemsOf, triedSpotCount } from './plan-items';
 
 /**
@@ -19,6 +23,7 @@ import { planItemsOf, triedSpotCount } from './plan-items';
 export class PlanDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly store = inject(BiteTribeStoreService);
+  private readonly placeNavigation = inject(PlaceNavigationService);
 
   /** The plan's Bucket List; `undefined` while it is not known yet. */
   readonly list = signal<Bucketlist | null | undefined>(undefined);
@@ -96,6 +101,18 @@ export class PlanDataAccessService {
       positionSource: spot.restaurantId ? 'restaurant' : 'google',
       restaurantId: spot.restaurantId ?? '',
     });
+  }
+
+  /** Directions to the spot, in the maps app. */
+  navigateTo(spot: Spot): void {
+    void this.placeNavigation.open(spot);
+  }
+
+  /** The distance shown with a spot, as its list row reads it. */
+  distanceTo(spot: Spot): string | undefined {
+    return this.items().find(
+      (item) => item.kind === 'spot' && item.spot.placeId === spot.placeId,
+    )?.distance;
   }
 
   removeSpot(spot: Spot): void {

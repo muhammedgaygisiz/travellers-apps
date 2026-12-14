@@ -1174,6 +1174,8 @@
   "spot-navigate": "导航",
   "spot-create-bite": "在这里创建 Bite",
   "spot-remove": "从计划中移除",
+  "trip-map-legend-eaten": "已吃",
+  "trip-map-legend-spots": "待尝试",
   "your-tribe": "你的Tribe",
   "your-tribe-empty": "你的Tribe还没有Bite。关注一些人，就能在这里看到大家吃了什么。",
   "tribe-slot-new-title": "来自你的Tribe的{{count}}条新动态",

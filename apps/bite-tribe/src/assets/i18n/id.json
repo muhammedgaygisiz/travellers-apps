@@ -1174,6 +1174,8 @@
   "spot-navigate": "Navigasi",
   "spot-create-bite": "Buat Bite di sini",
   "spot-remove": "Hapus dari rencana",
+  "trip-map-legend-eaten": "Dimakan",
+  "trip-map-legend-spots": "Belum dicoba",
   "your-tribe": "Tribe-mu",
   "your-tribe-empty": "Belum ada Bites dari tribe-mu. Ikuti orang untuk melihat apa yang mereka makan di sini.",
   "tribe-slot-new-title": "{{count}} baru dari Tribe-mu",

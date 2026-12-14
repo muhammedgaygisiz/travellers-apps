@@ -94,6 +94,14 @@ export class MapPageComponent {
   readonly foodTrucksLayerChange = output<boolean>();
   readonly vendorClick = output<Restaurant>();
 
+  /**
+   * A trip plan's spots still to try (issue #2504), as un-numbered pins apart
+   * from the route, with a legend telling the two apart. A tap reports the
+   * spot's id, its `placeId`.
+   */
+  spots = input<Geopoint[]>([]);
+  readonly spotClick = output<string>();
+
   private readonly map = viewChild(MapComponent);
 
   selectedBite: Bite | undefined | null;
@@ -166,6 +174,13 @@ export class MapPageComponent {
 
     if (vendor) {
       this.vendorClick.emit(vendor);
+    }
+  }
+
+  onSpotSelection(spot: Geopoint): void {
+    this.selectedBite = undefined;
+    if (spot.id) {
+      this.spotClick.emit(spot.id);
     }
   }
 

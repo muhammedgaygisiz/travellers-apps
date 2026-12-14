@@ -10,6 +10,7 @@ import {
   input,
   OnDestroy,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 import L from 'leaflet';
@@ -30,6 +31,7 @@ import { addGpsMarker } from './utils/add-gps-marker';
 import { removeGpsMarker } from './utils/remove-gps-marker';
 import { MarkerColor } from './model/marker-color.enum';
 import { addVendorLayer } from './utils/add-vendor-layer';
+import { addSpotLayer } from './utils/add-spot-layer';
 
 // Fix for marker icons
 const iconUrl = 'assets/leaflet/marker-icon.png';
@@ -111,12 +113,24 @@ export class MapComponent implements OnDestroy {
   vendors = input<Geopoint[]>([]);
   clickOnVendor = output<Geopoint>();
 
+  /**
+   * A plan's spots still to try (GitHub issue #2504), as un-numbered pins in a
+   * layer of their own: never clustered and never joined to the route. The
+   * first time there are some, the camera frames them with the geopoints, so
+   * a trip with spots and no Bites yet opens on its spots. A tap reports the
+   * spot through {@link clickOnSpot}.
+   */
+  spots = input<Geopoint[]>([]);
+  clickOnSpot = output<Geopoint>();
+
   private readonly createTileLayer = inject(TILE_LAYER_FACTORY);
   private map!: L.Map;
   private markerClusterGroup: L.Layer = createMarkerClusterGroup();
   private markers: L.Marker[] = [];
   private routeLine: L.Polyline | undefined;
   private vendorLayer: L.Layer | undefined;
+  private spotLayer: L.Layer | undefined;
+  private hasFramedSpots = false;
   private hasAutoFitted = false;
   private centeredGeopointId?: string;
   private resizeObserver?: ResizeObserver;
@@ -227,6 +241,44 @@ export class MapComponent implements OnDestroy {
         )
       : undefined;
   });
+
+  /** Redraws the spot pins whenever the spots change (issue #2504). */
+  spotLayerEffect = afterRenderEffect(() => {
+    const spots = this.spots();
+
+    if (!this.map) {
+      return;
+    }
+
+    if (this.spotLayer) {
+      clearMarkers(this.spotLayer, this.map);
+    }
+
+    this.spotLayer = spots.length
+      ? addSpotLayer(spots, this.map, (spot) => this.clickOnSpot.emit(spot))
+      : undefined;
+
+    if (spots.length && !this.hasFramedSpots) {
+      this.hasFramedSpots = true;
+      // After the geopoints' own fit, which ends on a 100 ms timer.
+      const points = [...untracked(() => this.cleanUpPoints()), ...spots];
+      setTimeout(() => this.frame(points), 150);
+    }
+  });
+
+  private frame(points: Geopoint[]): void {
+    if (points.length === 1) {
+      zoomToGeopoint(points[0], this.map);
+      return;
+    }
+
+    this.map.fitBounds(
+      L.latLngBounds(
+        points.map(({ latitude, longitude }) => [latitude, longitude]),
+      ),
+      { padding: [50, 50] },
+    );
+  }
 
   /**
    * Moves the camera to the focused geopoint and grows its marker. Registered

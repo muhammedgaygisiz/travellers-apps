@@ -6,25 +6,25 @@ import {
 } from '@angular/core';
 import { IonButton, IonIcon, IonText } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { PlanSpotItem } from 'bite-tribe/home-data-access';
+import type { Spot } from 'model';
 import { DistanceComponent } from 'common/distance';
 
 /**
- * A spot on a plan, opened from the list (issue #2503): where it is, and the
+ * A spot on a plan, opened from its list (issue #2503) or its trip's map (#2504): where it is, and the
  * three things to do with it - get there, post the Bite there, or drop it.
  */
 @Component({
   selector: 'bt-spot-sheet',
   template: `
-    @let current = item();
+    @let current = spot();
     @if (current) {
       <section class="spot-sheet" data-testid="spot-sheet">
-        <h2 data-testid="spot-sheet-name">{{ current.spot.name }}</h2>
+        <h2 data-testid="spot-sheet-name">{{ current.name }}</h2>
         <ion-text color="medium">
-          <p>{{ current.spot.address }}</p>
+          <p>{{ current.address }}</p>
         </ion-text>
-        @if (current.distance) {
-          <bt-distance [distance]="current.distance" />
+        @if (distance()) {
+          <bt-distance [distance]="distance()" />
         }
         <ion-button
           expand="block"
@@ -78,9 +78,11 @@ import { DistanceComponent } from 'common/distance';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpotSheetComponent {
-  readonly item = input<PlanSpotItem>();
+  readonly spot = input<Spot>();
+  /** Kilometres from the device, as `bt-distance` reads it. */
+  readonly distance = input<string>();
 
-  readonly navigate = output<PlanSpotItem>();
-  readonly createBite = output<PlanSpotItem>();
-  readonly remove = output<PlanSpotItem>();
+  readonly navigate = output<Spot>();
+  readonly createBite = output<Spot>();
+  readonly remove = output<Spot>();
 }

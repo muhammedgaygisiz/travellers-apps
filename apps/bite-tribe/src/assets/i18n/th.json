@@ -1141,6 +1141,8 @@
   "trip-start-date": "วันเริ่มต้น",
   "trip-end-date": "วันสิ้นสุด (ไม่บังคับ)",
   "trip-since": "ตั้งแต่ {{date}}",
+  "bucketlist-plan-trip": "วางแผนทริป",
+  "bucketlist-trips": "ทริปที่ใช้แผนนี้",
   "trip-ongoing": "กำลังเดินทาง",
   "trip-title-required": "ตั้งชื่อทริปของคุณ",
   "trip-title-too-long": "ชื่อต้องไม่เกิน 100 ตัวอักษร",

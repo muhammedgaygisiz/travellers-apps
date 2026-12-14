@@ -31,6 +31,7 @@ Bucket Lists also bridge BiteTrails into a personal user journey.
 - The tried-out progress counts spots like Bites: tried Bites plus tried spots, over Bites plus spots.
 - **The plan list** ([#2503]): `PlanDataAccessService` in `bite-tribe/home-data-access` reads the list's Bites and the owner's own Bites (`bitesByUser`) beside the store's feeds, and `planItemsOf` builds one list: open items before tried ones, nearest first when the position is known. It reads them again each time the page is entered, so a Bite posted at a spot shows the spot tried on the way back. "Create Bite here" seeds the Create Bite draft with the spot's place, position and, for a known restaurant, its `restaurantId`.
 - **Adding a spot** ([#2502]): "Add spot" on a trip's Plan tab or on the Bucket List page searches Google Places by the typed text only (`AddSpotDataAccessService` in `bite-tribe/home-data-access`). Known restaurants are read around the results, within 10 km, and a picked Google place is linked to the known restaurant named alike within 200 m (`knownRestaurantAt`). A known restaurant picked by name has no Google id, so its spot's `placeId` is `restaurant:<restaurantId>`.
+- **Planning a trip from a list** ([#2506]): "Plan a trip" on the Bucket List page creates a Trip with the list as its plan (`bucketlistId`, set in the create itself) and opens it. The page lists the owner's Trips that plan from the list, read from My Trips; a list may plan several.
 - Spots follow the list's visibility: any member can read a Bucket List, so any member can read its spots.
 - Creating a Bucket List from a Bite writes the list and that Bite's membership as one document, so the pair either both exist or neither does. The user is told it worked, or told it failed, only once that write has settled — never on the prompt closing. A list is not created before its Bite is loaded, since an unloaded Bite would leave an empty list behind. This is the contract GitHub issue [#1231] restored, where a first list created from a Bite's empty add dialog reported success and persisted nothing.
 
@@ -194,3 +195,4 @@ No dedicated Bucket List Cloud Function is currently modeled.
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373
 [#2502]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2502
 [#2503]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2503
+[#2506]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2506

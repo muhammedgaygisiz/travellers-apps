@@ -1141,6 +1141,8 @@
   "trip-start-date": "Başlangıç tarihi",
   "trip-end-date": "Bitiş tarihi (isteğe bağlı)",
   "trip-since": "{{date}} tarihinden beri",
+  "bucketlist-plan-trip": "Seyahat planla",
+  "bucketlist-trips": "Bu planı kullanan seyahatler",
   "trip-ongoing": "Devam ediyor",
   "trip-title-required": "Seyahatine bir başlık ver.",
   "trip-title-too-long": "Başlık en fazla 100 karakter olabilir.",

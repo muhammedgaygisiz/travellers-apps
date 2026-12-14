@@ -1141,6 +1141,8 @@
   "trip-start-date": "Tanggal mulai",
   "trip-end-date": "Tanggal selesai (opsional)",
   "trip-since": "Sejak {{date}}",
+  "bucketlist-plan-trip": "Rencanakan perjalanan",
+  "bucketlist-trips": "Perjalanan dengan rencana ini",
   "trip-ongoing": "Sedang berlangsung",
   "trip-title-required": "Beri judul perjalananmu.",
   "trip-title-too-long": "Judul maksimal 100 karakter.",

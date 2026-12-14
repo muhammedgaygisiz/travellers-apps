@@ -50,6 +50,11 @@ Once a trip is saved:
   after the trip and links it, and "Use a Bucket List", a sheet of the user's own lists.
   A linked plan shows its name and how much of it was tried, and can be switched to
   another list or unlinked; unlinking keeps the list.
+- Or the trip starts from a Bucket List ([#2506]): "Plan a trip" on the Bucket List page opens
+  the trip form with the list's name as the title, and saving creates the trip with the list
+  as its plan, in the same write, and opens it on its Plan tab. A list may plan several
+  trips; the Bucket List page lists them, and tapping one opens it. Tried is read from all
+  of the owner's Bites, so a later trip shows what an earlier one tried.
 - On a linked plan, and on the Bucket List page, "Add spot" ([#2502]) opens the Create Bite
   restaurant search titled "Add spot", by the typed text only, without the device position.
   Known BiteTribe restaurants around the Google results show above them. The results show as
@@ -130,7 +135,9 @@ asks for no location permission.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
 - Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs;
   issue [#2502] - adding a spot by search, as a list or on a map; issue [#2503] - the plan
-  list, the spot sheet and the tried state; issue [#2504] - the open spots on the trip map.
+  list, the spot sheet and the tried state; issue [#2504] - the open spots on the trip map;
+  issue [#2505] - the plan journey end to end; issue [#2506] - planning a trip from a Bucket
+  List.
 
 ## Related Domains
 
@@ -157,3 +164,4 @@ asks for no location permission.
 [#2503]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2503
 [#2504]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2504
 [#2505]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2505
+[#2506]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2506

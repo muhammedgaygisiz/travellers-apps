@@ -1141,6 +1141,8 @@
   "trip-start-date": "開始日",
   "trip-end-date": "終了日（任意）",
   "trip-since": "{{date}}から",
+  "bucketlist-plan-trip": "旅行を計画",
+  "bucketlist-trips": "このプランの旅行",
   "trip-ongoing": "旅行中",
   "trip-title-required": "トリップにタイトルを付けてください。",
   "trip-title-too-long": "タイトルは100文字以内にしてください。",

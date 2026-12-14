@@ -347,8 +347,12 @@ export class BiteTribeStoreService implements StoreService {
     this.store.dispatch(TripActions.loadMyTrips());
   }
 
-  createTrip(draft: TripDraft): void {
-    this.store.dispatch(TripActions.createTrip({ draft }));
+  /** See `TripActions.createTrip` for the options (issue #2506). */
+  createTrip(
+    draft: TripDraft,
+    options: { bucketlistId?: string; open?: boolean } = {},
+  ): void {
+    this.store.dispatch(TripActions.createTrip({ draft, ...options }));
   }
 
   updateTrip(trip: Trip, draft: TripDraft): void {

@@ -37,6 +37,9 @@ describe(PlanDataAccessService.name, () => {
     user: ReturnType<typeof signal>;
     cacheBite: ReturnType<typeof vi.fn>;
     removeSpotFromBucketlist: ReturnType<typeof vi.fn>;
+    sortedTrips: ReturnType<typeof signal>;
+    loadMyTrips: ReturnType<typeof vi.fn>;
+    createTrip: ReturnType<typeof vi.fn>;
   };
   let service: PlanDataAccessService;
   const placeNavigation = { open: vi.fn() };
@@ -58,6 +61,13 @@ describe(PlanDataAccessService.name, () => {
       user: signal({ uid: 'me' }),
       cacheBite: vi.fn(),
       removeSpotFromBucketlist: vi.fn(),
+      sortedTrips: signal([
+        { id: 'trip-a', bucketlistId: 'list-1', title: 'Bukhara 2025' },
+        { id: 'trip-b', title: 'Japan' },
+        { id: 'trip-c', bucketlistId: 'list-1', title: 'Bukhara 2027' },
+      ]),
+      loadMyTrips: vi.fn(),
+      createTrip: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -173,5 +183,38 @@ describe(PlanDataAccessService.name, () => {
       'list-1',
       'g-1',
     );
+  });
+
+  /** See GitHub issue #2506. */
+  describe('trips', () => {
+    const draft = { title: 'Bukhara', startDate: '2027-05-01' };
+
+    it('lists no trips and plans none before it knows its list', () => {
+      service.planTrip(draft);
+
+      expect(service.linkedTrips()).toEqual([]);
+      expect(store.createTrip).not.toHaveBeenCalled();
+    });
+
+    it("lists every trip planning from the list, and loads the owner's trips", () => {
+      service.list.set({ id: 'list-1' } as Bucketlist);
+      service.loadTrips();
+
+      expect(service.linkedTrips().map((trip) => trip.id)).toEqual([
+        'trip-a',
+        'trip-c',
+      ]);
+      expect(store.loadMyTrips).toHaveBeenCalled();
+    });
+
+    it('plans a trip with the list as its plan, and opens it', () => {
+      service.list.set({ id: 'list-1' } as Bucketlist);
+      service.planTrip(draft);
+
+      expect(store.createTrip).toHaveBeenCalledWith(draft, {
+        bucketlistId: 'list-1',
+        open: true,
+      });
+    });
   });
 });

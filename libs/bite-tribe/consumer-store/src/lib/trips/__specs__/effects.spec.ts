@@ -1,3 +1,5 @@
+import { NavController } from '@ionic/angular';
+import { PATH } from 'utils';
 import { ErrorHandler } from '@angular/core';
 import { TripActions } from 'bite-tribe/store';
 import { TestBed } from '@angular/core/testing';
@@ -34,6 +36,7 @@ describe(TripEffects.name, () => {
   const errorHandler = { handleError: vi.fn() };
   const analytics = { logEvent: vi.fn() };
   const toast = { present: vi.fn().mockResolvedValue(undefined) };
+  const navController = { navigateForward: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,6 +48,7 @@ describe(TripEffects.name, () => {
         { provide: ErrorHandler, useValue: errorHandler },
         { provide: AnalyticsService, useValue: analytics },
         { provide: ToastService, useValue: toast },
+        { provide: NavController, useValue: navController },
       ],
     });
     effects = TestBed.inject(TripEffects);
@@ -76,7 +80,24 @@ describe(TripEffects.name, () => {
     expect(await firstValueFrom(effects.createTrip$)).toEqual(
       TripActions.createdTrip({ trip }),
     );
-    expect(api.createTrip).toHaveBeenCalledWith(draft);
+    expect(api.createTrip).toHaveBeenCalledWith(draft, undefined);
+    expect(navController.navigateForward).not.toHaveBeenCalled();
+  });
+
+  it('creates a trip on a Bucket List and opens it (issue #2506)', async () => {
+    api.createTrip.mockResolvedValue(trip);
+    actions$ = of(
+      TripActions.createTrip({ draft, bucketlistId: 'list-1', open: true }),
+    );
+
+    expect(await firstValueFrom(effects.createTrip$)).toEqual(
+      TripActions.createdTrip({ trip }),
+    );
+    expect(api.createTrip).toHaveBeenCalledWith(draft, 'list-1');
+    expect(navController.navigateForward).toHaveBeenCalledWith([
+      PATH.MY_TRIPS,
+      trip.id,
+    ]);
   });
 
   it('reports a failed create rather than claiming success', async () => {

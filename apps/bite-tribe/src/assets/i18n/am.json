@@ -1141,6 +1141,8 @@
   "trip-start-date": "የመጀመሪያ ቀን",
   "trip-end-date": "የማብቂያ ቀን (አማራጭ)",
   "trip-since": "ከ{{date}} ጀምሮ",
+  "bucketlist-plan-trip": "ጉዞ ማቀድ",
+  "bucketlist-trips": "ይህን ዕቅድ የሚጠቀሙ ጉዞዎች",
   "trip-ongoing": "በሂደት ላይ",
   "trip-title-required": "ለጉዞዎ ርዕስ ይስጡ።",
   "trip-title-too-long": "ርዕሱ ከ100 ቁምፊዎች መብለጥ የለበትም።",

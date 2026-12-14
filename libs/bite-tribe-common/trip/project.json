@@ -1,0 +1,8 @@
+{
+  "name": "bite-tribe-common/trip",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/bite-tribe-common/trip/src",
+  "prefix": "bt",
+  "projectType": "library",
+  "tags": ["scope:bite-tribe", "type:ui"]
+}

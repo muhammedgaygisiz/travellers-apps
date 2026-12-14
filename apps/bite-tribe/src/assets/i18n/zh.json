@@ -1141,6 +1141,8 @@
   "trip-start-date": "开始日期",
   "trip-end-date": "结束日期（可选）",
   "trip-since": "自 {{date}} 起",
+  "bucketlist-plan-trip": "计划旅行",
+  "bucketlist-trips": "使用此计划的旅行",
   "trip-ongoing": "进行中",
   "trip-title-required": "给你的旅行起个标题。",
   "trip-title-too-long": "标题不能超过 100 个字符。",

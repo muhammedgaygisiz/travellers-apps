@@ -10,7 +10,7 @@ import { CoachMarkComponent } from 'bite-tribe/coach-mark';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { NavController } from '@ionic/angular';
+import { IonModal, NavController } from '@ionic/angular';
 import { PATH } from 'utils';
 import { AddSpotSheetComponent } from './add-spot-sheet.component';
 import { PlanListComponent } from '../components/plan-list/plan-list.component';
@@ -19,7 +19,11 @@ import {
   PlanDataAccessService,
   type PlanItem,
 } from 'bite-tribe/home-data-access';
-import type { Spot } from 'model';
+import type { Spot, TripDraft } from 'model';
+import {
+  BucketlistTripsComponent,
+  TripFormComponent,
+} from 'bite-tribe-common/trip';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +58,17 @@ import type { Spot } from 'model';
       (triedOutChange)="service.toggleTriedOut($event)"
       (rateNowClick)="service.rateNowClicked($event)"
     >
+      <!-- One node per @if: Angular projects only a block's single root into
+           a named slot. -->
+      @if (service.selectedBucketlist()) {
+        <bt-bucketlist-trips
+          home-tabs
+          class="bucketlist-trips"
+          [trips]="planData.linkedTrips()"
+          (planTrip)="tripFormOpen.set(true)"
+          (openTrip)="openTrip($event)"
+        />
+      }
       @if (service.selectedBucketlist()) {
         <bt-plan-list
           home-tabs
@@ -79,6 +94,16 @@ import type { Spot } from 'model';
       (closed)="openSpot.set(undefined)"
     />
 
+    <ion-modal [isOpen]="tripFormOpen()" (didDismiss)="tripFormOpen.set(false)">
+      <ng-template>
+        <bt-trip-form
+          [initialTitle]="service.selectedBucketlistTitle()"
+          (save)="planTrip($event)"
+          (cancelled)="tripFormOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
+
     <bt-coach-mark
       surface="bucket-list-swipe"
       titleKey="coach-bucket-list-swipe-title"
@@ -88,6 +113,7 @@ import type { Spot } from 'model';
     />
   `,
   styles: `
+    .bucketlist-trips,
     .bucketlist-spots {
       margin-bottom: 16px;
     }
@@ -95,9 +121,12 @@ import type { Spot } from 'model';
   imports: [
     AddSpotSheetComponent,
     BiteTribeHomeComponent,
+    BucketlistTripsComponent,
     CoachMarkComponent,
+    IonModal,
     PlanListComponent,
     SpotSheetModalComponent,
+    TripFormComponent,
   ],
   providers: [PlanDataAccessService],
 })
@@ -107,6 +136,9 @@ export class BucketListContainer {
 
   /** "Add spot" collects places to try next to the Bites (issue #2502). */
   protected readonly addSpotOpen = signal(false);
+
+  /** "Plan a trip" from the list (issue #2506). */
+  protected readonly tripFormOpen = signal(false);
 
   /** The list's spots, tried by the owner's Bites there (issue #2503). */
   protected readonly planData = inject(PlanDataAccessService);
@@ -144,6 +176,18 @@ export class BucketListContainer {
 
   ionViewWillEnter(): void {
     this.planData.refresh();
+    this.planData.loadTrips();
+  }
+
+  /** Saves the trip with this list as its plan; it opens once saved. */
+  protected planTrip(draft: TripDraft): void {
+    this.tripFormOpen.set(false);
+    this.planData.planTrip(draft);
+  }
+
+  /** A linked trip opens on its Plan tab, the trip page's first. */
+  protected openTrip(tripId: string): void {
+    void this.navController.navigateForward([PATH.MY_TRIPS, tripId]);
   }
 
   /**

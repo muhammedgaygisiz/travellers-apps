@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
-import type { Bite, Bucketlist, Spot } from 'model';
+import type { Bite, Bucketlist, Spot, TripDraft } from 'model';
 import {
   bucketlistProgress,
   PlaceNavigationService,
@@ -120,6 +120,30 @@ export class PlanDataAccessService {
 
     if (list?.id) {
       this.store.removeSpotFromBucketlist(list.id, spot.placeId);
+    }
+  }
+
+  /**
+   * The owner's trips that plan from the list (issue #2506), in the order of
+   * My Trips. One list may plan several trips. Read by {@link loadTrips}.
+   */
+  readonly linkedTrips = computed(() => {
+    const id = this.list()?.id;
+    return id
+      ? this.store.sortedTrips().filter((trip) => trip.bucketlistId === id)
+      : [];
+  });
+
+  loadTrips(): void {
+    this.store.loadMyTrips();
+  }
+
+  /** A new trip with the list as its plan, opened once it is saved. */
+  planTrip(draft: TripDraft): void {
+    const id = this.list()?.id;
+
+    if (id) {
+      this.store.createTrip(draft, { bucketlistId: id, open: true });
     }
   }
 }

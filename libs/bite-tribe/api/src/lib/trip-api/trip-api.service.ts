@@ -50,7 +50,11 @@ export class TripApiService {
     );
   }
 
-  async createTrip(draft: TripDraft): Promise<Trip> {
+  /**
+   * `bucketlistId` links the trip to its plan in the same write (issue #2506);
+   * the rules accept it only for the caller's own list.
+   */
+  async createTrip(draft: TripDraft, bucketlistId?: string): Promise<Trip> {
     const uid = this.requireUid();
     const now = Date.now();
 
@@ -59,6 +63,7 @@ export class TripApiService {
       data: {
         userId: uid,
         ...toTripFields(draft),
+        ...(bucketlistId ? { bucketlistId } : {}),
         createdAt: new Date(now).toISOString(),
         createdAtTimestamp: now,
       },

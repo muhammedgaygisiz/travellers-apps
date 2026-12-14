@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { APIResponse, expect, Page, Route, test } from '@playwright/test';
+import { BucketListsPage } from '../pages/bucket-lists.page';
 import { CreateBitePage } from '../pages/create-bite.page';
 import { TripsPage } from '../pages/trips.page';
 import { loginAsTestUser } from '../support/auth';
@@ -97,6 +98,18 @@ const patchAs = (
     },
   );
 
+/**
+ * Moves the app's router without a reload, for pages that hide the app menu;
+ * see `trip-journey.spec.ts`.
+ */
+const routeTo = async (page: Page, path: string): Promise<void> => {
+  await page.evaluate((target) => {
+    window.history.pushState({}, '', target);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }, path);
+  await page.waitForURL(new RegExp(`${path}$`));
+};
+
 test.describe('Plan a trip with spots', () => {
   test('adds a spot by search, eats there and sees it tried', async ({
     page,
@@ -188,6 +201,78 @@ test.describe('Plan a trip with spots', () => {
     await expect(
       page.locator('bt-home').last().getByText(biteName),
     ).toBeVisible();
+  });
+
+  test('plans two trips from one Bucket List (issue #2506)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+
+    const runId = Date.now();
+    const listName = `Bukhara ${runId}`;
+    const listId = `e2e-plan-from-list-${runId}`;
+    await seedFirestoreDocument(page, `bucketlists/${listId}`, {
+      userId: { stringValue: TEST_USERS.default.uid },
+      name: { stringValue: listName },
+      biteIds: { arrayValue: { values: [] } },
+      createdAtTimestamp: { integerValue: String(runId) },
+    });
+
+    await loginAsTestUser(page, TEST_USERS.default);
+    await completeOnboardingIfNeeded(page);
+    await dismissCoachMarks(page);
+
+    const lists = new BucketListsPage(page);
+    // Ionic keeps the pages navigated from; only the shown one counts.
+    const trips = page.locator('[data-testid="bucketlist-trip"]:visible');
+    const tripIds: string[] = [];
+
+    await lists.open();
+    await dismissCoachMarks(page);
+    for (const startDate of ['2001-07-01', '2003-07-01']) {
+      await routeTo(page, '/my-bucketlists');
+      await dismissCoachMarks(page);
+      await lists.openDetails(listName);
+      await dismissCoachMarks(page);
+      await page
+        .locator('[data-testid="bucketlist-plan-trip"]:visible')
+        .click();
+
+      // The form starts from the list's name.
+      const title = page
+        .locator('bt-trip-form')
+        .getByTestId('trip-form-title')
+        .locator('input');
+      await expect(title).toHaveValue(listName);
+      await page
+        .locator('bt-trip-form')
+        .getByTestId('trip-form-start-date')
+        .locator('input')
+        .fill(startDate);
+      await page.locator('bt-trip-form').getByTestId('trip-form-save').click();
+
+      // The new trip opens on its Plan, which is the list.
+      await page.waitForURL(/\/my-trips\/[^/]+$/);
+      tripIds.push(page.url().split('/').pop() ?? '');
+      await expect(page.getByTestId('trip-plan-name').last()).toHaveText(
+        listName,
+      );
+    }
+
+    for (const tripId of tripIds) {
+      expect(await getFirestoreDocument(page, `trips/${tripId}`)).toMatchObject(
+        { title: listName, bucketlistId: listId },
+      );
+    }
+
+    // The list shows both trips, and each opens.
+    await routeTo(page, '/my-bucketlists');
+    await lists.openDetails(listName);
+    await dismissCoachMarks(page);
+    await expect(trips).toHaveCount(2);
+    await trips.first().click();
+    await page.waitForURL(/\/my-trips\/[^/]+$/);
+    expect(tripIds).toContain(page.url().split('/').pop());
   });
 
   test("keeps another account off a trip's plan and its spots", async ({

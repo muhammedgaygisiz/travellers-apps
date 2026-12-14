@@ -77,6 +77,16 @@ describe(TripFormComponent.name, () => {
     expect(saved).toEqual([{ title: '  Japan ', startDate: '2027-03-01' }]);
   });
 
+  it("starts a new trip from a given title, such as a Bucket List's", async () => {
+    fixture.componentRef.setInput('initialTitle', 'Bukhara');
+    await fixture.whenStable();
+    type(fixture, 'trip-form-start-date', '2027-03-01');
+    click(fixture, 'trip-form-save');
+    await fixture.whenStable();
+
+    expect(saved).toEqual([{ title: 'Bukhara', startDate: '2027-03-01' }]);
+  });
+
   it('refuses an empty title and says why', async () => {
     type(fixture, 'trip-form-start-date', '2027-03-01');
     click(fixture, 'trip-form-save');

@@ -18,6 +18,11 @@ import {
   PlanDataAccessService,
   type PlanItem,
 } from 'bite-tribe/home-data-access';
+import {
+  BucketlistTripsComponent,
+  TripFormComponent,
+} from 'bite-tribe-common/trip';
+import type { TripDraft } from 'model';
 import { BucketListContainer } from '../bucket-list.container';
 import { HomeService } from '../home.service';
 
@@ -61,6 +66,9 @@ const planData = {
   distanceTo: vi.fn(() => '0.50'),
   prepareBiteAt: vi.fn(),
   removeSpot: vi.fn(),
+  linkedTrips: signal([{ id: 'trip-a', title: 'Bukhara 2025' }]),
+  loadTrips: vi.fn(),
+  planTrip: vi.fn(),
 };
 const navController = { navigateForward: vi.fn() };
 
@@ -95,6 +103,8 @@ describe(BucketListContainer.name, () => {
           BiteTribeHomeComponent,
           PlanListComponent,
           SpotSheetModalComponent,
+          BucketlistTripsComponent,
+          TripFormComponent,
         ],
         providers: [PlanDataAccessService],
       },
@@ -180,5 +190,45 @@ describe(BucketListContainer.name, () => {
     expect(planData.removeSpot).toHaveBeenCalledWith(spot);
     expect(container.openSpot()).toBeUndefined();
     expect(container.openSpotDistance()).toBeUndefined();
+  });
+
+  /** See GitHub issue #2506. */
+  it('plans a trip from the list and opens its linked trips', () => {
+    MockHomeService.selectedBucketlist.set({
+      id: 'list-1',
+      spots: [],
+    } as unknown as Bucketlist);
+    fixture.detectChanges();
+    const container = fixture.componentInstance as unknown as {
+      tripFormOpen: () => boolean;
+      planTrip: (draft: TripDraft) => void;
+      openTrip: (tripId: string) => void;
+      ionViewWillEnter: () => void;
+    };
+    const root = fixture.nativeElement as HTMLElement;
+    const trips = root.querySelector('bt-bucketlist-trips') as unknown as {
+      trips: unknown[];
+    };
+
+    expect(trips.trips).toEqual([{ id: 'trip-a', title: 'Bukhara 2025' }]);
+    root
+      .querySelector('bt-bucketlist-trips')
+      ?.dispatchEvent(new CustomEvent('planTrip'));
+    expect(container.tripFormOpen()).toBe(true);
+
+    const draft = { title: 'Bukhara', startDate: '2027-05-01' };
+    container.planTrip(draft);
+    expect(container.tripFormOpen()).toBe(false);
+    expect(planData.planTrip).toHaveBeenCalledWith(draft);
+
+    container.openTrip('trip-a');
+    expect(navController.navigateForward).toHaveBeenCalledWith([
+      PATH.MY_TRIPS,
+      'trip-a',
+    ]);
+
+    container.ionViewWillEnter();
+    expect(planData.loadTrips).toHaveBeenCalled();
+    MockHomeService.selectedBucketlist.set(undefined);
   });
 });

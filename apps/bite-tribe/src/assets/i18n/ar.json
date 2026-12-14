@@ -1141,6 +1141,8 @@
   "trip-start-date": "تاريخ البدء",
   "trip-end-date": "تاريخ الانتهاء (اختياري)",
   "trip-since": "منذ {{date}}",
+  "bucketlist-plan-trip": "التخطيط لرحلة",
+  "bucketlist-trips": "الرحلات بهذه الخطة",
   "trip-ongoing": "جارية",
   "trip-title-required": "يُرجى إدخال عنوان للرحلة.",
   "trip-title-too-long": "يجب ألا يتجاوز العنوان 100 حرف.",

@@ -109,6 +109,36 @@ describe(TripsPage.name, () => {
     ]);
   });
 
+  it('hands the form the trip only when editing, and saves nothing once closed', () => {
+    const created: unknown[] = [];
+    const updated: unknown[] = [];
+    page.createTrip.subscribe((draft) => created.push(draft));
+    page.updateTrip.subscribe((change) => updated.push(change));
+
+    expect(page['editedTrip']({ mode: 'create' })).toBeUndefined();
+    expect(page['editedTrip']({ mode: 'edit', trip: trips[1] })).toBe(trips[1]);
+    expect(page['editedTrip'](null)).toBeUndefined();
+
+    page.openCreate();
+    page['closeForm']();
+    page['onSave']({ title: 'Japan', startDate: '2027-03-01' });
+
+    expect(page['formTarget']()).toBeNull();
+    expect(created).toEqual([]);
+    expect(updated).toEqual([]);
+  });
+
+  it('deletes nothing when no trip was asked about', () => {
+    const deleted: string[] = [];
+    page.deleteTrip.subscribe((id) => deleted.push(id));
+
+    page['onDeleteDismiss'](
+      new CustomEvent('didDismiss', { detail: { role: 'delete' } }),
+    );
+
+    expect(deleted).toEqual([]);
+  });
+
   it('deletes only after the confirmation is accepted', () => {
     const deleted: string[] = [];
     page.deleteTrip.subscribe((id) => deleted.push(id));

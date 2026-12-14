@@ -100,6 +100,7 @@
       ],
       "bite-tribe-common/bite": ["./libs/bite-tribe-common/bite/src/index.ts"],
       "bite-tribe-common/spot": ["./libs/bite-tribe-common/spot/src/index.ts"],
+      "bite-tribe-common/trip": ["./libs/bite-tribe-common/trip/src/index.ts"],
       "bite-tribe-common/map": ["./libs/bite-tribe-common/map/src/index.ts"],
       "bite-tribe-common/map/globe": [
         "./libs/bite-tribe-common/map/src/globe.ts"

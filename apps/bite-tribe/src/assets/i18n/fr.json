@@ -1141,6 +1141,8 @@
   "trip-start-date": "Date de début",
   "trip-end-date": "Date de fin (facultative)",
   "trip-since": "Depuis le {{date}}",
+  "bucketlist-plan-trip": "Planifier un voyage",
+  "bucketlist-trips": "Voyages avec ce plan",
   "trip-ongoing": "En cours",
   "trip-title-required": "Donnez un titre à votre voyage.",
   "trip-title-too-long": "Le titre ne peut pas dépasser 100 caractères.",

@@ -1141,6 +1141,8 @@
   "trip-start-date": "시작일",
   "trip-end-date": "종료일 (선택)",
   "trip-since": "{{date}}부터",
+  "bucketlist-plan-trip": "여행 계획하기",
+  "bucketlist-trips": "이 계획을 쓰는 여행",
   "trip-ongoing": "여행 중",
   "trip-title-required": "여행 제목을 입력해 주세요.",
   "trip-title-too-long": "제목은 100자 이하로 입력해 주세요.",

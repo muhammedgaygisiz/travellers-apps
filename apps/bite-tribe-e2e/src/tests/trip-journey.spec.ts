@@ -125,6 +125,8 @@ test.describe('Plan a trip and see its route', () => {
     // The trip holds the owner's March Bites, newest first, and nothing else.
     await trips.openTrip(title);
     const tripId = page.url().split('/').pop() ?? '';
+    // The trip opens on its Plan; the Bites are under Eaten (issue #2501).
+    await page.getByTestId('trip-tab-eaten').click();
     const bites = page.locator('bt-home').last();
     await expect(bites.getByText(marchLater.name)).toBeVisible();
     await expect(bites.getByText(march.name)).toBeVisible();
@@ -157,6 +159,7 @@ test.describe('Plan a trip and see its route', () => {
       endDate: '2001-04-30',
     });
     await trips.openTrip(title);
+    await page.getByTestId('trip-tab-eaten').click();
     const aprilBites = page.locator('bt-home').last();
     await expect(aprilBites.getByText(april.name)).toBeVisible();
     await expect(aprilBites.getByText(march.name)).toHaveCount(0);

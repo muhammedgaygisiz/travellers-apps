@@ -50,6 +50,8 @@ export {
   matchRestaurantBites,
   MAX_RESTAURANT_DISTANCE_METERS,
   ratedBitesOf,
+  spotBites,
+  type SpotLike,
   type RestaurantBiteLike,
   type RestaurantLike,
 } from './lib/restaurant-bites';

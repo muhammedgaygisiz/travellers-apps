@@ -7,6 +7,7 @@ import type {
   CreateBucketListFromBiteTrailParams,
   RemoveBiteFromBucketlistParams,
   SaveToBucketListParams,
+  Spot,
   TriedOutBucketlistBite,
 } from 'model';
 import { loadBucketlistsByUserId } from './utils/load-bucketlists-by-user-id';
@@ -161,6 +162,49 @@ export class BucketlistApiService {
       console.error('Error removing bite from bucket list:', error);
       this.errorHandler.handleError(error);
     }
+  }
+
+  /**
+   * Adds a place to try (issue #2500). A place already on the list, by its
+   * Google `placeId`, is not added twice. Errors reach the caller, so the user
+   * is told it worked only once Firestore has it.
+   */
+  async addSpotToBucketlist(bucketlistId: string, spot: Spot): Promise<void> {
+    const reference = `${BUCKETLIST_COLLECTION}/${bucketlistId}`;
+    const bucketListDoc = await FirebaseFirestore.getDocument({ reference });
+    const spots = (bucketListDoc.snapshot.data?.['spots'] as Spot[]) ?? [];
+
+    if (spots.some((known) => known.placeId === spot.placeId)) {
+      return;
+    }
+
+    await FirebaseFirestore.updateDocument({
+      reference,
+      data: {
+        spots: [...spots, spot],
+        updatedAt: new Date().toISOString(),
+        updatedAtTimestamp: Date.now(),
+      },
+    });
+  }
+
+  /** Removes a place to try by its Google `placeId` (issue #2500). */
+  async removeSpotFromBucketlist(
+    bucketlistId: string,
+    placeId: string,
+  ): Promise<void> {
+    const reference = `${BUCKETLIST_COLLECTION}/${bucketlistId}`;
+    const bucketListDoc = await FirebaseFirestore.getDocument({ reference });
+    const spots = (bucketListDoc.snapshot.data?.['spots'] as Spot[]) ?? [];
+
+    await FirebaseFirestore.updateDocument({
+      reference,
+      data: {
+        spots: spots.filter((spot) => spot.placeId !== placeId),
+        updatedAt: new Date().toISOString(),
+        updatedAtTimestamp: Date.now(),
+      },
+    });
   }
 
   async createBucketList(bucketlistName: string): Promise<void> {

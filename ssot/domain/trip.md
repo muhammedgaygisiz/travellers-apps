@@ -28,6 +28,8 @@ Bites are created one at a time, wherever the user is. A Trip is the user's own 
 - Trips may overlap. A Bite inside two ranges belongs to both Trips.
 - Only the owner's own Bites belong to a Trip. A Bite whose photo is not uploaded still belongs to it, because its creator sees it on every surface (see [Bite](bite.md)).
 - `createdAt` is when a Bite was posted, not when the dish was eaten. A Bite posted after the trip, for example from the gallery, falls outside the range. Issue [#2356] would add the photo's capture date to close that gap.
+- **A Trip can link one Bucket List as its plan** ([#2500], epic [#2499]): the places and Bites the owner wants to try on it. The link is `bucketlistId` on the Trip; a Bucket List may be the plan of several Trips. Only a list of the owner's own can be linked. Unlinking, or deleting the Trip, leaves the list as it is. A link to a list that was deleted reads as no plan, and the Trip stays editable.
+- Editing a Trip keeps its plan: the edit replaces the document, so the link is written again with it.
 - Deleting a Trip deletes the Trip, never its Bites.
 - Deleting an account deletes its Trips.
 
@@ -45,6 +47,7 @@ Model fields:
 ## Optional Data
 
 - `endDate`, as `YYYY-MM-DD`. Absent while the Trip has no planned end.
+- `bucketlistId`, the Bucket List that is the Trip's plan ([#2500]).
 - `createdAt`
 - `createdAtTimestamp`
 - `updatedAt`
@@ -117,6 +120,8 @@ The data layer (issue [#2352]), "My Trips" (issue [#2353]), the trip page (issue
 - [Bucket List](bucket-list.md)
 
 [#2351]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2351
+[#2499]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2499
+[#2500]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2500
 [#2352]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2352
 [#2353]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2353
 [#2354]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2354

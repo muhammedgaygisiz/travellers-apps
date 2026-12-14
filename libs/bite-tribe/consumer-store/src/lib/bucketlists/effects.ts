@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { BucketlistActions, bucketlists } from 'bite-tribe/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { BiteTribeApiService } from 'bite-tribe/api';
@@ -44,6 +44,7 @@ export class BucketListEffect {
   private readonly navController = inject(NavController);
   private readonly store = inject(Store);
   private readonly celebration = inject(CelebrationService);
+  private readonly errorHandler = inject(ErrorHandler);
 
   loadMyBucketlists$ = createEffect(() => {
     return this.actions$.pipe(
@@ -56,6 +57,8 @@ export class BucketListEffect {
         BucketlistActions.deletedBucketlist,
         BucketlistActions.setBiteTriedOutStatusSucceeded,
         BucketlistActions.savedBiteTrailAsBucketList,
+        BucketlistActions.addedSpotToBucketlist,
+        BucketlistActions.removedSpotFromBucketlist,
       ),
       shouldLoadBucketlists(),
       switchMap(() => {
@@ -189,6 +192,43 @@ export class BucketListEffect {
           }),
         );
       }),
+    );
+  });
+
+  /**
+   * Spot writes report their outcome as actions; the page that adds a spot
+   * says what happened (issue #2500). Merged, so a second spot added before
+   * the first write settles is not dropped.
+   */
+  addSpotToBucketlistEffect$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BucketlistActions.addSpotToBucketlist),
+      mergeMap(({ bucketlistId, spot }) =>
+        from(this.api.addSpotToBucketlist(bucketlistId, spot)).pipe(
+          map(() => BucketlistActions.addedSpotToBucketlist({ bucketlistId })),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(BucketlistActions.addSpotToBucketlistFailed());
+          }),
+        ),
+      ),
+    );
+  });
+
+  removeSpotFromBucketlistEffect$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BucketlistActions.removeSpotFromBucketlist),
+      mergeMap(({ bucketlistId, placeId }) =>
+        from(this.api.removeSpotFromBucketlist(bucketlistId, placeId)).pipe(
+          map(() =>
+            BucketlistActions.removedSpotFromBucketlist({ bucketlistId }),
+          ),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(BucketlistActions.removeSpotFromBucketlistFailed());
+          }),
+        ),
+      ),
     );
   });
 

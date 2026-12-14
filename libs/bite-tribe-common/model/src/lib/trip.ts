@@ -14,6 +14,11 @@ export interface Trip {
   startDate: string;
   /** Last day of the trip, as `YYYY-MM-DD`. Absent while the trip is ongoing. */
   endDate?: string;
+  /**
+   * The Bucket List that is this trip's plan (issue #2500). A list may be the
+   * plan of several trips. One that was deleted reads as no plan.
+   */
+  bucketlistId?: string;
 
   createdAt?: string;
   createdAtTimestamp?: number;

@@ -83,10 +83,44 @@ export class TripApiService {
         ...(trip.createdAtTimestamp !== undefined
           ? { createdAtTimestamp: trip.createdAtTimestamp }
           : {}),
+        // Carried over: this write replaces the document, and editing the
+        // dates must not drop the trip's plan (issue #2500).
+        ...(trip.bucketlistId ? { bucketlistId: trip.bucketlistId } : {}),
         updatedAt: new Date(now).toISOString(),
         updatedAtTimestamp: now,
       },
     });
+  }
+
+  /**
+   * Links a Bucket List as the trip's plan, or unlinks it when `bucketlistId`
+   * is undefined (issue #2500). The whole document is written, as in
+   * {@link updateTrip}, because unlinking removes the field. Neither the list
+   * nor the trip's Bites are touched.
+   */
+  async setTripPlan(trip: Trip, bucketlistId?: string): Promise<Trip> {
+    const now = Date.now();
+    const { id, ...stored } = trip;
+    // Firestore refuses `undefined`, so a field the trip does not have is left
+    // out rather than written empty.
+    const fields = Object.fromEntries(
+      Object.entries(stored).filter(
+        ([key, value]) => key !== 'bucketlistId' && value !== undefined,
+      ),
+    ) as Omit<Trip, 'id'>;
+    const data = {
+      ...fields,
+      ...(bucketlistId ? { bucketlistId } : {}),
+      updatedAt: new Date(now).toISOString(),
+      updatedAtTimestamp: now,
+    };
+
+    await FirebaseFirestore.setDocument({
+      reference: `${TRIP_COLLECTION}/${id}`,
+      data,
+    });
+
+    return { ...data, id };
   }
 
   /** Deletes the trip only. Its Bites are not touched. */

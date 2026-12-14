@@ -10,6 +10,7 @@ import {
   BiteTrailEdit,
   Bucketlist,
   CreateAndSaveToBucketListParams,
+  Spot,
   CreateAndUploadImageCallbackParams,
   CreateBucketListFromBiteTrailParams,
   DaySchedule,
@@ -576,6 +577,20 @@ export class BiteTribeApiService {
 
   saveBiteIdToBucketList(params: SaveToBucketListParams): Promise<Bucketlist> {
     return this.bucketlistApiService.saveBiteIdToBucketList(params);
+  }
+
+  addSpotToBucketlist(bucketlistId: string, spot: Spot): Promise<void> {
+    return this.bucketlistApiService.addSpotToBucketlist(bucketlistId, spot);
+  }
+
+  removeSpotFromBucketlist(
+    bucketlistId: string,
+    placeId: string,
+  ): Promise<void> {
+    return this.bucketlistApiService.removeSpotFromBucketlist(
+      bucketlistId,
+      placeId,
+    );
   }
 
   async getUserByBiteId(bite: Bite | undefined): Promise<PublicUser | void> {

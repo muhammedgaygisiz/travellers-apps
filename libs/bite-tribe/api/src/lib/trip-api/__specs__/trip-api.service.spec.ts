@@ -146,6 +146,53 @@ describe(TripApiService.name, () => {
     });
   });
 
+  describe('the plan (issue #2500)', () => {
+    it('keeps the plan when the trip is edited', async () => {
+      await service.updateTrip(
+        { ...trip, bucketlistId: 'list-1' },
+        { title: 'Thailand', startDate: '2026-12-02' },
+      );
+
+      expect(FirebaseFirestore.setDocument).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ bucketlistId: 'list-1' }),
+        }),
+      );
+    });
+
+    it('links a Bucket List, keeping every other field', async () => {
+      const saved = await service.setTripPlan(trip, 'list-1');
+      const { id, ...stored } = trip;
+
+      expect(FirebaseFirestore.setDocument).toHaveBeenCalledWith({
+        reference: 'trips/trip-1',
+        data: {
+          ...stored,
+          bucketlistId: 'list-1',
+          updatedAt: NOW.toISOString(),
+          updatedAtTimestamp: NOW.getTime(),
+        },
+      });
+      expect(saved).toEqual(
+        expect.objectContaining({ id, bucketlistId: 'list-1' }),
+      );
+    });
+
+    it('unlinks by leaving the field out, and writes no undefined', async () => {
+      await service.setTripPlan({
+        ...trip,
+        endDate: undefined,
+        bucketlistId: 'list-1',
+      });
+
+      const { data } = vi.mocked(FirebaseFirestore.setDocument).mock
+        .calls[0][0] as { data: Record<string, unknown> };
+      expect(data).not.toHaveProperty('bucketlistId');
+      expect(data).not.toHaveProperty('endDate');
+      expect(data).not.toHaveProperty('id');
+    });
+  });
+
   describe('deleteTrip', () => {
     it('deletes the trip document only', async () => {
       await service.deleteTrip('trip-1');

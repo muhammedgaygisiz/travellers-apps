@@ -8,19 +8,20 @@ import {
 import { OnboardingDataAccessService } from 'bite-tribe/onboarding-data-access';
 import { publicMenuMemberGuard } from 'bite-tribe/store';
 import { publicMenuGuard } from '../public-menu.guard';
+import type { Mock, MockedFunction } from 'vitest';
 
-jest.mock('bite-tribe/store', () => ({
-  publicMenuMemberGuard: jest.fn(),
+vi.mock('bite-tribe/store', () => ({
+  publicMenuMemberGuard: vi.fn(),
 }));
 
 const IN_APP_MENU = { url: '/restaurant/r-1/menu/m-1' } as unknown as UrlTree;
 
 describe('publicMenuGuard', () => {
-  const memberGuard = publicMenuMemberGuard as jest.MockedFunction<
+  const memberGuard = publicMenuMemberGuard as MockedFunction<
     typeof publicMenuMemberGuard
   >;
-  let onboardingState: jest.Mock;
-  let dismissedForSession: jest.Mock;
+  let onboardingState: Mock;
+  let dismissedForSession: Mock;
 
   const runGuard = (): Promise<GuardResult> =>
     TestBed.runInInjectionContext(
@@ -33,8 +34,8 @@ describe('publicMenuGuard', () => {
 
   beforeEach(() => {
     memberGuard.mockReset();
-    onboardingState = jest.fn(async () => 'complete');
-    dismissedForSession = jest.fn(() => false);
+    onboardingState = vi.fn(async () => 'complete');
+    dismissedForSession = vi.fn(() => false);
 
     TestBed.configureTestingModule({
       providers: [

@@ -22,7 +22,7 @@ const withKeys = (component: Type<unknown>): void => {
 describe(DietaryDisputeSheetComponent.name, () => {
   let fixture: ComponentFixture<DietaryDisputeSheetComponent>;
   let component: DietaryDisputeSheetComponent;
-  const modal = { dismiss: jest.fn(async () => true) };
+  const modal = { dismiss: vi.fn(async () => true) };
 
   const testIds = (prefix: string): string[] =>
     Array.from(

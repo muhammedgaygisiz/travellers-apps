@@ -8,7 +8,7 @@
       "!{projectRoot}/eslint.config.mjs",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
-      "!{projectRoot}/jest.config.[jt]s",
+      "!{projectRoot}/vite.config.mts",
       "!{projectRoot}/src/test-setup.[jt]s",
       "!{projectRoot}/test-setup.[jt]s",
       "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
@@ -27,7 +27,7 @@
     "test": [
       {
         "filter": {
-          "plugin": "@nx/jest/plugin"
+          "plugin": "@nx/vitest"
         },
         "cache": true,
         "inputs": [
@@ -36,13 +36,15 @@
           "!{projectRoot}/.storybook/**/*",
           "!{projectRoot}/tsconfig.storybook.json",
           "^production",
-          "{workspaceRoot}/jest.preset.js",
+          "{workspaceRoot}/tools/vitest/**/*",
+          "{workspaceRoot}/__mocks__/**/*",
           {
             "externalDependencies": [
-              "jest",
-              "@nx/jest",
-              "ts-jest",
-              "jest-preset-angular"
+              "vitest",
+              "@nx/vitest",
+              "@analogjs/vitest-angular",
+              "@analogjs/vite-plugin-angular",
+              "vite"
             ]
           }
         ],
@@ -51,8 +53,13 @@
         },
         "configurations": {
           "ci": {
-            "ci": true,
-            "coverage": true
+            "coverage": true,
+            "coverage.reporter": "cobertura",
+            "maxWorkers": 2
+          },
+          "coverage": {
+            "coverage": true,
+            "coverage.reporter": "text"
           }
         }
       }
@@ -103,14 +110,11 @@
       }
     },
     {
-      "plugin": "@nx/jest/plugin",
+      "plugin": "@nx/vitest",
       "options": {
-        "targetName": "test"
+        "testTargetName": "test"
       },
-      "exclude": [
-        "apps/bite-tribe-firebase/functions/**/*",
-        "apps/storybook-host/**/*"
-      ]
+      "exclude": ["apps/storybook-host/**/*"]
     }
   ],
   "pluginsConfig": {
@@ -123,11 +127,11 @@
       "e2eTestRunner": "playwright",
       "linter": "eslint",
       "style": "scss",
-      "unitTestRunner": "jest"
+      "unitTestRunner": "vitest-analog"
     },
     "@nx/angular:library": {
       "linter": "eslint",
-      "unitTestRunner": "jest"
+      "unitTestRunner": "vitest-analog"
     },
     "@nx/angular:component": {
       "style": "css"

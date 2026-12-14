@@ -1,5 +1,5 @@
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getCollection: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getCollection: vi.fn() },
 }));
 
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
@@ -16,20 +16,21 @@ const snapshot = (
 
 /** See GitHub issue #2308. */
 describe('loadRestaurantsNear', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('reads by geohash range and keeps what lies within the radius, once', async () => {
     const near = snapshot('near', { latitude: 48.138, longitude: 11.577 });
     const far = snapshot('far', { latitude: 48.4, longitude: 11.9 });
-    jest
-      .mocked(FirebaseFirestore.getCollection)
-      .mockResolvedValue({ snapshots: [near, far, near] } as never);
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      snapshots: [near, far, near],
+    } as never);
 
     const found = await loadRestaurantsNear(MARIENPLATZ, 2_000);
 
     expect(found.map((restaurant) => restaurant.id)).toEqual(['near']);
-    const [request] = jest.mocked(FirebaseFirestore.getCollection).mock
-      .calls[0];
+    const [request] = vi.mocked(FirebaseFirestore.getCollection).mock.calls[0];
     expect(request.reference).toBe('restaurants');
     expect(
       request.compositeFilter?.queryConstraints.map(
@@ -39,7 +40,7 @@ describe('loadRestaurantsNear', () => {
   });
 
   it('skips a stored restaurant without a usable position', async () => {
-    jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
       snapshots: [{ id: 'broken', data: { name: 'Broken' } }],
     } as never);
 

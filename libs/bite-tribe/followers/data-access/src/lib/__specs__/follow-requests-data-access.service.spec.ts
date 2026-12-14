@@ -4,6 +4,7 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import { ProfileApiService } from 'bite-tribe/api';
 import type { PendingFollowRequest } from 'model';
 import { FollowRequestsDataAccessService } from '../follow-requests-data-access.service';
+import type { Mock } from 'vitest';
 
 const pia: PendingFollowRequest = {
   requesterUid: 'pia',
@@ -20,9 +21,9 @@ describe(FollowRequestsDataAccessService.name, () => {
   let userId: WritableSignal<string>;
   let blockedUserIds: WritableSignal<string[]>;
   let api: {
-    listFollowRequests: jest.Mock;
-    acceptFollowRequest: jest.Mock;
-    declineFollowRequest: jest.Mock;
+    listFollowRequests: Mock;
+    acceptFollowRequest: Mock;
+    declineFollowRequest: Mock;
   };
 
   const settle = async (): Promise<void> => {
@@ -35,9 +36,9 @@ describe(FollowRequestsDataAccessService.name, () => {
     userId = signal('owner');
     blockedUserIds = signal<string[]>([]);
     api = {
-      listFollowRequests: jest.fn().mockResolvedValue([pia, quinn]),
-      acceptFollowRequest: jest.fn().mockResolvedValue({ accepted: true }),
-      declineFollowRequest: jest.fn().mockResolvedValue({ declined: true }),
+      listFollowRequests: vi.fn().mockResolvedValue([pia, quinn]),
+      acceptFollowRequest: vi.fn().mockResolvedValue({ accepted: true }),
+      declineFollowRequest: vi.fn().mockResolvedValue({ declined: true }),
     };
 
     TestBed.configureTestingModule({

@@ -102,18 +102,18 @@ Before reaching for lazy routing to fix a bundle, prefer the on-demand dependenc
 
 ## Target Inference Rule
 
-Some targets live in `project.json`, some are inferred by an `nx.json` plugin, and nothing in a project's files tells you which. `@nx/playwright`, `@nx/eslint`, `@nx/storybook`, and `@nx/jest` all infer targets. **Read `nx show project <name>` rather than `project.json` when you need a target's real configuration.**
+Some targets live in `project.json`, some are inferred by an `nx.json` plugin, and nothing in a project's files tells you which. `@nx/playwright`, `@nx/eslint`, `@nx/storybook`, and `@nx/vitest` all infer targets. **Read `nx show project <name>` rather than `project.json` when you need a target's real configuration.**
 
-`test` is inferred. `@nx/jest/plugin` creates one `test` target per project that has a `jest.config.{ts,cts,js,cjs,mjs,mts}` next to a `project.json` or a workspace `package.json` (issue [#1379]). No `project.json` declares a Jest target, and adding a library with a Jest config is enough to give it a working `test` target.
+`test` is inferred. `@nx/vitest` creates one `test` target per project that has a `vite.config.mts` next to its `project.json` (issue [#2507]; until then `@nx/jest/plugin` did the same from `jest.config.ts`, issue [#1379]). No `project.json` declares a test target, and adding a library with a `vite.config.mts` that calls the shared preset is enough to give it a working `test` target. See [Implementation - Testing](../implementation/testing.md#where-the-test-target-comes-from) for the preset.
 
-Two roots are excluded from that inference in `nx.json`:
+Two roots have no inferred `test` target:
 
-| Root                                 | Why                                                                                                                   |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `apps/bite-tribe-firebase/functions` | Owns an explicit `nx:run-commands` `test` target that runs Jest with `--runInBand` against the emulator-shaped suite. |
-| `apps/storybook-host`                | Has a Jest config and one unrun spec but has never had a `test` target. Inferring one would newly enter it into CI.   |
+| Root                                 | Why                                                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/bite-tribe-firebase/functions` | Has no `vite.config.mts`. Owns an explicit `nx:run-commands` `test` target that runs Jest against the Node suite.                          |
+| `apps/storybook-host`                | Excluded in `nx.json`. Has a test config and one unrun spec but has never had a `test` target. Inferring one would newly enter it into CI. |
 
-Shared Jest task configuration lives in one place: the `test` entry of `nx.json` `targetDefaults`, filtered to `plugin: "@nx/jest/plugin"` so it applies to the inferred targets and leaves the Functions `test` target alone. That entry, not the plugin's own defaults, owns the cache inputs — including the exclusions for `*.stories.*`, `.storybook/**`, and `tsconfig.storybook.json` that keep a story edit from invalidating a test result.
+Shared test task configuration lives in one place: the `test` entry of `nx.json` `targetDefaults`, filtered to `plugin: "@nx/vitest"` so it applies to the inferred targets and leaves the Functions `test` target alone. That entry, not the plugin's own defaults, owns the cache inputs — including the exclusions for `*.stories.*`, `.storybook/**`, and `tsconfig.storybook.json` that keep a story edit from invalidating a test result, and `tools/vitest/**` and `__mocks__/**`, which every project's run reads.
 
 `lint` is inferred too. `@nx/eslint/plugin` creates one `lint` target per project it finds a governing ESLint config for (issue [#1379]). One project opts out: `functions` declares an explicit `nx:run-commands` `lint` target, because its `package.json` `lint` script is `cd ../../.. && npx nx run functions:lint` — without an explicit target Nx infers `lint` from that script and the task invokes itself, which Nx detects and fails. Its command also runs from the workspace root rather than the project root, because `apps/bite-tribe-firebase/functions` carries its own nested `node_modules` with ESLint 8 and a project-root cwd resolves that instead of the workspace's ESLint 10.
 
@@ -136,7 +136,7 @@ An inferred `lint` target runs `eslint .` with the cwd set to the **project root
 
 ## Validation Rule
 
-Use focused Nx targets when they are reliable. If Nx daemon or graph behavior hangs, use direct Jest/build/lint commands for the touched project and still run `git diff --check`.
+Use focused Nx targets when they are reliable. If Nx daemon or graph behavior hangs, use direct Vitest/build/lint commands for the touched project and still run `git diff --check`.
 
 ## Toolchain Direction
 
@@ -173,3 +173,4 @@ libs/bite-tribe-business/shell/src/lib/routes.ts
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
 [#2443]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2443
+[#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507

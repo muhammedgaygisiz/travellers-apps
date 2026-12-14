@@ -16,7 +16,7 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 };
 
 const BiteTribeApiServiceMock = {
-  loadMenu: jest.fn(),
+  loadMenu: vi.fn(),
 };
 
 const MENU = { id: 'menu-1', categories: [] } as Menu;
@@ -63,7 +63,7 @@ describe(MenuEffects.name, () => {
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   describe('startMenuLoad$', () => {

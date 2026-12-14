@@ -9,9 +9,9 @@ import type { Bite, Like } from 'model';
 import { LikeEffects } from '../effects';
 
 const BiteTribeApiServiceMock = {
-  loadLikesForBites: jest.fn(),
-  saveLike: jest.fn(),
-  removeLike: jest.fn(),
+  loadLikesForBites: vi.fn(),
+  saveLike: vi.fn(),
+  removeLike: vi.fn(),
 };
 
 const like = (biteId: string): Like =>
@@ -29,12 +29,13 @@ describe(LikeEffects.name, () => {
       providers: [
         LikeEffects,
         provideMockActions(() => actions$),
-        provideMockStore({}),
+        // Signed out: `startListener$` reads the user id from the auth state.
+        provideMockStore({ initialState: { auth: {} } }),
         { provide: BiteTribeApiService, useValue: BiteTribeApiServiceMock },
       ],
     });
     effects = TestBed.inject(LikeEffects);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   /**

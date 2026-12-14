@@ -5,6 +5,7 @@ import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { MapPageComponent } from '../map-page.component';
 import type { Bite, Restaurant } from 'model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -102,14 +103,14 @@ describe('MapPageComponent', () => {
   });
 
   describe('onMyPositionClick', () => {
-    const setMap = (map: { recenterOnGps: jest.Mock } | undefined): void => {
+    const setMap = (map: { recenterOnGps: Mock } | undefined): void => {
       (component as unknown as { map: () => unknown }).map = (): unknown => map;
     };
 
     it('should recenter the map on gps and emit myPositionClick', () => {
-      const recenterOnGps = jest.fn();
+      const recenterOnGps = vi.fn();
       setMap({ recenterOnGps });
-      const emitSpy = jest.spyOn(component.myPositionClick, 'emit');
+      const emitSpy = vi.spyOn(component.myPositionClick, 'emit');
 
       component.onMyPositionClick();
 
@@ -119,7 +120,7 @@ describe('MapPageComponent', () => {
 
     it('should still emit myPositionClick when the map is not ready', () => {
       setMap(undefined);
-      const emitSpy = jest.spyOn(component.myPositionClick, 'emit');
+      const emitSpy = vi.spyOn(component.myPositionClick, 'emit');
 
       component.onMyPositionClick();
 
@@ -166,7 +167,7 @@ describe('MapPageComponent', () => {
   describe('keepTouchOnMap', () => {
     it('should stop a touch on the map from reaching the swipe-back gesture', () => {
       fixture.detectChanges();
-      const outletListener = jest.fn();
+      const outletListener = vi.fn();
       fixture.nativeElement.addEventListener('touchstart', outletListener);
       const map: HTMLElement = fixture.nativeElement.querySelector('bt-map');
 
@@ -177,7 +178,7 @@ describe('MapPageComponent', () => {
 
     it('should let a touch outside the map through', () => {
       fixture.detectChanges();
-      const outletListener = jest.fn();
+      const outletListener = vi.fn();
       fixture.nativeElement.addEventListener('touchstart', outletListener);
       const content: HTMLElement =
         fixture.nativeElement.querySelector('ion-content');

@@ -5,9 +5,9 @@ import type { PublicUser } from 'model';
 import { TaggedUsersComponent } from '../tagged-users.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn(() => 'en'),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn(() => 'en'),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -106,7 +106,7 @@ describe('TaggedUsersComponent', () => {
     });
 
     it('asks to remove the viewer when tapped', () => {
-      const asked = jest.fn();
+      const asked = vi.fn();
       fixture.componentInstance.removeMe.subscribe(asked);
       fixture.componentRef.setInput('viewerIsTagged', true);
       render([user('anna')]);

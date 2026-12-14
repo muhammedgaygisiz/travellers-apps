@@ -224,7 +224,7 @@ describe(TableQrSheetsComponent.name, () => {
     });
 
     it('asks the page to print', () => {
-      const printed = jest.fn();
+      const printed = vi.fn();
 
       component.printRequest.subscribe(printed);
       setInputs({ visibleRows: ROWS, selectedRows: ROWS });
@@ -289,7 +289,7 @@ describe(TableQrSheetsComponent.name, () => {
     });
 
     it('reports the layout the owner picked', () => {
-      const chosen = jest.fn();
+      const chosen = vi.fn();
 
       component.layoutChange.subscribe(chosen);
       setInputs({ visibleRows: ROWS, selectedRows: ROWS });
@@ -305,7 +305,7 @@ describe(TableQrSheetsComponent.name, () => {
      * the codes print at and there is no sheet for a third answer.
      */
     it('ignores a layout it cannot lay a sheet out as', () => {
-      const chosen = jest.fn();
+      const chosen = vi.fn();
 
       component.layoutChange.subscribe(chosen);
       setInputs({ visibleRows: ROWS, selectedRows: ROWS });
@@ -315,7 +315,7 @@ describe(TableQrSheetsComponent.name, () => {
     });
 
     it('reports the room the owner filtered to', () => {
-      const chosen = jest.fn();
+      const chosen = vi.fn();
 
       component.roomChange.subscribe(chosen);
       setInputs({

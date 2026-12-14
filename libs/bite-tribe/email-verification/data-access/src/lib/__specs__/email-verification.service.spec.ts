@@ -14,15 +14,15 @@ class StoreMock {
 }
 
 const ApiMock = {
-  resendEmailVerification: jest.fn(),
+  resendEmailVerification: vi.fn(),
 };
 
 class AnalyticsMock {
-  logEvent = jest.fn();
+  logEvent = vi.fn();
 }
 
 class ToastServiceMock {
-  present = jest.fn().mockResolvedValue(undefined);
+  present = vi.fn().mockResolvedValue(undefined);
 }
 
 describe('EmailVerificationService', () => {

@@ -1,6 +1,6 @@
 // Mock heic2any before importing
-const mockHeic2any = jest.fn();
-jest.mock('heic2any', () => ({
+const mockHeic2any = vi.hoisted(() => vi.fn());
+vi.mock('heic2any', () => ({
   __esModule: true,
   default: mockHeic2any,
 }));

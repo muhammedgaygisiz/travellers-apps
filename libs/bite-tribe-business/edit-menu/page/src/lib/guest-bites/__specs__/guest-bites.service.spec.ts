@@ -4,10 +4,9 @@ import { MenuDataAccessService } from 'bite-tribe/menu-data-access';
 import type { Bite, Menu, UnlinkedBite } from 'model';
 import { ToastService } from 'toast';
 import { GuestBitesService } from '../guest-bites.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe/menu-data-access');
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/analytics');
+vi.mock('bite-tribe/menu-data-access');
 
 /** The Guest Bites page's reads and writes (GitHub issue #2216). */
 describe(GuestBitesService.name, () => {
@@ -15,13 +14,13 @@ describe(GuestBitesService.name, () => {
   let dataAccess: {
     restaurant: ReturnType<typeof signal>;
     menu: ReturnType<typeof signal>;
-    loadBitesForRestaurant: jest.Mock;
-    linkBiteToMenuItem: jest.Mock;
-    listUnlinkedBitesForRestaurant: jest.Mock;
-    linkBiteToRestaurant: jest.Mock;
-    dismissUnlinkedBite: jest.Mock;
+    loadBitesForRestaurant: Mock;
+    linkBiteToMenuItem: Mock;
+    listUnlinkedBitesForRestaurant: Mock;
+    linkBiteToRestaurant: Mock;
+    dismissUnlinkedBite: Mock;
   };
-  let toast: { present: jest.Mock };
+  let toast: { present: Mock };
 
   const BITES = [{ id: 'b1' }, { id: 'b2' }] as Bite[];
 
@@ -61,17 +60,17 @@ describe(GuestBitesService.name, () => {
     dataAccess = {
       restaurant: signal(undefined),
       menu: signal(MENU),
-      loadBitesForRestaurant: jest.fn().mockResolvedValue(BITES),
-      linkBiteToMenuItem: jest.fn().mockResolvedValue({}),
-      listUnlinkedBitesForRestaurant: jest.fn().mockResolvedValue(VENDOR_BITES),
-      linkBiteToRestaurant: jest
+      loadBitesForRestaurant: vi.fn().mockResolvedValue(BITES),
+      linkBiteToMenuItem: vi.fn().mockResolvedValue({}),
+      listUnlinkedBitesForRestaurant: vi.fn().mockResolvedValue(VENDOR_BITES),
+      linkBiteToRestaurant: vi
         .fn()
         .mockResolvedValue({ restaurantId: 'vendor-1' }),
-      dismissUnlinkedBite: jest
+      dismissUnlinkedBite: vi
         .fn()
         .mockResolvedValue({ restaurantId: 'vendor-1' }),
     };
-    toast = { present: jest.fn().mockResolvedValue(undefined) };
+    toast = { present: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [

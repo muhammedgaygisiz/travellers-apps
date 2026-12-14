@@ -6,28 +6,29 @@ import {
   WEEKLY_LEADERBOARD,
   type WeeklyLeaderboardSnapshot,
 } from '../leaderboard-api.service';
+import type { Mock } from 'vitest';
 
 // A factory rather than an automock: the plugin object is built by
 // `registerPlugin` at import time, so an automock of it has none of the
 // methods the listener calls.
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    addDocumentSnapshotListener: jest.fn(),
-    removeSnapshotListener: jest.fn(),
+    addDocumentSnapshotListener: vi.fn(),
+    removeSnapshotListener: vi.fn(),
   },
 }));
 
 type Callback = (event: unknown, error: unknown) => void;
 
-const addDocument = FirebaseFirestore.addDocumentSnapshotListener as jest.Mock;
-const removeListener = FirebaseFirestore.removeSnapshotListener as jest.Mock;
+const addDocument = FirebaseFirestore.addDocumentSnapshotListener as Mock;
+const removeListener = FirebaseFirestore.removeSnapshotListener as Mock;
 
 const flush = (): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
 describe(LeaderboardApiService.name, () => {
   let api: LeaderboardApiService;
-  let handleError: jest.Mock;
+  let handleError: Mock;
   let deliver: Callback;
 
   beforeEach(() => {
@@ -37,7 +38,7 @@ describe(LeaderboardApiService.name, () => {
       deliver = callback;
       return Promise.resolve('listener-1');
     });
-    handleError = jest.fn();
+    handleError = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [

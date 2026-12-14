@@ -1,28 +1,30 @@
 export default {
-  map: jest.fn((nativeElement, options) => ({
-    setView: jest.fn(() => ({
-      eachLayer: jest.fn(),
-      setView: jest.fn(),
-      getZoom: jest.fn(),
-      fitBounds: jest.fn(),
-      remove: jest.fn(),
+  map: vi.fn((nativeElement, options) => ({
+    setView: vi.fn(() => ({
+      eachLayer: vi.fn(),
+      setView: vi.fn(),
+      getZoom: vi.fn(),
+      fitBounds: vi.fn(),
+      remove: vi.fn(),
     })),
-    remove: jest.fn(),
-    eachLayer: jest.fn(),
+    remove: vi.fn(),
+    eachLayer: vi.fn(),
+    // The map component calls it from a timer after the map is built.
+    invalidateSize: vi.fn(),
     options,
-    on: jest.fn(),
+    on: vi.fn(),
   })),
-  tileLayer: jest.fn((_, options) => ({
-    addTo: jest.fn(),
+  tileLayer: vi.fn((_, options) => ({
+    addTo: vi.fn(),
     options,
   })),
-  marker: jest.fn((coords, opts) => ({
-    addTo: jest.fn(),
-    on: jest.fn(),
-    getLatLng: jest.fn(() => ({ lat: coords[0], lng: coords[1] })),
+  marker: vi.fn((coords, opts) => ({
+    addTo: vi.fn(),
+    on: vi.fn(),
+    getLatLng: vi.fn(() => ({ lat: coords[0], lng: coords[1] })),
     options: opts,
   })),
-  icon: jest.fn(),
+  icon: vi.fn(),
   Marker: {
     prototype: {
       options: {
@@ -30,24 +32,24 @@ export default {
       },
     },
   },
-  circle: jest.fn(() => ({
-    addTo: jest.fn(),
+  circle: vi.fn(() => ({
+    addTo: vi.fn(),
   })),
-  polyline: jest.fn(() => ({
-    addTo: jest.fn(),
-    remove: jest.fn(),
+  polyline: vi.fn(() => ({
+    addTo: vi.fn(),
+    remove: vi.fn(),
   })),
-  featureGroup: jest.fn(() => ({
-    addTo: jest.fn(),
+  featureGroup: vi.fn(() => ({
+    addTo: vi.fn(),
   })),
-  latLngBounds: jest.fn(() => ({
-    getWest: jest.fn(),
+  latLngBounds: vi.fn(() => ({
+    getWest: vi.fn(),
   })),
-  latLng: jest.fn((lat, lng) => ({
+  latLng: vi.fn((lat, lng) => ({
     lat,
     lng,
   })),
-  divIcon: jest.fn((opts) => ({
+  divIcon: vi.fn((opts) => ({
     options: {
       html: opts.html,
       iconAnchor: opts.iconAnchor,

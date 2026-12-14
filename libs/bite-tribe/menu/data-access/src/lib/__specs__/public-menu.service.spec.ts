@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { PUBLIC_MENU_RESTAURANT_PARAM } from 'utils';
 import { PublicMenuService } from '../public-menu.service';
+import type { Mock } from 'vitest';
 
 /**
  * Reading a menu with no account (GitHub issue #1102).
@@ -17,7 +18,7 @@ const RESTAURANT = { id: 'restaurant-1', name: 'Sakura Kitchen' };
 const MENU = { id: 'menu-1', categories: [], currency: 'EUR' };
 
 describe(PublicMenuService.name, () => {
-  let loadPublicMenu: jest.Mock;
+  let loadPublicMenu: Mock;
 
   const build = (
     restaurantId: string | null = 'restaurant-1',
@@ -50,7 +51,7 @@ describe(PublicMenuService.name, () => {
   };
 
   beforeEach(() => {
-    loadPublicMenu = jest
+    loadPublicMenu = vi
       .fn()
       .mockResolvedValue({ ok: true, restaurant: RESTAURANT, menu: MENU });
   });

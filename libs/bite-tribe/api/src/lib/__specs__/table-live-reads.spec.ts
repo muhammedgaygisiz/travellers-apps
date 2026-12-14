@@ -12,19 +12,20 @@ import {
   TableSessionApiService,
   type LiveTableSession,
 } from '../table-session-api/table-session-api.service';
+import type { Mock } from 'vitest';
 
 // A factory rather than an automock: the plugin object is built by
 // `registerPlugin` at import time, so an automock of it has none of the methods
 // the listeners below call.
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    addDocumentSnapshotListener: jest.fn(),
-    addCollectionSnapshotListener: jest.fn(),
-    removeSnapshotListener: jest.fn(),
+    addDocumentSnapshotListener: vi.fn(),
+    addCollectionSnapshotListener: vi.fn(),
+    removeSnapshotListener: vi.fn(),
   },
 }));
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 /**
@@ -51,19 +52,17 @@ type Callback = (event: unknown, error: unknown) => void;
 describe('a guest watching their own table', () => {
   let sessionApi: TableSessionApiService;
   let orderApi: TableOrderApiService;
-  let handleError: jest.Mock;
+  let handleError: Mock;
   let documentCallback: Callback;
   let collectionCallback: Callback;
 
-  const addDocument =
-    FirebaseFirestore.addDocumentSnapshotListener as jest.Mock;
-  const addCollection =
-    FirebaseFirestore.addCollectionSnapshotListener as jest.Mock;
-  const removeListener = FirebaseFirestore.removeSnapshotListener as jest.Mock;
+  const addDocument = FirebaseFirestore.addDocumentSnapshotListener as Mock;
+  const addCollection = FirebaseFirestore.addCollectionSnapshotListener as Mock;
+  const removeListener = FirebaseFirestore.removeSnapshotListener as Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    handleError = jest.fn();
+    vi.clearAllMocks();
+    handleError = vi.fn();
 
     addDocument.mockImplementation((_options, callback: Callback) => {
       documentCallback = callback;

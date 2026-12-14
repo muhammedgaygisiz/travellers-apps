@@ -6,8 +6,8 @@ import { signal } from '@angular/core';
 import type { Bite } from 'model';
 import { PATH } from 'utils';
 
-const mockSaveBiteTrailAsBucketList = jest.fn();
-const mockNavigateForward = jest.fn();
+const mockSaveBiteTrailAsBucketList = vi.fn();
+const mockNavigateForward = vi.fn();
 const mockDataAccess = {
   biteTrailName: signal('Test Trail'),
   userId: signal('user-1'),
@@ -15,7 +15,7 @@ const mockDataAccess = {
   biteTrailIdFromUrl: signal<string | undefined>('trail-1'),
   isFree: signal(false),
   savedBucketlistId: signal<string | null>(null),
-  clearFilters: jest.fn(),
+  clearFilters: vi.fn(),
   saveBiteTrailAsBucketList: mockSaveBiteTrailAsBucketList,
 };
 
@@ -23,7 +23,7 @@ describe(BiteTrailService.name, () => {
   let service: BiteTrailService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         BiteTrailService,

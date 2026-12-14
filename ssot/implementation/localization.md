@@ -233,14 +233,14 @@ The endonym convention has its own guard, which fails per locale file and per
 language name rather than on the first mismatch:
 
 ```bash
-npx jest --config apps/bite-tribe/jest.config.ts --runInBand apps/bite-tribe/src/app/__specs__/language-names.spec.ts
+npx vitest run --config apps/bite-tribe/vite.config.mts src/app/__specs__/language-names.spec.ts
 ```
 
 Key parity, the Turkish settings strings, the theme label and the gendered
 welcome forms have a second guard next to it:
 
 ```bash
-npx jest --config apps/bite-tribe/jest.config.ts --runInBand apps/bite-tribe/src/app/__specs__/locale-copy.spec.ts
+npx vitest run --config apps/bite-tribe/vite.config.mts src/app/__specs__/locale-copy.spec.ts
 ```
 
 When editing the notification catalog, run the functions tests from `apps/bite-tribe-firebase/functions`; `shared/i18n/__specs__/translate.spec.ts` checks every locale for missing keys, lost placeholders, and blank copy.

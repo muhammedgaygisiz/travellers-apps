@@ -2,12 +2,11 @@ import { checkUserProfileImageAndMirrorToFirebase } from '../check-user-profile-
 import { PublicUser } from 'model';
 import { uploadBlobToFirebasestorage } from '../upload-blob-to-firebasestorage';
 import { USERS_COLLECTION } from '../user-collection-key';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('../upload-blob-to-firebasestorage', () => ({
-  uploadBlobToFirebasestorage: jest.fn(),
+vi.mock('../upload-blob-to-firebasestorage', () => ({
+  uploadBlobToFirebasestorage: vi.fn(),
 }));
-
-jest.mock('@capacitor-firebase/storage');
 
 const USER_ID = 'user1';
 const BASE_USER = {
@@ -42,10 +41,10 @@ describe(checkUserProfileImageAndMirrorToFirebase.name, () => {
   });
 
   describe('given a user with a google avatar url and fetching is successful', () => {
-    let fetchSpy: jest.SpyInstance;
+    let fetchSpy: MockInstance;
 
     beforeEach(() => {
-      fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(async () => {
+      fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async () => {
         return {
           ok: true,
           blob: async () =>
@@ -53,7 +52,7 @@ describe(checkUserProfileImageAndMirrorToFirebase.name, () => {
         } as Response;
       });
 
-      (uploadBlobToFirebasestorage as jest.Mock).mockResolvedValue(
+      (uploadBlobToFirebasestorage as Mock).mockResolvedValue(
         'https://url-to-mirrored-image.com/avatar.jpg',
       );
     });
@@ -85,10 +84,10 @@ describe(checkUserProfileImageAndMirrorToFirebase.name, () => {
   });
 
   describe('given a user with a google avatar url and fetching is not successful', () => {
-    let fetchSpy: jest.SpyInstance;
+    let fetchSpy: MockInstance;
 
     beforeEach(() => {
-      fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(async () => {
+      fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async () => {
         return {
           ok: false,
         } as Response;

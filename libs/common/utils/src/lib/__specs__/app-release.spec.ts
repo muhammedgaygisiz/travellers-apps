@@ -4,16 +4,17 @@ import {
   loadAppRelease,
   resetAppReleaseForTesting,
 } from '../app-release';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/app', () => ({
-  App: { getInfo: jest.fn() },
+vi.mock('@capacitor/app', () => ({
+  App: { getInfo: vi.fn() },
 }));
 
-const getInfo = App.getInfo as jest.Mock;
+const getInfo = App.getInfo as Mock;
 
 describe('appRelease', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resetAppReleaseForTesting();
   });
 

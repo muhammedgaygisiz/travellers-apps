@@ -4,12 +4,11 @@ import { AuthService } from 'ta-firestore';
 import { of } from 'rxjs';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import * as loadFn from '../utils/load-settings-by-user-id';
+import type { MockInstance } from 'vitest';
 
-jest.mock('../utils/load-settings-by-user-id', () => ({
-  loadSettingsByUserId: jest.fn(),
+vi.mock('../utils/load-settings-by-user-id', () => ({
+  loadSettingsByUserId: vi.fn(),
 }));
-
-jest.mock('@capacitor-firebase/firestore');
 
 const MockedAuthService = {
   getUser: (): any => ({ uid: '123' }),
@@ -20,8 +19,8 @@ describe(SettingsApiService.name, () => {
   const mockDate = new Date('2024-03-15T12:00:00Z');
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(mockDate);
     TestBed.configureTestingModule({
       providers: [{ provide: AuthService, useValue: MockedAuthService }],
     });
@@ -37,14 +36,14 @@ describe(SettingsApiService.name, () => {
   describe('loadSettingsByUserId', () => {
     describe('given a user', () => {
       afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
       });
 
       describe('with uid', () => {
         it('should call loadSettingsByUserId', inject(
           [SettingsApiService],
           async (service: SettingsApiService) => {
-            const loadSettingsByUserIdSpy = jest
+            const loadSettingsByUserIdSpy = vi
               .spyOn(loadFn, 'loadSettingsByUserId')
               .mockResolvedValue({ theme: 'dark' } as any);
 
@@ -58,13 +57,13 @@ describe(SettingsApiService.name, () => {
 
       describe('without uid', () => {
         beforeEach(() => {
-          jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
         });
 
         it('should return empty settings', inject(
           [SettingsApiService],
           async (service: SettingsApiService) => {
-            const loadSettingsByUserIdSpy = jest.spyOn(
+            const loadSettingsByUserIdSpy = vi.spyOn(
               loadFn,
               'loadSettingsByUserId',
             );
@@ -82,16 +81,16 @@ describe(SettingsApiService.name, () => {
   describe('saveSettings', () => {
     describe('given a user', () => {
       describe('with uid', () => {
-        let setDocumentSpy: jest.SpyInstance;
+        let setDocumentSpy: MockInstance;
 
         beforeEach(() => {
-          setDocumentSpy = jest
+          setDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'setDocument')
             .mockResolvedValue();
 
-          jest
-            .spyOn(MockedAuthService, 'getUser')
-            .mockReturnValue({ uid: '123' });
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue({
+            uid: '123',
+          });
         });
 
         it('should call FirebaseFirestore.setDocument', inject(
@@ -118,15 +117,15 @@ describe(SettingsApiService.name, () => {
 
       describe('without uid', () => {
         beforeEach(() => {
-          jest.clearAllMocks();
+          vi.clearAllMocks();
 
-          jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
         });
 
         it('should not call FirebaseFirestore.setDocument', inject(
           [SettingsApiService],
           async (service: SettingsApiService) => {
-            const setDocumentSpy = jest.spyOn(FirebaseFirestore, 'setDocument');
+            const setDocumentSpy = vi.spyOn(FirebaseFirestore, 'setDocument');
 
             const settingsToSave = {
               theme: 'light',
@@ -145,8 +144,8 @@ describe(SettingsApiService.name, () => {
       it('should not call FirebaseFirestore.setDocument', inject(
         [SettingsApiService],
         async (service: SettingsApiService) => {
-          jest.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
-          const setDocumentSpy = jest.spyOn(FirebaseFirestore, 'setDocument');
+          vi.spyOn(MockedAuthService, 'getUser').mockReturnValue(null);
+          const setDocumentSpy = vi.spyOn(FirebaseFirestore, 'setDocument');
 
           const settingsToSave = {
             theme: 'light',
@@ -162,21 +161,19 @@ describe(SettingsApiService.name, () => {
 
     describe('given an error', () => {
       beforeEach(() => {
-        jest.spyOn(FirebaseFirestore, 'setDocument').mockImplementation(() => {
+        vi.spyOn(FirebaseFirestore, 'setDocument').mockImplementation(() => {
           throw new Error('Firestore error');
         });
 
-        jest
-          .spyOn(MockedAuthService, 'getUser')
-          .mockReturnValue({ uid: '123' });
+        vi.spyOn(MockedAuthService, 'getUser').mockReturnValue({ uid: '123' });
       });
 
       it('should handle the error', inject(
         [SettingsApiService],
         async (service: SettingsApiService) => {
-          const consoleErrorSpy = jest
+          const consoleErrorSpy = vi
             .spyOn(console, 'error')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           const settingsToSave = {
             theme: 'light',
@@ -202,7 +199,7 @@ describe(SettingsApiService.name, () => {
     it('merges the given fields into the document instead of replacing it', inject(
       [SettingsApiService],
       async (service: SettingsApiService) => {
-        const setDocumentSpy = jest
+        const setDocumentSpy = vi
           .spyOn(FirebaseFirestore, 'setDocument')
           .mockResolvedValue();
 
@@ -231,7 +228,7 @@ describe(SettingsApiService.name, () => {
       it('writes nothing', inject(
         [SettingsApiService],
         async (service: SettingsApiService) => {
-          const setDocumentSpy = jest
+          const setDocumentSpy = vi
             .spyOn(FirebaseFirestore, 'setDocument')
             .mockClear();
 

@@ -2,13 +2,11 @@ import { loadLikesByBites } from '../load-likes-by-bites';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { Bite } from 'model';
 
-jest.mock('@capacitor-firebase/firestore');
-
 const userId = 'user1';
 
 describe(loadLikesByBites.name, () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('given no bites', () => {
@@ -32,8 +30,7 @@ describe(loadLikesByBites.name, () => {
 
       const likeForBite1 = { userId, biteId: 'bite1', likeType: 'thumbup' };
 
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
+      vi.spyOn(FirebaseFirestore, 'getDocument')
         .mockImplementationOnce(async () => ({
           snapshot: { data: likeForBite1 } as any,
         }))

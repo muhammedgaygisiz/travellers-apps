@@ -105,7 +105,7 @@ describe(TribeSlotComponent.name, () => {
     });
 
     it('ends with a card offering people to follow under three Bites', async () => {
-      const findPeople = jest.fn();
+      const findPeople = vi.fn();
       fixture.componentInstance.findPeople.subscribe(findPeople);
 
       await render({
@@ -129,8 +129,8 @@ describe(TribeSlotComponent.name, () => {
     });
 
     it('opens a Bite and See all', async () => {
-      const biteClick = jest.fn();
-      const seeAll = jest.fn();
+      const biteClick = vi.fn();
+      const seeAll = vi.fn();
       fixture.componentInstance.biteClick.subscribe(biteClick);
       fixture.componentInstance.seeAll.subscribe(seeAll);
 
@@ -260,7 +260,7 @@ describe(TribeSlotComponent.name, () => {
   });
 
   it('opens Your tribe from anywhere on the one-line banner', async () => {
-    const seeAll = jest.fn();
+    const seeAll = vi.fn();
     fixture.componentInstance.seeAll.subscribe(seeAll);
     await render({ state: 'nearby', count: 2, authors: [{ userId: 'ana' }] });
 

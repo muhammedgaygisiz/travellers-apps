@@ -33,19 +33,19 @@ describe(ServiceWorkerEffects.name, () => {
 
   const swUpdate = {
     versionUpdates: new Subject<VersionEvent>(),
-    activateUpdate: jest.fn(),
+    activateUpdate: vi.fn(),
   };
-  const reload = jest.fn();
-  const platform = { is: jest.fn() };
+  const reload = vi.fn();
+  const platform = { is: vi.fn() };
   const fakeDocument = {
     get visibilityState(): Visibility {
       return visibility;
     },
     location: { reload },
-    addEventListener: jest.fn((_: string, listener: () => void) => {
+    addEventListener: vi.fn((_: string, listener: () => void) => {
       visibilityListeners.push(listener);
     }),
-    removeEventListener: jest.fn((_: string, listener: () => void) => {
+    removeEventListener: vi.fn((_: string, listener: () => void) => {
       visibilityListeners = visibilityListeners.filter((l) => l !== listener);
     }),
   };
@@ -56,9 +56,9 @@ describe(ServiceWorkerEffects.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'log').mockImplementation(() => undefined);
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.clearAllMocks();
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     versionUpdates = new Subject<VersionEvent>();
     swUpdate.versionUpdates = versionUpdates;
@@ -83,7 +83,7 @@ describe(ServiceWorkerEffects.name, () => {
 
   afterEach(() => {
     subscription.unsubscribe();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('VERSION_READY in a hidden tab', () => {

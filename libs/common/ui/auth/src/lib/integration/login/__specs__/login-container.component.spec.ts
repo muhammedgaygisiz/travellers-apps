@@ -9,13 +9,14 @@ import { logoApple, logoFacebook, logoGoogle } from 'ionicons/icons';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { provideRouter, Routes } from '@angular/router';
+import type { Mocked } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -23,7 +24,7 @@ const MockTranslocoService = {
 describe('LoginContainerComponent', () => {
   let component: LoginContainerComponent;
   let fixture: ComponentFixture<LoginContainerComponent>;
-  let mockLoginService: jest.Mocked<LoginService>;
+  let mockLoginService: Mocked<LoginService>;
   let loginPending: WritableSignal<boolean>;
 
   beforeEach(() => {
@@ -31,13 +32,13 @@ describe('LoginContainerComponent', () => {
     mockLoginService = {
       loginFailed: signal(false) as unknown as LoginService['loginFailed'],
       loginPending: loginPending as unknown as LoginService['loginPending'],
-      login: jest.fn(),
-      gotoSignUp: jest.fn(),
-      gotoForgotPassword: jest.fn(),
-      loginWithGoogleAccount: jest.fn(),
-      loginWithAppleAccount: jest.fn(),
-      loginWithFacebookAccount: jest.fn(),
-    } as unknown as jest.Mocked<LoginService>;
+      login: vi.fn(),
+      gotoSignUp: vi.fn(),
+      gotoForgotPassword: vi.fn(),
+      loginWithGoogleAccount: vi.fn(),
+      loginWithAppleAccount: vi.fn(),
+      loginWithFacebookAccount: vi.fn(),
+    } as unknown as Mocked<LoginService>;
 
     TestBed.configureTestingModule({
       providers: [

@@ -10,8 +10,8 @@ import {
 } from '../dietary-choices.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 

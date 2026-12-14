@@ -3,31 +3,32 @@ import { TestBed } from '@angular/core/testing';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { DietaryVoteApiService } from '../dietary-vote-api.service';
+import type { Mock } from 'vitest';
 
 // Factories rather than automocks: the plugin objects are built by
 // `registerPlugin` at import time, so an automock has none of their methods.
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    addDocumentSnapshotListener: jest.fn(),
-    removeSnapshotListener: jest.fn(),
-    getDocument: jest.fn(),
+    addDocumentSnapshotListener: vi.fn(),
+    removeSnapshotListener: vi.fn(),
+    getDocument: vi.fn(),
   },
 }));
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 type Callback = (event: unknown, error: unknown) => void;
 
-const addDocument = FirebaseFirestore.addDocumentSnapshotListener as jest.Mock;
-const removeListener = FirebaseFirestore.removeSnapshotListener as jest.Mock;
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
-const callByName = FirebaseFunctions.callByName as jest.Mock;
+const addDocument = FirebaseFirestore.addDocumentSnapshotListener as Mock;
+const removeListener = FirebaseFirestore.removeSnapshotListener as Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
 
 /** See GitHub issue #2197. */
 describe(DietaryVoteApiService.name, () => {
   let api: DietaryVoteApiService;
-  let handleError: jest.Mock;
+  let handleError: Mock;
   let deliver: Callback;
 
   beforeEach(() => {
@@ -39,7 +40,7 @@ describe(DietaryVoteApiService.name, () => {
     removeListener.mockReset().mockResolvedValue(undefined);
     getDocument.mockReset();
     callByName.mockReset();
-    handleError = jest.fn();
+    handleError = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -123,7 +124,7 @@ describe(DietaryVoteApiService.name, () => {
   });
 
   it('reads no own votes when the read fails', async () => {
-    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     getDocument.mockRejectedValue(new Error('denied'));
 
     await expect(api.loadOwnVotes('menu__r1', 'u1')).resolves.toEqual({});

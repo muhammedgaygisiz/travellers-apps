@@ -7,7 +7,8 @@ import {
 } from '@jsverse/transloco';
 import { MenuItemComponent } from '../menu-item.component';
 import { ExtraItem, MenuItem, MenuItemStats, MenuOptionGroup } from 'model';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
+import type { MockInstance } from 'vitest';
 
 @Pipe({
   name: 'transloco',
@@ -108,7 +109,7 @@ describe('MenuItemComponent', () => {
     let emitSpy: SpyInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.createBiteClick, 'emit');
+      emitSpy = vi.spyOn(component.createBiteClick, 'emit');
     });
 
     it('should emit createBiteClick event with item data when itemData is defined', () => {
@@ -193,7 +194,7 @@ describe('MenuItemComponent', () => {
     });
 
     it('should refuse a Bite from a variant of an unavailable dish', () => {
-      const emitSpy = jest.spyOn(component.createBiteClick, 'emit');
+      const emitSpy = vi.spyOn(component.createBiteClick, 'emit');
       fixture.componentRef.setInput('parentItem', {
         name: 'Plate',
         isAvailable: false,
@@ -241,7 +242,7 @@ describe('MenuItemComponent', () => {
       fixture.componentRef.setInput('extras', [MOZZARELLA, NDUJA]);
       fixture.componentRef.setInput('canAddToCart', true);
       fixture.componentRef.changeDetectorRef.detectChanges();
-      emitSpy = jest.spyOn(component.addToCartClick, 'emit');
+      emitSpy = vi.spyOn(component.addToCartClick, 'emit');
     });
 
     it('emits nothing about extras when none are ticked', () => {
@@ -362,7 +363,7 @@ describe('MenuItemComponent', () => {
       fixture.componentRef.setInput('item', item);
       fixture.componentRef.setInput('canAddToCart', canAddToCart);
       fixture.componentRef.changeDetectorRef.detectChanges();
-      emitSpy = jest.spyOn(component.addToCartClick, 'emit');
+      emitSpy = vi.spyOn(component.addToCartClick, 'emit');
 
       return fixture.nativeElement as HTMLElement;
     };
@@ -582,7 +583,7 @@ describe('MenuItemComponent', () => {
     });
 
     it('should ask for the Bites of the dish that was tapped', () => {
-      const emitSpy = jest.spyOn(component.biteSignalClick, 'emit');
+      const emitSpy = vi.spyOn(component.biteSignalClick, 'emit');
       render({
         id: DISH.id,
         restaurantId: 'trattoria',

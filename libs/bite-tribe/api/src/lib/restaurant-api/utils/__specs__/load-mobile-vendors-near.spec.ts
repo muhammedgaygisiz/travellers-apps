@@ -1,5 +1,5 @@
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getCollection: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getCollection: vi.fn() },
 }));
 
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
@@ -32,20 +32,21 @@ const vendor = (
 
 /** See GitHub issue #2343. */
 describe('loadMobileVendorsNear', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('reads by currentGeohash range and keeps vendors standing within the radius, once', async () => {
     const near = vendor('near', { latitude: 48.138, longitude: 11.577 });
     const far = vendor('far', { latitude: 48.4, longitude: 11.9 });
-    jest
-      .mocked(FirebaseFirestore.getCollection)
-      .mockResolvedValue({ snapshots: [near, far, near] } as never);
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      snapshots: [near, far, near],
+    } as never);
 
     const found = await loadMobileVendorsNear(MARIENPLATZ, 2_000, NOW);
 
     expect(found.map((restaurant) => restaurant.id)).toEqual(['near']);
-    const [request] = jest.mocked(FirebaseFirestore.getCollection).mock
-      .calls[0];
+    const [request] = vi.mocked(FirebaseFirestore.getCollection).mock.calls[0];
     expect(request.reference).toBe('restaurants');
     expect(
       request.compositeFilter?.queryConstraints.map(
@@ -68,9 +69,9 @@ describe('loadMobileVendorsNear', () => {
         },
       },
     );
-    jest
-      .mocked(FirebaseFirestore.getCollection)
-      .mockResolvedValue({ snapshots: [stale] } as never);
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      snapshots: [stale],
+    } as never);
 
     expect(await loadMobileVendorsNear(MARIENPLATZ, 2_000, NOW)).toEqual([]);
   });
@@ -86,9 +87,9 @@ describe('loadMobileVendorsNear', () => {
       { latitude: 48.138, longitude: 11.577 },
       { currentPosition: undefined },
     );
-    jest
-      .mocked(FirebaseFirestore.getCollection)
-      .mockResolvedValue({ snapshots: [notMobile, cleared] } as never);
+    vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      snapshots: [notMobile, cleared],
+    } as never);
 
     expect(await loadMobileVendorsNear(MARIENPLATZ, 2_000, NOW)).toEqual([]);
   });

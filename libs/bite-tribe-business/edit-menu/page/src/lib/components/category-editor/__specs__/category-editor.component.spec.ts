@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import type { Category } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { CategoryEditorComponent } from '../category-editor.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
@@ -60,7 +61,7 @@ describe(CategoryEditorComponent.name, () => {
 
   it('saves the title and subtitle the owner typed', () => {
     const { component } = setup(PIZZA);
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.save.subscribe(saved);
 
     component.form.patchValue({ title: 'Pizze', subtitle: '' });
@@ -75,7 +76,7 @@ describe(CategoryEditorComponent.name, () => {
 
   it('saves a new category without extras', () => {
     const { component } = setup(undefined);
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.save.subscribe(saved);
 
     component.form.patchValue({ title: 'Dolci' });
@@ -126,7 +127,7 @@ describe(CategoryEditorComponent.name, () => {
 
   it('saves no category without a title', () => {
     const { component } = setup(undefined);
-    const saved = jest.fn();
+    const saved = vi.fn();
     component.save.subscribe(saved);
 
     component.saveCategory();
@@ -174,7 +175,7 @@ describe(CategoryEditorComponent.name, () => {
 
     it('saves nothing when an extra is edited, and offers Save', () => {
       const { fixture, component } = setup(PIZZA);
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.save.subscribe(saved);
 
       expect(saveButton(fixture)?.disabled).toBe(true);
@@ -205,7 +206,7 @@ describe(CategoryEditorComponent.name, () => {
 
     it('saves the extras when the Save below them is pressed', () => {
       const { fixture, component } = setup(PIZZA);
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.save.subscribe(saved);
 
       editExtras(fixture, CHANGED);
@@ -218,7 +219,7 @@ describe(CategoryEditorComponent.name, () => {
 
     it('writes the edited extras with the category', () => {
       const { fixture, component } = setup(PIZZA);
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.save.subscribe(saved);
 
       editExtras(fixture, CHANGED);
@@ -233,7 +234,7 @@ describe(CategoryEditorComponent.name, () => {
 
     it('writes no extras block once the last extra is removed', () => {
       const { fixture, component } = setup(PIZZA);
-      const saved = jest.fn();
+      const saved = vi.fn();
       component.save.subscribe(saved);
 
       editExtras(fixture, undefined);
@@ -296,7 +297,7 @@ describe(CategoryEditorComponent.name, () => {
 
   it('lets the owner leave without saving', () => {
     const { fixture, component } = setup(PIZZA);
-    const cancelled = jest.fn();
+    const cancelled = vi.fn();
     component.cancelEdit.subscribe(cancelled);
 
     (fixture.nativeElement as HTMLElement)
@@ -312,18 +313,18 @@ describe(CategoryEditorComponent.name, () => {
 
     const withAlert = (): {
       options: () => AlertOptions | undefined;
-      present: jest.Mock;
+      present: Mock;
     } => {
       let options: AlertOptions | undefined;
-      const present = jest.fn();
+      const present = vi.fn();
 
-      jest
-        .spyOn(TestBed.inject(AlertController), 'create')
-        .mockImplementation(async (given) => {
+      vi.spyOn(TestBed.inject(AlertController), 'create').mockImplementation(
+        async (given) => {
           options = given;
 
           return { present } as unknown as HTMLIonAlertElement;
-        });
+        },
+      );
 
       return { options: () => options, present };
     };
@@ -342,7 +343,7 @@ describe(CategoryEditorComponent.name, () => {
     it('asks first, and deletes only once the owner confirms', async () => {
       const { fixture, component } = setup(PIZZA);
       const alert = withAlert();
-      const deleted = jest.fn();
+      const deleted = vi.fn();
       component.deleteCategory.subscribe(deleted);
 
       expect(deleteButton(fixture)).not.toBeNull();

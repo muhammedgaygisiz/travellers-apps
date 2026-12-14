@@ -2,17 +2,17 @@ import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { Capacitor } from '@capacitor/core';
 import { connectFunctionsEmulator } from '../connect-functions-emulator';
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    useEmulator: jest.fn(() => Promise.resolve()),
+    useEmulator: vi.fn(() => Promise.resolve()),
   },
 }));
-jest.mock('@capacitor/core');
+vi.mock('@capacitor/core');
 
 describe(connectFunctionsEmulator.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('web');
+    vi.clearAllMocks();
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('web');
   });
 
   it('should connect to the configured host and port', async () => {
@@ -28,7 +28,7 @@ describe(connectFunctionsEmulator.name, () => {
   });
 
   it('should use the host machine address on an Android emulator', async () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('android');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
 
     await connectFunctionsEmulator({
       host: 'localhost',

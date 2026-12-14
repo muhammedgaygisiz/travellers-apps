@@ -12,10 +12,10 @@ import {
   FollowSuggestionsService,
 } from '../follow-suggestions.service';
 
-const getLocationPermissionState = jest.fn();
-const getCurrentPosition = jest.fn();
+const getLocationPermissionState = vi.hoisted(() => vi.fn());
+const getCurrentPosition = vi.hoisted(() => vi.fn());
 
-jest.mock('geolocation', () => ({
+vi.mock('geolocation', () => ({
   getLocationPermissionState: (): unknown => getLocationPermissionState(),
   getCurrentPosition: (): unknown => getCurrentPosition(),
 }));
@@ -42,15 +42,15 @@ describe(FollowSuggestionsService.name, () => {
   >;
   let blockedUserIds: WritableSignal<string[]>;
   const profileApi = {
-    fetchFollowSuggestions: jest.fn(),
-    follow: jest.fn(),
-    followsAnyone: jest.fn(),
+    fetchFollowSuggestions: vi.fn(),
+    follow: vi.fn(),
+    followsAnyone: vi.fn(),
   };
-  const celebrate = jest.fn();
-  const settingsApi = { mergeSettings: jest.fn() };
-  const notifySavedSettings = jest.fn();
-  const logEvent = jest.fn();
-  const present = jest.fn();
+  const celebrate = vi.fn();
+  const settingsApi = { mergeSettings: vi.fn() };
+  const notifySavedSettings = vi.fn();
+  const logEvent = vi.fn();
+  const present = vi.fn();
 
   const settle = async (): Promise<void> => {
     await new Promise((resolve) => setTimeout(resolve));
@@ -83,7 +83,7 @@ describe(FollowSuggestionsService.name, () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     profileSignal = signal<Partial<PublicUser> | undefined>({
       followingCount: 0,
     });
@@ -172,7 +172,7 @@ describe(FollowSuggestionsService.name, () => {
   });
 
   it('shows nothing when the call fails', async () => {
-    jest.spyOn(console, 'warn').mockImplementation();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     profileApi.fetchFollowSuggestions.mockRejectedValue(new Error('down'));
     service.request();
     await settle();
@@ -369,7 +369,7 @@ describe(FollowSuggestionsService.name, () => {
     });
 
     it('stays dismissed for the session when the save fails', async () => {
-      jest.spyOn(console, 'warn').mockImplementation();
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       settingsApi.mergeSettings.mockRejectedValue(new Error('offline'));
 
       await service.dismissHomeCard();

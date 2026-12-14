@@ -12,7 +12,7 @@ import { VideoSheetComponent } from '../../video-sheet/video-sheet';
 import { RichTextEditorComponent } from '../../rich-text/rich-text-editor';
 import { BlogEditorComponent, cleanEdit, newBlockId } from '../blog-editor';
 
-jest.mock('bite-tribe-creator/blog-data-access', () => ({}));
+vi.mock('bite-tribe-creator/blog-data-access', () => ({}));
 
 @Pipe({ name: 'transloco' })
 class MockTranslocoPipe implements PipeTransform {

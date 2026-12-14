@@ -5,11 +5,12 @@ import { of } from 'rxjs';
 import { getIonicConfig } from 'utils';
 import { ONBOARDING_STEPS } from '../../../steps/onboarding-steps';
 import { OnboardingPage } from '../onboarding.page';
+import type { Mock } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -83,7 +84,7 @@ describe(OnboardingPage.name, () => {
     // until the user scrolled. The real scroller is ion-content's, so the
     // field sits in a stand-in that records the scroll it is asked for.
     describe('the focused field', () => {
-      let content: HTMLElement & { scrollByPoint: jest.Mock };
+      let content: HTMLElement & { scrollByPoint: Mock };
       let field: HTMLInputElement;
 
       const focusFieldIn = (
@@ -91,7 +92,7 @@ describe(OnboardingPage.name, () => {
         { bottom }: { bottom: number },
       ): void => {
         content = Object.assign(document.createElement('ion-content'), {
-          scrollByPoint: jest.fn().mockResolvedValue(undefined),
+          scrollByPoint: vi.fn().mockResolvedValue(undefined),
         });
         field = document.createElement('input');
         field.getBoundingClientRect = (): DOMRect => ({ bottom }) as DOMRect;

@@ -12,8 +12,6 @@ import { BiteTribeHomeComponent } from '../../components/page/home.component';
 import { HomeService } from '../home.service';
 import { YourTribeContainer } from '../your-tribe.container';
 
-jest.mock('@capacitor-firebase/analytics');
-
 addNecessaryIcons();
 
 const ana: FollowSuggestion = {
@@ -33,8 +31,8 @@ describe(YourTribeContainer.name, () => {
     isLoading: signal(false),
     failed: signal(false),
     sorting: signal('distance'),
-    setSorting: jest.fn(),
-    reload: jest.fn(),
+    setSorting: vi.fn(),
+    reload: vi.fn(),
   };
   const service = {
     userId: signal('me'),
@@ -44,11 +42,11 @@ describe(YourTribeContainer.name, () => {
     followSuggestionsList: signal<FollowSuggestion[]>([ana]),
     followSuggestionsLoading: signal(false),
     followSuggestionsPending: signal<ReadonlySet<string>>(new Set()),
-    requestFollowSuggestions: jest.fn(),
-    followSuggestion: jest.fn().mockResolvedValue(true),
-    trackFollowSuggestionsShown: jest.fn(),
-    openSuggestedProfile: jest.fn(),
-    openMapView: jest.fn(),
+    requestFollowSuggestions: vi.fn(),
+    followSuggestion: vi.fn().mockResolvedValue(true),
+    trackFollowSuggestionsShown: vi.fn(),
+    openSuggestedProfile: vi.fn(),
+    openMapView: vi.fn(),
     retryBiteImageUpload: (): void => {},
     logout: (): void => {},
     likeButtonClicked: (): void => {},
@@ -64,7 +62,7 @@ describe(YourTribeContainer.name, () => {
       .componentInstance;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     bites.set([]);
     isEmpty.set(false);
 

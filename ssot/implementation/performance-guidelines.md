@@ -69,7 +69,7 @@ Batched reads should also be issued together rather than in sequence, so the res
 
 ## Trust The Compiler, Not The Test Run
 
-`nx test` passing does not mean the code compiles. `ts-jest` under `isolatedModules` skips full type checking, so a type error can sit behind a green suite and only surface in the application build.
+`nx test` passing does not mean the code compiles. Vitest strips types without checking them, and only five projects get a `tsc` pass before their specs (see [Testing](testing.md#type-checking)), so a type error can sit behind a green suite and only surface in the application build.
 
 When a change is being validated on a device, verify that the build actually produced a new bundle before believing the measurement. Check the exit code rather than grepping the output for a success string, and confirm the artifact changed - a content-hashed chunk name that has not moved means the old code is still running. A measurement taken against a stale build is worse than no measurement, because it reads as evidence.
 

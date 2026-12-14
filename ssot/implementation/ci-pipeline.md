@@ -81,7 +81,7 @@ worth stating rather than inferring from a workflow file.
 
 **Coverage Is Informational.** `codecov/project` is reported on every pull
 request and never fails one: `codecov.yml` sets it `informational`. Each
-`test-shard` leg runs its share of the affected Jest projects with coverage
+`test-shard` leg runs its share of the affected unit-test projects with coverage
 and uploads it under the `unittests` flag, so a pull request uploads coverage
 for the projects it affects and nothing else. The project figure is then taken
 over a different set of files each time, and it moves with that set: on [#1839]
@@ -328,15 +328,14 @@ through `digest-mismatch`. That is the safer default and it is kept.
 
 ## Caching Layers
 
-Five independent caches, each with its own key:
+Four independent caches, each with its own key:
 
-| Cache               | Path                              | Key                                                                               |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------- |
-| Dependencies        | `node_modules`                    | `node-modules-<package-lock hash>`                                                |
-| npm download        | npm's own cache directory         | `node-cache-<os>-npm-<package-lock hash>`                                         |
-| Nx computation      | `.nx/cache`, `.nx/workspace-data` | `nx-cache-v2-<os>-<run id>-<job>`, restored by the `nx-cache-v2-<os>-` prefix     |
-| Playwright browsers | `~/.cache/ms-playwright`          | `playwright-chromium-<os>-<ImageOS>-<@playwright/test version>`                   |
-| Jest transforms     | `tmp/jest-cache`                  | `jest-cache-v1-<os>-<package-lock hash>-<shard>`, restored by the lockfile prefix |
+| Cache               | Path                              | Key                                                                           |
+| ------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| Dependencies        | `node_modules`                    | `node-modules-<package-lock hash>`                                            |
+| npm download        | npm's own cache directory         | `node-cache-<os>-npm-<package-lock hash>`                                     |
+| Nx computation      | `.nx/cache`, `.nx/workspace-data` | `nx-cache-v2-<os>-<run id>-<job>`, restored by the `nx-cache-v2-<os>-` prefix |
+| Playwright browsers | `~/.cache/ms-playwright`          | `playwright-chromium-<os>-<ImageOS>-<@playwright/test version>`               |
 
 The Nx key is unique per run and job so every job saves its own entry - a matrix leg appends its `key-suffix`, because the legs share one job id - while the `restore-keys` prefix pulls the most recent entry from any earlier job or run. Nx keys its own entries by content hash, so restoring a slightly stale cache is safe: matching tasks are replayed and everything else is recomputed.
 
@@ -515,12 +514,14 @@ the same shape as `e2e`:
 - **`test-shard`** is a matrix over `shard: [1, 2, 3, 4]` with
   `fail-fast: false`. Each leg lists `nx show projects --affected
 --withTarget=test`, sorts it, keeps every fourth project starting at its own
-  index, and runs them with `nx run-many -t test -c ci --parallel=2
---maxWorkers=2`. A leg whose share is empty skips its run and its upload.
-  Those flags reach every project's own `test` command, so no project may pin
-  `--runInBand` there: Jest refuses it next to `--maxWorkers` and prints its
-  usage instead of running. `functions` did, and failed its leg on the first pull
-  request that touched it ([#1826]).
+  index, and runs them with `nx run-many -t test -c ci --parallel=2`. A leg
+  whose share is empty skips its run and its upload. Until the move to Vitest
+  ([#2507]) the leg also passed `--maxWorkers=2` and `--coverageReporters` on
+  the command line, and those reached every project's own `test` command: Jest
+  refused a pinned `--runInBand` next to `--maxWorkers`, and `functions`, which
+  pinned it, failed its leg on the first pull request that touched it
+  ([#1826]). The Vitest settings now live in the `ci` configuration, which the
+  Functions target, still on Jest, does not have.
 - **`tests`** needs the matrix and passes only when every leg did. Every
   deploy needs `tests` rather than the legs, so none of them depends on the
   shard count, and the check name is unchanged.
@@ -532,8 +533,10 @@ with ten spec files was the slowest project in the run above. Balance the
 shards with recorded timings only if one leg is consistently the long pole.
 
 Two projects at a time with two workers each fills the runner's four vCPUs. The
-`ci` configuration of the `test` target in `nx.json` adds `--ci`, which fails a
-missing snapshot instead of writing it, and `--coverage`.
+`ci` configuration of the `test` target in `nx.json` turns on coverage with the
+Cobertura report Codecov reads, and sets `maxWorkers` to 2. Vitest fails a
+missing snapshot instead of writing it whenever `CI` is set, so it needs no flag
+for that.
 
 Measured on the pull request that made the change, run 41183078451, which
 affected 115 Jest projects because it edited `jest.preset.js`. Every Jest cache
@@ -550,14 +553,10 @@ was cold, so this is the slow case:
 The per-project halving is the worker sizing alone, because neither run had a
 transform cache. Codecov merged the four uploads into one report of 702 files.
 
-`jest.preset.js` sets `cacheDirectory` to `tmp/jest-cache`, which each leg
-persists with `actions/cache` keyed on the lockfile and its shard. Jest keys
-every transform by content, so a cache restored from an older commit is safe;
-the lockfile key is for the Angular and Ionic `.mjs` files under
-`node_modules`, which are the expensive transforms and change only with it. A
-key that exists is never saved again, so the cache holds what the first run on a
-lockfile transformed, and a project that was not affected then is transformed
-afresh on every run until the lockfile moves.
+Until [#2507] each leg also persisted Jest's transform cache, `tmp/jest-cache`,
+with `actions/cache`. Vitest keeps no comparable cache between runs, so that
+step went with Jest; the figures above were measured on Jest and have not been
+re-measured on Vitest.
 
 Codecov merges every upload for a commit, so each leg uploads its own projects
 under the same `unittests` flag and the report covers every affected project.
@@ -661,7 +660,7 @@ the Nx-cache gaps under Current Limitations are the larger lever.
 - Keep every file a story renders inside `storybook-host`'s graph or its target inputs. A story in a project the graph does not reach, or a file outside any project that the build or the capture reads, is skipped by the `loki` gate and left out of the build's cache key. Check a new one with `nx show target inputs storybook-host:build-storybook`.
 - Verify a caching change by reading the `Cache: <hits>/<total> hit` line that Nx prints at the end of each run. The first run after a key change is always 0%; the second run on the same branch is the real signal.
 - Pull requests read the cache scope of the default branch. A cache written by a pull request is visible only to that pull request, so a new caching behavior only proves itself once `develop` has run with it.
-- Size Jest's workers to the runner. `test-shard` runs `--parallel=2` with `--maxWorkers=2` on four vCPUs; raising either without lowering the other oversubscribes the cores, which is what made the unit tests 2.5 times slower on CI than on a laptop.
+- Size the test workers to the runner. `test-shard` runs `--parallel=2` with `--maxWorkers=2` on four vCPUs; raising either without lowering the other oversubscribes the cores, which is what made the unit tests 2.5 times slower on CI than on a laptop.
 - Keep the E2E jobs on separate runners, and each consumer shard on a runner of its own. Every suite and shard drives the same Firebase emulator ports and would fight over them in one job, and a shard is only isolated because it starts its own emulators from the seeded export. Shard across jobs; do not raise Playwright `workers` against one emulator.
 - Add a new deploy to `pipeline.yml` behind `if: github.ref == 'refs/heads/develop'`. Do not give it a manually dispatched workflow of its own. A separate workflow needs a trigger that fires on its own, as `native-release.yml`'s tag does.
 - Never put `continue-on-error` on a deploy job. A deploy that is allowed to fail quietly is the manual deploy again, with extra steps.
@@ -690,7 +689,7 @@ tools/set-functions-deploy-service-account.sh
 tools/write-build-provenance.mjs
 apps/bite-tribe-ios/ios/App/ExportOptions.plist
 .github/actions/nx-cache/action.yml
-jest.preset.js
+tools/vitest/angular.preset.mts
 .github/actions/setup/action.yml
 .github/actions/restore-cache/action.yml
 .github/actions/install-if-missing/action.yml
@@ -745,3 +744,4 @@ nx.json
 [#2051]: https://github.com/muhammedgaygisiz/travellers-apps/pull/2051
 [#2130]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2130
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373
+[#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507

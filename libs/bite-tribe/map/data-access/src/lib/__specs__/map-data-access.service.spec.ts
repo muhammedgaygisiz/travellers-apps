@@ -16,17 +16,18 @@ import {
   openLocationSettings,
   requestLocationPermission,
 } from 'geolocation';
+import type { Mock } from 'vitest';
 
-jest.mock('geolocation', () => ({
-  getLocationPermissionState: jest.fn(),
-  openLocationSettings: jest.fn(),
-  requestLocationPermission: jest.fn(),
+vi.mock('geolocation', () => ({
+  getLocationPermissionState: vi.fn(),
+  openLocationSettings: vi.fn(),
+  requestLocationPermission: vi.fn(),
 }));
 
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
-    get: jest.fn().mockResolvedValue({ value: null }),
-    set: jest.fn().mockResolvedValue(undefined),
+    get: vi.fn().mockResolvedValue({ value: null }),
+    set: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -35,11 +36,11 @@ const position = signal<{
   longitude: number;
 } | null>(null);
 
-const api = { loadMobileVendorsNear: jest.fn() };
+const api = { loadMobileVendorsNear: vi.fn() };
 
-const getLocationPermissionStateMock = getLocationPermissionState as jest.Mock;
-const openLocationSettingsMock = openLocationSettings as jest.Mock;
-const requestLocationPermissionMock = requestLocationPermission as jest.Mock;
+const getLocationPermissionStateMock = getLocationPermissionState as Mock;
+const openLocationSettingsMock = openLocationSettings as Mock;
+const requestLocationPermissionMock = requestLocationPermission as Mock;
 
 class Mock {
   bites = signal([]);
@@ -58,15 +59,15 @@ const dietaryFilter = {
   labels: signal([]),
   settings: signal({ enabled: true, source: 'reported' }),
   filtered: <T>(source: Signal<T>): Signal<T> => source,
-  setEnabled: jest.fn(),
-  setSource: jest.fn(),
+  setEnabled: vi.fn(),
+  setSource: vi.fn(),
 };
 
 describe(MapDataAccessService.name, () => {
   let biteTribeStoreService: BiteTribeStoreService;
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   beforeEach(() => {
@@ -93,7 +94,7 @@ describe(MapDataAccessService.name, () => {
     it('should call logout on BiteTribeStoreService', inject(
       [MapDataAccessService],
       (service: MapDataAccessService) => {
-        const logoutSpy = jest.spyOn(biteTribeStoreService, 'logout');
+        const logoutSpy = vi.spyOn(biteTribeStoreService, 'logout');
         service.logout();
         expect(logoutSpy).toHaveBeenCalledTimes(1);
       },
@@ -104,10 +105,7 @@ describe(MapDataAccessService.name, () => {
     it('should call reloadGPSPosition on BiteTribeStoreService', inject(
       [MapDataAccessService],
       (service: MapDataAccessService) => {
-        const reloadSpy = jest.spyOn(
-          biteTribeStoreService,
-          'reloadGPSPosition',
-        );
+        const reloadSpy = vi.spyOn(biteTribeStoreService, 'reloadGPSPosition');
         service.reloadGPSPosition();
         expect(reloadSpy).toHaveBeenCalledTimes(1);
       },
@@ -118,9 +116,9 @@ describe(MapDataAccessService.name, () => {
     it('should forward the like click to BiteTribeStoreService', inject(
       [MapDataAccessService],
       (service: MapDataAccessService) => {
-        const submitLikeClickSpy = jest
+        const submitLikeClickSpy = vi
           .spyOn(biteTribeStoreService, 'submitLikeClick')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
         const likeClick: LikeClick = {
           likeType: 'thumbup',
           biteId: '456',
@@ -243,7 +241,7 @@ describe(MapDataAccessService.name, () => {
     });
 
     it('is still on after a restart', async () => {
-      jest.mocked(Preferences.get).mockResolvedValueOnce({ value: 'true' });
+      vi.mocked(Preferences.get).mockResolvedValueOnce({ value: 'true' });
 
       const service = TestBed.inject(MapDataAccessService);
       await settle();
@@ -255,9 +253,9 @@ describe(MapDataAccessService.name, () => {
     });
 
     it('keeps the choice for this session when the device cannot store it', async () => {
-      jest
-        .mocked(Preferences.set)
-        .mockRejectedValueOnce(new Error('storage full'));
+      vi.mocked(Preferences.set).mockRejectedValueOnce(
+        new Error('storage full'),
+      );
       const service = TestBed.inject(MapDataAccessService);
 
       service.setFoodTrucksLayer(true);

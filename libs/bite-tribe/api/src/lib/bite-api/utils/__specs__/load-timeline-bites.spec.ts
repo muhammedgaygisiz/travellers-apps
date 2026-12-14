@@ -6,26 +6,26 @@ import {
   loadTimelineBites,
   markTimelineBiteViewed,
 } from '../load-timeline-bites';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('../load-bite-by-id', () => ({ loadBiteById: jest.fn() }));
+vi.mock('../load-bite-by-id', () => ({ loadBiteById: vi.fn() }));
 
 type Snapshot = { id: string; data: Record<string, unknown> | null };
 
 /** Stands in for the member's timeline and following collections. */
 const collections = (timeline: Snapshot[], following: Snapshot[]): void => {
-  jest
-    .spyOn(FirebaseFirestore, 'getCollection')
-    .mockImplementation(async ({ reference }) => ({
+  vi.spyOn(FirebaseFirestore, 'getCollection').mockImplementation(
+    async ({ reference }) => ({
       snapshots: (reference.endsWith('/timeline')
         ? timeline
         : following) as never,
-    }));
+    }),
+  );
 };
 
 /** What each Bite id resolves to; a missing document has an id alone. */
 const bites = (byId: Record<string, Partial<Bite>>): void => {
-  (loadBiteById as jest.Mock).mockImplementation(async (id: string) => ({
+  (loadBiteById as Mock).mockImplementation(async (id: string) => ({
     id,
     likes: [],
     ...byId[id],
@@ -40,7 +40,7 @@ const listable = (userId: string): Partial<Bite> => ({
 
 describe('loadTimelineBites', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('reads the member own timeline and following', async () => {
@@ -129,9 +129,9 @@ describe('loadTimelineBites', () => {
   });
 
   it('fails rather than answering empty when a read is refused', async () => {
-    jest
-      .spyOn(FirebaseFirestore, 'getCollection')
-      .mockRejectedValue(new Error('permission-denied'));
+    vi.spyOn(FirebaseFirestore, 'getCollection').mockRejectedValue(
+      new Error('permission-denied'),
+    );
 
     await expect(loadTimelineBites('me')).rejects.toThrow('permission-denied');
   });
@@ -139,7 +139,7 @@ describe('loadTimelineBites', () => {
 
 describe('loadTimeline (issue #2470)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('keeps when the member opened each Bite, and nothing for an unopened one', async () => {
@@ -170,7 +170,7 @@ describe('loadTimeline (issue #2470)', () => {
 
 describe('markTimelineBiteViewed (issue #2470)', () => {
   it("writes viewedAt alone onto the member's own entry", async () => {
-    const updateDocument = jest
+    const updateDocument = vi
       .spyOn(FirebaseFirestore, 'updateDocument')
       .mockResolvedValue();
 

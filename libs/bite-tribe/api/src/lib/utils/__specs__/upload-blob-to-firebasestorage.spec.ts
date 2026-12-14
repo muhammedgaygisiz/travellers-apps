@@ -2,36 +2,35 @@ import { uploadBlobToFirebasestorage } from '../upload-blob-to-firebasestorage';
 import { writeBlobToFileSystem } from '../write-blob-to-file-system';
 import { FirebaseStorage } from '@capacitor-firebase/storage';
 import { Capacitor } from '@capacitor/core';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('uuid', () => ({
-  v4: jest.fn(() => 'mocked-uuid'),
+vi.mock('uuid', async () => ({
+  v4: vi.fn(() => 'mocked-uuid'),
 }));
 
-jest.mock('../write-blob-to-file-system', () => ({
-  writeBlobToFileSystem: jest.fn(() =>
+vi.mock('../write-blob-to-file-system', async () => ({
+  writeBlobToFileSystem: vi.fn(() =>
     Promise.resolve({ uri: 'mocked-file-path' }),
   ),
 }));
 
-jest.mock('@capacitor-firebase/storage');
-
 // Spread the real module: other Capacitor plugins reach through it for
 // `registerPlugin` while this file is loading, and a bare object breaks them.
-jest.mock('@capacitor/core', () => ({
-  ...jest.requireActual('@capacitor/core'),
-  Capacitor: { isNativePlatform: jest.fn(() => false) },
+vi.mock('@capacitor/core', async () => ({
+  ...(await vi.importActual('@capacitor/core')),
+  Capacitor: { isNativePlatform: vi.fn(() => false) },
 }));
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const writeBlobToFileSystemMock = writeBlobToFileSystem as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const writeBlobToFileSystemMock = writeBlobToFileSystem as Mock;
 
 describe(uploadBlobToFirebasestorage.name, () => {
-  let uploadFileSpy: jest.SpyInstance;
+  let uploadFileSpy: MockInstance;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    uploadFileSpy = jest.spyOn(FirebaseStorage, 'uploadFile');
+    uploadFileSpy = vi.spyOn(FirebaseStorage, 'uploadFile');
     isNativePlatform.mockReturnValue(false);
     writeBlobToFileSystemMock.mockResolvedValue({ uri: 'mocked-file-path' });
   });
@@ -73,7 +72,7 @@ describe(uploadBlobToFirebasestorage.name, () => {
   // that conflation is what made a denied write take the whole save down.
   // See GitHub issue #1229.
   it('should still upload on web when the local copy cannot be written', async () => {
-    jest.spyOn(console, 'error').mockImplementation();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     writeBlobToFileSystemMock.mockRejectedValue(new Error('write denied'));
 
     const imagePath = await uploadBlobToFirebasestorage({

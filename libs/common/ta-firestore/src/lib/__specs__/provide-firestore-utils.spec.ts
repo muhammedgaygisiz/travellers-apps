@@ -24,15 +24,14 @@ import { Firestore } from 'firebase/firestore';
 import { Analytics } from 'firebase/analytics';
 import { Emulators } from 'utils';
 import { FIREBASE_ANALYTICS } from '../analytics/provide-firestore-analytics';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('firebase/app');
-jest.mock('firebase/firestore');
-jest.mock('firebase/auth');
-jest.mock('firebase/storage', () => ({
-  getStorage: jest.fn(),
+vi.mock('firebase/app');
+vi.mock('firebase/firestore');
+vi.mock('firebase/auth');
+vi.mock('firebase/storage', () => ({
+  getStorage: vi.fn(),
 }));
-
-jest.mock('@capacitor-firebase/analytics');
 
 const READY: appCheckUtils.AppCheckReadiness = {
   ready: true,
@@ -51,20 +50,20 @@ const BLOCKED: appCheckUtils.AppCheckReadiness = {
   reason: 'initialization_error',
 };
 
-jest.mock('../initialize-firebase-app-check', () => ({
-  initializeFirebaseAppCheck: jest.fn(),
-  onFirebaseAppCheckTokenChanged: jest.fn(),
-  refreshFirebaseAppCheckReadiness: jest.fn(),
-  reportFirebaseAppCheckRecovered: jest.fn(),
+vi.mock('../initialize-firebase-app-check', () => ({
+  initializeFirebaseAppCheck: vi.fn(),
+  onFirebaseAppCheckTokenChanged: vi.fn(),
+  refreshFirebaseAppCheckReadiness: vi.fn(),
+  reportFirebaseAppCheckRecovered: vi.fn(),
 }));
 
-jest.mock('../provide-firestore-simulator', () => ({
-  provideFirestoreSimulator: jest.fn().mockResolvedValue([]),
+vi.mock('../provide-firestore-simulator', () => ({
+  provideFirestoreSimulator: vi.fn().mockResolvedValue([]),
 }));
 
-jest.mock('@capacitor/core');
-jest.mock('../preload-firestore-web-plugin', () => ({
-  preloadFirestoreWebPlugin: jest.fn(async () => undefined),
+vi.mock('@capacitor/core');
+vi.mock('../preload-firestore-web-plugin', () => ({
+  preloadFirestoreWebPlugin: vi.fn(async () => undefined),
 }));
 
 describe(provideFirestoreUtils.name, () => {
@@ -72,21 +71,21 @@ describe(provideFirestoreUtils.name, () => {
   const firestore = { app: firebaseApp } as unknown as Firestore;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(initializeApp).mockReturnValue(firebaseApp);
-    jest.mocked(initializeFirestore).mockReturnValue(firestore);
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValue(READY);
-    jest
-      .mocked(appCheckUtils.onFirebaseAppCheckTokenChanged)
-      .mockResolvedValue(() => undefined);
-    jest
-      .mocked(appCheckUtils.reportFirebaseAppCheckRecovered)
-      .mockResolvedValue(undefined);
-    jest
-      .mocked(appCheckUtils.refreshFirebaseAppCheckReadiness)
-      .mockResolvedValue(READY);
+    vi.clearAllMocks();
+    vi.mocked(initializeApp).mockReturnValue(firebaseApp);
+    vi.mocked(initializeFirestore).mockReturnValue(firestore);
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValue(
+      READY,
+    );
+    vi.mocked(appCheckUtils.onFirebaseAppCheckTokenChanged).mockResolvedValue(
+      () => undefined,
+    );
+    vi.mocked(appCheckUtils.reportFirebaseAppCheckRecovered).mockResolvedValue(
+      undefined,
+    );
+    vi.mocked(appCheckUtils.refreshFirebaseAppCheckReadiness).mockResolvedValue(
+      READY,
+    );
   });
 
   // The runtime mode is derived from `NX_APP_BITE_TRIBE_IS_DEV`, which Nx reads
@@ -114,7 +113,7 @@ describe(provideFirestoreUtils.name, () => {
     it('is created without calling App Check during provider construction', async () => {
       setIsDev('false');
 
-      const initializeAppCheckSpy = jest.spyOn(
+      const initializeAppCheckSpy = vi.spyOn(
         appCheckUtils,
         'initializeFirebaseAppCheck',
       );
@@ -166,52 +165,52 @@ describe(provideFirestoreUtils.name, () => {
    */
   const createGate = (): {
     readiness: {
-      isBlocked: jest.Mock;
-      markReady: jest.Mock;
-      registerRetryHandler: jest.Mock;
-      startRecovery: jest.Mock;
+      isBlocked: Mock;
+      markReady: Mock;
+      registerRetryHandler: Mock;
+      startRecovery: Mock;
     };
-    startNavigation: jest.Mock;
+    startNavigation: Mock;
     state: { blocked: boolean };
   } => {
     const state = { blocked: false };
 
     return {
       readiness: {
-        isBlocked: jest.fn(() => state.blocked),
-        markReady: jest.fn(() => {
+        isBlocked: vi.fn(() => state.blocked),
+        markReady: vi.fn(() => {
           state.blocked = false;
         }),
-        registerRetryHandler: jest.fn(),
-        startRecovery: jest.fn(async () => {
+        registerRetryHandler: vi.fn(),
+        startRecovery: vi.fn(async () => {
           state.blocked = true;
         }),
       },
-      startNavigation: jest.fn(),
+      startNavigation: vi.fn(),
       state,
     };
   };
 
   /** The callback the initializer handed to the token listener. */
   const tokenListener = (): (() => void) =>
-    jest.mocked(appCheckUtils.onFirebaseAppCheckTokenChanged).mock.calls[0][0];
+    vi.mocked(appCheckUtils.onFirebaseAppCheckTokenChanged).mock.calls[0][0];
 
   it('should initialize App Check, then auth, then start navigation when ready', async () => {
     const calls: string[] = [];
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockImplementationOnce(async () => {
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockImplementationOnce(
+      async () => {
         calls.push('app-check');
         return READY;
-      });
+      },
+    );
     const authService = {
-      initialize: jest.fn(async () => {
+      initialize: vi.fn(async () => {
         calls.push('auth');
       }),
     };
     const gate = createGate();
     gate.startNavigation.mockImplementation(() => calls.push('nav'));
-    jest.mocked(preloadFirestoreWebPlugin).mockImplementationOnce(async () => {
+    vi.mocked(preloadFirestoreWebPlugin).mockImplementationOnce(async () => {
       calls.push('firestore');
     });
 
@@ -235,10 +234,10 @@ describe(provideFirestoreUtils.name, () => {
   // Issue #1465: a blocked start waits for its token by itself. It used to
   // mark itself blocked once and sit behind a button.
   it('should start the recovery and hold auth/navigation when App Check is not ready', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -261,13 +260,13 @@ describe(provideFirestoreUtils.name, () => {
   });
 
   it('should resume auth and navigation when a retry proves readiness', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    jest
-      .mocked(appCheckUtils.refreshFirebaseAppCheckReadiness)
-      .mockResolvedValueOnce(READY);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    vi.mocked(
+      appCheckUtils.refreshFirebaseAppCheckReadiness,
+    ).mockResolvedValueOnce(READY);
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -292,19 +291,19 @@ describe(provideFirestoreUtils.name, () => {
   // Issue #1465: the recovery has to be countable, or a client that got
   // through and one that gave up look the same.
   it('should report a recovery with the attempt that ended the block', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    jest
-      .mocked(appCheckUtils.refreshFirebaseAppCheckReadiness)
-      .mockResolvedValueOnce(READY);
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    vi.mocked(
+      appCheckUtils.refreshFirebaseAppCheckReadiness,
+    ).mockResolvedValueOnce(READY);
     const gate = createGate();
 
     await createFirebaseStartupInitializer(
       firebaseApp,
       { production: true },
       null,
-      { initialize: jest.fn() },
+      { initialize: vi.fn() },
       gate,
     )();
 
@@ -326,10 +325,10 @@ describe(provideFirestoreUtils.name, () => {
   // Issue #1465: auto-refresh is on, so the SDK can hand over a token before
   // the next re-check asks for one. That token starts the app.
   it('should resume startup when the SDK delivers a token on its own', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     await createFirebaseStartupInitializer(
@@ -358,7 +357,7 @@ describe(provideFirestoreUtils.name, () => {
 
   // Every token refresh on a healthy page reaches the listener too.
   it('should ignore a token that arrives while nothing is blocked', async () => {
-    const authService = { initialize: jest.fn() };
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     await createFirebaseStartupInitializer(
@@ -381,13 +380,13 @@ describe(provideFirestoreUtils.name, () => {
 
   // A re-check and the listener can find the same token in the same moment.
   it('should count a recovery once when a re-check and the listener both find the token', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    jest
-      .mocked(appCheckUtils.refreshFirebaseAppCheckReadiness)
-      .mockResolvedValueOnce(READY);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    vi.mocked(
+      appCheckUtils.refreshFirebaseAppCheckReadiness,
+    ).mockResolvedValueOnce(READY);
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     await createFirebaseStartupInitializer(
@@ -415,7 +414,7 @@ describe(provideFirestoreUtils.name, () => {
   // so a page that started successfully and lost its token afterwards called
   // `retry()` into nothing and a reload was the only way back.
   it('should register a retry handler on a startup that succeeded', async () => {
-    const authService = { initialize: jest.fn() };
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -433,7 +432,7 @@ describe(provideFirestoreUtils.name, () => {
   });
 
   it('should lift the gate on a mid-session recovery without restarting the app', async () => {
-    const authService = { initialize: jest.fn() };
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -466,10 +465,10 @@ describe(provideFirestoreUtils.name, () => {
   });
 
   it('should re-check under the retry trigger when nothing proved a token missing', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -491,13 +490,13 @@ describe(provideFirestoreUtils.name, () => {
   });
 
   it('should stay blocked when a retry still fails', async () => {
-    jest
-      .mocked(appCheckUtils.initializeFirebaseAppCheck)
-      .mockResolvedValueOnce(BLOCKED);
-    jest
-      .mocked(appCheckUtils.refreshFirebaseAppCheckReadiness)
-      .mockResolvedValueOnce(BLOCKED);
-    const authService = { initialize: jest.fn() };
+    vi.mocked(appCheckUtils.initializeFirebaseAppCheck).mockResolvedValueOnce(
+      BLOCKED,
+    );
+    vi.mocked(
+      appCheckUtils.refreshFirebaseAppCheckReadiness,
+    ).mockResolvedValueOnce(BLOCKED);
+    const authService = { initialize: vi.fn() };
     const gate = createGate();
 
     const initializer = createFirebaseStartupInitializer(
@@ -533,8 +532,8 @@ describe(provideFirestoreUtils.name, () => {
     // that once ran a dev build stays silent forever (issue #1387).
     describe('the native analytics collection flag', () => {
       it('should be re-enabled on a native platform', () => {
-        jest.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
-        jest.mocked(FirebaseAnalytics.setEnabled).mockResolvedValue(undefined);
+        vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+        vi.mocked(FirebaseAnalytics.setEnabled).mockResolvedValue(undefined);
 
         provideFirestoreUtils({} as FirebaseOptions, true, undefined, {
           production: true,
@@ -546,7 +545,7 @@ describe(provideFirestoreUtils.name, () => {
       });
 
       it('should not be touched on the web, where nothing persists it', () => {
-        jest.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
+        vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
 
         provideFirestoreUtils({} as FirebaseOptions, true, undefined, {
           production: true,
@@ -634,16 +633,16 @@ describe(provideFirestoreUtils.name, () => {
   });
 
   describe('given dev mode', () => {
-    let analyticsSetEnablesSpy: jest.SpyInstance;
-    let getStorageSpy: jest.SpyInstance;
-    let provideFirestoreSimulatorSpy: jest.SpyInstance;
+    let analyticsSetEnablesSpy: MockInstance;
+    let getStorageSpy: MockInstance;
+    let provideFirestoreSimulatorSpy: MockInstance;
 
     beforeAll(() => {
       process.env['NX_APP_BITE_TRIBE_IS_DEV'] = 'true';
 
-      analyticsSetEnablesSpy = jest.spyOn(FirebaseAnalytics, 'setEnabled');
-      getStorageSpy = jest.spyOn(storageUtils, 'getStorage');
-      provideFirestoreSimulatorSpy = jest
+      analyticsSetEnablesSpy = vi.spyOn(FirebaseAnalytics, 'setEnabled');
+      getStorageSpy = vi.spyOn(storageUtils, 'getStorage');
+      provideFirestoreSimulatorSpy = vi
         .spyOn(simulatorUtils, 'provideFirestoreSimulator')
         .mockReturnValue([]);
     });
@@ -684,7 +683,7 @@ describe(provideFirestoreUtils.name, () => {
     });
 
     it('should fall back to standard initialization when no emulators provided', () => {
-      const consoleWarnSpy = jest
+      const consoleWarnSpy = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => {
           // Mock implementation
@@ -744,23 +743,15 @@ describe(provideFirestoreUtils.name, () => {
     } as unknown as Emulators;
 
     beforeEach(() => {
-      jest
-        .mocked(persistentSingleTabManager)
-        .mockReturnValue(
-          SINGLE_TAB_MANAGER as unknown as ReturnType<
-            typeof persistentSingleTabManager
-          >,
-        );
-      jest
-        .mocked(persistentLocalCache)
-        .mockReturnValue(
-          PERSISTENT_CACHE as unknown as ReturnType<
-            typeof persistentLocalCache
-          >,
-        );
-      jest
-        .spyOn(simulatorUtils, 'provideFirestoreSimulator')
-        .mockReturnValue([]);
+      vi.mocked(persistentSingleTabManager).mockReturnValue(
+        SINGLE_TAB_MANAGER as unknown as ReturnType<
+          typeof persistentSingleTabManager
+        >,
+      );
+      vi.mocked(persistentLocalCache).mockReturnValue(
+        PERSISTENT_CACHE as unknown as ReturnType<typeof persistentLocalCache>,
+      );
+      vi.spyOn(simulatorUtils, 'provideFirestoreSimulator').mockReturnValue([]);
     });
 
     afterEach(() => {
@@ -806,7 +797,7 @@ describe(provideFirestoreUtils.name, () => {
     });
 
     it('should use initializeAuth when on native platform', () => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
 
       const FIREBASE_OPTIONS = {};
       const WITHOUT_ANALYTICS = false;
@@ -827,7 +818,7 @@ describe(provideFirestoreUtils.name, () => {
     });
 
     it('should use getAuth when not on native platform', () => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
 
       const FIREBASE_OPTIONS = {};
       const WITHOUT_ANALYTICS = false;

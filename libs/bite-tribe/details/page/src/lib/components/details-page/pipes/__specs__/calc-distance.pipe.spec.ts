@@ -1,8 +1,8 @@
 import { CalcDistancePipe } from '../calc-distance.pipe';
 import type { Position } from '@capacitor/geolocation';
 
-jest.mock('utils', () => ({
-  haversineDistance: jest.fn(() => {
+vi.mock('utils', () => ({
+  haversineDistance: vi.fn(() => {
     return '3935.75'; // Mocked distance between NYC and LA in km
   }),
 }));

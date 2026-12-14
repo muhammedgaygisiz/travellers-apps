@@ -4,10 +4,8 @@ import { getMarkerColor } from '../marker-color-tag';
 import { getMarkerLabel } from '../marker-label-tag';
 import { Geopoint } from 'model';
 
-jest.mock('leaflet');
-
-const getMarkerWithColorMock = jest.fn();
-jest.mock('../get-marker-with-color', () => ({
+const getMarkerWithColorMock = vi.hoisted(() => vi.fn());
+vi.mock('../get-marker-with-color', () => ({
   getMarkerWithColor: (...args: unknown[]): void =>
     getMarkerWithColorMock(...args),
 }));

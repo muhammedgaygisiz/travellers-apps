@@ -1,11 +1,9 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { getMenuById } from '../get-menu-by-id';
 
-jest.mock('@capacitor-firebase/firestore');
-
 describe('getMenuById', () => {
   it('should process response and call FirebaseFirestore.getDocument', async () => {
-    const getDocumentSpy = jest
+    const getDocumentSpy = vi
       .spyOn(FirebaseFirestore, 'getDocument')
       .mockResolvedValue({
         snapshot: {
@@ -28,7 +26,7 @@ describe('getMenuById', () => {
   /** The labels come from the menu's `dietary` map (issue #2198). */
   describe('given a dietary map', () => {
     it('takes the labels from the map and ignores the item fields', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: {
             categories: [
@@ -53,7 +51,7 @@ describe('getMenuById', () => {
 
   describe('given no data returned', () => {
     it('should return undefined', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: null,
         },
@@ -67,9 +65,9 @@ describe('getMenuById', () => {
 
   describe('given an error', () => {
     it('should return undefined', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockRejectedValue(new Error('Test error'));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+        new Error('Test error'),
+      );
 
       const result = await getMenuById('menuId');
       return expect(result).toBeUndefined();
@@ -78,7 +76,7 @@ describe('getMenuById', () => {
 
   describe('given no id field in data', () => {
     it('should use menuId as id', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           data: {
             name: 'Test Menu',

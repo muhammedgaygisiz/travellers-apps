@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { BiteComponent } from '../bite.component';
 import { ToMetricPipe } from 'common/distance';
 import { Bite, Like, LikeClick } from 'model';
@@ -8,7 +9,11 @@ import {
   Pipe,
   PipeTransform,
 } from '@angular/core';
-import { IonModal, provideIonicAngular } from '@ionic/angular';
+import {
+  IonModal,
+  PopoverController,
+  provideIonicAngular,
+} from '@ionic/angular';
 import { ToBlobUrlPipe } from 'image-compression';
 import { OverlayEventDetail } from '@ionic/core';
 import { addNecessaryIcons } from 'utils';
@@ -16,8 +21,9 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { STALE_PENDING_UPLOAD_MS } from '../utils/image-status';
 import { HapticsService } from 'haptics';
+import { LikesComponent } from '../likes/likes.component';
 
-jest.mock('heic2any', () => jest.fn());
+vi.mock('heic2any', () => vi.fn());
 
 @Pipe({ name: 'toBlobUrl' })
 class MockToBlobUrlPipe implements PipeTransform {
@@ -29,9 +35,9 @@ class MockToBlobUrlPipe implements PipeTransform {
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -44,7 +50,7 @@ class MockTranslocoPipe implements PipeTransform {
 }
 
 const MockHapticsService = {
-  warning: jest.fn().mockResolvedValue(undefined),
+  warning: vi.fn().mockResolvedValue(undefined),
 };
 
 describe('BiteComponent', () => {
@@ -178,14 +184,15 @@ describe('BiteComponent', () => {
     });
   });
 
-  it('should emit biteClick when bite is clicked', (done) => {
-    component.biteClick.subscribe((emittedBite) => {
-      expect(emittedBite).toEqual(mockBite);
-      done();
-    });
+  it('should emit biteClick when bite is clicked', () =>
+    new Promise<void>((done) => {
+      component.biteClick.subscribe((emittedBite) => {
+        expect(emittedBite).toEqual(mockBite);
+        done();
+      });
 
-    component.biteClick.emit(mockBite);
-  });
+      component.biteClick.emit(mockBite);
+    }));
 
   it('should render restaurant text without clickable styling', () => {
     const restaurantText: HTMLElement = fixture.nativeElement.querySelector(
@@ -195,29 +202,31 @@ describe('BiteComponent', () => {
     expect(restaurantText.classList.contains('cursor-pointer')).toBe(false);
   });
 
-  it('should emit likeButtonClick with correct data', (done) => {
-    const expectedData: LikeClick = {
-      likeType: 'thumbup',
-      biteId: 'bite1',
-      action: 'save',
-    };
+  it('should emit likeButtonClick with correct data', () =>
+    new Promise<void>((done) => {
+      const expectedData: LikeClick = {
+        likeType: 'thumbup',
+        biteId: 'bite1',
+        action: 'save',
+      };
 
-    component.likeButtonClick.subscribe((data) => {
-      expect(data).toEqual(expectedData);
-      done();
-    });
+      component.likeButtonClick.subscribe((data) => {
+        expect(data).toEqual(expectedData);
+        done();
+      });
 
-    component.likeButtonClick.emit(expectedData);
-  });
+      component.likeButtonClick.emit(expectedData);
+    }));
 
-  it('should emit gotoEdit when edit is clicked', (done) => {
-    component.gotoEdit.subscribe((emittedBite) => {
-      expect(emittedBite).toEqual(mockBite);
-      done();
-    });
+  it('should emit gotoEdit when edit is clicked', () =>
+    new Promise<void>((done) => {
+      component.gotoEdit.subscribe((emittedBite) => {
+        expect(emittedBite).toEqual(mockBite);
+        done();
+      });
 
-    component.gotoEdit.emit(mockBite);
-  });
+      component.gotoEdit.emit(mockBite);
+    }));
 
   it('should have correct initial input values', () => {
     expect(component.bite()).toEqual(mockBite);
@@ -234,7 +243,7 @@ describe('BiteComponent', () => {
 
   describe('handleConfirmationDismiss', () => {
     it('should emit deleteBite when role is DELETE', () => {
-      jest.spyOn(component.deleteBite, 'emit');
+      vi.spyOn(component.deleteBite, 'emit');
 
       const mockEvent = {
         detail: { role: 'delete' },
@@ -289,7 +298,7 @@ describe('BiteComponent', () => {
     });
 
     it('should not emit deleteBite when role is CANCEL', () => {
-      jest.spyOn(component.deleteBite, 'emit');
+      vi.spyOn(component.deleteBite, 'emit');
 
       const mockEvent = {
         detail: { role: 'cancel' },
@@ -413,9 +422,9 @@ describe('BiteComponent', () => {
 
   describe('saveRating', () => {
     it('should emit rateNowClick with bite and rating when rating is set', () => {
-      jest.spyOn(component.rateNowClick, 'emit');
+      vi.spyOn(component.rateNowClick, 'emit');
       const mockModal = {
-        dismiss: jest.fn().mockResolvedValue(undefined),
+        dismiss: vi.fn().mockResolvedValue(undefined),
       } as unknown as IonModal;
 
       componentRef.setInput('bite', { ...mockBite, userId: 'user1' });
@@ -430,9 +439,9 @@ describe('BiteComponent', () => {
     });
 
     it('should not emit rateNowClick when no rating is selected', () => {
-      jest.spyOn(component.rateNowClick, 'emit');
+      vi.spyOn(component.rateNowClick, 'emit');
       const mockModal = {
-        dismiss: jest.fn().mockResolvedValue(undefined),
+        dismiss: vi.fn().mockResolvedValue(undefined),
       } as unknown as IonModal;
 
       component.selectedRating.set(0);
@@ -445,7 +454,7 @@ describe('BiteComponent', () => {
   describe('closeRatingModal', () => {
     it('should close the modal and reset isRatingModalOpen', () => {
       const mockModal = {
-        dismiss: jest.fn().mockResolvedValue(undefined),
+        dismiss: vi.fn().mockResolvedValue(undefined),
       } as unknown as IonModal;
 
       component.isRatingModalOpen.set(true);
@@ -503,6 +512,14 @@ describe('BiteComponent', () => {
     it('does not open the Bite from the reaction chip', () => {
       const likes = fixture.nativeElement.querySelector('bt-likes');
       expect(likes).not.toBeNull();
+      // The chip opens the reaction popover. A real one attaches after the
+      // test has torn down its injector, so it answers with a stand-in.
+      const popovers = fixture.debugElement
+        .query(By.directive(LikesComponent))
+        .injector.get(PopoverController);
+      vi.spyOn(popovers, 'create').mockResolvedValue({
+        present: vi.fn().mockResolvedValue(undefined),
+      } as unknown as HTMLIonPopoverElement);
 
       click('[data-testid="like-chip"]');
 

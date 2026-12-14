@@ -1,6 +1,6 @@
 import * as fromSelectors from '../selectors';
 
-jest.mock('@ngrx/router-store', () => ({
+vi.mock('@ngrx/router-store', () => ({
   getRouterSelectors: (): {
     selectRouteParams: (state: unknown) => unknown;
     selectQueryParams: (state: unknown) => unknown;
@@ -12,7 +12,7 @@ jest.mock('@ngrx/router-store', () => ({
 
 describe('Router Selectors', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('biteId', () => {

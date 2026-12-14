@@ -4,11 +4,12 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ComponentRef } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
+import type { MockInstance } from 'vitest';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -43,10 +44,12 @@ describe('TagsInputComponent', () => {
   });
 
   describe('inputChange', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
     });
 
     it('should emit tagChanges with new tag if input is not blank', () => {
@@ -80,10 +83,12 @@ describe('TagsInputComponent', () => {
   // submitted, confirmed with Enter, or left behind by tapping elsewhere was
   // dropped without a word.
   describe('commitPendingTag', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
     });
 
     it('should commit the text still in the field as a tag', () => {
@@ -137,10 +142,12 @@ describe('TagsInputComponent', () => {
   });
 
   describe('onEnter', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
     });
 
     it('should commit the pending tag', () => {
@@ -186,12 +193,14 @@ describe('TagsInputComponent', () => {
   // The wiring is the fix: without these bindings the handlers above are never
   // reached and the tag is lost again (issue #1391).
   describe('input wiring', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
     let input: HTMLElement;
 
     beforeEach(() => {
       fixture.detectChanges();
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
       input = fixture.nativeElement.querySelector('ion-input');
       component.formGroup.get('tagInput')?.setValue('run9test');
     });
@@ -218,10 +227,12 @@ describe('TagsInputComponent', () => {
   });
 
   describe('removeTag', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
     });
 
     it('should remove tag and emit updated tags', () => {
@@ -233,10 +244,12 @@ describe('TagsInputComponent', () => {
   });
 
   describe('addSuggestedTag', () => {
-    let emitSpy: jest.SpyInstance;
+    let emitSpy: MockInstance;
 
     beforeEach(() => {
-      emitSpy = jest.spyOn(component.tagChanges, 'emit').mockImplementation();
+      emitSpy = vi
+        .spyOn(component.tagChanges, 'emit')
+        .mockImplementation(() => undefined);
     });
 
     it('should add suggested tag and emit updated tags', () => {

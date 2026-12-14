@@ -3,6 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TableVisitBillApiService } from 'bite-tribe/api';
 import type { TableVisitBill } from 'model';
 import { TableVisitBillService } from '../table-visit-bill.service';
+import type { Mock } from 'vitest';
 
 /**
  * What the whole table owes (GitHub issue #1110).
@@ -36,10 +37,10 @@ const BILL: TableVisitBill = {
 
 describe('TableVisitBillService', () => {
   let service: TableVisitBillService;
-  let read: jest.Mock;
+  let read: Mock;
 
   beforeEach(() => {
-    read = jest.fn().mockResolvedValue({ ok: true, bill: BILL });
+    read = vi.fn().mockResolvedValue({ ok: true, bill: BILL });
 
     TestBed.configureTestingModule({
       providers: [

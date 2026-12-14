@@ -69,7 +69,7 @@ Use `libs/bite-tribe-common/model` only when multiple features need the same typ
 
 ## Adding A Library
 
-- Prefer Nx generators so `project.json`, tags, path mappings, Jest config, and TypeScript config are created consistently.
+- Prefer Nx generators so `project.json`, tags, path mappings, Vitest config, and TypeScript config are created consistently.
 - Compare with the nearest sibling library before hand-writing config.
 - Keep import boundaries aligned with the owning domain.
 - Add tests and Storybook coverage when the library introduces visible reusable UI behavior.

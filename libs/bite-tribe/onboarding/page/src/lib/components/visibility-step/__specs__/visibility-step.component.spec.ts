@@ -4,9 +4,9 @@ import { of } from 'rxjs';
 import { VisibilityStepComponent } from '../visibility-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -66,7 +66,7 @@ describe(VisibilityStepComponent.name, () => {
 
   it('emits public when the public option is chosen', () => {
     fixture.detectChanges();
-    const visibilityChange = jest.spyOn(component.visibilityChange, 'emit');
+    const visibilityChange = vi.spyOn(component.visibilityChange, 'emit');
 
     optionInput('onboarding-visibility-public').click();
 
@@ -77,7 +77,7 @@ describe(VisibilityStepComponent.name, () => {
     // A radio click fires both `click` and `change`; only `change` is bound, so
     // one tap must not report the same choice twice.
     fixture.detectChanges();
-    const visibilityChange = jest.spyOn(component.visibilityChange, 'emit');
+    const visibilityChange = vi.spyOn(component.visibilityChange, 'emit');
 
     optionInput('onboarding-visibility-public').click();
 
@@ -87,7 +87,7 @@ describe(VisibilityStepComponent.name, () => {
   it('switches back to private after public was chosen', () => {
     fixture.componentRef.setInput('selectedPublic', true);
     fixture.detectChanges();
-    const visibilityChange = jest.spyOn(component.visibilityChange, 'emit');
+    const visibilityChange = vi.spyOn(component.visibilityChange, 'emit');
 
     optionInput('onboarding-visibility-private').click();
 

@@ -5,9 +5,9 @@ import { BiteTribeStoreService, DietaryFilterService } from 'bite-tribe/store';
 import { signal } from '@angular/core';
 import type { ActiveDietaryFilter, RestaurantDietaryEvidence } from 'model';
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
@@ -18,18 +18,18 @@ const dietaryFilter = {
   settings: signal({ enabled: true, source: 'reported' }),
   active: signal<ActiveDietaryFilter | undefined>(undefined),
   restaurants: signal<Record<string, RestaurantDietaryEvidence>>({}),
-  watch: jest.fn(),
-  setEnabled: jest.fn(),
-  setSource: jest.fn(),
+  watch: vi.fn(),
+  setEnabled: vi.fn(),
+  setSource: vi.fn(),
 };
 
 describe(SearchDataAccessService.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     blockedUserIds.set([]);
     dietaryFilter.active.set(undefined);
     dietaryFilter.restaurants.set({});
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: [] });
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: [] });
   });
 
   const createService = (): SearchDataAccessService => {
@@ -64,9 +64,7 @@ describe(SearchDataAccessService.name, () => {
         photoUrl: '',
       },
     ];
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockResolvedValue({ data: users });
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: users });
 
     const result = await service.resultsLoader({
       params: { searchText: 'Langone', category: 'user' },
@@ -91,9 +89,7 @@ describe(SearchDataAccessService.name, () => {
         position: { latitude: 46.948, longitude: 7.447 },
       },
     ];
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockResolvedValue({ data: bites });
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: bites });
 
     const result = await service.resultsLoader({
       params: { searchText: 'chicken', category: 'bite' },
@@ -117,9 +113,7 @@ describe(SearchDataAccessService.name, () => {
         place: 'Bern',
       },
     ];
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockResolvedValue({ data: bites });
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: bites });
 
     const result = await service.resultsLoader({
       params: { searchText: '', category: 'country', countryCode: 'CH' },
@@ -147,9 +141,9 @@ describe(SearchDataAccessService.name, () => {
 
   it('should return empty results when the country function fails', async () => {
     const service = createService();
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockRejectedValue(new Error('Function not found'));
+    vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+      new Error('Function not found'),
+    );
 
     const result = await service.resultsLoader({
       params: { searchText: '', category: 'country', countryCode: 'CH' },
@@ -160,9 +154,9 @@ describe(SearchDataAccessService.name, () => {
 
   it('should return empty results when a Firebase function fails', async () => {
     const service = createService();
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockRejectedValue(new Error('Function not found'));
+    vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+      new Error('Function not found'),
+    );
 
     const result = await service.resultsLoader({
       params: { searchText: 'chicken', category: 'bite' },
@@ -179,7 +173,7 @@ describe(SearchDataAccessService.name, () => {
 
   // GitHub issue #1609.
   it('drops results by an account blocked while they were on screen', async () => {
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: [
         { id: 'kept', name: 'Pizza', place: 'Here', userId: 'someone' },
         { id: 'blocked', name: 'Pizza', place: 'There', userId: 'blocked' },
@@ -206,7 +200,7 @@ describe(SearchDataAccessService.name, () => {
   // GitHub issue #2200.
   describe('the dietary filter', () => {
     const loadResults = async (): Promise<SearchDataAccessService> => {
-      jest.mocked(FirebaseFunctions.callByName).mockImplementation(
+      vi.mocked(FirebaseFunctions.callByName).mockImplementation(
         async ({ name }) =>
           ({
             data:
@@ -293,7 +287,7 @@ describe(SearchDataAccessService.name, () => {
     });
 
     it('never filters people', async () => {
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: [{ userId: 'u1', displayName: 'Vera' }],
       });
       const service = createService();

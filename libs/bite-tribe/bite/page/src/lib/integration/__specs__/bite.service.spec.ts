@@ -11,59 +11,59 @@ import { SoundsService } from 'sounds';
 import type { Bite } from 'model';
 
 const Mock = {
-  navigateBack: jest.fn(),
-  setEditedImage: jest.fn(),
-  submitEditedBite: jest.fn(),
-  submitNewBite: jest.fn(),
-  navigateForward: jest.fn(),
-  submitBite: jest.fn(),
-  back: jest.fn(),
-  setEditingBite: jest.fn(),
-  clearCachedBite: jest.fn(),
-  cachedBite: jest.fn(),
-  biteValue: jest.fn(),
-  getCurrencyByPosition: jest.fn(),
+  navigateBack: vi.fn(),
+  setEditedImage: vi.fn(),
+  submitEditedBite: vi.fn(),
+  submitNewBite: vi.fn(),
+  navigateForward: vi.fn(),
+  submitBite: vi.fn(),
+  back: vi.fn(),
+  setEditingBite: vi.fn(),
+  clearCachedBite: vi.fn(),
+  cachedBite: vi.fn(),
+  biteValue: vi.fn(),
+  getCurrencyByPosition: vi.fn(),
   currency: (): string => 'EUR',
-  hasOwnBites: jest.fn(),
-  markTriedOutInBucketlists: jest.fn(),
-  generateDescription: jest.fn(),
-  checkBiteContent: jest.fn(),
-  withVendorLinkChecked: jest.fn(),
-  refreshMobileVendorsNear: jest.fn(),
+  hasOwnBites: vi.fn(),
+  markTriedOutInBucketlists: vi.fn(),
+  generateDescription: vi.fn(),
+  checkBiteContent: vi.fn(),
+  withVendorLinkChecked: vi.fn(),
+  refreshMobileVendorsNear: vi.fn(),
 };
 
 const LoadingMock = {
-  create: jest.fn().mockResolvedValue({
-    present: jest.fn().mockResolvedValue(undefined),
-    dismiss: jest.fn().mockResolvedValue(undefined),
+  create: vi.fn().mockResolvedValue({
+    present: vi.fn().mockResolvedValue(undefined),
+    dismiss: vi.fn().mockResolvedValue(undefined),
   }),
 };
 
 const ToastMock = {
-  present: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
 };
 
 const TranslocoMock = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
 };
 
 const AnalyticsMock = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 const CelebrationMock = {
-  celebrate: jest.fn().mockResolvedValue(undefined),
+  celebrate: vi.fn().mockResolvedValue(undefined),
 };
 
 const SoundsMock = {
-  posted: jest.fn().mockResolvedValue(undefined),
+  posted: vi.fn().mockResolvedValue(undefined),
 };
 
 describe('BiteService', () => {
   let service: BiteService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Mock.hasOwnBites.mockResolvedValue(true);
     Mock.checkBiteContent.mockResolvedValue('allowed');
     Mock.withVendorLinkChecked.mockImplementation(async (bite: Bite) => bite);
@@ -700,7 +700,7 @@ describe('BiteService', () => {
     const inputs = { dishName: 'Mantı', language: 'de' };
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('returns the description and counts a success', async () => {

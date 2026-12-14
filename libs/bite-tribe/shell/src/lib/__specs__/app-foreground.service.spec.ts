@@ -8,12 +8,13 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AuthService, fromAuth } from 'ta-firestore';
 import { NavController } from '@ionic/angular';
 import { Network } from '@capacitor/network';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('@capacitor/network', () => ({
-  Network: { getStatus: jest.fn() },
+vi.mock('@capacitor/network', () => ({
+  Network: { getStatus: vi.fn() },
 }));
 
-const getStatus = Network.getStatus as jest.Mock;
+const getStatus = Network.getStatus as Mock;
 const flushPromises = (): Promise<unknown> =>
   new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -21,12 +22,12 @@ describe(AppForegroundService.name, () => {
   let service: AppForegroundService;
   let storeService: BiteTribeStoreService;
   let store: MockStore;
-  let refreshSession: jest.Mock;
-  let navigateRoot: jest.Mock;
+  let refreshSession: Mock;
+  let navigateRoot: Mock;
 
   beforeEach(() => {
-    refreshSession = jest.fn().mockResolvedValue(true);
-    navigateRoot = jest.fn();
+    refreshSession = vi.fn().mockResolvedValue(true);
+    navigateRoot = vi.fn();
     getStatus.mockResolvedValue({ connected: true });
 
     TestBed.configureTestingModule({
@@ -47,8 +48,8 @@ describe(AppForegroundService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.clearAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
   it('should create the service', () => {
@@ -58,9 +59,9 @@ describe(AppForegroundService.name, () => {
   describe('handleAppStateChange', () => {
     describe('when app goes to background (isActive = false)', () => {
       it('should store the background timestamp', () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const now = 1_000_000;
-        jest.setSystemTime(now);
+        vi.setSystemTime(now);
 
         service.handleAppStateChange(false);
 
@@ -70,9 +71,9 @@ describe(AppForegroundService.name, () => {
 
     describe('when app returns to foreground (isActive = true)', () => {
       it('should not trigger refresh if no background timestamp is set', () => {
-        const reloadSpy = jest
+        const reloadSpy = vi
           .spyOn(storeService, 'reloadGPSPosition')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
         service.handleAppStateChange(true);
 
@@ -80,45 +81,45 @@ describe(AppForegroundService.name, () => {
       });
 
       it('should not trigger refresh if inactive duration is below threshold', () => {
-        jest.useFakeTimers();
-        const reloadSpy = jest
+        vi.useFakeTimers();
+        const reloadSpy = vi
           .spyOn(storeService, 'reloadGPSPosition')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest.setSystemTime(1_000_000);
+        vi.setSystemTime(1_000_000);
         service.handleAppStateChange(false);
 
-        jest.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS - 1);
+        vi.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS - 1);
         service.handleAppStateChange(true);
 
         expect(reloadSpy).not.toHaveBeenCalled();
       });
 
       it('should trigger refresh if inactive duration exceeds threshold', () => {
-        jest.useFakeTimers();
-        const reloadSpy = jest
+        vi.useFakeTimers();
+        const reloadSpy = vi
           .spyOn(storeService, 'reloadGPSPosition')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest.setSystemTime(1_000_000);
+        vi.setSystemTime(1_000_000);
         service.handleAppStateChange(false);
 
-        jest.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS + 1);
+        vi.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS + 1);
         service.handleAppStateChange(true);
 
         expect(reloadSpy).toHaveBeenCalledTimes(1);
       });
 
       it('should reset the background timestamp after triggering a refresh', () => {
-        jest.useFakeTimers();
-        const reloadSpy = jest
+        vi.useFakeTimers();
+        const reloadSpy = vi
           .spyOn(storeService, 'reloadGPSPosition')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest.setSystemTime(1_000_000);
+        vi.setSystemTime(1_000_000);
         service.handleAppStateChange(false);
 
-        jest.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS + 1);
+        vi.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS + 1);
         service.handleAppStateChange(true);
 
         // A second foreground event without a new background event should not trigger refresh
@@ -129,15 +130,15 @@ describe(AppForegroundService.name, () => {
       });
 
       it('should not trigger refresh if inactive duration equals threshold exactly', () => {
-        jest.useFakeTimers();
-        const reloadSpy = jest
+        vi.useFakeTimers();
+        const reloadSpy = vi
           .spyOn(storeService, 'reloadGPSPosition')
-          .mockImplementation();
+          .mockImplementation(() => undefined);
 
-        jest.setSystemTime(1_000_000);
+        vi.setSystemTime(1_000_000);
         service.handleAppStateChange(false);
 
-        jest.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS);
+        vi.setSystemTime(1_000_000 + FOREGROUND_REFRESH_THRESHOLD_MS);
         service.handleAppStateChange(true);
 
         expect(reloadSpy).not.toHaveBeenCalled();
@@ -145,9 +146,9 @@ describe(AppForegroundService.name, () => {
 
       describe('updateUserMetadata', () => {
         it('should not call updateUserMetadata if no background timestamp is set', () => {
-          const updateUserMetadataSpy = jest
+          const updateUserMetadataSpy = vi
             .spyOn(storeService, 'updateUserMetadata')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           service.handleAppStateChange(true);
 
@@ -158,9 +159,9 @@ describe(AppForegroundService.name, () => {
           store.overrideSelector(fromAuth.selectIsAuthenticated, false);
           store.refreshState();
 
-          const updateUserMetadataSpy = jest
+          const updateUserMetadataSpy = vi
             .spyOn(storeService, 'updateUserMetadata')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           service.handleAppStateChange(false);
           service.handleAppStateChange(true);
@@ -172,9 +173,9 @@ describe(AppForegroundService.name, () => {
           store.overrideSelector(fromAuth.selectIsAuthenticated, true);
           store.refreshState();
 
-          const updateUserMetadataSpy = jest
+          const updateUserMetadataSpy = vi
             .spyOn(storeService, 'updateUserMetadata')
-            .mockImplementation();
+            .mockImplementation(() => undefined);
 
           service.handleAppStateChange(false);
           service.handleAppStateChange(true);
@@ -187,7 +188,9 @@ describe(AppForegroundService.name, () => {
 
   describe('session refresh on significant foreground', () => {
     const triggerSignificantForeground = (): void => {
-      jest.spyOn(storeService, 'reloadGPSPosition').mockImplementation();
+      vi.spyOn(storeService, 'reloadGPSPosition').mockImplementation(
+        () => undefined,
+      );
       service['lastBackgroundTimestamp'] =
         Date.now() - (FOREGROUND_REFRESH_THRESHOLD_MS + 1_000);
       service.handleAppStateChange(true);
@@ -240,7 +243,9 @@ describe(AppForegroundService.name, () => {
 
     it('does not refresh below the inactivity threshold', async () => {
       setAuthenticated(true);
-      jest.spyOn(storeService, 'reloadGPSPosition').mockImplementation();
+      vi.spyOn(storeService, 'reloadGPSPosition').mockImplementation(
+        () => undefined,
+      );
 
       service['lastBackgroundTimestamp'] = Date.now();
       service.handleAppStateChange(true);
@@ -260,11 +265,13 @@ describe(AppForegroundService.name, () => {
       store.refreshState();
     };
 
-    const returnAfter = (inactiveMs: number): jest.SpyInstance => {
-      jest.spyOn(storeService, 'reloadGPSPosition').mockImplementation();
-      const restart = jest
+    const returnAfter = (inactiveMs: number): MockInstance => {
+      vi.spyOn(storeService, 'reloadGPSPosition').mockImplementation(
+        () => undefined,
+      );
+      const restart = vi
         .spyOn(storeService, 'restartLatestBitesListener')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       service['lastBackgroundTimestamp'] = Date.now() - inactiveMs;
       service.handleAppStateChange(true);
 
@@ -308,41 +315,41 @@ describe(AppForegroundService.name, () => {
     };
 
     it('re-reads the position on a short return when an error is showing', () => {
-      jest.useFakeTimers();
-      const reloadSpy = jest
+      vi.useFakeTimers();
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       setGpsError(true);
 
-      jest.setSystemTime(1_000_000);
+      vi.setSystemTime(1_000_000);
       service.handleAppStateChange(false);
 
-      jest.setSystemTime(1_000_000 + 1_000);
+      vi.setSystemTime(1_000_000 + 1_000);
       service.handleAppStateChange(true);
 
       expect(reloadSpy).toHaveBeenCalledTimes(1);
     });
 
     it('stays quiet on a short return without a location error', () => {
-      jest.useFakeTimers();
-      const reloadSpy = jest
+      vi.useFakeTimers();
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       setGpsError(false);
 
-      jest.setSystemTime(1_000_000);
+      vi.setSystemTime(1_000_000);
       service.handleAppStateChange(false);
 
-      jest.setSystemTime(1_000_000 + 1_000);
+      vi.setSystemTime(1_000_000 + 1_000);
       service.handleAppStateChange(true);
 
       expect(reloadSpy).not.toHaveBeenCalled();
     });
 
     it('does not re-read on a foreground event that follows no background', () => {
-      const reloadSpy = jest
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       setGpsError(true);
 
       service.handleAppStateChange(true);
@@ -364,9 +371,9 @@ describe(AppForegroundService.name, () => {
 
     it('resynchronizes the feed once connectivity comes back', () => {
       setAuthenticated(true);
-      const reloadSpy = jest
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.handleNetworkStatusChange({
         connected: false,
@@ -382,9 +389,9 @@ describe(AppForegroundService.name, () => {
 
     it('ignores a repeated connected event that follows no outage', () => {
       setAuthenticated(true);
-      const reloadSpy = jest
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.handleNetworkStatusChange({
         connected: true,
@@ -400,9 +407,9 @@ describe(AppForegroundService.name, () => {
 
     it('does not resynchronize for a signed-out user', () => {
       setAuthenticated(false);
-      const reloadSpy = jest
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.handleNetworkStatusChange({
         connected: false,
@@ -418,9 +425,9 @@ describe(AppForegroundService.name, () => {
 
     it('resynchronizes once per outage', () => {
       setAuthenticated(true);
-      const reloadSpy = jest
+      const reloadSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.handleNetworkStatusChange({
         connected: false,

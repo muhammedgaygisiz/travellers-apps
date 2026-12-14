@@ -87,7 +87,7 @@ describe(PositionComponent.name, () => {
 
   describe('registerOnChange', () => {
     it('should register the onChange function', () => {
-      const fn = jest.fn();
+      const fn = vi.fn();
       component.registerOnChange(fn);
       expect(component['_onChange']).toBe(fn);
     });
@@ -95,7 +95,7 @@ describe(PositionComponent.name, () => {
 
   describe('registerOnTouched', () => {
     it('should register the onTouch function', () => {
-      const fn = jest.fn();
+      const fn = vi.fn();
       component.registerOnTouched(fn);
       expect(component['_onTouch']).toBe(fn);
     });
@@ -117,8 +117,8 @@ describe(PositionComponent.name, () => {
   describe('setValue', () => {
     it('should set the value and call onChange and onTouch', () => {
       const geopoint = { latitude: 30, longitude: 40 };
-      const onChangeSpy = jest.fn();
-      const onTouchSpy = jest.fn();
+      const onChangeSpy = vi.fn();
+      const onTouchSpy = vi.fn();
 
       component.registerOnChange(onChangeSpy);
       component.registerOnTouched(onTouchSpy);

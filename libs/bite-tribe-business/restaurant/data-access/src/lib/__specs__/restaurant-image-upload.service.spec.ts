@@ -1,5 +1,5 @@
-jest.mock('bite-tribe/api', () => ({
-  BiteTribeApiService: jest.fn(),
+vi.mock('bite-tribe/api', () => ({
+  BiteTribeApiService: vi.fn(),
 }));
 
 import { TestBed } from '@angular/core/testing';
@@ -15,6 +15,7 @@ import {
   STALE_PENDING_RESTAURANT_IMAGE_MS,
   STALLED_RESTAURANT_IMAGE_UPLOAD_MS,
 } from '../restaurant-image-upload.service';
+import type { Mock } from 'vitest';
 
 type Progress = (p: CreateAndUploadImageCallbackParams) => void;
 
@@ -27,26 +28,26 @@ describe(RestaurantImageUploadService.name, () => {
   let progress: Progress;
   let verdict: Subject<FolderPhotoVerdict>;
   let apiMock: {
-    uploadRestaurantImage: jest.Mock;
-    setRestaurantImageStatus: jest.Mock;
-    restaurantPhotoVerdict$: jest.Mock;
+    uploadRestaurantImage: Mock;
+    setRestaurantImageStatus: Mock;
+    restaurantPhotoVerdict$: Mock;
   };
 
   const PHOTO = 'data:image/jpeg;base64,AAAA';
   const flush = (): Promise<void> => Promise.resolve().then(() => undefined);
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     verdict = new Subject<FolderPhotoVerdict>();
     apiMock = {
-      uploadRestaurantImage: jest.fn(
+      uploadRestaurantImage: vi.fn(
         (_id: string, _photo: string, callback: Progress) => {
           progress = callback;
           return new Promise<void>(() => undefined);
         },
       ),
-      setRestaurantImageStatus: jest.fn().mockResolvedValue(undefined),
-      restaurantPhotoVerdict$: jest.fn(() => verdict.asObservable()),
+      setRestaurantImageStatus: vi.fn().mockResolvedValue(undefined),
+      restaurantPhotoVerdict$: vi.fn(() => verdict.asObservable()),
     };
 
     TestBed.configureTestingModule({
@@ -56,7 +57,7 @@ describe(RestaurantImageUploadService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('marks the restaurant pending and starts the transfer', () => {
@@ -151,7 +152,7 @@ describe(RestaurantImageUploadService.name, () => {
 
   it('listens afresh for the verdict on a retry, and not on the old upload', () => {
     service.start('r-1', PHOTO);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
     const firstVerdict = verdict;
     verdict = new Subject<FolderPhotoVerdict>();
 
@@ -164,7 +165,7 @@ describe(RestaurantImageUploadService.name, () => {
 
   it('stops listening for a verdict once the transfer is written off', () => {
     service.start('r-1', PHOTO);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
 
     expect(verdict.observed).toBe(false);
   });
@@ -186,26 +187,26 @@ describe(RestaurantImageUploadService.name, () => {
 
   it('writes off a transfer that stops reporting', () => {
     service.start('r-1', PHOTO);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
 
     expect(service.upload()?.status).toBe('failed');
   });
 
   it('keeps a transfer that is still reporting progress', () => {
     service.start('r-1', PHOTO);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS - 1);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS - 1);
     progress({
       imagePath: '',
       uploadParams: { evt: { completed: false } },
     } as unknown as CreateAndUploadImageCallbackParams);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS - 1);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS - 1);
 
     expect(service.upload()?.status).toBe('pending');
   });
 
   it('sends the same photo again on retry', () => {
     service.start('r-1', PHOTO);
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
 
     expect(service.retry()).toBe(true);
     expect(apiMock.uploadRestaurantImage).toHaveBeenCalledTimes(2);
@@ -221,7 +222,7 @@ describe(RestaurantImageUploadService.name, () => {
     });
 
     service.start('r-1', 'data:image/jpeg;base64,BBBB');
-    jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+    vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
 
     expect(service.upload()).toEqual(
       expect.objectContaining({
@@ -263,7 +264,7 @@ describe(RestaurantImageUploadService.name, () => {
       apiMock.setRestaurantImageStatus.mockRejectedValue(new Error('denied'));
 
       service.start('r-1', PHOTO);
-      jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+      vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
       await flush();
 
       expect(service.upload()?.status).toBe('failed');
@@ -271,7 +272,7 @@ describe(RestaurantImageUploadService.name, () => {
 
     it('ignores a completion that arrives after the transfer was written off', async () => {
       service.start('r-1', PHOTO);
-      jest.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
+      vi.advanceTimersByTime(STALLED_RESTAURANT_IMAGE_UPLOAD_MS);
       complete();
       await flush();
 

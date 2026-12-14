@@ -39,6 +39,11 @@ export default [
             // Release tooling for the marketing version. Like the plugin above
             // it runs in Node, and is only reached from a spec that covers it.
             '^.*/tools/native-version\\.mjs$',
+            // The Vitest test environment every project's `src/test-setup.ts`
+            // starts, and the workspace mock two specs extend (issue #2507).
+            // Both run only under Vitest.
+            '^.*/tools/vitest/setup-env/zone(less)?$',
+            '^.*/__mocks__/@capacitor-firebase/firestore/index$',
             // The one remaining cross-app data-access dependency, listed so it
             // is visible rather than silently permitted. `bite-tribe-business`
             // edit-menu reads `restaurant` and `menu` and calls `saveMenu`

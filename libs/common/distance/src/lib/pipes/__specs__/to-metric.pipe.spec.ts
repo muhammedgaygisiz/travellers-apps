@@ -1,7 +1,7 @@
 import { ToMetricPipe } from '../to-metric.pipe';
 
-const toMetricMock = jest.fn();
-jest.mock('../../utils/to-metric', () => ({
+const toMetricMock = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/to-metric', () => ({
   toMetric: (...args: unknown[]): void => toMetricMock(...args),
 }));
 

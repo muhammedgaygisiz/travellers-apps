@@ -1,7 +1,7 @@
 import { RoundDistancePipe } from '../round-distance.pipe';
 
-const roundDistanceMock = jest.fn();
-jest.mock('../../utils/round-distance', () => ({
+const roundDistanceMock = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/round-distance', () => ({
   roundDistance: (...args: unknown[]): void => roundDistanceMock(...args),
 }));
 

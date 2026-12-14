@@ -17,46 +17,41 @@ import { Capacitor } from '@capacitor/core';
 import { TestScheduler } from 'rxjs/testing';
 import { tap } from 'rxjs';
 import { NavController } from '@ionic/angular';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
+vi.mock('@capacitor/core', () => ({
   Capacitor: {
-    isNativePlatform: jest.fn(),
+    isNativePlatform: vi.fn(),
   },
-  registerPlugin: jest.fn(() => ({})),
+  registerPlugin: vi.fn(() => ({})),
   WebPlugin: class {},
 }));
 
-jest.mock('@capacitor-firebase/authentication');
-
-jest.mock('@capacitor-firebase/analytics');
-
-jest.mock('@capacitor-firebase/crashlytics', () => ({
+vi.mock('@capacitor-firebase/crashlytics', () => ({
   FirebaseCrashlytics: {
-    setUserId: jest.fn(),
+    setUserId: vi.fn(),
   },
 }));
 
-jest.mock('@capacitor-firebase/firestore');
-
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 // `@capacitor/core` is mocked above, so `registerPlugin` hands every plugin
 // back as an empty object. The table a guest is claiming from is kept here
 // between reloads (issue #1658), so the three methods that touch it are what
 // this stands in for.
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
-    get: jest.fn().mockResolvedValue({ value: null }),
-    set: jest.fn().mockResolvedValue(undefined),
-    remove: jest.fn().mockResolvedValue(undefined),
+    get: vi.fn().mockResolvedValue({ value: null }),
+    set: vi.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
-jest.mock('firebase/firestore');
+vi.mock('firebase/firestore');
 
-jest.mock('firebase/auth');
+vi.mock('firebase/auth');
 
 type SetupUserArg = Parameters<AuthService['setupAnalyticsAndCrashlytics']>[0];
 
@@ -67,15 +62,15 @@ const assertEqual = (a: unknown, b: unknown): void => {
 describe(AuthService.name, () => {
   let service: AuthService;
   let scheduler: TestScheduler;
-  let navigateRootMock: jest.Mock;
+  let navigateRootMock: Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     scheduler = new TestScheduler(assertEqual);
-    navigateRootMock = jest.fn();
+    navigateRootMock = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: FIREBASE_AUTH, useValue: { signOut: jest.fn() } },
+        { provide: FIREBASE_AUTH, useValue: { signOut: vi.fn() } },
         { provide: FIREBASE_FIRESTORE, useValue: {} },
         {
           provide: NavController,
@@ -94,11 +89,9 @@ describe(AuthService.name, () => {
   describe('getUser', () => {
     describe('given a user', () => {
       beforeEach(() => {
-        jest
-          .spyOn(service, 'authState')
-          .mockReturnValue({ user: { uid: '123' } } as unknown as ReturnType<
-            typeof service.authState
-          >);
+        vi.spyOn(service, 'authState').mockReturnValue({
+          user: { uid: '123' },
+        } as unknown as ReturnType<typeof service.authState>);
       });
 
       it('should return the user', async () => {
@@ -109,11 +102,9 @@ describe(AuthService.name, () => {
 
     describe('given no user', () => {
       beforeEach(() => {
-        jest
-          .spyOn(service, 'authState')
-          .mockReturnValue({ user: null } as unknown as ReturnType<
-            typeof service.authState
-          >);
+        vi.spyOn(service, 'authState').mockReturnValue({
+          user: null,
+        } as unknown as ReturnType<typeof service.authState>);
       });
 
       it('should return null', async () => {
@@ -124,7 +115,7 @@ describe(AuthService.name, () => {
 
     describe('given no auth state', () => {
       it('should return undefined', () => {
-        jest.spyOn(service, 'authState').mockReturnValue(undefined);
+        vi.spyOn(service, 'authState').mockReturnValue(undefined);
 
         expect(service.getUser()).toBeUndefined();
       });
@@ -139,11 +130,9 @@ describe(AuthService.name, () => {
    */
   describe('getMember', () => {
     const signedInAs = (user: unknown): void => {
-      jest
-        .spyOn(service, 'authState')
-        .mockReturnValue({ user } as unknown as ReturnType<
-          typeof service.authState
-        >);
+      vi.spyOn(service, 'authState').mockReturnValue({
+        user,
+      } as unknown as ReturnType<typeof service.authState>);
     };
 
     it('returns a member who signed in with an account', () => {
@@ -169,14 +158,14 @@ describe(AuthService.name, () => {
   describe('signInAsGuest', () => {
     beforeEach(() => {
       (
-        FirebaseAuthentication as unknown as { signInAnonymously: jest.Mock }
-      ).signInAnonymously = jest
+        FirebaseAuthentication as unknown as { signInAnonymously: Mock }
+      ).signInAnonymously = vi
         .fn()
         .mockResolvedValue({ user: { uid: 'guest', isAnonymous: true } });
     });
 
     it('signs in anonymously when nobody is signed in', async () => {
-      jest.spyOn(service, 'authState').mockReturnValue(undefined);
+      vi.spyOn(service, 'authState').mockReturnValue(undefined);
 
       await expect(service.signInAsGuest()).resolves.toEqual({
         uid: 'guest',
@@ -191,11 +180,9 @@ describe(AuthService.name, () => {
      * Signing in again would mint a new uid and orphan both.
      */
     it('keeps an existing session rather than minting a second identity', async () => {
-      jest
-        .spyOn(service, 'authState')
-        .mockReturnValue({ user: { uid: 'member' } } as unknown as ReturnType<
-          typeof service.authState
-        >);
+      vi.spyOn(service, 'authState').mockReturnValue({
+        user: { uid: 'member' },
+      } as unknown as ReturnType<typeof service.authState>);
 
       await expect(service.signInAsGuest()).resolves.toEqual({ uid: 'member' });
       expect(FirebaseAuthentication.signInAnonymously).not.toHaveBeenCalled();
@@ -203,13 +190,12 @@ describe(AuthService.name, () => {
   });
 
   describe('refreshSession', () => {
-    let getIdTokenMock: jest.Mock;
+    let getIdTokenMock: Mock;
 
     beforeEach(() => {
-      getIdTokenMock = jest.fn();
-      (
-        FirebaseAuthentication as unknown as { getIdToken: jest.Mock }
-      ).getIdToken = getIdTokenMock;
+      getIdTokenMock = vi.fn();
+      (FirebaseAuthentication as unknown as { getIdToken: Mock }).getIdToken =
+        getIdTokenMock;
     });
 
     it('returns true when the ID token refreshes successfully', async () => {
@@ -220,7 +206,7 @@ describe(AuthService.name, () => {
     });
 
     it('returns false when the token refresh fails', async () => {
-      const consoleWarnSpy = jest
+      const consoleWarnSpy = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       getIdTokenMock.mockRejectedValue(new Error('no current user'));
@@ -232,14 +218,12 @@ describe(AuthService.name, () => {
   });
 
   describe('getRoles, hasRole and hasAnyRole', () => {
-    let getIdTokenResultMock: jest.Mock;
+    let getIdTokenResultMock: Mock;
 
     const signedIn = (): void => {
-      jest
-        .spyOn(service, 'authState')
-        .mockReturnValue({ user: { uid: '123' } } as unknown as ReturnType<
-          typeof service.authState
-        >);
+      vi.spyOn(service, 'authState').mockReturnValue({
+        user: { uid: '123' },
+      } as unknown as ReturnType<typeof service.authState>);
     };
 
     const tokenCarrying = (roles: unknown): void => {
@@ -247,9 +231,9 @@ describe(AuthService.name, () => {
     };
 
     beforeEach(() => {
-      getIdTokenResultMock = jest.fn();
+      getIdTokenResultMock = vi.fn();
       (
-        FirebaseAuthentication as unknown as { getIdTokenResult: jest.Mock }
+        FirebaseAuthentication as unknown as { getIdTokenResult: Mock }
       ).getIdTokenResult = getIdTokenResultMock;
       signedIn();
       tokenCarrying(['business']);
@@ -262,11 +246,9 @@ describe(AuthService.name, () => {
     });
 
     it('answers no roles when nobody is signed in, without reading a token', async () => {
-      jest
-        .spyOn(service, 'authState')
-        .mockReturnValue({ user: null } as unknown as ReturnType<
-          typeof service.authState
-        >);
+      vi.spyOn(service, 'authState').mockReturnValue({
+        user: null,
+      } as unknown as ReturnType<typeof service.authState>);
 
       await expect(service.getRoles()).resolves.toEqual([]);
       expect(getIdTokenResultMock).not.toHaveBeenCalled();
@@ -275,7 +257,7 @@ describe(AuthService.name, () => {
     // A token read that throws inside a route guard surfaces as a navigation
     // error and a blank page, so it is reported as "no roles" instead.
     it('answers no roles rather than throwing when the token cannot be read', async () => {
-      const warn = jest
+      const warn = vi
         .spyOn(console, 'warn')
         .mockImplementation(() => undefined);
       getIdTokenResultMock.mockRejectedValue(new Error('no current user'));
@@ -344,22 +326,22 @@ describe(AuthService.name, () => {
   });
 
   describe('initialize', () => {
-    let authStateChangeNextSpy: jest.SpyInstance;
+    let authStateChangeNextSpy: MockInstance;
 
     beforeEach(() => {
-      jest
-        .spyOn(FirebaseAuthentication, 'getCurrentUser')
-        .mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
-          ReturnType<typeof FirebaseAuthentication.getCurrentUser>
-        >);
-      (FirebaseAuthentication.addListener as jest.Mock).mockImplementation(
+      vi.spyOn(FirebaseAuthentication, 'getCurrentUser').mockResolvedValue({
+        user: { uid: '123' },
+      } as unknown as Awaited<
+        ReturnType<typeof FirebaseAuthentication.getCurrentUser>
+      >);
+      (FirebaseAuthentication.addListener as Mock).mockImplementation(
         (event, callback) => {
           if (event === 'authStateChange') {
             callback({ user: { uid: '456' } });
           }
         },
       );
-      authStateChangeNextSpy = jest.spyOn(service._authStateChange$, 'next');
+      authStateChangeNextSpy = vi.spyOn(service._authStateChange$, 'next');
     });
 
     it('should initialize auth state and set up listener', async () => {
@@ -387,17 +369,17 @@ describe(AuthService.name, () => {
 
     describe('given the web, where a missing user is not yet conclusive', () => {
       beforeEach(() => {
-        (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
-        jest
-          .spyOn(FirebaseAuthentication, 'getCurrentUser')
-          .mockResolvedValue({ user: null } as unknown as Awaited<
-            ReturnType<typeof FirebaseAuthentication.getCurrentUser>
-          >);
+        (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
+        vi.spyOn(FirebaseAuthentication, 'getCurrentUser').mockResolvedValue({
+          user: null,
+        } as unknown as Awaited<
+          ReturnType<typeof FirebaseAuthentication.getCurrentUser>
+        >);
       });
 
       it('should wait for the first authStateChange event', async () => {
         let notifyAuthStateChange: ((change: unknown) => void) | undefined;
-        (FirebaseAuthentication.addListener as jest.Mock).mockImplementation(
+        (FirebaseAuthentication.addListener as Mock).mockImplementation(
           (event, callback) => {
             if (event === 'authStateChange') {
               notifyAuthStateChange = callback;
@@ -416,7 +398,7 @@ describe(AuthService.name, () => {
       });
 
       it('should settle on a signed-out visitor too', async () => {
-        (FirebaseAuthentication.addListener as jest.Mock).mockImplementation(
+        (FirebaseAuthentication.addListener as Mock).mockImplementation(
           (event, callback) => {
             if (event === 'authStateChange') {
               callback({ user: null });
@@ -432,18 +414,18 @@ describe(AuthService.name, () => {
 
     describe('given the web, where Auth never answers (#2253)', () => {
       let health: AuthStorageHealthService;
-      let check: jest.SpyInstance;
+      let check: MockInstance;
       let notifyAuthStateChange: ((change: unknown) => void) | undefined;
 
       beforeEach(() => {
-        jest.useFakeTimers();
-        (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(false);
-        jest
-          .spyOn(FirebaseAuthentication, 'getCurrentUser')
-          .mockResolvedValue({ user: null } as unknown as Awaited<
-            ReturnType<typeof FirebaseAuthentication.getCurrentUser>
-          >);
-        (FirebaseAuthentication.addListener as jest.Mock).mockImplementation(
+        vi.useFakeTimers();
+        (Capacitor.isNativePlatform as Mock).mockReturnValue(false);
+        vi.spyOn(FirebaseAuthentication, 'getCurrentUser').mockResolvedValue({
+          user: null,
+        } as unknown as Awaited<
+          ReturnType<typeof FirebaseAuthentication.getCurrentUser>
+        >);
+        (FirebaseAuthentication.addListener as Mock).mockImplementation(
           (event, callback) => {
             if (event === 'authStateChange') {
               notifyAuthStateChange = callback;
@@ -451,20 +433,20 @@ describe(AuthService.name, () => {
           },
         );
         health = TestBed.inject(AuthStorageHealthService);
-        check = jest.spyOn(health, 'check').mockResolvedValue('stuck');
+        check = vi.spyOn(health, 'check').mockResolvedValue('stuck');
       });
 
       afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
       });
 
       it('should ask the storage once the restore bound has passed', async () => {
         await service.initialize();
 
-        jest.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS - 1);
+        vi.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS - 1);
         expect(check).not.toHaveBeenCalled();
 
-        jest.advanceTimersByTime(1);
+        vi.advanceTimersByTime(1);
         expect(check).toHaveBeenCalledTimes(1);
       });
 
@@ -472,15 +454,15 @@ describe(AuthService.name, () => {
         await service.initialize();
 
         notifyAuthStateChange?.({ user: null });
-        jest.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
+        vi.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
 
         expect(check).not.toHaveBeenCalled();
       });
 
       it('should lift the storage gate when Auth answers late', async () => {
-        const markResponsive = jest.spyOn(health, 'markResponsive');
+        const markResponsive = vi.spyOn(health, 'markResponsive');
         await service.initialize();
-        jest.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
+        vi.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
 
         notifyAuthStateChange?.({ user: null });
 
@@ -490,13 +472,13 @@ describe(AuthService.name, () => {
 
     describe('given a native platform, where the first answer is final', () => {
       beforeEach(() => {
-        (Capacitor.isNativePlatform as jest.Mock).mockReturnValue(true);
-        jest
-          .spyOn(FirebaseAuthentication, 'getCurrentUser')
-          .mockResolvedValue({ user: null } as unknown as Awaited<
-            ReturnType<typeof FirebaseAuthentication.getCurrentUser>
-          >);
-        (FirebaseAuthentication.addListener as jest.Mock).mockImplementation(
+        (Capacitor.isNativePlatform as Mock).mockReturnValue(true);
+        vi.spyOn(FirebaseAuthentication, 'getCurrentUser').mockResolvedValue({
+          user: null,
+        } as unknown as Awaited<
+          ReturnType<typeof FirebaseAuthentication.getCurrentUser>
+        >);
+        (FirebaseAuthentication.addListener as Mock).mockImplementation(
           () => undefined,
         );
       });
@@ -508,32 +490,32 @@ describe(AuthService.name, () => {
       });
 
       it('should never ask the browser storage', async () => {
-        jest.useFakeTimers();
-        const check = jest.spyOn(
+        vi.useFakeTimers();
+        const check = vi.spyOn(
           TestBed.inject(AuthStorageHealthService),
           'check',
         );
 
         await service.initialize();
-        jest.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
+        vi.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
 
         expect(check).not.toHaveBeenCalled();
-        jest.useRealTimers();
+        vi.useRealTimers();
       });
     });
   });
 
   describe('whenAuthStateRestored', () => {
     it('should give up on a platform that never reports an auth state', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
 
       const waited = service.whenAuthStateRestored();
-      jest.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
+      vi.advanceTimersByTime(AUTH_RESTORE_TIMEOUT_MS);
 
       await expect(waited).resolves.toBeUndefined();
       expect(service.isAuthStateRestored()).toBe(false);
 
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
   });
 
@@ -590,7 +572,7 @@ describe(AuthService.name, () => {
 
   describe('authStateChangeListener', () => {
     it('should emit auth state changes', () => {
-      const authStateChangeNextSpy = jest.spyOn(
+      const authStateChangeNextSpy = vi.spyOn(
         service._authStateChange$,
         'next',
       );
@@ -604,11 +586,12 @@ describe(AuthService.name, () => {
 
   describe('loginWithUsernameAndPassword', () => {
     beforeEach(() => {
-      jest
-        .spyOn(FirebaseAuthentication, 'signInWithEmailAndPassword')
-        .mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
-          ReturnType<typeof FirebaseAuthentication.signInWithEmailAndPassword>
-        >);
+      vi.spyOn(
+        FirebaseAuthentication,
+        'signInWithEmailAndPassword',
+      ).mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
+        ReturnType<typeof FirebaseAuthentication.signInWithEmailAndPassword>
+      >);
     });
 
     it('should call signInWithEmailAndPassword with correct credentials', async () => {
@@ -623,27 +606,29 @@ describe(AuthService.name, () => {
   });
 
   describe('logout', () => {
-    let removeAllListenersSpy: jest.SpyInstance;
-    let terminateSpy: jest.SpyInstance;
-    let clearPersistanceSpy: jest.SpyInstance;
-    let reloadPageSpy: jest.SpyInstance;
+    let removeAllListenersSpy: MockInstance;
+    let terminateSpy: MockInstance;
+    let clearPersistanceSpy: MockInstance;
+    let reloadPageSpy: MockInstance;
 
     beforeEach(() => {
-      jest.spyOn(FirebaseAuthentication, 'signOut').mockResolvedValue();
-      terminateSpy = jest
+      vi.spyOn(FirebaseAuthentication, 'signOut').mockResolvedValue();
+      terminateSpy = vi
         .spyOn(firestoreUtils, 'terminate')
-        .mockImplementation();
-      clearPersistanceSpy = jest
+        .mockImplementation(() => undefined);
+      clearPersistanceSpy = vi
         .spyOn(FirebaseFirestore, 'clearPersistence')
-        .mockImplementation();
-      removeAllListenersSpy = jest
+        .mockImplementation(() => undefined);
+      removeAllListenersSpy = vi
         .spyOn(FirebaseFirestore, 'removeAllListeners')
-        .mockImplementation();
-      reloadPageSpy = jest.spyOn(service, 'reloadPage').mockImplementation();
+        .mockImplementation(() => undefined);
+      reloadPageSpy = vi
+        .spyOn(service, 'reloadPage')
+        .mockImplementation(() => undefined);
     });
 
     it('should perform logout operations', async () => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
 
       await service.logout();
 
@@ -656,7 +641,7 @@ describe(AuthService.name, () => {
     });
 
     it('should not clear persistence on a native platform', async () => {
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
 
       await service.logout();
 
@@ -670,14 +655,14 @@ describe(AuthService.name, () => {
       const signOutError = new Error('sign out failed');
       const terminateError = new Error('terminate failed');
       const clearPersistenceError = new Error('clear persistence failed');
-      const consoleErrorSpy = jest
+      const consoleErrorSpy = vi
         .spyOn(console, 'error')
         .mockImplementation(() => undefined);
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
       removeAllListenersSpy.mockRejectedValue(removeListenersError);
-      jest
-        .spyOn(FirebaseAuthentication, 'signOut')
-        .mockRejectedValue(signOutError);
+      vi.spyOn(FirebaseAuthentication, 'signOut').mockRejectedValue(
+        signOutError,
+      );
       terminateSpy.mockRejectedValue(terminateError);
       clearPersistanceSpy.mockRejectedValue(clearPersistenceError);
 
@@ -706,7 +691,7 @@ describe(AuthService.name, () => {
     });
 
     it('should clear the current auth state', async () => {
-      const authStateChangeNextSpy = jest.spyOn(
+      const authStateChangeNextSpy = vi.spyOn(
         service._authStateChange$,
         'next',
       );
@@ -719,7 +704,7 @@ describe(AuthService.name, () => {
 
   describe('reloadPage', () => {
     it('should reload the browser window', () => {
-      const consoleErrorSpy = jest
+      const consoleErrorSpy = vi
         .spyOn(console, 'error')
         .mockImplementation(() => undefined);
 
@@ -730,10 +715,10 @@ describe(AuthService.name, () => {
   });
 
   describe('registerWithUsernameAndPassword', () => {
-    let createUserWithEmailAndPasswordSpy: jest.SpyInstance;
+    let createUserWithEmailAndPasswordSpy: MockInstance;
 
     beforeEach(() => {
-      createUserWithEmailAndPasswordSpy = jest
+      createUserWithEmailAndPasswordSpy = vi
         .spyOn(FirebaseAuthentication, 'createUserWithEmailAndPassword')
         .mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
           ReturnType<
@@ -771,22 +756,19 @@ describe(AuthService.name, () => {
 
     /**
      * The `linkWith*` methods are assigned rather than spied on. The plugin is
-     * automocked, and `jest.spyOn` needs the property to be there already -
+     * automocked, and `vi.spyOn` needs the property to be there already -
      * which it is for the sign-in methods and is not for these, so a spy fails
      * with "does not exist in the provided object" rather than with anything
      * about the code under test.
      */
-    const plugin = FirebaseAuthentication as unknown as Record<
-      string,
-      jest.Mock
-    >;
+    const plugin = FirebaseAuthentication as unknown as Record<string, Mock>;
 
-    let linkWithEmailAndPassword: jest.Mock;
-    let linkWithGoogle: jest.Mock;
-    let linkWithApple: jest.Mock;
-    let getIdToken: jest.Mock;
-    let createUserSpy: jest.SpyInstance;
-    let signInWithGoogleSpy: jest.SpyInstance;
+    let linkWithEmailAndPassword: Mock;
+    let linkWithGoogle: Mock;
+    let linkWithApple: Mock;
+    let getIdToken: Mock;
+    let createUserSpy: MockInstance;
+    let signInWithGoogleSpy: MockInstance;
 
     const asGuest = (): void =>
       service._authStateChange$.next({
@@ -794,24 +776,24 @@ describe(AuthService.name, () => {
       } as never);
 
     beforeEach(() => {
-      linkWithEmailAndPassword = jest.fn().mockResolvedValue({ user: MEMBER });
-      linkWithGoogle = jest.fn().mockResolvedValue({ user: MEMBER });
-      linkWithApple = jest.fn().mockResolvedValue({ user: MEMBER });
-      getIdToken = jest.fn().mockResolvedValue({ token: 'fresh' });
+      linkWithEmailAndPassword = vi.fn().mockResolvedValue({ user: MEMBER });
+      linkWithGoogle = vi.fn().mockResolvedValue({ user: MEMBER });
+      linkWithApple = vi.fn().mockResolvedValue({ user: MEMBER });
+      getIdToken = vi.fn().mockResolvedValue({ token: 'fresh' });
 
       plugin['linkWithEmailAndPassword'] = linkWithEmailAndPassword;
       plugin['linkWithGoogle'] = linkWithGoogle;
       plugin['linkWithApple'] = linkWithApple;
       plugin['getIdToken'] = getIdToken;
-      plugin['getCurrentUser'] = jest.fn().mockResolvedValue({ user: MEMBER });
+      plugin['getCurrentUser'] = vi.fn().mockResolvedValue({ user: MEMBER });
 
-      createUserSpy = jest
+      createUserSpy = vi
         .spyOn(FirebaseAuthentication, 'createUserWithEmailAndPassword')
         .mockResolvedValue({ user: MEMBER } as never);
-      signInWithGoogleSpy = jest
+      signInWithGoogleSpy = vi
         .spyOn(FirebaseAuthentication, 'signInWithGoogle')
         .mockResolvedValue({ user: MEMBER } as never);
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         created: true,
       });
     });
@@ -875,10 +857,12 @@ describe(AuthService.name, () => {
      */
     it('still registers when the profile call fails', async () => {
       asGuest();
-      (FirebaseFunctions.callByName as jest.Mock).mockRejectedValue(
+      (FirebaseFunctions.callByName as Mock).mockRejectedValue(
         new Error('unavailable'),
       );
-      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      const warn = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
 
       await expect(
         service.registerWithUsernameAndPassword({
@@ -929,30 +913,27 @@ describe(AuthService.name, () => {
     const CREDENTIALS = { email: 'guest@test.com', password: 'Test4711' };
     const MEMBER = { uid: 'member-uid', isAnonymous: false } as never;
 
-    const plugin = FirebaseAuthentication as unknown as Record<
-      string,
-      jest.Mock
-    >;
+    const plugin = FirebaseAuthentication as unknown as Record<string, Mock>;
 
-    let signInWithEmailAndPasswordSpy: jest.SpyInstance;
+    let signInWithEmailAndPasswordSpy: MockInstance;
     let order: string[];
 
     beforeEach(() => {
       order = [];
-      plugin['getIdToken'] = jest.fn(async () => {
+      plugin['getIdToken'] = vi.fn(async () => {
         order.push('getIdToken');
 
         return { token: 'guest-id-token' };
       });
-      plugin['getCurrentUser'] = jest.fn().mockResolvedValue({ user: MEMBER });
-      signInWithEmailAndPasswordSpy = jest
+      plugin['getCurrentUser'] = vi.fn().mockResolvedValue({ user: MEMBER });
+      signInWithEmailAndPasswordSpy = vi
         .spyOn(FirebaseAuthentication, 'signInWithEmailAndPassword')
         .mockImplementation(async () => {
           order.push('signIn');
 
           return { user: MEMBER } as never;
         });
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: {
           ok: true,
           sessionId: '8_table-12_member-uid',
@@ -992,7 +973,7 @@ describe(AuthService.name, () => {
     });
 
     it('reports a refusal as nothing claimed', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockResolvedValue({
+      (FirebaseFunctions.callByName as Mock).mockResolvedValue({
         data: { ok: false, reason: 'sessionNotFound' },
       });
 
@@ -1007,10 +988,12 @@ describe(AuthService.name, () => {
      * rather than thrown at a guest who is now signed in.
      */
     it('reports a failed claim rather than throwing', async () => {
-      (FirebaseFunctions.callByName as jest.Mock).mockRejectedValue(
+      (FirebaseFunctions.callByName as Mock).mockRejectedValue(
         new Error('unavailable'),
       );
-      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      const warn = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
 
       await expect(
         service.signInAndClaimTableVisit(CREDENTIALS),
@@ -1037,13 +1020,13 @@ describe(AuthService.name, () => {
      * (`RD-TS-33`) - so the table outlives the page that remembered it.
      */
     it('keeps the table on the device and reads it back', async () => {
-      const stored = (Preferences.set as jest.Mock).mock.calls[0][0];
+      const stored = (Preferences.set as Mock).mock.calls[0][0];
 
       expect(stored.key).toBe('bite-tribe.table-claim');
       expect(JSON.parse(stored.value)).toMatchObject(TABLE);
 
       service.forgetTableForClaim();
-      (Preferences.get as jest.Mock).mockResolvedValue({
+      (Preferences.get as Mock).mockResolvedValue({
         value: JSON.stringify({ ...TABLE, rememberedAt: Date.now() }),
       });
 
@@ -1055,7 +1038,7 @@ describe(AuthService.name, () => {
     /** A meal that ended hours ago must not produce an offer. */
     it('drops a table remembered too long ago', async () => {
       service.forgetTableForClaim();
-      (Preferences.get as jest.Mock).mockResolvedValue({
+      (Preferences.get as Mock).mockResolvedValue({
         value: JSON.stringify({
           ...TABLE,
           rememberedAt: Date.now() - TABLE_CLAIM_TTL_MS - 1,
@@ -1079,14 +1062,14 @@ describe(AuthService.name, () => {
   });
 
   describe('sendEmailVerification', () => {
-    let sendEmailVerificationSpy: jest.SpyInstance;
-    let setLanguageCodeSpy: jest.SpyInstance;
+    let sendEmailVerificationSpy: MockInstance;
+    let setLanguageCodeSpy: MockInstance;
 
     beforeEach(() => {
-      sendEmailVerificationSpy = jest
+      sendEmailVerificationSpy = vi
         .spyOn(FirebaseAuthentication, 'sendEmailVerification')
         .mockResolvedValue(undefined);
-      setLanguageCodeSpy = jest
+      setLanguageCodeSpy = vi
         .spyOn(FirebaseAuthentication, 'setLanguageCode')
         .mockResolvedValue(undefined);
     });
@@ -1123,15 +1106,15 @@ describe(AuthService.name, () => {
   });
 
   describe('sendPasswordResetEmail', () => {
-    let sendPasswordResetEmailSpy: jest.SpyInstance;
+    let sendPasswordResetEmailSpy: MockInstance;
 
     beforeEach(() => {
       (
         FirebaseAuthentication as unknown as {
-          sendPasswordResetEmail: jest.Mock;
+          sendPasswordResetEmail: Mock;
         }
-      ).sendPasswordResetEmail = jest.fn();
-      sendPasswordResetEmailSpy = jest
+      ).sendPasswordResetEmail = vi.fn();
+      sendPasswordResetEmailSpy = vi
         .spyOn(FirebaseAuthentication, 'sendPasswordResetEmail')
         .mockResolvedValue(undefined);
     });
@@ -1147,11 +1130,11 @@ describe(AuthService.name, () => {
 
   describe('signInWithGoogleAccount', () => {
     beforeEach(() => {
-      jest
-        .spyOn(FirebaseAuthentication, 'signInWithGoogle')
-        .mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
-          ReturnType<typeof FirebaseAuthentication.signInWithGoogle>
-        >);
+      vi.spyOn(FirebaseAuthentication, 'signInWithGoogle').mockResolvedValue({
+        user: { uid: '123' },
+      } as unknown as Awaited<
+        ReturnType<typeof FirebaseAuthentication.signInWithGoogle>
+      >);
     });
 
     it('should call signInWithGoogle with popup mode', async () => {
@@ -1166,11 +1149,11 @@ describe(AuthService.name, () => {
 
   describe('signInWithAppleAccount', () => {
     beforeEach(() => {
-      jest
-        .spyOn(FirebaseAuthentication, 'signInWithApple')
-        .mockResolvedValue({ user: { uid: '123' } } as unknown as Awaited<
-          ReturnType<typeof FirebaseAuthentication.signInWithApple>
-        >);
+      vi.spyOn(FirebaseAuthentication, 'signInWithApple').mockResolvedValue({
+        user: { uid: '123' },
+      } as unknown as Awaited<
+        ReturnType<typeof FirebaseAuthentication.signInWithApple>
+      >);
     });
 
     it('should call signInWithApple with popup mode', async () => {
@@ -1188,7 +1171,7 @@ describe(AuthService.name, () => {
 
     beforeEach(() => {
       delete process.env['NX_APP_BITE_TRIBE_IS_BUSINESS'];
-      jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     });
 
     afterEach(() => {
@@ -1212,7 +1195,7 @@ describe(AuthService.name, () => {
 
     describe('given it is native platform', () => {
       it('should set userid on crashlytics', async () => {
-        jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+        vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
 
         const user = { uid: '123' } as unknown as SetupUserArg;
         await service.setupAnalyticsAndCrashlytics(user);
@@ -1225,7 +1208,7 @@ describe(AuthService.name, () => {
 
     describe('given it is a web platform', () => {
       it('should not set userid on crashlytics', async () => {
-        jest.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
+        vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
 
         await service.setupAnalyticsAndCrashlytics({
           uid: '123',

@@ -1,14 +1,15 @@
 import { loadBitesByBucketlist } from '../load-bites-by-bucketlist';
 import { Bite, Bucketlist } from 'model';
 import { loadBiteById } from '../load-bite-by-id';
+import type { Mock } from 'vitest';
 
-jest.mock('../load-bite-by-id', () => ({
-  loadBiteById: jest.fn(),
+vi.mock('../load-bite-by-id', () => ({
+  loadBiteById: vi.fn(),
 }));
 
 describe('loadBitesByBucketlist', () => {
   beforeEach(() => {
-    (loadBiteById as jest.Mock).mockClear();
+    (loadBiteById as Mock).mockClear();
   });
 
   describe('given bite ids in bucketlist', () => {
@@ -57,7 +58,7 @@ describe('loadBitesByBucketlist', () => {
    * resolves the way `toBite` builds it - an id and nothing else.
    */
   const resolving = (bites: Record<string, Partial<Bite>>): void => {
-    (loadBiteById as jest.Mock).mockImplementation(async (id: string) => ({
+    (loadBiteById as Mock).mockImplementation(async (id: string) => ({
       id,
       likes: [],
       ...bites[id],
@@ -74,12 +75,12 @@ describe('loadBitesByBucketlist', () => {
   const list = { biteIds: ['listed', 'failed', 'missing'] } as Bucketlist;
 
   describe('given a Bite whose photo is not uploaded', () => {
-    beforeEach(() =>
+    beforeEach(() => {
       resolving({
         listed: stored(),
         failed: stored({ imageStatus: 'failed' }),
-      }),
-    );
+      });
+    });
 
     it("hides it from everybody else, the list's owner included", async () => {
       const result = await loadBitesByBucketlist(list, 'list-owner');

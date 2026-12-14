@@ -13,9 +13,9 @@ import {
  * back - and the store is cleared between tests, since a cart left behind by
  * one test is exactly what the code under test looks for.
  */
-const mockDeviceStorage = new Map<string, string>();
+const mockDeviceStorage = vi.hoisted(() => new Map<string, string>());
 
-jest.mock('@capacitor/preferences', () => ({
+vi.mock('@capacitor/preferences', () => ({
   Preferences: {
     get: ({ key }: { key: string }): Promise<{ value: string | null }> =>
       Promise.resolve({ value: mockDeviceStorage.get(key) ?? null }),

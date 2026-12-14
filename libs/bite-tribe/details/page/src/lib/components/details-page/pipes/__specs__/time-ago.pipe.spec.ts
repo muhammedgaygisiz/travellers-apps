@@ -12,12 +12,12 @@ describe('TimeAgoPipe', () => {
     new Date(currentDate.getTime() + ms).toISOString();
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(currentDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(currentDate);
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should create', () => {

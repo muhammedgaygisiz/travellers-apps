@@ -1,16 +1,16 @@
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { loadBitesByLocation } from '../load-bites-by-location';
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
 describe('loadBitesByLocation', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: [] });
+    vi.clearAllMocks();
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: [] });
   });
 
   it('should return empty array when no position is provided', async () => {
@@ -29,9 +29,7 @@ describe('loadBitesByLocation', () => {
         likes: [],
       },
     ];
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockResolvedValue({ data: bites });
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({ data: bites });
     const mockPosition: GeolocationPosition = {
       coords: {
         latitude: 40.7128,
@@ -60,9 +58,9 @@ describe('loadBitesByLocation', () => {
   });
 
   it('should return empty array when the Firebase function fails', async () => {
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockRejectedValue(new Error('Function failed'));
+    vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+      new Error('Function failed'),
+    );
     const mockPosition: GeolocationPosition = {
       coords: {
         latitude: 40.7128,

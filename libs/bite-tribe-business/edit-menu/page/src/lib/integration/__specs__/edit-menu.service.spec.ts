@@ -6,39 +6,38 @@ import { TranslocoService } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { Menu } from 'model';
 import { ToastService } from 'toast';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('bite-tribe/menu-data-access');
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('@capacitor-firebase/analytics');
+vi.mock('bite-tribe/menu-data-access');
 
 describe('EditMenuService', () => {
   let service: EditMenuService;
-  let dataAccessMock: jest.Mocked<MenuDataAccessService>;
-  let loading: { present: jest.Mock; dismiss: jest.Mock };
-  let loadingControllerMock: { create: jest.Mock };
-  let toastMock: { present: jest.Mock };
+  let dataAccessMock: Mocked<MenuDataAccessService>;
+  let loading: { present: Mock; dismiss: Mock };
+  let loadingControllerMock: { create: Mock };
+  let toastMock: { present: Mock };
 
   beforeEach(() => {
     dataAccessMock = {
       restaurant: signal(undefined),
       menu: signal({ id: 'menu1', categories: [] }),
-      saveMenu: jest
+      saveMenu: vi
         .fn()
         .mockResolvedValue({ status: 'saved', locked: [], pending: [] }),
-      retryMenuLoad: jest.fn(),
-      requestDietaryLabelRestoration: jest
+      retryMenuLoad: vi.fn(),
+      requestDietaryLabelRestoration: vi
         .fn()
         .mockResolvedValue({ status: 'requested' }),
-      markMenuReviewed: jest.fn().mockResolvedValue(undefined),
-      confirmMenuAsOwn: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<MenuDataAccessService>;
+      markMenuReviewed: vi.fn().mockResolvedValue(undefined),
+      confirmMenuAsOwn: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Mocked<MenuDataAccessService>;
 
     loading = {
-      present: jest.fn().mockResolvedValue(undefined),
-      dismiss: jest.fn().mockResolvedValue(true),
+      present: vi.fn().mockResolvedValue(undefined),
+      dismiss: vi.fn().mockResolvedValue(true),
     };
-    loadingControllerMock = { create: jest.fn().mockResolvedValue(loading) };
-    toastMock = { present: jest.fn().mockResolvedValue(undefined) };
+    loadingControllerMock = { create: vi.fn().mockResolvedValue(loading) };
+    toastMock = { present: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -87,7 +86,7 @@ describe('EditMenuService', () => {
       ],
       [{ status: 'not-removed' }, 'menu-restoration-not-removed', 'failure'],
     ])('reports %j as %s', async (result, messageKey, outcome) => {
-      dataAccessMock.requestDietaryLabelRestoration = jest
+      dataAccessMock.requestDietaryLabelRestoration = vi
         .fn()
         .mockResolvedValue(result);
 
@@ -102,7 +101,7 @@ describe('EditMenuService', () => {
     });
 
     it('reports a failed request', async () => {
-      dataAccessMock.requestDietaryLabelRestoration = jest
+      dataAccessMock.requestDietaryLabelRestoration = vi
         .fn()
         .mockRejectedValue(new Error('upload'));
 
@@ -140,7 +139,7 @@ describe('EditMenuService', () => {
     });
 
     it('should present the overlay before writing', async () => {
-      dataAccessMock.saveMenu = jest.fn().mockImplementation(() => {
+      dataAccessMock.saveMenu = vi.fn().mockImplementation(() => {
         expect(loading.present).toHaveBeenCalled();
         expect(loading.dismiss).not.toHaveBeenCalled();
 
@@ -175,7 +174,7 @@ describe('EditMenuService', () => {
         'menu-saved-dietary-pending',
       ],
     ])('should say when %s was not published', async (_what, outcome, key) => {
-      dataAccessMock.saveMenu = jest
+      dataAccessMock.saveMenu = vi
         .fn()
         .mockResolvedValue({ status: 'saved', ...outcome });
 
@@ -193,7 +192,7 @@ describe('EditMenuService', () => {
      * is not re-read and the owner's edit stays on screen for another try.
      */
     it('should report a refused save and keep the edit', async () => {
-      dataAccessMock.saveMenu = jest
+      dataAccessMock.saveMenu = vi
         .fn()
         .mockRejectedValue(new Error('permission-denied'));
 
@@ -217,7 +216,7 @@ describe('EditMenuService', () => {
     });
 
     it('should still confirm the save when marking it reviewed is refused', async () => {
-      dataAccessMock.markMenuReviewed = jest
+      dataAccessMock.markMenuReviewed = vi
         .fn()
         .mockRejectedValue(new Error('permission-denied'));
 
@@ -245,7 +244,7 @@ describe('EditMenuService', () => {
     });
 
     it('reports a refused confirmation and re-reads nothing', async () => {
-      dataAccessMock.confirmMenuAsOwn = jest
+      dataAccessMock.confirmMenuAsOwn = vi
         .fn()
         .mockRejectedValue(new Error('permission-denied'));
 
@@ -267,7 +266,7 @@ describe('EditMenuService', () => {
     });
 
     it('still says the menu is confirmed when the tick is refused', async () => {
-      dataAccessMock.markMenuReviewed = jest
+      dataAccessMock.markMenuReviewed = vi
         .fn()
         .mockRejectedValue(new Error('permission-denied'));
 

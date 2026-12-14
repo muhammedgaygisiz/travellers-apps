@@ -1,13 +1,14 @@
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { loadMobileVendorsHeldBy } from '../load-mobile-vendors-held-by';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getCollection: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getCollection: vi.fn() },
 }));
 
 describe(loadMobileVendorsHeldBy.name, () => {
   it('should read the restaurants the account holds by one array-contains', async () => {
-    (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+    (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
       snapshots: [],
     });
 
@@ -30,7 +31,7 @@ describe(loadMobileVendorsHeldBy.name, () => {
   });
 
   it('should keep only the mobile ones, with their ids', async () => {
-    (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+    (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
       snapshots: [
         { id: 'truck', data: { name: 'Taco Truck', mobile: true } },
         { id: 'diner', data: { name: 'Corner Diner' } },

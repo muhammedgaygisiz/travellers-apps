@@ -235,7 +235,7 @@ the same story, which gives a before/after on one page.
 When a fix depends on what a Capacitor plugin actually does on web — filesystem
 paths, IndexedDB keys, exact error messages — bundle a throwaway script against
 the real plugin rather than reasoning from its source. There is no
-`fake-indexeddb` in this workspace, so a Jest run cannot exercise the web
+`fake-indexeddb` in this workspace, so a unit-test run cannot exercise the web
 implementation at all.
 
 esbuild cannot resolve bare specifiers from a scratch directory outside the

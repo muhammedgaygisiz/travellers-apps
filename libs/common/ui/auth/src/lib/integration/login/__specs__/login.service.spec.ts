@@ -25,11 +25,11 @@ describe('LoginService', () => {
         {
           provide: STORE_SERVICE,
           useValue: {
-            login: jest.fn(),
-            loginWithGoogleAccount: jest.fn(),
-            loginWithAppleAccount: jest.fn(),
-            loginWithFacebookAccount: jest.fn(),
-            loginFailed: jest.fn(),
+            login: vi.fn(),
+            loginWithGoogleAccount: vi.fn(),
+            loginWithAppleAccount: vi.fn(),
+            loginWithFacebookAccount: vi.fn(),
+            loginFailed: vi.fn(),
             loginPending,
           },
         },
@@ -68,7 +68,7 @@ describe('LoginService', () => {
 
   describe('login', () => {
     it('should dispatch auth action', () => {
-      const loginSpy = jest.spyOn(store, 'login');
+      const loginSpy = vi.spyOn(store, 'login');
 
       const authCreds = {
         email: 'email',
@@ -82,7 +82,7 @@ describe('LoginService', () => {
     // Issue #1273: a tap queued between the click and the pending flag turning
     // on must not start a second sign-in.
     it('should not dispatch while a login is already in flight', () => {
-      const loginSpy = jest.spyOn(store, 'login');
+      const loginSpy = vi.spyOn(store, 'login');
       loginPending.set(true);
 
       service.login({ email: 'email', password: 'password' });
@@ -112,7 +112,7 @@ describe('LoginService', () => {
 
   describe('gotoSignUp', () => {
     it('should call navigateForward', async () => {
-      const navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      const navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
       await service.gotoSignUp();
 
       expect(navigateForwardSpy).toHaveBeenCalledWith(['/registration']);
@@ -121,7 +121,7 @@ describe('LoginService', () => {
 
   describe('gotoForgotPassword', () => {
     it('should call navigateForward with trimmed email query param', async () => {
-      const navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      const navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
 
       await service.gotoForgotPassword('  test@example.com  ');
 
@@ -131,7 +131,7 @@ describe('LoginService', () => {
     });
 
     it('should call navigateForward without query params when email is empty', async () => {
-      const navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      const navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
 
       await service.gotoForgotPassword(' ');
 
@@ -144,7 +144,7 @@ describe('LoginService', () => {
 
   describe('loginWithGoogleAccount', () => {
     it('should dispatch loginWithGoogleAccount action', () => {
-      const loginWithGoogleSpy = jest.spyOn(store, 'loginWithGoogleAccount');
+      const loginWithGoogleSpy = vi.spyOn(store, 'loginWithGoogleAccount');
 
       service.loginWithGoogleAccount();
 
@@ -152,7 +152,7 @@ describe('LoginService', () => {
     });
 
     it('should not dispatch while a login is already in flight', () => {
-      const loginWithGoogleSpy = jest.spyOn(store, 'loginWithGoogleAccount');
+      const loginWithGoogleSpy = vi.spyOn(store, 'loginWithGoogleAccount');
       loginPending.set(true);
 
       service.loginWithGoogleAccount();
@@ -163,7 +163,7 @@ describe('LoginService', () => {
 
   describe('loginWithAppleAccount', () => {
     it('should dispatch loginWithAppleAccount action', () => {
-      const loginWithAppleSpy = jest.spyOn(store, 'loginWithAppleAccount');
+      const loginWithAppleSpy = vi.spyOn(store, 'loginWithAppleAccount');
 
       service.loginWithAppleAccount();
 
@@ -171,7 +171,7 @@ describe('LoginService', () => {
     });
 
     it('should not dispatch while a login is already in flight', () => {
-      const loginWithAppleSpy = jest.spyOn(store, 'loginWithAppleAccount');
+      const loginWithAppleSpy = vi.spyOn(store, 'loginWithAppleAccount');
       loginPending.set(true);
 
       service.loginWithAppleAccount();

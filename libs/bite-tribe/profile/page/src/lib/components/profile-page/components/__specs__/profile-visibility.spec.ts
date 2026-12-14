@@ -8,12 +8,12 @@ import { ProfileVisibility } from '../profile-visibility';
 // everything `TranslocoPipe` needs to resolve a value: an active language and a
 // dependency load that settles.
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
     reRenderOnLangChange: false,
   },
   langChanges$: of('en'),
-  _loadDependencies: jest.fn(() => of({})),
+  _loadDependencies: vi.fn(() => of({})),
 };
 
 describe(ProfileVisibility.name, () => {
@@ -102,7 +102,7 @@ describe(ProfileVisibility.name, () => {
 
   it('should emit editClick when the status is activated', () => {
     compRef.setInput('isPublic', true);
-    const editClickSpy = jest.spyOn(component.editClick, 'emit');
+    const editClickSpy = vi.spyOn(component.editClick, 'emit');
 
     fixture.detectChanges();
 

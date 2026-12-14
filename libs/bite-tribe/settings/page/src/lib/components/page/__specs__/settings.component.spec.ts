@@ -6,27 +6,28 @@ import { ComponentRef } from '@angular/core';
 import { PublicUser, Settings } from 'model';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
+import type { MockInstance } from 'vitest';
 
 const setupMockForWindowMatchMedia = (value?: boolean): void => {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
-    value: jest.fn().mockImplementation((query) => ({
+    value: vi.fn().mockImplementation((query) => ({
       matches: value ?? false,
       media: query,
       onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
     })),
   });
 };
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -75,7 +76,7 @@ describe(PageSettings.name, () => {
   });
 
   describe('saveSettings', () => {
-    let submitSettingsEmitSpy: jest.SpyInstance;
+    let submitSettingsEmitSpy: MockInstance;
 
     beforeEach(() => {
       const mockPublicUser: PublicUser = {
@@ -87,7 +88,7 @@ describe(PageSettings.name, () => {
       };
       compRef.setInput('publicUser', mockPublicUser);
 
-      submitSettingsEmitSpy = jest.spyOn(component.submitSettings, 'emit');
+      submitSettingsEmitSpy = vi.spyOn(component.submitSettings, 'emit');
     });
 
     it('should emit submitSettings with form values', () => {
@@ -243,7 +244,7 @@ describe(PageSettings.name, () => {
     it('should emit default currency if none provided in form', () => {
       component.settingsForm.patchValue({ currency: '' });
 
-      jest.spyOn(component.settingsForm, 'valid', 'get').mockReturnValue(true);
+      vi.spyOn(component.settingsForm, 'valid', 'get').mockReturnValue(true);
 
       component.saveSettings();
 
@@ -312,7 +313,7 @@ describe(PageSettings.name, () => {
   });
 
   describe('settingsEffect', () => {
-    it('should patch form with settings when settings input is provided', () => {
+    it('should patch form with settings when settings input is provided', async () => {
       const mockSettings: Settings = {
         location: true,
         emailUpdates: true,
@@ -328,13 +329,11 @@ describe(PageSettings.name, () => {
       fixture.detectChanges();
 
       // Wait for afterRenderEffect
-      setTimeout(() => {
-        expect(component.settingsForm.value.theme).toBe('dark');
-        expect(component.settingsForm.value.currency).toBe('USD');
-        expect(component.settingsForm.value.favoriteCurrencies).toEqual([
-          'USD',
-        ]);
-      }, 100);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      expect(component.settingsForm.value.theme).toBe('dark');
+      expect(component.settingsForm.value.currency).toBe('USD');
+      expect(component.settingsForm.value.favoriteCurrencies).toEqual(['USD']);
     });
   });
 
@@ -378,7 +377,7 @@ describe(PageSettings.name, () => {
     it('should patch currency in the form and dismiss modal', () => {
       const mockCurrencyCode = 'GBP';
       const mockModal = {
-        dismiss: jest.fn(),
+        dismiss: vi.fn(),
       } as unknown as IonModal;
 
       component.onCurrencySelected(mockCurrencyCode, mockModal);
@@ -617,8 +616,8 @@ describe(PageSettings.name, () => {
     it('should request the OS permission when a muted device is switched back on', () => {
       // Writing `enabled` would leave the switch on and the device just as
       // silent; the OS has to be asked first (issue #1386).
-      const toggleSpy = jest.spyOn(component.togglePushInstallation, 'emit');
-      const setupSpy = jest.spyOn(component.enablePushOnThisDevice, 'emit');
+      const toggleSpy = vi.spyOn(component.togglePushInstallation, 'emit');
+      const setupSpy = vi.spyOn(component.enablePushOnThisDevice, 'emit');
       const row = installation({
         token: 'token-9',
         isCurrentDevice: true,
@@ -636,7 +635,7 @@ describe(PageSettings.name, () => {
       // Ionic emits `ionChange` for the bound value, which for a muted row is
       // `false` while the stored flag is `true`. Comparing against the flag
       // would write that row off in Firestore on every render.
-      const toggleSpy = jest.spyOn(component.togglePushInstallation, 'emit');
+      const toggleSpy = vi.spyOn(component.togglePushInstallation, 'emit');
       const row = installation({ isCurrentDevice: true, enabled: true });
 
       setInstallations([row], 'denied');
@@ -712,7 +711,7 @@ describe(PageSettings.name, () => {
     });
 
     it('should emit the token and the new state when a switch changes', () => {
-      const toggleSpy = jest.spyOn(component.togglePushInstallation, 'emit');
+      const toggleSpy = vi.spyOn(component.togglePushInstallation, 'emit');
       const row = installation({ token: 'token-9', enabled: true });
 
       component.onPushInstallationToggle(row, { detail: { checked: false } });
@@ -726,7 +725,7 @@ describe(PageSettings.name, () => {
     it('should ignore a change event that matches the current state', () => {
       // Ionic emits `ionChange` when the bound value is applied, so reloading
       // the list must not write every row back to Firestore.
-      const toggleSpy = jest.spyOn(component.togglePushInstallation, 'emit');
+      const toggleSpy = vi.spyOn(component.togglePushInstallation, 'emit');
       const row = installation({ enabled: true });
 
       component.onPushInstallationToggle(row, { detail: { checked: true } });
@@ -834,7 +833,7 @@ describe(PageSettings.name, () => {
       );
 
       it('should emit the new value at once, outside the saved form', () => {
-        const changeSpy = jest.spyOn(component.hapticsEnabledChange, 'emit');
+        const changeSpy = vi.spyOn(component.hapticsEnabledChange, 'emit');
 
         toggle().dispatchEvent(
           new CustomEvent('ionChange', { detail: { checked: false } }),
@@ -899,8 +898,8 @@ describe(PageSettings.name, () => {
       );
 
       it('should leave haptics alone when sounds are switched off', () => {
-        const soundsSpy = jest.spyOn(component.soundsEnabledChange, 'emit');
-        const hapticsSpy = jest.spyOn(component.hapticsEnabledChange, 'emit');
+        const soundsSpy = vi.spyOn(component.soundsEnabledChange, 'emit');
+        const hapticsSpy = vi.spyOn(component.hapticsEnabledChange, 'emit');
 
         toggle().dispatchEvent(
           new CustomEvent('ionChange', { detail: { checked: false } }),
@@ -911,7 +910,7 @@ describe(PageSettings.name, () => {
       });
 
       it('should leave sounds alone when haptics are switched off', () => {
-        const soundsSpy = jest.spyOn(component.soundsEnabledChange, 'emit');
+        const soundsSpy = vi.spyOn(component.soundsEnabledChange, 'emit');
 
         byTestId('settings-haptics-toggle')?.dispatchEvent(
           new CustomEvent('ionChange', { detail: { checked: false } }),
@@ -974,7 +973,7 @@ describe(PageSettings.name, () => {
     });
 
     it('should still emit logout when the relocated button is used', () => {
-      const logoutSpy = jest.spyOn(component.logout, 'emit');
+      const logoutSpy = vi.spyOn(component.logout, 'emit');
 
       byTestId('settings-logout')?.click();
 
@@ -1037,7 +1036,7 @@ describe(PageSettings.name, () => {
       showPrompt(false);
 
       const button = resendButton();
-      const resendSpy = jest.spyOn(component.resendEmailVerification, 'emit');
+      const resendSpy = vi.spyOn(component.resendEmailVerification, 'emit');
 
       expect(button?.disabled).toBe(false);
       expect(button?.querySelector('ion-spinner')).toBeNull();

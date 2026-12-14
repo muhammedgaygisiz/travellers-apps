@@ -41,15 +41,15 @@ describe(ProfilePhotoUploadService.name, () => {
   const publicUser = signal<PublicUser | undefined>(PROFILE);
 
   const api = {
-    uploadProfilePhoto: jest.fn(),
-    setProfilePhotoStatus: jest.fn(),
-    findLocalProfilePhoto: jest.fn(),
+    uploadProfilePhoto: vi.fn(),
+    setProfilePhotoStatus: vi.fn(),
+    findLocalProfilePhoto: vi.fn(),
   };
-  const store = { publicUser, notifySavedProfile: jest.fn() };
+  const store = { publicUser, notifySavedProfile: vi.fn() };
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.clearAllMocks();
+    vi.useFakeTimers();
+    vi.clearAllMocks();
     publicUser.set(PROFILE);
 
     api.uploadProfilePhoto.mockImplementation(
@@ -71,7 +71,7 @@ describe(ProfilePhotoUploadService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   /**
@@ -81,7 +81,7 @@ describe(ProfilePhotoUploadService.name, () => {
   it('leaves publishing the photo to the backend once the upload finishes', async () => {
     service.start(PROFILE, PHOTO);
     callback(progress(true));
-    await jest.runOnlyPendingTimersAsync();
+    await vi.runOnlyPendingTimersAsync();
 
     expect(api.uploadProfilePhoto).toHaveBeenCalledWith(
       'user-1',
@@ -96,7 +96,7 @@ describe(ProfilePhotoUploadService.name, () => {
     service.start(PROFILE, PHOTO);
     callback(progress(true));
 
-    jest.advanceTimersByTime(STALLED_PROFILE_PHOTO_UPLOAD_MS * 2);
+    vi.advanceTimersByTime(STALLED_PROFILE_PHOTO_UPLOAD_MS * 2);
 
     expect(api.setProfilePhotoStatus).not.toHaveBeenCalled();
   });
@@ -115,10 +115,10 @@ describe(ProfilePhotoUploadService.name, () => {
     service.start(PROFILE, PHOTO);
     callback(progress(false));
 
-    jest.advanceTimersByTime(STALLED_PROFILE_PHOTO_UPLOAD_MS - 1);
+    vi.advanceTimersByTime(STALLED_PROFILE_PHOTO_UPLOAD_MS - 1);
     expect(api.setProfilePhotoStatus).not.toHaveBeenCalled();
 
-    jest.advanceTimersByTime(1);
+    vi.advanceTimersByTime(1);
     expect(api.setProfilePhotoStatus).toHaveBeenCalledWith('user-1', 'failed');
   });
 
@@ -178,7 +178,7 @@ describe(ProfilePhotoUploadService.name, () => {
       publicUser.set({ ...PROFILE, photoStatus: 'failed' });
 
       TestBed.tick();
-      await jest.runOnlyPendingTimersAsync();
+      await vi.runOnlyPendingTimersAsync();
 
       expect(api.findLocalProfilePhoto).toHaveBeenCalledWith('user-1');
       expect(service.pendingPhoto()).toBe('data:local-copy');
@@ -203,7 +203,7 @@ describe(ProfilePhotoUploadService.name, () => {
     it('sends the photo from this session again, marked pending', async () => {
       service.start(PROFILE, PHOTO);
       callback(failure());
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       await expect(service.retry()).resolves.toBe(true);
 

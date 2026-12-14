@@ -89,7 +89,7 @@ describe('DishBitesComponent', () => {
   });
 
   it('should tell the page when the guest closes it', () => {
-    const emitSpy = jest.spyOn(component().closed, 'emit');
+    const emitSpy = vi.spyOn(component().closed, 'emit');
     render({ dish: DISH });
 
     component().closed.emit();

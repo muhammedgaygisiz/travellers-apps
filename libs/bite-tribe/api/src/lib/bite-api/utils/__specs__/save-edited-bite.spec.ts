@@ -7,19 +7,18 @@ import {
 import { replaceImageInFirestoreStorage } from '../replace-image-in-firestorestorage';
 import { uploadImageAndUpdateBite } from '../upload-image-and-update-bite';
 import { Bite } from 'model';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-
-jest.mock('../replace-image-in-firestorestorage', () => ({
-  replaceImageInFirestoreStorage: jest.fn(),
+vi.mock('../replace-image-in-firestorestorage', () => ({
+  replaceImageInFirestoreStorage: vi.fn(),
 }));
 
-jest.mock('../upload-image-and-update-bite', () => ({
-  uploadImageAndUpdateBite: jest.fn(),
+vi.mock('../upload-image-and-update-bite', () => ({
+  uploadImageAndUpdateBite: vi.fn(),
 }));
 
-jest.mock('../../../utils/to-bite', () => ({
-  toBite: jest.fn((doc) => ({
+vi.mock('../../../utils/to-bite', () => ({
+  toBite: vi.fn((doc) => ({
     id: doc.id,
     imagePath: doc.data?.imagePath,
     ...doc.data,
@@ -27,39 +26,39 @@ jest.mock('../../../utils/to-bite', () => ({
 }));
 
 describe('saveEditedBite', () => {
-  let updateDocumentSpy: jest.SpyInstance;
-  let getDocumentSpy: jest.SpyInstance;
-  let replaceImageSpy: jest.Mock;
-  let uploadImageSpy: jest.Mock;
-  let dateNowSpy: jest.SpyInstance;
+  let updateDocumentSpy: MockInstance;
+  let getDocumentSpy: MockInstance;
+  let replaceImageSpy: Mock;
+  let uploadImageSpy: Mock;
+  let dateNowSpy: MockInstance;
 
   const MOCK_TIMESTAMP = 1736510400000; // 2026-01-10T12:00:00.000Z
   const MOCK_DATE_STRING = '2026-01-10T12:00:00.000Z';
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date(MOCK_DATE_STRING));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(MOCK_DATE_STRING));
 
     // Mock Date.now() explicitly
-    dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(MOCK_TIMESTAMP);
+    dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(MOCK_TIMESTAMP);
 
-    updateDocumentSpy = jest
+    updateDocumentSpy = vi
       .spyOn(FirebaseFirestore, 'updateDocument')
       .mockResolvedValue(undefined);
 
-    getDocumentSpy = jest
+    getDocumentSpy = vi
       .spyOn(FirebaseFirestore, 'getDocument')
       .mockResolvedValue({
         snapshot: { id: 'bite1', data: {}, path: 'bites/bite1', metadata: {} },
       } as GetDocumentResult<DocumentData>);
 
-    replaceImageSpy = replaceImageInFirestoreStorage as jest.Mock;
-    uploadImageSpy = uploadImageAndUpdateBite as jest.Mock;
+    replaceImageSpy = replaceImageInFirestoreStorage as Mock;
+    uploadImageSpy = uploadImageAndUpdateBite as Mock;
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
-    jest.useRealTimers();
+    vi.clearAllMocks();
+    vi.useRealTimers();
     dateNowSpy.mockRestore();
   });
 

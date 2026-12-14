@@ -12,17 +12,17 @@ describe(SearchService.name, () => {
   const searchCategory = signal<SearchCategory>('user');
   const searchCountryCode = signal('');
   const navController = {
-    navigateForward: jest.fn(),
+    navigateForward: vi.fn(),
   };
   const analytics = {
-    logEvent: jest.fn(),
+    logEvent: vi.fn(),
   };
 
   beforeEach(() => {
     searchText.set('');
     searchCategory.set('user');
     searchCountryCode.set('');
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     TestBed.configureTestingModule({
       providers: [

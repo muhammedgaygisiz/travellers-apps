@@ -11,6 +11,7 @@ import {
   REST_JITTER_PX,
   SCROLL_INTENT_MS,
 } from '../press-feedback';
+import type { Mock } from 'vitest';
 
 type PointerType =
   | 'pointerdown'
@@ -72,12 +73,12 @@ const query = <T extends HTMLElement = HTMLElement>(selector: string): T =>
   document.querySelector<T>(selector) as T;
 
 describe(providePressFeedback.name, () => {
-  let haptics: Record<'press' | 'release', jest.Mock>;
+  let haptics: Record<'press' | 'release', Mock>;
 
   beforeEach(async () => {
     haptics = {
-      press: jest.fn().mockResolvedValue(undefined),
-      release: jest.fn().mockResolvedValue(undefined),
+      press: vi.fn().mockResolvedValue(undefined),
+      release: vi.fn().mockResolvedValue(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -103,7 +104,9 @@ describe(providePressFeedback.name, () => {
     'ion-back-button',
     'ion-menu-button',
   ])('given a %s', (tag) => {
-    beforeEach(() => render(`<${tag} id="surface"><span>Go</span></${tag}>`));
+    beforeEach(() => {
+      render(`<${tag} id="surface"><span>Go</span></${tag}>`);
+    });
 
     it('should add the pressed class and play press in the same pointerdown', () => {
       const surface = query('#surface');
@@ -132,9 +135,9 @@ describe(providePressFeedback.name, () => {
   });
 
   describe('given a card that opts in with btPressable', () => {
-    beforeEach(() =>
-      render('<ion-card btPressable id="card"><p>Bite</p></ion-card>'),
-    );
+    beforeEach(() => {
+      render('<ion-card btPressable id="card"><p>Bite</p></ion-card>');
+    });
 
     it('should play press and release', () => {
       dispatch(query('#card p'), 'pointerdown');
@@ -218,7 +221,9 @@ describe(providePressFeedback.name, () => {
   });
 
   describe('given a press that is cancelled', () => {
-    beforeEach(() => render('<ion-button id="surface">Go</ion-button>'));
+    beforeEach(() => {
+      render('<ion-button id="surface">Go</ion-button>');
+    });
 
     it('should remove the class and play nothing on pointercancel', () => {
       dispatch(query('#surface'), 'pointerdown');
@@ -292,9 +297,9 @@ describe(providePressFeedback.name, () => {
   });
 
   describe('given a press that turns into a drag (issue #1765)', () => {
-    beforeEach(() =>
-      render('<ion-card btPressable id="card"><p>A Bite</p></ion-card>'),
-    );
+    beforeEach(() => {
+      render('<ion-card btPressable id="card"><p>A Bite</p></ion-card>');
+    });
 
     it('keeps the press while the finger stays within the tap distance', () => {
       dispatch(query('#card p'), 'pointerdown', { clientX: 50, clientY: 50 });
@@ -454,7 +459,9 @@ describe(providePressFeedback.name, () => {
   });
 
   describe('given pointers that are not a primary tap', () => {
-    beforeEach(() => render('<ion-button id="surface">Go</ion-button>'));
+    beforeEach(() => {
+      render('<ion-button id="surface">Go</ion-button>');
+    });
 
     it('should ignore a second finger', () => {
       dispatch(query('#surface'), 'pointerdown', { isPrimary: false });
@@ -546,7 +553,7 @@ describe(providePressFeedback.name, () => {
 
   describe('given a surface inside scrolling content', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       render(`
         <ion-content>
           <ion-card btPressable id="card"><p>A Bite</p></ion-card>
@@ -556,10 +563,10 @@ describe(providePressFeedback.name, () => {
       `);
     });
 
-    afterEach(() => jest.useRealTimers());
+    afterEach(() => vi.useRealTimers());
 
     const expectNothingPlayed = (): void => {
-      jest.advanceTimersByTime(SCROLL_INTENT_MS + RELEASED_MS);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS + RELEASED_MS);
 
       expect(query('#card').classList).not.toContain(PRESSED_CLASS);
       expect(query('#card').classList).not.toContain(RELEASED_CLASS);
@@ -600,7 +607,7 @@ describe(providePressFeedback.name, () => {
 
     it('should press once a finger has rested for the wait', () => {
       dispatch(query('#card p'), 'pointerdown');
-      jest.advanceTimersByTime(SCROLL_INTENT_MS);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS);
 
       expect(query('#card').classList).toContain(PRESSED_CLASS);
       expect(haptics.press).toHaveBeenCalledTimes(1);
@@ -617,14 +624,14 @@ describe(providePressFeedback.name, () => {
       const moved = { clientX: 50, clientY: 50 + REST_JITTER_PX + 1 };
 
       dispatch(query('#card p'), 'pointerdown', start);
-      jest.advanceTimersByTime(SCROLL_INTENT_MS - 1);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS - 1);
       dispatch(query('#card p'), 'pointermove', moved);
-      jest.advanceTimersByTime(SCROLL_INTENT_MS - 1);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS - 1);
 
       expect(query('#card').classList).not.toContain(PRESSED_CLASS);
       expect(haptics.press).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
 
       expect(query('#card').classList).toContain(PRESSED_CLASS);
       expect(haptics.press).toHaveBeenCalledTimes(1);
@@ -632,12 +639,12 @@ describe(providePressFeedback.name, () => {
 
     it('should count a finger that only trembles as resting', () => {
       dispatch(query('#card p'), 'pointerdown', { clientX: 50, clientY: 50 });
-      jest.advanceTimersByTime(SCROLL_INTENT_MS - 1);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS - 1);
       dispatch(query('#card p'), 'pointermove', {
         clientX: 50,
         clientY: 50 + REST_JITTER_PX,
       });
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
 
       expect(query('#card').classList).toContain(PRESSED_CLASS);
     });
@@ -649,7 +656,7 @@ describe(providePressFeedback.name, () => {
       expect(haptics.release).not.toHaveBeenCalled();
       expect(query('#card').classList).not.toContain(PRESSED_CLASS);
       expect(query('#card').classList).not.toContain(RELEASED_CLASS);
-      expect(jest.getTimerCount()).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
     });
 
     it.each(['#toolbar', '#confirm'])(
@@ -665,7 +672,7 @@ describe(providePressFeedback.name, () => {
     it('should not press after the app is destroyed', () => {
       dispatch(query('#card p'), 'pointerdown');
       TestBed.resetTestingModule();
-      jest.advanceTimersByTime(SCROLL_INTENT_MS);
+      vi.advanceTimersByTime(SCROLL_INTENT_MS);
 
       expect(haptics.press).not.toHaveBeenCalled();
     });
@@ -673,13 +680,13 @@ describe(providePressFeedback.name, () => {
 
   describe('given the spring back after a press', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       render(
         '<ion-button id="surface">Go</ion-button><ion-item button id="row">Row</ion-item>',
       );
     });
 
-    afterEach(() => jest.useRealTimers());
+    afterEach(() => vi.useRealTimers());
 
     it.each(['#surface', '#row'])(
       'should mark %s released after a release inside, for a moment',
@@ -688,7 +695,7 @@ describe(providePressFeedback.name, () => {
 
         expect(query(selector).classList).toContain(RELEASED_CLASS);
 
-        jest.advanceTimersByTime(RELEASED_MS);
+        vi.advanceTimersByTime(RELEASED_MS);
 
         expect(query(selector).classList).not.toContain(RELEASED_CLASS);
       },
@@ -718,7 +725,7 @@ describe(providePressFeedback.name, () => {
       expect(query('#surface').classList).toContain(PRESSED_CLASS);
 
       // The first release's timer must not strip anything from the second.
-      jest.advanceTimersByTime(RELEASED_MS);
+      vi.advanceTimersByTime(RELEASED_MS);
 
       expect(query('#surface').classList).toContain(PRESSED_CLASS);
     });
@@ -731,7 +738,7 @@ describe(providePressFeedback.name, () => {
   });
 
   it('should withdraw the opt-in and any released mark when the app is destroyed', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     render('<ion-button id="surface">Go</ion-button>');
     tap(query('#surface'));
 
@@ -741,7 +748,7 @@ describe(providePressFeedback.name, () => {
       PRESS_FEEDBACK_ROOT_CLASS,
     );
     expect(query('#surface').classList).not.toContain(RELEASED_CLASS);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('should stop listening when the app is destroyed', () => {

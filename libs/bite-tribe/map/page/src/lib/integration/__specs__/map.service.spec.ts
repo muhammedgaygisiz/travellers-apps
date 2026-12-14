@@ -6,13 +6,14 @@ import { MapDataAccessService } from 'bite-tribe/map-data-access';
 import { MapService } from '../map.service';
 import type { Bite, Bucketlist, Geopoint, LikeClick, Restaurant } from 'model';
 import { BiteTrailDataAccessService } from 'bite-tribe/bite-trail-data-access';
+import type { Mock, Mocked } from 'vitest';
 
 describe(MapService.name, () => {
   let service: MapService;
-  let mockDataAccess: jest.Mocked<MapDataAccessService>;
-  let mockNavController: jest.Mocked<NavController>;
-  let alertControllerMock: { create: jest.Mock };
-  let presentedAlert: { present: jest.Mock };
+  let mockDataAccess: Mocked<MapDataAccessService>;
+  let mockNavController: Mocked<NavController>;
+  let alertControllerMock: { create: Mock };
+  let presentedAlert: { present: Mock };
 
   const mockBites: Bite[] = [
     {
@@ -47,21 +48,21 @@ describe(MapService.name, () => {
 
   beforeEach(() => {
     const dataAccessMock = {
-      logout: jest.fn(),
-      submitLikeClick: jest.fn(),
-      reloadGPSPosition: jest.fn(),
+      logout: vi.fn(),
+      submitLikeClick: vi.fn(),
+      reloadGPSPosition: vi.fn(),
       myBites: signal([mockBites[0], mockBites[2]]),
       bitesBySelectedBucketlist: signal([mockBites[0], mockBites[2]]),
       isAuthenticated: signal(true),
       selectedBucketlist: signal(mockBucketlist),
       gpsPosition: signal(mockGeopoint),
       userId: signal('user1'),
-      getLocationPermissionState: jest.fn().mockResolvedValue('granted'),
-      requestLocationPermission: jest.fn().mockResolvedValue('granted'),
-      openLocationSettings: jest.fn().mockResolvedValue(true),
+      getLocationPermissionState: vi.fn().mockResolvedValue('granted'),
+      requestLocationPermission: vi.fn().mockResolvedValue('granted'),
+      openLocationSettings: vi.fn().mockResolvedValue(true),
       foodTrucksLayer: signal(false),
       vendors: signal([]),
-      setFoodTrucksLayer: jest.fn(),
+      setFoodTrucksLayer: vi.fn(),
     };
 
     const biteTrailDataAccessMock = {
@@ -69,12 +70,12 @@ describe(MapService.name, () => {
     };
 
     const navControllerMock = {
-      navigateForward: jest.fn(),
+      navigateForward: vi.fn(),
     };
 
-    presentedAlert = { present: jest.fn() };
+    presentedAlert = { present: vi.fn() };
     alertControllerMock = {
-      create: jest.fn().mockResolvedValue(presentedAlert),
+      create: vi.fn().mockResolvedValue(presentedAlert),
     };
 
     TestBed.configureTestingModule({
@@ -97,10 +98,8 @@ describe(MapService.name, () => {
     service = TestBed.inject(MapService);
     mockDataAccess = TestBed.inject(
       MapDataAccessService,
-    ) as jest.Mocked<MapDataAccessService>;
-    mockNavController = TestBed.inject(
-      NavController,
-    ) as jest.Mocked<NavController>;
+    ) as Mocked<MapDataAccessService>;
+    mockNavController = TestBed.inject(NavController) as Mocked<NavController>;
   });
 
   it('should be created', () => {

@@ -1,6 +1,6 @@
-const callByNameMock = jest.fn();
+const callByNameMock = vi.hoisted(() => vi.fn());
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: { callByName: callByNameMock },
 }));
 
@@ -27,7 +27,7 @@ describe(LandingPagesDataAccessService.name, () => {
   let service: LandingPagesDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({});
     service = TestBed.inject(LandingPagesDataAccessService);
   });

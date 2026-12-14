@@ -4,14 +4,14 @@ import { setMarkerColor } from '../marker-color-tag';
 import { setMarkerLabel } from '../marker-label-tag';
 import * as L from 'leaflet';
 
-const getMarkerWithColorMock = jest.fn();
-jest.mock('../get-marker-with-color', () => ({
+const getMarkerWithColorMock = vi.hoisted(() => vi.fn());
+vi.mock('../get-marker-with-color', () => ({
   getMarkerWithColor: (...args: unknown[]): void =>
     getMarkerWithColorMock(...args),
 }));
 
 describe('focusMarker', () => {
-  const mockSetIcon = jest.fn();
+  const mockSetIcon = vi.fn();
   const mockMarker1 = {
     setIcon: mockSetIcon,
     options: { alt: '2' },

@@ -13,14 +13,14 @@ class MockDataAccess {
   board = signal<LeaderboardBoard>('thisWeek');
   countryBoard = signal<CountryBoard>('countries');
   countryRanking = {
-    value: jest.fn(() => ({ board: 'countries', countries: [] })),
-    isLoading: jest.fn(() => false),
-    reload: jest.fn(),
+    value: vi.fn(() => ({ board: 'countries', countries: [] })),
+    isLoading: vi.fn(() => false),
+    reload: vi.fn(),
   };
   ranking = {
-    value: jest.fn(() => ({ board: 'thisWeek', users: [] })),
-    isLoading: jest.fn(() => false),
-    reload: jest.fn(),
+    value: vi.fn(() => ({ board: 'thisWeek', users: [] })),
+    isLoading: vi.fn(() => false),
+    reload: vi.fn(),
   };
 }
 
@@ -29,7 +29,7 @@ class MockStoreService {
 }
 
 class MockNavController {
-  navigateForward = jest.fn();
+  navigateForward = vi.fn();
 }
 
 describe(LeaderboardService.name, () => {

@@ -6,8 +6,8 @@ import {
   enteredTopTen,
 } from '../entered-top-ten';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
 const WEEK = '2026-11-09';
@@ -90,12 +90,12 @@ describe('claimTopTenWeek', () => {
   const key = `${CELEBRATED_TOP_TEN_KEY_PREFIX}${ME}`;
 
   beforeEach(() => {
-    jest.mocked(Preferences.get).mockReset();
-    jest.mocked(Preferences.set).mockReset().mockResolvedValue(undefined);
+    vi.mocked(Preferences.get).mockReset();
+    vi.mocked(Preferences.set).mockReset().mockResolvedValue(undefined);
   });
 
   it('claims a week not celebrated yet and remembers it', async () => {
-    jest.mocked(Preferences.get).mockResolvedValue({ value: '2026-11-02' });
+    vi.mocked(Preferences.get).mockResolvedValue({ value: '2026-11-02' });
 
     await expect(claimTopTenWeek(ME, WEEK)).resolves.toBe(true);
     expect(Preferences.get).toHaveBeenCalledWith({ key });
@@ -103,14 +103,14 @@ describe('claimTopTenWeek', () => {
   });
 
   it('refuses a week already celebrated', async () => {
-    jest.mocked(Preferences.get).mockResolvedValue({ value: WEEK });
+    vi.mocked(Preferences.get).mockResolvedValue({ value: WEEK });
 
     await expect(claimTopTenWeek(ME, WEEK)).resolves.toBe(false);
     expect(Preferences.set).not.toHaveBeenCalled();
   });
 
   it('still celebrates when the storage fails', async () => {
-    jest.mocked(Preferences.get).mockRejectedValue(new Error('unavailable'));
+    vi.mocked(Preferences.get).mockRejectedValue(new Error('unavailable'));
 
     await expect(claimTopTenWeek(ME, WEEK)).resolves.toBe(true);
   });

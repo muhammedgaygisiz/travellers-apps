@@ -2,16 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { AboutDataAccessService } from '../about-data-access.service';
 
-jest.mock('@capacitor-firebase/firestore', () => ({
+vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
-    getCountFromServer: jest.fn().mockResolvedValue({ count: 0 }),
-    getDocument: jest.fn(),
+    getCountFromServer: vi.fn().mockResolvedValue({ count: 0 }),
+    getDocument: vi.fn(),
   },
 }));
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn().mockResolvedValue({ data: 0 }),
+    callByName: vi.fn().mockResolvedValue({ data: 0 }),
   },
 }));
 
@@ -25,10 +25,12 @@ describe(AboutDataAccessService.name, () => {
   const createService = (): AboutDataAccessService =>
     TestBed.runInInjectionContext(() => new AboutDataAccessService());
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it('reads the countries with Bites from meta/biteCountries', async () => {
-    jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
       snapshot: {
         id: 'biteCountries',
         path: 'meta/biteCountries',
@@ -46,7 +48,7 @@ describe(AboutDataAccessService.name, () => {
   });
 
   it('reads no countries when the document does not exist yet', async () => {
-    jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+    vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
       snapshot: { id: 'biteCountries', path: 'meta/biteCountries', data: null },
     } as never);
     const service = createService();
@@ -57,9 +59,9 @@ describe(AboutDataAccessService.name, () => {
   });
 
   it('leaves the countries empty when the read fails', async () => {
-    jest
-      .mocked(FirebaseFirestore.getDocument)
-      .mockRejectedValue(new Error('permission-denied'));
+    vi.mocked(FirebaseFirestore.getDocument).mockRejectedValue(
+      new Error('permission-denied'),
+    );
     const service = createService();
 
     await settle();

@@ -62,7 +62,7 @@ describe(AuthStorageGateComponent.name, () => {
   });
 
   it('should reload the page from its button', () => {
-    const reload = jest
+    const reload = vi
       .spyOn(fixture.componentInstance, 'reload')
       .mockImplementation(() => undefined);
 

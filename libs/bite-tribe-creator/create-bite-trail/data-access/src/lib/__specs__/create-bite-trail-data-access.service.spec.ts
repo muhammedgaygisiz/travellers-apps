@@ -14,9 +14,9 @@ import {
   TripApiService,
 } from 'bite-tribe/api';
 import { of } from 'rxjs';
+import type { Mock, Mocked } from 'vitest';
 
-jest.mock('@capacitor-firebase/firestore');
-jest.mock('bite-tribe/api');
+vi.mock('bite-tribe/api');
 
 const createLoaderParams = (
   userId?: string,
@@ -33,18 +33,18 @@ const snapshotMetadata = {
 
 describe('CreateBiteTrailDataAccessService', () => {
   let service: CreateBiteTrailDataAccessService;
-  let apiMock: jest.Mocked<BiteTribeApiService>;
-  let tripApiMock: { loadMyTrips: jest.Mock; loadTripBites: jest.Mock };
+  let apiMock: Mocked<BiteTribeApiService>;
+  let tripApiMock: { loadMyTrips: Mock; loadTripBites: Mock };
 
   beforeEach(() => {
     apiMock = {
-      createBiteTrail: jest.fn().mockResolvedValue(undefined),
-      updateBiteTrail: jest.fn().mockResolvedValue(undefined),
-      uploadBiteTrailPhoto: jest.fn().mockResolvedValue(undefined),
-      biteTrailPhotoVerdict$: jest.fn(),
-    } as unknown as jest.Mocked<BiteTribeApiService>;
+      createBiteTrail: vi.fn().mockResolvedValue(undefined),
+      updateBiteTrail: vi.fn().mockResolvedValue(undefined),
+      uploadBiteTrailPhoto: vi.fn().mockResolvedValue(undefined),
+      biteTrailPhotoVerdict$: vi.fn(),
+    } as unknown as Mocked<BiteTribeApiService>;
 
-    tripApiMock = { loadMyTrips: jest.fn(), loadTripBites: jest.fn() };
+    tripApiMock = { loadMyTrips: vi.fn(), loadTripBites: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -119,7 +119,7 @@ describe('CreateBiteTrailDataAccessService', () => {
     });
 
     it('should return undefined when the document has no data', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           id: 'user-1',
           path: `${USERS_COLLECTION}/user-1`,
@@ -134,7 +134,7 @@ describe('CreateBiteTrailDataAccessService', () => {
     });
 
     it('should load the owner document for the given user id', async () => {
-      const getDocumentSpy = jest
+      const getDocumentSpy = vi
         .spyOn(FirebaseFirestore, 'getDocument')
         .mockResolvedValue({
           snapshot: {
@@ -164,7 +164,7 @@ describe('CreateBiteTrailDataAccessService', () => {
     });
 
     it('should query the Bites owned by the given user', async () => {
-      const getCollectionSpy = jest
+      const getCollectionSpy = vi
         .spyOn(FirebaseFirestore, 'getCollection')
         .mockResolvedValue({
           snapshots: [{ id: 'bite-1', data: { name: 'Pasta' } }],
@@ -192,13 +192,11 @@ describe('CreateBiteTrailDataAccessService', () => {
     });
 
     it('should return an empty list when there are no snapshots', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(
-          {} as unknown as Awaited<
-            ReturnType<typeof FirebaseFirestore.getCollection>
-          >,
-        );
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        {} as unknown as Awaited<
+          ReturnType<typeof FirebaseFirestore.getCollection>
+        >,
+      );
 
       const result = await service.bitesLoader(createLoaderParams('user-1'));
 
@@ -237,7 +235,9 @@ describe('CreateBiteTrailDataAccessService', () => {
         }
       ).user.set(user);
 
-    beforeEach(() => signIn({ uid: 'user-1' }));
+    beforeEach(() => {
+      signIn({ uid: 'user-1' });
+    });
 
     it('should delegate to BiteTribeApiService.createBiteTrail', async () => {
       await service.createBiteTrail(trailData);
@@ -298,11 +298,11 @@ describe('CreateBiteTrailDataAccessService', () => {
       const verdict$ = of({ imageStatus: 'refused' as const });
       apiMock.createBiteTrail.mockResolvedValue('trail-1');
       (
-        apiMock as unknown as { biteTrailPhotoVerdict$: jest.Mock }
-      ).biteTrailPhotoVerdict$ = jest.fn(() => verdict$);
-      jest
-        .mocked(awaitFolderPhotoVerdict)
-        .mockResolvedValue({ imageStatus: 'refused' });
+        apiMock as unknown as { biteTrailPhotoVerdict$: Mock }
+      ).biteTrailPhotoVerdict$ = vi.fn(() => verdict$);
+      vi.mocked(awaitFolderPhotoVerdict).mockResolvedValue({
+        imageStatus: 'refused',
+      });
 
       const result = await service.createBiteTrail({
         ...trailData,
@@ -328,7 +328,7 @@ describe('CreateBiteTrailDataAccessService', () => {
     });
 
     const stored = (data: Record<string, unknown> | null): void => {
-      jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+      vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
         snapshot: {
           id: 'trail-1',
           path: 'biteTrails/trail-1',
@@ -339,7 +339,7 @@ describe('CreateBiteTrailDataAccessService', () => {
     };
 
     it('reads nothing without a trail or a signed-in account', async () => {
-      jest.mocked(FirebaseFirestore.getDocument).mockClear();
+      vi.mocked(FirebaseFirestore.getDocument).mockClear();
 
       await expect(
         service.editedTrailLoader(params('user-1')),
@@ -388,9 +388,9 @@ describe('CreateBiteTrailDataAccessService', () => {
       biteIds: ['bite-1'],
     };
     const api = (): {
-      updateBiteTrail: jest.Mock;
-      uploadBiteTrailPhoto: jest.Mock;
-      biteTrailPhotoVerdict$: jest.Mock;
+      updateBiteTrail: Mock;
+      uploadBiteTrailPhoto: Mock;
+      biteTrailPhotoVerdict$: Mock;
     } => apiMock as never;
 
     it('saves an edit without a photo and waits for nothing', async () => {
@@ -417,9 +417,10 @@ describe('CreateBiteTrailDataAccessService', () => {
       api().uploadBiteTrailPhoto.mockImplementation(async () => {
         order.push('upload');
       });
-      jest
-        .mocked(awaitFolderPhotoVerdict)
-        .mockResolvedValue({ imageStatus: 'uploaded', imagePath: 'x' });
+      vi.mocked(awaitFolderPhotoVerdict).mockResolvedValue({
+        imageStatus: 'uploaded',
+        imagePath: 'x',
+      });
 
       const result = await service.updateBiteTrail('trail-1', edit, 'photo');
 

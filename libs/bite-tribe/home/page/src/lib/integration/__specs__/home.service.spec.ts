@@ -4,7 +4,7 @@ import { HomeService } from '../home.service';
 import { HomeDataAccessService } from 'bite-tribe/home-data-access';
 import { NavController } from '@ionic/angular';
 import type { Bite, LikeClick } from 'model';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { EmailVerificationService } from 'bite-tribe/email-verification-data-access';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
@@ -12,13 +12,14 @@ import { signal } from '@angular/core';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
 import type { FollowSuggestion, TribeSlot } from 'model';
 import { TribeSlotService } from 'bite-tribe/store';
+import type { MockInstance } from 'vitest';
 
 const tribeSlotMock = {
   slot: signal<TribeSlot | undefined>(undefined),
-  request: jest.fn(),
-  reload: jest.fn(),
-  trackShown: jest.fn(),
-  trackSeeAll: jest.fn(),
+  request: vi.fn(),
+  reload: vi.fn(),
+  trackShown: vi.fn(),
+  trackSeeAll: vi.fn(),
 };
 
 const followSuggestionsMock = {
@@ -28,26 +29,26 @@ const followSuggestionsMock = {
   suggestions: signal<FollowSuggestion[]>([]),
   isLoading: signal(false),
   pendingIds: signal<ReadonlySet<string>>(new Set()),
-  request: jest.fn(),
-  follow: jest.fn().mockResolvedValue(true),
-  trackShown: jest.fn(),
-  dismissHomeCard: jest.fn().mockResolvedValue(undefined),
+  request: vi.fn(),
+  follow: vi.fn().mockResolvedValue(true),
+  trackShown: vi.fn(),
+  dismissHomeCard: vi.fn().mockResolvedValue(undefined),
 };
 
 const biteDataAccessMock = {
-  findLocalImageForBite: jest.fn(),
-  retryImageUpload: jest.fn().mockResolvedValue(undefined),
+  findLocalImageForBite: vi.fn(),
+  retryImageUpload: vi.fn().mockResolvedValue(undefined),
 };
 
 const localImagePickerMock = {
-  pick: jest.fn(),
+  pick: vi.fn(),
 };
 
 const emailVerificationMock = {
-  promptVisible: jest.fn(() => false),
-  resendRunning: jest.fn(() => false),
-  trackPromptShown: jest.fn(),
-  resend: jest.fn().mockResolvedValue(undefined),
+  promptVisible: vi.fn(() => false),
+  resendRunning: vi.fn(() => false),
+  trackPromptShown: vi.fn(),
+  resend: vi.fn().mockResolvedValue(undefined),
 };
 
 class Mock {
@@ -133,7 +134,7 @@ describe('HomeService', () => {
     let logoutSpy: SpyInstance;
 
     beforeEach(() => {
-      logoutSpy = jest.spyOn(homeDataAccessService, 'logout');
+      logoutSpy = vi.spyOn(homeDataAccessService, 'logout');
     });
 
     it('should call logout on HomeDataAccessService', inject(
@@ -149,7 +150,7 @@ describe('HomeService', () => {
     let submitLikeClickSpy: SpyInstance;
 
     beforeEach(() => {
-      submitLikeClickSpy = jest.spyOn(homeDataAccessService, 'submitLikeClick');
+      submitLikeClickSpy = vi.spyOn(homeDataAccessService, 'submitLikeClick');
     });
 
     it('should call likeButtonClicked on HomeDataAccessService with correct parameters', inject(
@@ -170,7 +171,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to bite page with correct parameters', inject(
@@ -187,7 +188,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to leaderboard', inject(
@@ -203,7 +204,7 @@ describe('HomeService', () => {
     let deleteBiteSpy: SpyInstance;
 
     beforeEach(() => {
-      deleteBiteSpy = jest.spyOn(homeDataAccessService, 'deleteBite');
+      deleteBiteSpy = vi.spyOn(homeDataAccessService, 'deleteBite');
     });
 
     it('should call deleteBite on HomeDataAccessService with correct parameters', inject(
@@ -220,7 +221,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to new bite page', inject(
@@ -286,7 +287,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to new bite page', inject(
@@ -302,7 +303,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to new bite page', inject(
@@ -318,7 +319,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to new bite page', inject(
@@ -334,7 +335,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to new bite page', inject(
@@ -355,7 +356,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to about page', inject(
@@ -371,7 +372,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to market-place page', inject(
@@ -387,7 +388,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to search page', inject(
@@ -403,7 +404,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to gallery page', inject(
@@ -419,8 +420,8 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
-      jest.spyOn(homeDataAccessService, 'selectedBucketlist').mockReturnValue({
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
+      vi.spyOn(homeDataAccessService, 'selectedBucketlist').mockReturnValue({
         id: '1',
       } as never);
     });
@@ -450,7 +451,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it.each([
@@ -477,7 +478,7 @@ describe('HomeService', () => {
     let setHomeSortingSpy: SpyInstance;
 
     beforeEach(() => {
-      setHomeSortingSpy = jest.spyOn(homeDataAccessService, 'setHomeSorting');
+      setHomeSortingSpy = vi.spyOn(homeDataAccessService, 'setHomeSorting');
     });
 
     it('should call setHomeSorting', inject(
@@ -494,7 +495,7 @@ describe('HomeService', () => {
     let setMyBitesSortingSpy: SpyInstance;
 
     beforeEach(() => {
-      setMyBitesSortingSpy = jest.spyOn(
+      setMyBitesSortingSpy = vi.spyOn(
         homeDataAccessService,
         'setMyBitesSorting',
       );
@@ -514,7 +515,7 @@ describe('HomeService', () => {
     let setRestaurantBitesSortingSpy: SpyInstance;
 
     beforeEach(() => {
-      setRestaurantBitesSortingSpy = jest.spyOn(
+      setRestaurantBitesSortingSpy = vi.spyOn(
         homeDataAccessService,
         'setRestaurantBitesSorting',
       );
@@ -534,7 +535,7 @@ describe('HomeService', () => {
     let myBitesSpy: SpyInstance;
 
     beforeEach(() => {
-      myBitesSpy = jest
+      myBitesSpy = vi
         .spyOn(homeDataAccessService, 'myBites')
         .mockReturnValue([]);
     });
@@ -555,7 +556,7 @@ describe('HomeService', () => {
     let selectedBucketlistSpy: SpyInstance;
 
     beforeEach(() => {
-      selectedBucketlistSpy = jest
+      selectedBucketlistSpy = vi
         .spyOn(homeDataAccessService, 'selectedBucketlistTitle')
         .mockReturnValue(null as never);
     });
@@ -585,9 +586,9 @@ describe('HomeService', () => {
     let setFiltersSpy: SpyInstance;
 
     beforeEach(() => {
-      setFiltersSpy = jest
+      setFiltersSpy = vi
         .spyOn(homeDataAccessService, 'setFilters')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should call setHomeFilters with correct parameters', inject(
@@ -608,9 +609,9 @@ describe('HomeService', () => {
     let clearFiltersSpy: SpyInstance;
 
     beforeEach(() => {
-      clearFiltersSpy = jest
+      clearFiltersSpy = vi
         .spyOn(homeDataAccessService, 'clearFilters')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should call setHomeFilters with correct parameters', inject(
@@ -626,10 +627,7 @@ describe('HomeService', () => {
     let reloadHomeBitesSpy: SpyInstance;
 
     beforeEach(() => {
-      reloadHomeBitesSpy = jest.spyOn(
-        homeDataAccessService,
-        'reloadGPSPosition',
-      );
+      reloadHomeBitesSpy = vi.spyOn(homeDataAccessService, 'reloadGPSPosition');
     });
 
     it('should emit refresh', inject([HomeService], (service: HomeService) => {
@@ -642,7 +640,7 @@ describe('HomeService', () => {
     let clearGpsErrorSpy: SpyInstance;
 
     beforeEach(() => {
-      clearGpsErrorSpy = jest.spyOn(homeDataAccessService, 'clearGpsError');
+      clearGpsErrorSpy = vi.spyOn(homeDataAccessService, 'clearGpsError');
     });
 
     it('should call clearGpsError on HomeDataAccessService', inject(
@@ -662,17 +660,11 @@ describe('HomeService', () => {
     let clearErrorSpy: SpyInstance;
 
     beforeEach(() => {
-      stateSpy = jest.spyOn(
-        homeDataAccessService,
-        'getLocationPermissionState',
-      );
-      requestSpy = jest.spyOn(
-        homeDataAccessService,
-        'requestLocationPermission',
-      );
-      settingsSpy = jest.spyOn(homeDataAccessService, 'openLocationSettings');
-      reloadSpy = jest.spyOn(homeDataAccessService, 'reloadGPSPosition');
-      clearErrorSpy = jest.spyOn(homeDataAccessService, 'clearGpsError');
+      stateSpy = vi.spyOn(homeDataAccessService, 'getLocationPermissionState');
+      requestSpy = vi.spyOn(homeDataAccessService, 'requestLocationPermission');
+      settingsSpy = vi.spyOn(homeDataAccessService, 'openLocationSettings');
+      reloadSpy = vi.spyOn(homeDataAccessService, 'reloadGPSPosition');
+      clearErrorSpy = vi.spyOn(homeDataAccessService, 'clearGpsError');
     });
 
     it('asks for permission when the OS prompt is still unspent', inject(
@@ -734,7 +726,7 @@ describe('HomeService', () => {
     let navigateForwardSpy: SpyInstance;
 
     beforeEach(() => {
-      navigateForwardSpy = jest.spyOn(navController, 'navigateForward');
+      navigateForwardSpy = vi.spyOn(navController, 'navigateForward');
     });
 
     it('should navigate to my-profile page', inject(
@@ -790,7 +782,7 @@ describe('HomeService', () => {
     let markBiteAsTriedOutSpy: SpyInstance;
 
     beforeEach(() => {
-      markBiteAsTriedOutSpy = jest.spyOn(
+      markBiteAsTriedOutSpy = vi.spyOn(
         homeDataAccessService,
         'markBiteAsTriedOut',
       );
@@ -874,7 +866,7 @@ describe('HomeService', () => {
     let service: HomeService;
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       followSuggestionsMock.homeCardVisible.set(false);
       followSuggestionsMock.homeCardWanted.set(false);
       followSuggestionsMock.suggestions.set([ana]);
@@ -912,9 +904,9 @@ describe('HomeService', () => {
     });
 
     it('opens the profile of a suggested person', () => {
-      const navigateForwardSpy = jest
+      const navigateForwardSpy = vi
         .spyOn(TestBed.inject(NavController), 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.openSuggestedProfile('ana');
 
@@ -967,7 +959,7 @@ describe('HomeService', () => {
     let service: HomeService;
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       tribeSlotMock.slot.set(undefined);
       followSuggestionsMock.homeCardVisible.set(true);
       followSuggestionsMock.homeCardWanted.set(true);
@@ -1043,9 +1035,9 @@ describe('HomeService', () => {
     });
 
     it('opens Search on people from the empty suggestions', () => {
-      const navigateForward = jest
+      const navigateForward = vi
         .spyOn(TestBed.inject(NavController), 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
 
       service.openPeopleSearch();
 
@@ -1073,9 +1065,9 @@ describe('HomeService', () => {
     });
 
     it('opens the Your tribe page from See all and counts it with the state', () => {
-      const navigateForward = jest
+      const navigateForward = vi
         .spyOn(TestBed.inject(NavController), 'navigateForward')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
       tribeSlotMock.slot.set(far);
 
       service.onTribeSeeAll();
@@ -1085,9 +1077,10 @@ describe('HomeService', () => {
     });
 
     it('counts no See all without a state to name', () => {
-      jest
-        .spyOn(TestBed.inject(NavController), 'navigateForward')
-        .mockImplementation();
+      vi.spyOn(
+        TestBed.inject(NavController),
+        'navigateForward',
+      ).mockImplementation(() => undefined);
 
       service.onTribeSeeAll();
 
@@ -1095,7 +1088,7 @@ describe('HomeService', () => {
     });
 
     it('passes the read, the reload, the count and the seen marker through', () => {
-      const reloadGPSPosition = jest.spyOn(
+      const reloadGPSPosition = vi.spyOn(
         homeDataAccessService,
         'reloadGPSPosition',
       );

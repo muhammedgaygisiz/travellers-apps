@@ -4,20 +4,21 @@ import { TranslocoService } from '@jsverse/transloco';
 import { RestaurantsDataAccessService } from 'bite-tribe-admin/restaurants-data-access';
 import { ToastService } from 'toast';
 import { RestaurantPhotosService } from '../restaurant-photos.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe-admin/restaurants-data-access', () => ({
+vi.mock('bite-tribe-admin/restaurants-data-access', () => ({
   RestaurantsDataAccessService: class {},
 }));
 
 /** Attaching a photo to a restaurant that has none (GitHub issue #1510). */
 describe(RestaurantPhotosService.name, () => {
   let service: RestaurantPhotosService;
-  let attachRestaurantPhoto: jest.Mock;
-  let present: jest.Mock;
+  let attachRestaurantPhoto: Mock;
+  let present: Mock;
 
   beforeEach(() => {
-    attachRestaurantPhoto = jest.fn();
-    present = jest.fn().mockResolvedValue(undefined);
+    attachRestaurantPhoto = vi.fn();
+    present = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -28,7 +29,7 @@ describe(RestaurantPhotosService.name, () => {
             restaurantsWithoutPhoto: signal([]),
             restaurants: { isLoading: (): boolean => false },
             attachRestaurantPhoto,
-            logout: jest.fn(),
+            logout: vi.fn(),
           },
         },
         { provide: ToastService, useValue: { present } },

@@ -9,10 +9,11 @@ import { startGuard } from '../start.guard';
 import { AuthService } from '../auth.service';
 import { RequestedUrlService } from '../requested-url.service';
 import { AFTER_LOGIN_PAGE } from 'utils';
+import type { Mock } from 'vitest';
 
 describe('startGuard', () => {
-  let getMember: jest.Mock;
-  let parseUrl: jest.Mock;
+  let getMember: Mock;
+  let parseUrl: Mock;
   let requestedUrlService: RequestedUrlService;
 
   const runGuard = (): boolean | UrlTree =>
@@ -23,10 +24,8 @@ describe('startGuard', () => {
     );
 
   beforeEach(() => {
-    getMember = jest.fn(() => undefined);
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
+    getMember = vi.fn(() => undefined);
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [

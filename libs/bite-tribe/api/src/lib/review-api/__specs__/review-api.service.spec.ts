@@ -4,17 +4,18 @@ import { ContentRefusedError } from 'utils';
 import { AuthService } from 'ta-firestore';
 import { ReviewApiService } from '../review-api.service';
 import * as loadReviewsByBiteIdUtils from '../utils/load-review-by-bite-id';
+import type { Mock } from 'vitest';
 
-jest.mock('../utils/load-review-by-bite-id', () => ({
-  loadReviewsByBiteId: jest.fn().mockResolvedValue([]),
+vi.mock('../utils/load-review-by-bite-id', () => ({
+  loadReviewsByBiteId: vi.fn().mockResolvedValue([]),
 }));
 
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
-const loadReviews = loadReviewsByBiteIdUtils.loadReviewsByBiteId as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
+const loadReviews = loadReviewsByBiteIdUtils.loadReviewsByBiteId as Mock;
 
 /** The signed-in reader the service hands to every read (issue #2118). */
 let user: { uid: string } | null = null;

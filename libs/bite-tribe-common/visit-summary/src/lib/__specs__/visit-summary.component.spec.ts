@@ -157,9 +157,9 @@ describe(VisitSummaryComponent.name, () => {
 
   /** Prices are written in English until a language is known (#2261). */
   it('writes prices in English while no language is active', () => {
-    jest
-      .spyOn(TestBed.inject(TranslocoService), 'getActiveLang')
-      .mockReturnValue('');
+    vi.spyOn(TestBed.inject(TranslocoService), 'getActiveLang').mockReturnValue(
+      '',
+    );
     // The language is read when the component is made, so make a new one.
     fixture.destroy();
     fixture = TestBed.createComponent(VisitSummaryComponent);

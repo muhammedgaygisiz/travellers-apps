@@ -14,16 +14,17 @@ import { addIcons } from 'ionicons';
 import { add, menuOutline } from 'ionicons/icons';
 import { Dialog } from '@angular/cdk/dialog';
 import { of, Subject } from 'rxjs';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { TranslocoService } from '@jsverse/transloco';
 import type { Bite } from 'model';
+import type { MockInstance } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
   getActiveLang: (): string => 'en',
@@ -47,15 +48,15 @@ describe('BiteTribeHomeComponent', () => {
   let closedSubject: Subject<unknown>;
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     navController = {
-      navigateForward: jest.fn(),
+      navigateForward: vi.fn(),
     } as Partial<NavController> as NavController;
 
     closedSubject = new Subject<unknown>();
     const dialogMock = {
-      open: jest.fn().mockReturnValue({
+      open: vi.fn().mockReturnValue({
         closed: closedSubject.asObservable(),
       }),
     };
@@ -118,14 +119,14 @@ describe('BiteTribeHomeComponent', () => {
 
     componentRef.setInput('isBitesLoading', false);
     fixture.detectChanges();
-    jest.advanceTimersByTime(1999);
+    vi.advanceTimersByTime(1999);
     fixture.detectChanges();
 
     expect(
       fixture.nativeElement.querySelector('bt-bite-skeleton-list'),
     ).toBeTruthy();
 
-    jest.advanceTimersByTime(1);
+    vi.advanceTimersByTime(1);
     fixture.detectChanges();
 
     expect(
@@ -166,7 +167,7 @@ describe('BiteTribeHomeComponent', () => {
 
     componentRef.setInput('isBitesLoading', false);
     fixture.detectChanges();
-    jest.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(2000);
     fixture.detectChanges();
 
     expect(
@@ -277,9 +278,9 @@ describe('BiteTribeHomeComponent', () => {
     });
 
     it("puts the slot in the card's place and passes its actions on", () => {
-      const seeAll = jest.spyOn(component.tribeSeeAll, 'emit');
-      const findPeople = jest.spyOn(component.tribeFindPeople, 'emit');
-      const biteClick = jest.spyOn(component.biteClick, 'emit');
+      const seeAll = vi.spyOn(component.tribeSeeAll, 'emit');
+      const findPeople = vi.spyOn(component.tribeFindPeople, 'emit');
+      const biteClick = vi.spyOn(component.biteClick, 'emit');
       componentRef.setInput('tribeSlot', {
         state: 'rail',
         newCount: 1,
@@ -342,7 +343,7 @@ describe('BiteTribeHomeComponent', () => {
       componentRef.setInput('hasErrorLoadingBites', true);
       fixture.detectChanges();
 
-      const refreshSpy = jest.spyOn(component.refresh, 'emit');
+      const refreshSpy = vi.spyOn(component.refresh, 'emit');
 
       fixture.nativeElement
         .querySelector('[data-testid="feed-error-retry"]')
@@ -358,7 +359,7 @@ describe('BiteTribeHomeComponent', () => {
     if (!ionContent) {
       throw new Error('Expected ion-content to be available');
     }
-    const scrollToTopMock = jest
+    const scrollToTopMock = vi
       .spyOn(ionContent, 'scrollToTop')
       .mockResolvedValue();
 
@@ -371,18 +372,18 @@ describe('BiteTribeHomeComponent', () => {
     beforeEach(() => {
       componentRef.setInput('isReloading', false);
       component.refreshEvent = {
-        target: { complete: jest.fn() },
+        target: { complete: vi.fn() },
       } as unknown as RefresherCustomEvent;
-      completeSpy = jest
+      completeSpy = vi
         .spyOn(component.refreshEvent.target, 'complete')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should not complete the refresh event if event is not defined', () => {
       component.refreshEvent = null;
 
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(completeSpy).not.toHaveBeenCalled();
     });
@@ -391,14 +392,14 @@ describe('BiteTribeHomeComponent', () => {
       componentRef.setInput('isReloading', true);
 
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(completeSpy).not.toHaveBeenCalled();
     });
 
     it('should complete the refresh event if refresh is done', () => {
       fixture.detectChanges();
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(completeSpy).toHaveBeenCalled();
     });
@@ -439,7 +440,7 @@ describe('BiteTribeHomeComponent', () => {
     it('should emit gotoSearch when the search chip is clicked', () => {
       componentRef.setInput('showSearchChip', true);
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.gotoSearch, 'emit');
+      const emitSpy = vi.spyOn(component.gotoSearch, 'emit');
 
       fixture.nativeElement
         .querySelector('[data-testid="search-chip"]')
@@ -452,7 +453,7 @@ describe('BiteTribeHomeComponent', () => {
   describe('filters', () => {
     it('should emit filtersChanged when bt-home-feed-controls emits filtersChanged', () => {
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.filtersChanged, 'emit');
+      const emitSpy = vi.spyOn(component.filtersChanged, 'emit');
       const filterSelection = {
         tagFilters: ['filter1'],
         distanceFilter: '10',
@@ -469,7 +470,7 @@ describe('BiteTribeHomeComponent', () => {
 
     it('should emit filterCleared when bt-home-feed-controls emits filterCleared', () => {
       fixture.detectChanges();
-      const emitSpy = jest.spyOn(component.filterCleared, 'emit');
+      const emitSpy = vi.spyOn(component.filterCleared, 'emit');
 
       const homeFeedControls = fixture.debugElement.query(
         By.directive(HomeFeedControlsComponent),
@@ -500,20 +501,20 @@ describe('BiteTribeHomeComponent', () => {
   describe('refreshBites', () => {
     const refresherEvent = {
       target: {
-        complete: jest.fn(),
+        complete: vi.fn(),
       },
     } as unknown as RefresherCustomEvent;
     let refreshEmitSpy: SpyInstance;
 
     beforeEach(() => {
-      refreshEmitSpy = jest
+      refreshEmitSpy = vi
         .spyOn(component.refresh, 'emit')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should emit refresh event and complete the refresher', () => {
       component.refreshBites(refresherEvent);
-      jest.runAllTimers();
+      vi.runAllTimers();
 
       expect(refreshEmitSpy).toHaveBeenCalled();
     });
@@ -656,7 +657,7 @@ describe('BiteTribeHomeComponent', () => {
       showPrompt(false);
 
       const button = resendButton();
-      const resendSpy = jest.spyOn(component.resendEmailVerification, 'emit');
+      const resendSpy = vi.spyOn(component.resendEmailVerification, 'emit');
 
       expect(button?.disabled).toBe(false);
       expect(button?.querySelector('ion-spinner')).toBeNull();
@@ -684,8 +685,8 @@ describe('BiteTribeHomeComponent', () => {
     });
 
     it('offers the people passed in and lets the user close it', () => {
-      const dismissSpy = jest.spyOn(component.followSuggestionsDismiss, 'emit');
-      const followSpy = jest.spyOn(component.followSuggestion, 'emit');
+      const dismissSpy = vi.spyOn(component.followSuggestionsDismiss, 'emit');
+      const followSpy = vi.spyOn(component.followSuggestion, 'emit');
       componentRef.setInput('followSuggestions', [ana]);
       fixture.detectChanges();
 

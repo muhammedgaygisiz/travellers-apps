@@ -13,6 +13,7 @@ import type {
   RestaurantDietaryEvidence,
 } from 'model';
 import { RestaurantDataAccessService } from '../restaurant-data-access.service';
+import type { Mock } from 'vitest';
 
 const RESTAURANT = { id: 'r-1', name: 'Trattoria' } as Restaurant;
 
@@ -21,11 +22,11 @@ const dietaryFilter = {
   settings: signal({ enabled: true, source: 'reported' }),
   active: signal<ActiveDietaryFilter | undefined>(undefined),
   restaurants: signal<Record<string, RestaurantDietaryEvidence>>({}),
-  dishReports: jest.fn((): Record<string, DietaryLabel[]> => ({})),
-  ensureRestaurants: jest.fn(),
-  ensureDishReports: jest.fn(),
-  setEnabled: jest.fn(),
-  setSource: jest.fn(),
+  dishReports: vi.fn((): Record<string, DietaryLabel[]> => ({})),
+  ensureRestaurants: vi.fn(),
+  ensureDishReports: vi.fn(),
+  setEnabled: vi.fn(),
+  setSource: vi.fn(),
 };
 
 const flush = async (): Promise<void> => {
@@ -43,11 +44,11 @@ describe('RestaurantDataAccessService follow', () => {
   let userId: WritableSignal<string | undefined>;
   let restaurant: WritableSignal<Restaurant | undefined>;
   let api: {
-    isFollowingRestaurant: jest.Mock;
-    followRestaurant: jest.Mock;
-    unfollowRestaurant: jest.Mock;
+    isFollowingRestaurant: Mock;
+    followRestaurant: Mock;
+    unfollowRestaurant: Mock;
   };
-  let store: { submitLikeClick: jest.Mock };
+  let store: { submitLikeClick: Mock };
 
   const setUp = (): RestaurantDataAccessService => {
     TestBed.configureTestingModule({
@@ -77,11 +78,11 @@ describe('RestaurantDataAccessService follow', () => {
     userId = signal<string | undefined>('guest-1');
     restaurant = signal<Restaurant | undefined>(RESTAURANT);
     api = {
-      isFollowingRestaurant: jest.fn().mockResolvedValue(false),
-      followRestaurant: jest.fn().mockResolvedValue(undefined),
-      unfollowRestaurant: jest.fn().mockResolvedValue(undefined),
+      isFollowingRestaurant: vi.fn().mockResolvedValue(false),
+      followRestaurant: vi.fn().mockResolvedValue(undefined),
+      unfollowRestaurant: vi.fn().mockResolvedValue(undefined),
     };
-    store = { submitLikeClick: jest.fn() };
+    store = { submitLikeClick: vi.fn() };
     dietaryFilter.active.set(undefined);
     dietaryFilter.restaurants.set({});
     dietaryFilter.dishReports.mockReturnValue({});

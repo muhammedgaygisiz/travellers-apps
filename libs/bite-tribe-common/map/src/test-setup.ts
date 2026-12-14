@@ -1,7 +1,7 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
-import * as L from 'leaflet';
+import { setupZonelessTestEnv } from '../../../../tools/vitest/setup-env/zoneless';
+import L from 'leaflet';
 
-jest.mock('leaflet-usermarker', () => ({}));
+vi.mock('leaflet-usermarker', () => ({}));
 
 (globalThis as typeof globalThis & { L?: typeof L }).L = L;
 

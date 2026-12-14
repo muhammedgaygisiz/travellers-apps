@@ -21,9 +21,9 @@ import { of } from 'rxjs';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -52,9 +52,9 @@ describe('PageComponent', () => {
 
   describe('showMenuPopover', () => {
     it('should show menu popover', async () => {
-      const popoverControllerCreateSpy = jest
+      const popoverControllerCreateSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -64,9 +64,9 @@ describe('PageComponent', () => {
     });
 
     it('sizes the menu to its labels through the app-menu-popover class', async () => {
-      const popoverControllerCreateSpy = jest
+      const popoverControllerCreateSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -91,9 +91,9 @@ describe('PageComponent', () => {
         leaderboard: true,
         hideAuth: true,
       });
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -118,9 +118,9 @@ describe('PageComponent', () => {
 
     it('defaults unspecified menu flags to false', async () => {
       componentRef.setInput('menuConfig', { settings: true });
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -136,9 +136,9 @@ describe('PageComponent', () => {
     });
 
     it('forwards no account when no app bound one', async () => {
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -180,9 +180,9 @@ describe('PageComponent', () => {
         photoUrl: 'https://example.test/avatar.png',
       });
 
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -204,9 +204,9 @@ describe('PageComponent', () => {
         photoUrl: 'https://example.test/avatar.png',
       });
 
-      const createSpy = jest
+      const createSpy = vi
         .spyOn(component.popoverController, 'create')
-        .mockReturnValue({ present: jest.fn() } as unknown as ReturnType<
+        .mockReturnValue({ present: vi.fn() } as unknown as ReturnType<
           typeof component.popoverController.create
         >);
 
@@ -234,7 +234,7 @@ describe('PageComponent', () => {
     });
 
     it('puts a badge on the menu button once a version is ready', () => {
-      TestBed.inject(AppUpdateService).announce(jest.fn());
+      TestBed.inject(AppUpdateService).announce(vi.fn());
 
       fixture.detectChanges();
 
@@ -324,7 +324,7 @@ describe('PageComponent', () => {
       componentRef.setInput('isAuthenticated', true);
       componentRef.setInput('menuConfig', { myBites: true });
       await fixture.whenStable();
-      const navigateSpy = jest.fn();
+      const navigateSpy = vi.fn();
       component.menuNavigate.subscribe(navigateSpy);
 
       getNavButton('my-bites')?.click();
@@ -375,7 +375,7 @@ describe('PageComponent', () => {
         showAddButton: true,
       });
       await fixture.whenStable();
-      const addSpy = jest.fn();
+      const addSpy = vi.fn();
       component.addButtonClick.subscribe(addSpy);
 
       getHeaderAddButton()?.click();
@@ -460,7 +460,7 @@ describe('PageComponent', () => {
       componentRef.setInput('chrome', { showAddButton: true });
       componentRef.setInput('addButtonPending', true);
       await fixture.whenStable();
-      const addSpy = jest.fn();
+      const addSpy = vi.fn();
       component.addButtonClick.subscribe(addSpy);
 
       component.onAddButtonClick({} as MouseEvent);
@@ -471,7 +471,7 @@ describe('PageComponent', () => {
     it('should emit the add click while not pending', async () => {
       componentRef.setInput('chrome', { showAddButton: true });
       await fixture.whenStable();
-      const addSpy = jest.fn();
+      const addSpy = vi.fn();
       component.addButtonClick.subscribe(addSpy);
 
       getFooterAddButton()?.click();

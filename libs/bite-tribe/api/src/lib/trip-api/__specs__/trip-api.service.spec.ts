@@ -4,8 +4,6 @@ import { AuthService } from 'ta-firestore';
 import type { Trip } from 'model';
 import { TripApiService } from '../trip-api.service';
 
-jest.mock('@capacitor-firebase/firestore');
-
 const NOW = new Date('2026-11-28T12:00:00Z');
 
 const trip: Trip = {
@@ -23,9 +21,9 @@ describe(TripApiService.name, () => {
   let user: { uid: string } | undefined;
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(NOW);
-    jest.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    vi.clearAllMocks();
     user = { uid: 'owner' };
 
     TestBed.configureTestingModule({
@@ -41,12 +39,12 @@ describe(TripApiService.name, () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('loadMyTrips', () => {
     it("queries the signed-in user's trips only", async () => {
-      jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
         snapshots: [
           { id: 'trip-1', path: 'trips/trip-1', data: { title: 'A' } },
         ],
@@ -78,10 +76,10 @@ describe(TripApiService.name, () => {
 
   describe('createTrip', () => {
     beforeEach(() => {
-      jest.mocked(FirebaseFirestore.addDocument).mockResolvedValue({
+      vi.mocked(FirebaseFirestore.addDocument).mockResolvedValue({
         reference: { id: 'trip-1', path: 'trips/trip-1' },
       } as never);
-      jest.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+      vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
         snapshot: { id: 'trip-1', path: 'trips/trip-1', data: { title: 'A' } },
       } as never);
     });
@@ -110,15 +108,15 @@ describe(TripApiService.name, () => {
     it('leaves the end date out of an ongoing trip', async () => {
       await service.createTrip({ title: 'Asia', startDate: '2026-12-01' });
 
-      const { data } = jest.mocked(FirebaseFirestore.addDocument).mock
+      const { data } = vi.mocked(FirebaseFirestore.addDocument).mock
         .calls[0][0];
       expect(data).not.toHaveProperty('endDate');
     });
 
     it('passes a failed write on to the caller', async () => {
-      jest
-        .mocked(FirebaseFirestore.addDocument)
-        .mockRejectedValue(new Error('permission-denied'));
+      vi.mocked(FirebaseFirestore.addDocument).mockRejectedValue(
+        new Error('permission-denied'),
+      );
 
       await expect(
         service.createTrip({ title: 'Asia', startDate: '2026-12-01' }),
@@ -161,7 +159,7 @@ describe(TripApiService.name, () => {
 
   describe('loadTripBites', () => {
     beforeEach(() => {
-      jest.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
+      vi.mocked(FirebaseFirestore.getCollection).mockResolvedValue({
         snapshots: [
           { id: 'bite-1', path: 'bites/bite-1', data: { name: 'Pho' } },
         ],
@@ -205,7 +203,7 @@ describe(TripApiService.name, () => {
     it('has no upper bound for an ongoing trip', async () => {
       await service.loadTripBites({ ...trip, endDate: undefined });
 
-      const { compositeFilter } = jest.mocked(FirebaseFirestore.getCollection)
+      const { compositeFilter } = vi.mocked(FirebaseFirestore.getCollection)
         .mock.calls[0][0];
       expect(compositeFilter?.queryConstraints).toHaveLength(2);
     });

@@ -9,8 +9,8 @@ import { BiteTribeStoreService } from '../bite-tribe-store.service';
 import type { Settings } from 'model';
 import { SignInLanguageService } from '../sign-in-language.service';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { set: vi.fn() },
 }));
 
 const ENDONYMS: Record<string, string> = {
@@ -26,27 +26,27 @@ describe(SignInLanguageService.name, () => {
   let dismissRole: string;
 
   const settingsApi = {
-    loadSettingsByUserId: jest.fn(),
-    mergeSettings: jest.fn(),
+    loadSettingsByUserId: vi.fn(),
+    mergeSettings: vi.fn(),
   };
-  const storeService = { notifySavedSettings: jest.fn() };
+  const storeService = { notifySavedSettings: vi.fn() };
   const transloco = {
-    getActiveLang: jest.fn(() => activeLang),
-    setActiveLang: jest.fn((lang: string) => (activeLang = lang)),
-    load: jest.fn(() => of({})),
-    translate: jest.fn(
+    getActiveLang: vi.fn(() => activeLang),
+    setActiveLang: vi.fn((lang: string) => (activeLang = lang)),
+    load: vi.fn(() => of({})),
+    translate: vi.fn(
       (key: string, params?: Record<string, string>) =>
         ENDONYMS[key] ?? (params ? `${key} ${JSON.stringify(params)}` : key),
     ),
   };
   const alert = {
-    present: jest.fn(),
-    onDidDismiss: jest.fn(async () => ({ role: dismissRole })),
+    present: vi.fn(),
+    onDidDismiss: vi.fn(async () => ({ role: dismissRole })),
   };
-  const alertController = { create: jest.fn(async () => alert) };
+  const alertController = { create: vi.fn(async () => alert) };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     activeLang = 'tr';
     user = { uid: 'uid-1', isAnonymous: false };
     settings = { language: 'fr', currency: 'EUR' } as Settings;
@@ -169,7 +169,7 @@ describe(SignInLanguageService.name, () => {
 
     it('should not store the choice on the device when the account write fails', async () => {
       settingsApi.mergeSettings.mockRejectedValue(new Error('offline'));
-      jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
       await service.reconcile();
 

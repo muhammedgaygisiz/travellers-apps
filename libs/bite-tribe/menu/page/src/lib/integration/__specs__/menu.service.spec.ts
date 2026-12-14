@@ -1,8 +1,8 @@
-jest.mock('bite-tribe/menu-data-access', () => ({
-  MenuDataAccessService: jest.fn(),
+vi.mock('bite-tribe/menu-data-access', () => ({
+  MenuDataAccessService: vi.fn(),
 }));
-jest.mock('bite-tribe/dietary-vote', () => ({
-  DietaryDisputeService: jest.fn(),
+vi.mock('bite-tribe/dietary-vote', () => ({
+  DietaryDisputeService: vi.fn(),
 }));
 
 import { signal } from '@angular/core';
@@ -13,6 +13,7 @@ import { DietaryDisputeService } from 'bite-tribe/dietary-vote';
 import { BehaviorSubject } from 'rxjs';
 import type { Bite, Menu, MenuItem, Restaurant } from 'model';
 import { MenuService } from '../menu.service';
+import type { Mock } from 'vitest';
 
 const RESTAURANT = {
   id: 'r-1',
@@ -31,19 +32,19 @@ const ITEM = {
 describe(MenuService.name, () => {
   let service: MenuService;
   let menu: ReturnType<typeof signal<Menu | undefined>>;
-  let prepared: jest.Mock;
-  let navigateForward: jest.Mock;
-  let back: jest.Mock;
+  let prepared: Mock;
+  let navigateForward: Mock;
+  let back: Mock;
   let restaurant: ReturnType<typeof signal<Restaurant | undefined>>;
   let dataAccess: Record<string, unknown>;
   let tallies: BehaviorSubject<Record<string, unknown>>;
-  let prompt: { run: jest.Mock };
+  let prompt: { run: Mock };
 
   beforeEach(() => {
     menu = signal<Menu | undefined>(undefined);
-    prepared = jest.fn();
-    navigateForward = jest.fn();
-    back = jest.fn();
+    prepared = vi.fn();
+    navigateForward = vi.fn();
+    back = vi.fn();
     restaurant = signal<Restaurant | undefined>(RESTAURANT);
     dataAccess = {
       bite: signal(undefined),
@@ -52,25 +53,23 @@ describe(MenuService.name, () => {
       isMenuLoading: signal(false),
       isMenuUnavailable: signal(false),
       prepareBiteFromMenuItem: prepared,
-      loadMenuItemStats: jest
-        .fn()
-        .mockResolvedValue({ 'item-1': { count: 2 } }),
-      loadBitesForMenuItem: jest.fn().mockResolvedValue([{ id: 'b-1' }]),
-      saveMenu: jest.fn().mockResolvedValue(undefined),
-      retryMenuLoad: jest.fn(),
+      loadMenuItemStats: vi.fn().mockResolvedValue({ 'item-1': { count: 2 } }),
+      loadBitesForMenuItem: vi.fn().mockResolvedValue([{ id: 'b-1' }]),
+      saveMenu: vi.fn().mockResolvedValue(undefined),
+      retryMenuLoad: vi.fn(),
       isAuthenticated: signal(true),
       userId: signal('diner'),
-      dietaryLabelTallies$: jest.fn(() => tallies),
-      loadOwnDietaryVotes: jest
+      dietaryLabelTallies$: vi.fn(() => tallies),
+      loadOwnDietaryVotes: vi
         .fn()
         .mockResolvedValue({ 'item-1': { halal: 'dispute' } }),
-      voteDietaryLabel: jest.fn().mockResolvedValue({ status: 'saved' }),
+      voteDietaryLabel: vi.fn().mockResolvedValue({ status: 'saved' }),
     };
     tallies = new BehaviorSubject<Record<string, unknown>>({
       'item-1': { halal: { dispute: 2 } },
     });
     prompt = {
-      run: jest.fn(async (_target, send) => [
+      run: vi.fn(async (_target, send) => [
         await send({ label: 'vegan', reason: 'animal-product' }),
       ]),
     };
@@ -128,7 +127,7 @@ describe(MenuService.name, () => {
       expect(service.stats()).toEqual({ 'item-1': { count: 2 } });
 
       restaurant.set(undefined);
-      (dataAccess['loadMenuItemStats'] as jest.Mock).mockClear();
+      (dataAccess['loadMenuItemStats'] as Mock).mockClear();
       await service.loadStats();
       expect(dataAccess['loadMenuItemStats']).not.toHaveBeenCalled();
     });
@@ -146,7 +145,7 @@ describe(MenuService.name, () => {
     });
 
     it('ends the loading state when the read fails', async () => {
-      (dataAccess['loadBitesForMenuItem'] as jest.Mock).mockRejectedValue(
+      (dataAccess['loadBitesForMenuItem'] as Mock).mockRejectedValue(
         new Error('offline'),
       );
 

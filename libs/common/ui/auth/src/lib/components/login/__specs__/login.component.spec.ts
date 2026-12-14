@@ -9,13 +9,13 @@ import { of } from 'rxjs';
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of('en'),
   // The transloco pipe resolves its scope before it renders a key.
-  _loadDependencies: jest.fn(() => of({})),
+  _loadDependencies: vi.fn(() => of({})),
 };
 
 const VALID_CREDENTIALS = {
@@ -59,7 +59,7 @@ describe('LoginComponent', () => {
   });
 
   it('should emit submitLoginWithGoogle on button click', () => {
-    const submitLoginWithGoogleEmitSpy = jest.spyOn(
+    const submitLoginWithGoogleEmitSpy = vi.spyOn(
       component.submitLoginWithGoogle,
       'emit',
     );
@@ -69,7 +69,7 @@ describe('LoginComponent', () => {
   });
 
   it('should emit submitLoginWithApple on button click', () => {
-    const submitLoginWithAppleEmitSpy = jest.spyOn(
+    const submitLoginWithAppleEmitSpy = vi.spyOn(
       component.submitLoginWithApple,
       'emit',
     );
@@ -79,7 +79,7 @@ describe('LoginComponent', () => {
   });
 
   it('should emit forgotPassword with the typed email', () => {
-    const forgotPasswordEmitSpy = jest.spyOn(component.forgotPassword, 'emit');
+    const forgotPasswordEmitSpy = vi.spyOn(component.forgotPassword, 'emit');
     component.authFormGroup.controls.email.setValue('test@example.com');
 
     component.onForgotPassword();
@@ -112,7 +112,7 @@ describe('LoginComponent', () => {
   });
 
   it('should emit the credentials when a valid form is submitted', () => {
-    const submitted = jest.fn();
+    const submitted = vi.fn();
     component.submitAuth.subscribe(submitted);
     component.authFormGroup.setValue(VALID_CREDENTIALS);
 
@@ -122,7 +122,7 @@ describe('LoginComponent', () => {
   });
 
   it('should not emit while the form is invalid', () => {
-    const submitted = jest.fn();
+    const submitted = vi.fn();
     component.submitAuth.subscribe(submitted);
 
     component.onSubmit();
@@ -150,7 +150,7 @@ describe('LoginComponent', () => {
     });
 
     it('should not emit a second submit', () => {
-      const submitted = jest.fn();
+      const submitted = vi.fn();
       component.submitAuth.subscribe(submitted);
 
       component.onSubmit();
@@ -159,8 +159,8 @@ describe('LoginComponent', () => {
     });
 
     it('should lock the social sign-in actions too', () => {
-      const google = jest.fn();
-      const apple = jest.fn();
+      const google = vi.fn();
+      const apple = vi.fn();
       component.submitLoginWithGoogle.subscribe(google);
       component.submitLoginWithApple.subscribe(apple);
 

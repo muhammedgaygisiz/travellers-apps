@@ -6,13 +6,14 @@ import { ComponentRef } from '@angular/core';
 import { DaySchedule } from 'model';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -101,7 +102,7 @@ describe('OpeningHoursComponent', () => {
 
   describe('save', () => {
     it('should emit submitOpeningHours with the current schedule', () => {
-      const emitSpy = jest.spyOn(component.submitOpeningHours, 'emit');
+      const emitSpy = vi.spyOn(component.submitOpeningHours, 'emit');
       component.save();
       expect(emitSpy).toHaveBeenCalledWith(
         expect.arrayContaining([
@@ -111,7 +112,7 @@ describe('OpeningHoursComponent', () => {
     });
 
     it('should emit correct data after changes', () => {
-      const emitSpy = jest.spyOn(component.submitOpeningHours, 'emit');
+      const emitSpy = vi.spyOn(component.submitOpeningHours, 'emit');
 
       const mondayGroup = component.schedule.at(0);
       mondayGroup.patchValue({ isOpen: true });
@@ -137,7 +138,7 @@ describe('OpeningHoursComponent', () => {
 
   describe('getOpeningHours', () => {
     it('should return the current schedule without emitting', () => {
-      const emitSpy = jest.spyOn(component.submitOpeningHours, 'emit');
+      const emitSpy = vi.spyOn(component.submitOpeningHours, 'emit');
 
       const mondayGroup = component.schedule.at(0);
       mondayGroup.patchValue({ isOpen: true });
@@ -234,10 +235,10 @@ describe('OpeningHoursComponent', () => {
     const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
     const saveButton = (): { disabled?: boolean } | null =>
       el().querySelector('ion-button[data-testid="save-opening-hours"]');
-    let emitted: jest.Mock;
+    let emitted: Mock;
 
     beforeEach(() => {
-      emitted = jest.fn();
+      emitted = vi.fn();
       component.submitOpeningHours.subscribe(emitted);
       fixture.detectChanges();
     });

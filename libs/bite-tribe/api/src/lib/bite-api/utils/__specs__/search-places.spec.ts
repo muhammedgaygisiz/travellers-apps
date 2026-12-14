@@ -4,9 +4,9 @@ import { searchPlaces } from '../search-places';
 import { searchNearbyPlaces } from '../search-nearby-places';
 import { getPlaceDetails } from '../get-place-details';
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
@@ -30,8 +30,8 @@ const PLACES: GooglePlace[] = [
  */
 describe('place lookups', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.clearAllMocks();
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: PLACES,
     });
   });
@@ -57,9 +57,9 @@ describe('place lookups', () => {
     });
 
     it('should resolve to no places when the call fails', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('Function failed'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('Function failed'),
+      );
 
       await expect(searchPlaces('pizza', POSITION)).resolves.toEqual([]);
     });
@@ -77,9 +77,9 @@ describe('place lookups', () => {
     });
 
     it('should resolve to no places when the call fails', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('Function failed'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('Function failed'),
+      );
 
       await expect(searchNearbyPlaces(POSITION)).resolves.toEqual([]);
     });
@@ -96,9 +96,9 @@ describe('place lookups', () => {
     });
 
     it('should resolve to undefined when the call fails', async () => {
-      jest
-        .mocked(FirebaseFunctions.callByName)
-        .mockRejectedValue(new Error('Function failed'));
+      vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+        new Error('Function failed'),
+      );
 
       await expect(getPlaceDetails('place-1')).resolves.toBeUndefined();
     });

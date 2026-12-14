@@ -10,9 +10,10 @@ import {
   ownedRestaurantsOf,
   UserManagementService,
 } from '../user-management.service';
+import type { Mock } from 'vitest';
 
-jest.mock('bite-tribe-admin/user-management-data-access');
-jest.mock('bite-tribe/store');
+vi.mock('bite-tribe-admin/user-management-data-access');
+vi.mock('bite-tribe/store');
 
 /** The error `setUserRoles` throws when the account still owns restaurants. */
 const ownershipRefusal = (holdings: unknown): unknown => ({
@@ -49,34 +50,34 @@ describe('ownedRestaurantsOf', () => {
 describe(UserManagementService.name, () => {
   let service: UserManagementService;
   let dataAccessMock: {
-    users: { value: jest.Mock; isLoading: jest.Mock };
-    setRoles: jest.Mock;
-    setSubscriptionTier: jest.Mock;
-    setBlocked: jest.Mock;
-    reload: jest.Mock;
+    users: { value: Mock; isLoading: Mock };
+    setRoles: Mock;
+    setSubscriptionTier: Mock;
+    setBlocked: Mock;
+    reload: Mock;
   };
   let storeMock: {
     user: ReturnType<typeof signal<{ uid: string } | undefined>>;
-    logout: jest.Mock;
+    logout: Mock;
   };
-  let toastMock: { present: jest.Mock };
+  let toastMock: { present: Mock };
 
   const user = { uid: 'u1', email: 'owner@test.com' } as AdminUser;
 
   beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     dataAccessMock = {
       users: {
-        value: jest.fn().mockReturnValue([user]),
-        isLoading: jest.fn().mockReturnValue(false),
+        value: vi.fn().mockReturnValue([user]),
+        isLoading: vi.fn().mockReturnValue(false),
       },
-      setRoles: jest.fn().mockResolvedValue({ uid: 'u1', roles: [] }),
-      setSubscriptionTier: jest.fn().mockResolvedValue(undefined),
-      setBlocked: jest.fn().mockResolvedValue(undefined),
-      reload: jest.fn(),
+      setRoles: vi.fn().mockResolvedValue({ uid: 'u1', roles: [] }),
+      setSubscriptionTier: vi.fn().mockResolvedValue(undefined),
+      setBlocked: vi.fn().mockResolvedValue(undefined),
+      reload: vi.fn(),
     };
-    storeMock = { user: signal({ uid: 'admin' }), logout: jest.fn() };
-    toastMock = { present: jest.fn().mockResolvedValue(undefined) };
+    storeMock = { user: signal({ uid: 'admin' }), logout: vi.fn() };
+    toastMock = { present: vi.fn().mockResolvedValue(undefined) };
 
     TestBed.configureTestingModule({
       providers: [

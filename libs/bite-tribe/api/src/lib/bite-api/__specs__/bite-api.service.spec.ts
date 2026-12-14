@@ -28,59 +28,59 @@ import {
   loadBitePhotoPosition,
   saveBitePhotoPosition,
 } from '../utils/bite-photo-position';
+import type { Mock } from 'vitest';
+import { setImmediate as realSetImmediate } from 'node:timers';
 
-jest.mock('../utils/load-bites-by-location', () => ({
-  loadBitesByLocation: jest.fn(),
+vi.mock('../utils/load-bites-by-location', () => ({
+  loadBitesByLocation: vi.fn(),
 }));
 
-jest.mock('../utils/load-bites-by-user', () => ({
-  loadBitesByUser: jest.fn(),
+vi.mock('../utils/load-bites-by-user', () => ({
+  loadBitesByUser: vi.fn(),
 }));
 
-jest.mock('../utils/has-bites-by-user', () => ({
-  hasBitesByUser: jest.fn(),
+vi.mock('../utils/has-bites-by-user', () => ({
+  hasBitesByUser: vi.fn(),
 }));
 
-const mockedBiteId = 'mocked-bite-id';
-jest.mock('../utils/create-bite', () => ({
-  createBite: jest.fn(() => mockedBiteId),
+const mockedBiteId = vi.hoisted(() => 'mocked-bite-id');
+vi.mock('../utils/create-bite', () => ({
+  createBite: vi.fn(() => mockedBiteId),
 }));
 
-jest.mock('../utils/upload-image-and-update-bite', () => ({
-  uploadImageAndUpdateBite: jest.fn(),
+vi.mock('../utils/upload-image-and-update-bite', () => ({
+  uploadImageAndUpdateBite: vi.fn(),
 }));
 
-jest.mock('../utils/load-bite-by-id', () => ({
-  loadBiteById: jest.fn(),
+vi.mock('../utils/load-bite-by-id', () => ({
+  loadBiteById: vi.fn(),
 }));
 
-jest.mock('../utils/save-edited-bite', () => ({
-  saveEditedBite: jest.fn(),
+vi.mock('../utils/save-edited-bite', () => ({
+  saveEditedBite: vi.fn(),
 }));
 
-jest.mock('../utils/delete-file-in-firebasestorage', () => ({
-  deleteFileInFirebaseStorage: jest.fn(),
+vi.mock('../utils/delete-file-in-firebasestorage', () => ({
+  deleteFileInFirebaseStorage: vi.fn(),
 }));
 
-jest.mock('@capacitor-firebase/firestore');
-
-jest.mock('../utils/load-timeline-bites', () => ({
-  loadTimeline: jest.fn(),
-  loadTimelineBites: jest.fn(),
-  markTimelineBiteViewed: jest.fn(),
+vi.mock('../utils/load-timeline-bites', () => ({
+  loadTimeline: vi.fn(),
+  loadTimelineBites: vi.fn(),
+  markTimelineBiteViewed: vi.fn(),
 }));
 
-jest.mock('../utils/load-bites-by-bucketlist', () => ({
-  loadBitesByBucketlist: jest.fn(),
+vi.mock('../utils/load-bites-by-bucketlist', () => ({
+  loadBitesByBucketlist: vi.fn(),
 }));
 
-jest.mock('../../utils/upload-base64-to-firebase-storage', () => ({
-  uploadBase64ToFirebaseStorage: jest.fn(),
+vi.mock('../../utils/upload-base64-to-firebase-storage', () => ({
+  uploadBase64ToFirebaseStorage: vi.fn(),
 }));
 
-jest.mock('../utils/bite-photo-position', () => ({
-  saveBitePhotoPosition: jest.fn(),
-  loadBitePhotoPosition: jest.fn(),
+vi.mock('../utils/bite-photo-position', () => ({
+  saveBitePhotoPosition: vi.fn(),
+  loadBitePhotoPosition: vi.fn(),
 }));
 
 const mockedUser = { uid: '123' };
@@ -91,7 +91,7 @@ const MockedAuthService = {
 };
 
 const MockedErrorHandler = {
-  handleError: jest.fn(),
+  handleError: vi.fn(),
 };
 
 describe(BiteApiService.name, () => {
@@ -116,7 +116,7 @@ describe(BiteApiService.name, () => {
 
     it("reads the signed-in member's own timeline", async () => {
       const bites = [{ id: 'b1' }];
-      (loadTimelineBites as jest.Mock).mockResolvedValue(bites);
+      (loadTimelineBites as Mock).mockResolvedValue(bites);
 
       await expect(service.loadTimelineBites()).resolves.toBe(bites);
       expect(loadTimelineBites).toHaveBeenCalledWith('123');
@@ -124,14 +124,14 @@ describe(BiteApiService.name, () => {
 
     it('reads nothing for nobody signed in', async () => {
       signedInUser = null;
-      (loadTimelineBites as jest.Mock).mockClear();
+      (loadTimelineBites as Mock).mockClear();
 
       await expect(service.loadTimelineBites()).resolves.toEqual([]);
       expect(loadTimelineBites).not.toHaveBeenCalled();
     });
 
     it('lets a refused read fail rather than answer empty', async () => {
-      (loadTimelineBites as jest.Mock).mockRejectedValue(
+      (loadTimelineBites as Mock).mockRejectedValue(
         new Error('permission-denied'),
       );
 
@@ -148,7 +148,7 @@ describe(BiteApiService.name, () => {
     });
 
     it("reads and marks the signed-in member's own timeline", async () => {
-      (loadTimeline as jest.Mock).mockResolvedValue([]);
+      (loadTimeline as Mock).mockResolvedValue([]);
 
       await service.loadTimeline();
       await service.markTimelineBiteViewed('b1', '2026-12-08T10:00:00.000Z');
@@ -163,8 +163,8 @@ describe(BiteApiService.name, () => {
 
     it('reads and writes nothing for nobody signed in', async () => {
       signedInUser = null;
-      (loadTimeline as jest.Mock).mockClear();
-      (markTimelineBiteViewed as jest.Mock).mockClear();
+      (loadTimeline as Mock).mockClear();
+      (markTimelineBiteViewed as Mock).mockClear();
 
       await expect(service.loadTimeline()).resolves.toEqual([]);
       await service.markTimelineBiteViewed('b1', 'x');
@@ -180,8 +180,8 @@ describe(BiteApiService.name, () => {
 
     beforeEach(() => {
       signedInUser = mockedUser;
-      jest.mocked(saveBitePhotoPosition).mockReset();
-      jest.mocked(loadBitePhotoPosition).mockReset();
+      vi.mocked(saveBitePhotoPosition).mockReset();
+      vi.mocked(loadBitePhotoPosition).mockReset();
       MockedErrorHandler.handleError.mockClear();
     });
 
@@ -205,7 +205,7 @@ describe(BiteApiService.name, () => {
 
     it('reports a failed write instead of throwing', async () => {
       const error = new Error('permission-denied');
-      jest.mocked(saveBitePhotoPosition).mockRejectedValue(error);
+      vi.mocked(saveBitePhotoPosition).mockRejectedValue(error);
 
       await expect(
         service.saveBitePhotoPosition('bite-1', null),
@@ -214,7 +214,7 @@ describe(BiteApiService.name, () => {
     });
 
     it("is read under the signed-in account's uid", async () => {
-      jest.mocked(loadBitePhotoPosition).mockResolvedValue(position);
+      vi.mocked(loadBitePhotoPosition).mockResolvedValue(position);
 
       await expect(service.loadBitePhotoPosition('bite-1')).resolves.toEqual(
         position,
@@ -236,7 +236,7 @@ describe(BiteApiService.name, () => {
 
     it('answers nothing for a failed read, and reports it', async () => {
       const error = new Error('unavailable');
-      jest.mocked(loadBitePhotoPosition).mockRejectedValue(error);
+      vi.mocked(loadBitePhotoPosition).mockRejectedValue(error);
 
       await expect(
         service.loadBitePhotoPosition('bite-1'),
@@ -276,7 +276,7 @@ describe(BiteApiService.name, () => {
 
   describe('hasBitesByUser', () => {
     it('should call hasBitesByUser', async () => {
-      (hasBitesByUser as jest.Mock).mockResolvedValue(true);
+      (hasBitesByUser as Mock).mockResolvedValue(true);
 
       await expect(service.hasBitesByUser('123')).resolves.toBe(true);
       expect(hasBitesByUser).toHaveBeenCalledWith('123');
@@ -309,7 +309,7 @@ describe(BiteApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle the error', async () => {
-        (createBite as jest.Mock).mockImplementation(() => {
+        (createBite as Mock).mockImplementation(() => {
           throw new Error('error');
         });
 
@@ -334,7 +334,7 @@ describe(BiteApiService.name, () => {
         title: 'Test Bite',
       } as unknown as Bite;
 
-      const callbackFn = jest.fn();
+      const callbackFn = vi.fn();
 
       service.uploadImage(mockedBite, callbackFn);
 
@@ -359,7 +359,7 @@ describe(BiteApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle the error', async () => {
-        (saveEditedBite as jest.Mock).mockRejectedValueOnce(
+        (saveEditedBite as Mock).mockRejectedValueOnce(
           new Error('Failed to save edited bite'),
         );
 
@@ -378,7 +378,7 @@ describe(BiteApiService.name, () => {
 
   describe('deleteBite', () => {
     afterEach(() => {
-      (deleteFileInFirebaseStorage as jest.Mock).mockReset();
+      (deleteFileInFirebaseStorage as Mock).mockReset();
     });
 
     describe('given a bite with imagePath', () => {
@@ -404,7 +404,7 @@ describe(BiteApiService.name, () => {
         });
 
         it('should handle the error and call FirebaseFirestore.deleteDocument', async () => {
-          (deleteFileInFirebaseStorage as jest.Mock).mockRejectedValueOnce(
+          (deleteFileInFirebaseStorage as Mock).mockRejectedValueOnce(
             new Error('Failed to delete image'),
           );
 
@@ -423,7 +423,7 @@ describe(BiteApiService.name, () => {
 
       describe('given an error while deleting bite', () => {
         it('should handle the error', async () => {
-          (FirebaseFirestore.deleteDocument as jest.Mock).mockRejectedValueOnce(
+          (FirebaseFirestore.deleteDocument as Mock).mockRejectedValueOnce(
             new Error('Failed to delete bite'),
           );
 
@@ -479,7 +479,7 @@ describe(BiteApiService.name, () => {
 
     describe('given an error', () => {
       it('should handle the error and return empty array', async () => {
-        (loadBitesByBucketlist as jest.Mock).mockRejectedValueOnce(
+        (loadBitesByBucketlist as Mock).mockRejectedValueOnce(
           new Error('Failed to load bites'),
         );
 
@@ -501,21 +501,17 @@ describe(BiteApiService.name, () => {
       data: Record<string, unknown>,
     ): { id: string; data: Record<string, unknown> } => ({ id, data });
 
-    const addListener = jest.mocked(
+    const addListener = vi.mocked(
       FirebaseFirestore.addCollectionSnapshotListener,
     );
-    const removeListener = jest.mocked(
-      FirebaseFirestore.removeSnapshotListener,
-    );
+    const removeListener = vi.mocked(FirebaseFirestore.removeSnapshotListener);
 
     /** The callback of the `index`-th registration. */
     const callback = (index = 0): ((event: unknown, error?: unknown) => void) =>
       addListener.mock.calls[index][1] as never;
 
     const flushPromises = (): Promise<void> =>
-      new Promise((resolve) =>
-        jest.requireActual('timers').setImmediate(resolve),
-      );
+      new Promise((resolve) => realSetImmediate(resolve));
 
     let ids: number;
 
@@ -530,7 +526,7 @@ describe(BiteApiService.name, () => {
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('listens to the newest Bites, newest first', () => {
@@ -623,7 +619,7 @@ describe(BiteApiService.name, () => {
       const error = new Error('permission-denied');
 
       it('reports the error and listens again after a second', async () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const emitted: Bite[][] = [];
         const subscription = service
           .latestBites$(5)
@@ -639,7 +635,7 @@ describe(BiteApiService.name, () => {
         });
         expect(addListener).toHaveBeenCalledTimes(1);
 
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
 
         expect(addListener).toHaveBeenCalledTimes(2);
 
@@ -655,18 +651,18 @@ describe(BiteApiService.name, () => {
       });
 
       it('waits longer after every error in a row', async () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const subscription = service.latestBites$(5).subscribe();
         await flushPromises();
 
         callback(0)(null, error);
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
         callback(1)(null, error);
-        jest.advanceTimersByTime(4_999);
+        vi.advanceTimersByTime(4_999);
 
         expect(addListener).toHaveBeenCalledTimes(2);
 
-        jest.advanceTimersByTime(1);
+        vi.advanceTimersByTime(1);
 
         expect(addListener).toHaveBeenCalledTimes(3);
 
@@ -679,19 +675,19 @@ describe(BiteApiService.name, () => {
        * snapshot kept a refused listener retrying every second.
        */
       it('keeps the longer delay when a cached snapshot precedes the refusal', async () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const subscription = service.latestBites$(5).subscribe();
         await flushPromises();
 
         callback(0)(null, error);
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
         callback(1)({ snapshots: [] });
         callback(1)(null, error);
-        jest.advanceTimersByTime(4_999);
+        vi.advanceTimersByTime(4_999);
 
         expect(addListener).toHaveBeenCalledTimes(2);
 
-        jest.advanceTimersByTime(1);
+        vi.advanceTimersByTime(1);
 
         expect(addListener).toHaveBeenCalledTimes(3);
 
@@ -699,20 +695,20 @@ describe(BiteApiService.name, () => {
       });
 
       it('starts the delay over once a listener has stayed up a minute', async () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const subscription = service.latestBites$(5).subscribe();
         await flushPromises();
 
         callback(0)(null, error);
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
         callback(1)(null, error);
-        jest.advanceTimersByTime(5_000);
+        vi.advanceTimersByTime(5_000);
 
         expect(addListener).toHaveBeenCalledTimes(3);
 
-        jest.advanceTimersByTime(LATEST_BITES_HEALTHY_MS);
+        vi.advanceTimersByTime(LATEST_BITES_HEALTHY_MS);
         callback(2)(null, error);
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
 
         expect(addListener).toHaveBeenCalledTimes(4);
 
@@ -720,14 +716,14 @@ describe(BiteApiService.name, () => {
       });
 
       it('listens again when the registration itself fails', async () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         addListener.mockRejectedValueOnce(error);
         const subscription = service.latestBites$(5).subscribe();
         await flushPromises();
 
         expect(MockedErrorHandler.handleError).toHaveBeenCalledWith(error);
 
-        jest.advanceTimersByTime(1_000);
+        vi.advanceTimersByTime(1_000);
 
         expect(addListener).toHaveBeenCalledTimes(2);
 

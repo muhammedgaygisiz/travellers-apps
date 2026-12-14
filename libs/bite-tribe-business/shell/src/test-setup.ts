@@ -1,4 +1,4 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { setupZonelessTestEnv } from '../../../../tools/vitest/setup-env/zoneless';
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,
@@ -10,4 +10,4 @@ setupZonelessTestEnv({
 // `URL.createObjectURL` at import time and jsdom does not implement it, so the
 // import throws before any assertion runs. Every project whose tests reach the
 // cropper carries this same line.
-URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+URL.createObjectURL = vi.fn(() => 'blob:mock-url');

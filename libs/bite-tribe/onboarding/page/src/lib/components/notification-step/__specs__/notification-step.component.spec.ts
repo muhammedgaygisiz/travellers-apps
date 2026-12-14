@@ -4,9 +4,9 @@ import { of } from 'rxjs';
 import { NotificationStepComponent } from '../notification-step.component';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -46,10 +46,7 @@ describe(NotificationStepComponent.name, () => {
 
   it('asks for permission only when the user opts in', () => {
     fixture.detectChanges();
-    const enableNotifications = jest.spyOn(
-      component.enableNotifications,
-      'emit',
-    );
+    const enableNotifications = vi.spyOn(component.enableNotifications, 'emit');
 
     query('onboarding-notifications-enable')?.click();
 
@@ -58,7 +55,7 @@ describe(NotificationStepComponent.name, () => {
 
   it('emits an explicit decline when the user skips', () => {
     fixture.detectChanges();
-    const skipNotifications = jest.spyOn(component.skipNotifications, 'emit');
+    const skipNotifications = vi.spyOn(component.skipNotifications, 'emit');
 
     query('onboarding-notifications-skip')?.click();
 

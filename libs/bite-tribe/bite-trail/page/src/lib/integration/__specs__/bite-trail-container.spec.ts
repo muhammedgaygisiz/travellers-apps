@@ -8,9 +8,9 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 
-jest.mock('@capacitor-firebase/analytics', () => ({
+vi.mock('@capacitor-firebase/analytics', () => ({
   FirebaseAnalytics: {
-    setCurrentScreen: jest.fn(),
+    setCurrentScreen: vi.fn(),
   },
 }));
 
@@ -23,18 +23,18 @@ const mockBiteTrailService = {
   biteTrailId: signal('trail-1'),
   isFree: signal(false),
   savedBucketlistId: signal<string | null>(null),
-  biteClicked: jest.fn(),
-  likeButtonClicked: jest.fn(),
-  sortingChange: jest.fn(),
-  openMapView: jest.fn(),
-  getForFree: jest.fn(),
-  goToSavedBucketList: jest.fn(),
+  biteClicked: vi.fn(),
+  likeButtonClicked: vi.fn(),
+  sortingChange: vi.fn(),
+  openMapView: vi.fn(),
+  getForFree: vi.fn(),
+  goToSavedBucketList: vi.fn(),
 };
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -58,7 +58,7 @@ describe(BiteTrailContainerComponent.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to Bite Trail', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
       const fixture = TestBed.createComponent(BiteTrailContainerComponent);
       fixture.componentInstance.ionViewDidEnter();
       expect(FirebaseAnalytics.setCurrentScreen).toHaveBeenCalledWith({

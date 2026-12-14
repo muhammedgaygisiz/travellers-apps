@@ -8,12 +8,13 @@ import {
 import { provideIonicAngular } from '@ionic/angular';
 import { getIonicConfig } from 'utils';
 import { SnapDrawerComponent } from '../snap-drawer.component';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
+import type { MockInstance } from 'vitest';
 
 class Mock {
-  setStyle = jest.fn();
+  setStyle = vi.fn();
   nativeElement = {
-    querySelector: jest.fn(),
+    querySelector: vi.fn(),
   };
 }
 
@@ -28,51 +29,36 @@ type FindNextSnapDown =
 type FindClosestSnap =
   (typeof import('../utils/find-closest-snap'))['findClosestSnap'];
 
-const computeSnapOffsetsMock = jest.fn<
-  ReturnType<ComputeSnapOffsets>,
-  Parameters<ComputeSnapOffsets>
->();
-jest.mock('../utils/compute-snap-offsets', () => ({
+const computeSnapOffsetsMock = vi.hoisted(() => vi.fn<ComputeSnapOffsets>());
+vi.mock('../utils/compute-snap-offsets', () => ({
   computeSnapOffsets: (
     ...args: Parameters<ComputeSnapOffsets>
   ): ReturnType<ComputeSnapOffsets> => computeSnapOffsetsMock(...args),
 }));
 
-const getLowestSnapMock = jest.fn<
-  ReturnType<GetLowestSnap>,
-  Parameters<GetLowestSnap>
->();
-jest.mock('../utils/get-lowest-snap', () => ({
+const getLowestSnapMock = vi.hoisted(() => vi.fn<GetLowestSnap>());
+vi.mock('../utils/get-lowest-snap', () => ({
   getLowestSnap: (
     ...args: Parameters<GetLowestSnap>
   ): ReturnType<GetLowestSnap> => getLowestSnapMock(...args),
 }));
 
-const getHighestSnapMock = jest.fn<
-  ReturnType<GetHighestSnap>,
-  Parameters<GetHighestSnap>
->();
-jest.mock('../utils/get-highest-snap', () => ({
+const getHighestSnapMock = vi.hoisted(() => vi.fn<GetHighestSnap>());
+vi.mock('../utils/get-highest-snap', () => ({
   getHighestSnap: (
     ...args: Parameters<GetHighestSnap>
   ): ReturnType<GetHighestSnap> => getHighestSnapMock(...args),
 }));
 
-const findNextSnapDownMock = jest.fn<
-  ReturnType<FindNextSnapDown>,
-  Parameters<FindNextSnapDown>
->();
-jest.mock('../utils/find-next-snap-down', () => ({
+const findNextSnapDownMock = vi.hoisted(() => vi.fn<FindNextSnapDown>());
+vi.mock('../utils/find-next-snap-down', () => ({
   findNextSnapDown: (
     ...args: Parameters<FindNextSnapDown>
   ): ReturnType<FindNextSnapDown> => findNextSnapDownMock(...args),
 }));
 
-const findClosestSnapMock = jest.fn<
-  ReturnType<FindClosestSnap>,
-  Parameters<FindClosestSnap>
->();
-jest.mock('../utils/find-closest-snap', () => ({
+const findClosestSnapMock = vi.hoisted(() => vi.fn<FindClosestSnap>());
+vi.mock('../utils/find-closest-snap', () => ({
   findClosestSnap: (
     ...args: Parameters<FindClosestSnap>
   ): ReturnType<FindClosestSnap> => findClosestSnapMock(...args),
@@ -96,8 +82,8 @@ describe('SnapDrawerComponent', () => {
 
   beforeEach(() => {
     mockDrawerElement = document.createElement('div');
-    mockDrawerElement.setPointerCapture = jest.fn();
-    mockDrawerElement.releasePointerCapture = jest.fn();
+    mockDrawerElement.setPointerCapture = vi.fn();
+    mockDrawerElement.releasePointerCapture = vi.fn();
 
     TestBed.configureTestingModule({
       imports: [SnapDrawerComponent],
@@ -159,17 +145,17 @@ describe('SnapDrawerComponent', () => {
     let setStyleSpy: SpyInstance;
     beforeEach(() => {
       // not pretty but the only way to mock querySelector and setStyle
-      querySelectorSpy = jest
+      querySelectorSpy = vi
         .spyOn(component['elementRef'].nativeElement, 'querySelector')
         .mockReturnValue({});
-      setStyleSpy = jest
+      setStyleSpy = vi
         .spyOn(component['renderer'], 'setStyle')
-        .mockImplementation();
-      jest.useFakeTimers();
+        .mockImplementation(() => undefined);
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should enable transition after timeout', () => {
@@ -177,7 +163,7 @@ describe('SnapDrawerComponent', () => {
 
       component.ngAfterViewInit();
 
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
 
       expect(setStyleSpy).toHaveBeenCalledWith(
         mockDrawerElement,
@@ -229,14 +215,14 @@ describe('SnapDrawerComponent', () => {
     beforeEach(() => {
       mockEvent = createPointerEvent({ clientY: 400 });
 
-      setPointerCaptureSpy = jest.spyOn(mockDrawerElement, 'setPointerCapture');
+      setPointerCaptureSpy = vi.spyOn(mockDrawerElement, 'setPointerCapture');
 
       componentRef.setInput('snapPixels', [60, 480]);
       fixture.detectChanges();
       component.translateY = 500;
-      setStyleSpy = jest
+      setStyleSpy = vi
         .spyOn(component['renderer'], 'setStyle')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should initialize drag state', () => {
@@ -297,9 +283,9 @@ describe('SnapDrawerComponent', () => {
     let setStyleSpy: SpyInstance;
 
     beforeEach(() => {
-      setStyleSpy = jest
+      setStyleSpy = vi
         .spyOn(component['renderer'], 'setStyle')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should not process when not dragging', () => {

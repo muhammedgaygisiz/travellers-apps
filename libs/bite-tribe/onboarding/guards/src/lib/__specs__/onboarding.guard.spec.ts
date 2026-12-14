@@ -8,11 +8,12 @@ import {
 import { OnboardingDataAccessService } from 'bite-tribe/onboarding-data-access';
 import { RequestedUrlService } from 'ta-firestore';
 import { onboardingGuard } from '../onboarding.guard';
+import type { Mock } from 'vitest';
 
 describe('onboardingGuard', () => {
-  let onboardingState: jest.Mock;
-  let dismissedForSession: jest.Mock;
-  let parseUrl: jest.Mock;
+  let onboardingState: Mock;
+  let dismissedForSession: Mock;
+  let parseUrl: Mock;
   let requestedUrlService: RequestedUrlService;
 
   const runGuard = (url = '/home'): Promise<boolean | UrlTree> =>
@@ -25,11 +26,9 @@ describe('onboardingGuard', () => {
     );
 
   beforeEach(() => {
-    onboardingState = jest.fn();
-    dismissedForSession = jest.fn(() => false);
-    parseUrl = jest.fn(
-      (url: string): UrlTree => ({ url }) as unknown as UrlTree,
-    );
+    onboardingState = vi.fn();
+    dismissedForSession = vi.fn(() => false);
+    parseUrl = vi.fn((url: string): UrlTree => ({ url }) as unknown as UrlTree);
 
     TestBed.configureTestingModule({
       providers: [
@@ -44,7 +43,7 @@ describe('onboardingGuard', () => {
     requestedUrlService = TestBed.inject(RequestedUrlService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('allows navigation when onboarding is complete', async () => {
     onboardingState.mockResolvedValue('complete');

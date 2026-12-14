@@ -8,6 +8,7 @@ import {
   NavController,
 } from '@ionic/angular';
 import { ToastService } from 'toast';
+import type { MockInstance } from 'vitest';
 
 const translations: Record<string, string> = {
   ok: 'OK',
@@ -23,32 +24,32 @@ const translations: Record<string, string> = {
 };
 
 const MockedAuthService = {
-  registerWithUsernameAndPassword: jest.fn(),
-  sendEmailVerification: jest.fn(),
-  rememberedTable: jest.fn(),
-  signInAndClaimTableVisit: jest.fn(),
+  registerWithUsernameAndPassword: vi.fn(),
+  sendEmailVerification: vi.fn(),
+  rememberedTable: vi.fn(),
+  signInAndClaimTableVisit: vi.fn(),
 };
 
 const MockedNavController = {
-  navigateBack: jest.fn(),
-  navigateRoot: jest.fn(),
+  navigateBack: vi.fn(),
+  navigateRoot: vi.fn(),
 };
 
 const MockedAnalyticsService = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 const MockedToastService = {
-  present: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
 };
 
 const loadingOverlay = {
-  present: jest.fn().mockResolvedValue(undefined),
-  dismiss: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
+  dismiss: vi.fn().mockResolvedValue(undefined),
 };
 
 const MockedLoadingController = {
-  create: jest.fn().mockResolvedValue(loadingOverlay),
+  create: vi.fn().mockResolvedValue(loadingOverlay),
 };
 
 /**
@@ -65,11 +66,11 @@ interface AlertButton {
 let alertButtons: AlertButton[] = [];
 
 const alertOverlay = {
-  present: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
 };
 
 const MockedAlertController = {
-  create: jest.fn(async (options: { buttons: AlertButton[] }) => {
+  create: vi.fn(async (options: { buttons: AlertButton[] }) => {
     alertButtons = options.buttons;
 
     return alertOverlay;
@@ -86,17 +87,17 @@ const confirmTheOffer = async (): Promise<void> => {
 };
 
 const MockedTranslocoService = {
-  translate: jest.fn(
+  translate: vi.fn(
     (key: string): string => translations[key] ?? `missing-translation:${key}`,
   ),
-  getActiveLang: jest.fn((): string => 'en'),
+  getActiveLang: vi.fn((): string => 'en'),
 };
 
 describe(RegistrationService.name, () => {
   let service: RegistrationService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     MockedAuthService.registerWithUsernameAndPassword.mockResolvedValue(
       undefined,
     );
@@ -128,22 +129,22 @@ describe(RegistrationService.name, () => {
   });
 
   describe('register', () => {
-    let registerWithUsernameAndPasswordSpy: jest.SpyInstance;
-    let navigateBackSpy: jest.SpyInstance;
+    let registerWithUsernameAndPasswordSpy: MockInstance;
+    let navigateBackSpy: MockInstance;
 
     beforeEach(() => {
-      registerWithUsernameAndPasswordSpy = jest.spyOn(
+      registerWithUsernameAndPasswordSpy = vi.spyOn(
         MockedAuthService,
         'registerWithUsernameAndPassword',
       );
-      navigateBackSpy = jest.spyOn(MockedNavController, 'navigateBack');
+      navigateBackSpy = vi.spyOn(MockedNavController, 'navigateBack');
     });
 
     describe('given a successful registration', () => {
-      let sendEmailVerificationSpy: jest.SpyInstance;
+      let sendEmailVerificationSpy: MockInstance;
 
       beforeEach(() => {
-        sendEmailVerificationSpy = jest.spyOn(
+        sendEmailVerificationSpy = vi.spyOn(
           MockedAuthService,
           'sendEmailVerification',
         );
@@ -323,7 +324,9 @@ describe(RegistrationService.name, () => {
             code: 'auth/invalid-credential',
           }),
         );
-        const warn = jest.spyOn(console, 'warn').mockImplementation();
+        const warn = vi
+          .spyOn(console, 'warn')
+          .mockImplementation(() => undefined);
 
         await service.register({ email: 'q@q.de', password: '12345678' });
         await confirmTheOffer();
@@ -501,11 +504,11 @@ describe(RegistrationService.name, () => {
       };
 
       beforeEach(() => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
       });
 
       afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
       });
 
       it('should register anyway when the loading overlay never appears', async () => {
@@ -516,7 +519,7 @@ describe(RegistrationService.name, () => {
           password: '12345678',
         });
         await settleMicrotasks();
-        await jest.advanceTimersByTimeAsync(2_000);
+        await vi.advanceTimersByTimeAsync(2_000);
         await pending;
 
         expect(registerWithUsernameAndPasswordSpy).toHaveBeenCalledWith({
@@ -537,7 +540,7 @@ describe(RegistrationService.name, () => {
           password: '12345678',
         });
         await settleMicrotasks();
-        await jest.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(30_000);
         await pending;
 
         expect(MockedToastService.present).toHaveBeenCalledWith({
@@ -559,7 +562,7 @@ describe(RegistrationService.name, () => {
           password: '12345678',
         });
         await settleMicrotasks();
-        await jest.advanceTimersByTimeAsync(30_000);
+        await vi.advanceTimersByTimeAsync(30_000);
         await pending;
 
         registerWithUsernameAndPasswordSpy.mockResolvedValue(undefined);

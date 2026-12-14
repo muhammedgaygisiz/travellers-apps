@@ -19,8 +19,8 @@ class MockTranslocoPipe implements PipeTransform {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -91,7 +91,7 @@ describe(BlogPostsComponent.name, () => {
     expect(all('admin-blog-load-failed')).toHaveLength(1);
     expect(all('admin-blog-list')).toHaveLength(0);
 
-    const reload = jest.fn();
+    const reload = vi.fn();
     fixture.componentInstance.reload.subscribe(reload);
     all('admin-blog-reload')[0].click();
     expect(reload).toHaveBeenCalled();
@@ -113,12 +113,12 @@ describe(BlogPostsComponent.name, () => {
   it('unpublishes only once the confirmation naming the post is accepted', async () => {
     let options: Parameters<AlertController['create']>[0];
     const alert = document.createElement('ion-alert');
-    jest.spyOn(alert, 'present').mockResolvedValue();
-    jest.spyOn(alertController, 'create').mockImplementation((given) => {
+    vi.spyOn(alert, 'present').mockResolvedValue();
+    vi.spyOn(alertController, 'create').mockImplementation((given) => {
       options = given;
       return Promise.resolve(alert);
     });
-    const unpublish = jest.fn();
+    const unpublish = vi.fn();
     fixture.componentInstance.unpublish.subscribe(unpublish);
     setInputs({ posts: [post()] });
 

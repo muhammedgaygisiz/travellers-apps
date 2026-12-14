@@ -1,12 +1,11 @@
 import { loadReviewsByBiteId } from '../load-review-by-bite-id';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-
-jest.mock('@capacitor-firebase/firestore');
+import type { Mock } from 'vitest';
 
 describe(loadReviewsByBiteId.name, () => {
   describe('given no reviews for bite', () => {
     it('should return empty array', async () => {
-      (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
         snapshots: [],
       });
 
@@ -51,7 +50,7 @@ describe(loadReviewsByBiteId.name, () => {
         },
       ];
 
-      (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
         snapshots: mockReviews,
       });
 
@@ -96,7 +95,7 @@ describe(loadReviewsByBiteId.name, () => {
     const seedProfiles = (
       profiles: Record<string, Record<string, unknown> | null>,
     ): void => {
-      (FirebaseFirestore.getDocument as jest.Mock).mockImplementation(
+      (FirebaseFirestore.getDocument as Mock).mockImplementation(
         async ({ reference }: { reference: string }) => ({
           snapshot: {
             data: profiles[reference.split('/').pop() as string] ?? null,
@@ -106,13 +105,13 @@ describe(loadReviewsByBiteId.name, () => {
     };
 
     const seedReviews = (reviews: Record<string, unknown>[]): void => {
-      (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+      (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
         snapshots: reviews.map(({ id, ...data }) => ({ id, data })),
       });
     };
 
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('renders the display name from the profile, not the stored one', async () => {
@@ -187,11 +186,11 @@ describe(loadReviewsByBiteId.name, () => {
     };
 
     beforeEach(() => {
-      jest.clearAllMocks();
-      (FirebaseFirestore.getCollection as jest.Mock).mockResolvedValue({
+      vi.clearAllMocks();
+      (FirebaseFirestore.getCollection as Mock).mockResolvedValue({
         snapshots: [hidden],
       });
-      (FirebaseFirestore.getDocument as jest.Mock).mockImplementation(
+      (FirebaseFirestore.getDocument as Mock).mockImplementation(
         async ({ reference }: { reference: string }) => ({
           snapshot: {
             data: reference.startsWith('hiddenReviews/')
@@ -226,7 +225,7 @@ describe(loadReviewsByBiteId.name, () => {
     });
 
     it('falls back to the hidden line when the kept text cannot be read', async () => {
-      (FirebaseFirestore.getDocument as jest.Mock).mockImplementation(
+      (FirebaseFirestore.getDocument as Mock).mockImplementation(
         async ({ reference }: { reference: string }) => {
           if (reference.startsWith('hiddenReviews/')) {
             throw new Error('permission-denied');

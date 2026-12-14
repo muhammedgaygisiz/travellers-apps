@@ -12,18 +12,19 @@ import { routerNavigatedAction } from '@ngrx/router-store';
 import { AppActions, BiteTribeStoreService } from 'bite-tribe/store';
 import { Action, Store } from '@ngrx/store';
 import { getEffectsMetadata } from '@ngrx/effects';
-import SpyInstance = jest.SpyInstance;
+import SpyInstance = MockInstance;
 import { ToastService } from 'toast';
 import { CelebrationService } from 'celebration';
 import { TranslocoService } from '@jsverse/transloco';
 import type { WeeklyLeaderboardSnapshot } from 'bite-tribe/api';
 import { claimTopTenWeek } from '../utils/entered-top-ten';
+import type { MockInstance } from 'vitest';
 
 // The once-a-week memory is `entered-top-ten.spec.ts`'s; here it only says yes
 // or no, so the rule itself runs for real.
-jest.mock('../utils/entered-top-ten', () => ({
-  ...jest.requireActual('../utils/entered-top-ten'),
-  claimTopTenWeek: jest.fn(),
+vi.mock('../utils/entered-top-ten', async () => ({
+  ...(await vi.importActual('../utils/entered-top-ten')),
+  claimTopTenWeek: vi.fn(),
 }));
 
 const assertDeepEqual = (actual: unknown, expected: unknown): void => {
@@ -35,45 +36,45 @@ const PlatformMock = {};
 const BiteTribeApiServiceMock = {
   publicProfile$: of({ displayName: 'test' } as PublicUser),
   weeklyLeaderboard$: of() as Observable<WeeklyLeaderboardSnapshot>,
-  loadSettings: jest.fn(),
-  saveSettings: jest.fn(),
-  saveUser: jest.fn(),
-  updateUser: jest.fn(),
-  deleteUser: jest.fn(),
-  getExchangeRates: jest.fn(),
-  reloadGPSPosition: jest.fn(),
-  followUser: jest.fn(),
-  followsAnyone: jest.fn(),
-  requestFollow: jest.fn(),
-  withdrawFollowRequest: jest.fn(),
-  getTotalNumberOfBites: jest.fn(),
-  getTotalNumberOfUsers: jest.fn(),
-  unfollowUser: jest.fn(),
-  fetchFollowMetadata: jest.fn(),
-  updateLastSeen: jest.fn(),
-  updateUserMetadata: jest.fn(),
-  syncEmailVerificationStatus: jest.fn(),
-  claimFirstBiteActivation: jest.fn(),
-  blockUser: jest.fn(),
-  unblockUser: jest.fn(),
-  fetchBlockedUserIds: jest.fn(),
+  loadSettings: vi.fn(),
+  saveSettings: vi.fn(),
+  saveUser: vi.fn(),
+  updateUser: vi.fn(),
+  deleteUser: vi.fn(),
+  getExchangeRates: vi.fn(),
+  reloadGPSPosition: vi.fn(),
+  followUser: vi.fn(),
+  followsAnyone: vi.fn(),
+  requestFollow: vi.fn(),
+  withdrawFollowRequest: vi.fn(),
+  getTotalNumberOfBites: vi.fn(),
+  getTotalNumberOfUsers: vi.fn(),
+  unfollowUser: vi.fn(),
+  fetchFollowMetadata: vi.fn(),
+  updateLastSeen: vi.fn(),
+  updateUserMetadata: vi.fn(),
+  syncEmailVerificationStatus: vi.fn(),
+  claimFirstBiteActivation: vi.fn(),
+  blockUser: vi.fn(),
+  unblockUser: vi.fn(),
+  fetchBlockedUserIds: vi.fn(),
 };
 
 const ToastServiceMock = {
-  present: jest.fn().mockResolvedValue(undefined),
+  present: vi.fn().mockResolvedValue(undefined),
 };
 
 const CelebrationServiceMock = {
-  celebrate: jest.fn().mockResolvedValue(undefined),
+  celebrate: vi.fn().mockResolvedValue(undefined),
 };
 
 const TranslocoServiceMock = {
-  getActiveLang: jest.fn(() => 'en'),
+  getActiveLang: vi.fn(() => 'en'),
 };
 
 const NavControllerMock = {};
 const AnalyticsServiceMock = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 describe(ConsumerAppEffect.name, () => {
@@ -116,12 +117,12 @@ describe(ConsumerAppEffect.name, () => {
     BiteTribeApiServiceMock.syncEmailVerificationStatus.mockResolvedValue(
       emailVerificationMetadata,
     );
-    jest
-      .spyOn(storeService, 'user')
-      .mockReturnValue({ uid: '1' } as unknown as ReturnType<
-        typeof storeService.user
-      >);
-    dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
+    vi.spyOn(storeService, 'user').mockReturnValue({
+      uid: '1',
+    } as unknown as ReturnType<typeof storeService.user>);
+    dispatchSpy = vi
+      .spyOn(store, 'dispatch')
+      .mockImplementation(() => undefined);
   });
 
   describe('celebrateProfileProgress$', () => {
@@ -515,7 +516,9 @@ describe(ConsumerAppEffect.name, () => {
       BiteTribeApiServiceMock.claimFirstBiteActivation
         .mockRejectedValueOnce(new Error('unavailable'))
         .mockResolvedValueOnce({ status: 'claimed' });
-      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      const warn = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
       actions.next(signedInAs('ana'));
       profiles.next(recorded);
       await flush();
@@ -588,7 +591,7 @@ describe(ConsumerAppEffect.name, () => {
 
     beforeEach(() => {
       CelebrationServiceMock.celebrate.mockClear();
-      jest.mocked(claimTopTenWeek).mockReset().mockResolvedValue(true);
+      vi.mocked(claimTopTenWeek).mockReset().mockResolvedValue(true);
       actions = new Subject<Action>();
       boards = new Subject<WeeklyLeaderboardSnapshot>();
       actions$ = actions;
@@ -649,7 +652,7 @@ describe(ConsumerAppEffect.name, () => {
     });
 
     it('celebrates nothing for a week already celebrated on this device', async () => {
-      jest.mocked(claimTopTenWeek).mockResolvedValue(false);
+      vi.mocked(claimTopTenWeek).mockResolvedValue(false);
       actions.next(signedIn);
       boards.next(board(FULL));
       boards.next(board([9, 8, 7, 6, 5, 4], { rank: 7, count: 4 }));
@@ -720,9 +723,9 @@ describe(ConsumerAppEffect.name, () => {
     let reloadGPSPositionSpy: SpyInstance;
 
     beforeEach(() => {
-      reloadGPSPositionSpy = jest
+      reloadGPSPositionSpy = vi
         .spyOn(storeService, 'reloadGPSPosition')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should call reloadGPSPosition from Store Service', () => {
@@ -916,7 +919,9 @@ describe(ConsumerAppEffect.name, () => {
   describe('withdrawFollowRequest$', () => {
     const user = { userId: 'private-id', public: false } as PublicUser;
 
-    beforeEach(() => ToastServiceMock.present.mockClear());
+    beforeEach(() => {
+      ToastServiceMock.present.mockClear();
+    });
 
     const run = async (): Promise<Action[]> => {
       actions$ = of(AppActions.withdrawFollowRequest({ user }));
@@ -964,9 +969,9 @@ describe(ConsumerAppEffect.name, () => {
     let unfollowUserSpy: SpyInstance;
 
     beforeEach(() => {
-      unfollowUserSpy = jest
+      unfollowUserSpy = vi
         .spyOn(apiService, 'unfollowUser')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should call unfollowUser from Store Service', () => {
@@ -987,7 +992,9 @@ describe(ConsumerAppEffect.name, () => {
   describe('blockUser$', () => {
     const user = { userId: 'blocked-id', displayName: 'Blocked' } as PublicUser;
 
-    beforeEach(() => ToastServiceMock.present.mockClear());
+    beforeEach(() => {
+      ToastServiceMock.present.mockClear();
+    });
 
     it('records the block once the backend has written it', async () => {
       BiteTribeApiServiceMock.blockUser.mockResolvedValue(undefined);
@@ -1081,9 +1088,9 @@ describe(ConsumerAppEffect.name, () => {
     let fetchFollowMetadataSpy: SpyInstance;
 
     beforeEach(() => {
-      fetchFollowMetadataSpy = jest
+      fetchFollowMetadataSpy = vi
         .spyOn(apiService, 'fetchFollowMetadata')
-        .mockImplementation();
+        .mockImplementation(() => undefined);
     });
 
     it('should call fetchFollowMetadataSpy from Api Service', () => {

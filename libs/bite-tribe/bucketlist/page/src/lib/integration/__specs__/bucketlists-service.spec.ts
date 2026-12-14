@@ -4,10 +4,10 @@ import { NavController } from '@ionic/angular';
 import { BucketlistsDataAccessService } from 'bite-tribe/bucketlist-data-access';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 
-const navigateForwardMock = jest.fn();
-const createAndSaveToBucketListMock = jest.fn();
-const deleteBucketlistMock = jest.fn();
-const logEventMock = jest.fn();
+const navigateForwardMock = vi.fn();
+const createAndSaveToBucketListMock = vi.fn();
+const deleteBucketlistMock = vi.fn();
+const logEventMock = vi.fn();
 const Mock = {
   createAndSaveToBucketList: createAndSaveToBucketListMock,
   deleteBucketlist: deleteBucketlistMock,

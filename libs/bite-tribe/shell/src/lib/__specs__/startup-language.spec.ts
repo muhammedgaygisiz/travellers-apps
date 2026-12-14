@@ -8,9 +8,10 @@ import {
   provideStartupLanguage,
   startupLanguageFor,
 } from '../startup-language';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
 const flush = (): Promise<void> =>
@@ -37,9 +38,9 @@ describe(provideStartupLanguage.name, () => {
   let events$: Subject<NavigationEnd>;
   let activeLang: string;
   let transloco: {
-    getAvailableLangs: jest.Mock;
-    getActiveLang: jest.Mock;
-    setActiveLang: jest.Mock;
+    getAvailableLangs: Mock;
+    getActiveLang: Mock;
+    setActiveLang: Mock;
   };
   let stored: string | null;
 
@@ -47,9 +48,9 @@ describe(provideStartupLanguage.name, () => {
     events$ = new Subject();
     activeLang = 'en';
     transloco = {
-      getAvailableLangs: jest.fn(() => ['en', 'de', 'tr', 'fr', 'zh']),
-      getActiveLang: jest.fn(() => activeLang),
-      setActiveLang: jest.fn((lang: string) => (activeLang = lang)),
+      getAvailableLangs: vi.fn(() => ['en', 'de', 'tr', 'fr', 'zh']),
+      getActiveLang: vi.fn(() => activeLang),
+      setActiveLang: vi.fn((lang: string) => (activeLang = lang)),
     };
 
     TestBed.configureTestingModule({
@@ -70,19 +71,19 @@ describe(provideStartupLanguage.name, () => {
   };
 
   const setDeviceLocale = (locale: string): void => {
-    jest.spyOn(navigator, 'language', 'get').mockReturnValue(locale);
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue(locale);
   };
 
   beforeEach(() => {
     stored = null;
-    (Preferences.get as jest.Mock).mockImplementation(async () => ({
+    (Preferences.get as Mock).mockImplementation(async () => ({
       value: stored,
     }));
     window.history.pushState({}, '', '/start');
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('given no language is stored on the device', () => {

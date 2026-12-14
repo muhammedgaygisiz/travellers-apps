@@ -102,29 +102,12 @@ nx g @nx/angular:lib libs/bite-tribe/<page-name>/data-access --name=bite-tribe/<
   - Create another typescript module with the name `<page-name>.service.ts`
   - In the `routes.ts` file of the bite-tribe app, add the route for the new page with the new page's container component
 
-- In `jest.config.js` of the page library, add the following:
+- Replace the page library's generated `vite.config.mts` with the two lines every other library has:
 
 ```ts
-const NODE_MODULES_TO_IGNORE = [
-  '.*.mjs$',
-  'ionicons',
-  '@ionic',
-  '@stencil',
-  '@capacitor',
-].join('|');
+import { angularVitestConfig } from '<relative path>/tools/vitest/angular.preset.mts';
 
-...
-transform: {
-  '^.+\\.(ts|mjs|js|html)$': [
-    'jest-preset-angular',
-    {
-      tsconfig: '<rootDir>/tsconfig.spec.json',
-      stringifyContentPathRegex: '\\.(html|svg)$',
-      isolatedModules: true,  // <-- add this line
-    },
-  transformIgnorePatterns: [`node_modules/(?!(${NODE_MODULES_TO_IGNORE}))`], //  <-- modify this line
-...
-
+export default angularVitestConfig(import.meta.dirname);
 ```
 
 - Under the page's data-access library, create a typescript module with the name: `<page-name>-data-access.service.ts`
@@ -166,7 +149,7 @@ The list of versions can be found [here](https://github.com/nrwl/nx/releases)
 (Release notes).
 
 After running the command the dependencies in `package.json` will be updated.
-nx will also update Angular, Typescript, Ngrx, Jest, Playwright and Storybook.
+nx will also update Angular, Typescript, Ngrx, Vitest, Playwright and Storybook.
 
 It is also possible that nx creates a `migrations.json` file, which should not be
 checked in or at least should be deleted before the branch is merged into develop.

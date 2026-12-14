@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import { AdminDashboard } from '../admin-dashboard';
+import type { Mock } from 'vitest';
 
 @Pipe({ name: 'transloco' })
 class MockTranslocoPipe implements PipeTransform {
@@ -16,8 +17,8 @@ class MockTranslocoPipe implements PipeTransform {
 describe(AdminDashboard.name, () => {
   let component: AdminDashboard;
   let fixture: ComponentFixture<AdminDashboard>;
-  let logout: jest.Mock;
-  let navigateByUrl: jest.Mock;
+  let logout: Mock;
+  let navigateByUrl: Mock;
   let user: ReturnType<typeof signal<{ email: string | null } | undefined>>;
 
   const createComponent = (): void => {
@@ -27,8 +28,8 @@ describe(AdminDashboard.name, () => {
   };
 
   beforeEach(() => {
-    logout = jest.fn();
-    navigateByUrl = jest.fn(() => Promise.resolve(true));
+    logout = vi.fn();
+    navigateByUrl = vi.fn(() => Promise.resolve(true));
     user = signal<{ email: string | null } | undefined>({
       email: 'ops@bitetribe.app',
     });

@@ -23,18 +23,18 @@ describe(TripEffects.name, () => {
   let actions$: Observable<Action>;
   let effects: TripEffects;
   const api = {
-    loadMyTrips: jest.fn(),
-    createTrip: jest.fn(),
-    updateTrip: jest.fn(),
-    deleteTrip: jest.fn(),
-    loadTripBites: jest.fn(),
+    loadMyTrips: vi.fn(),
+    createTrip: vi.fn(),
+    updateTrip: vi.fn(),
+    deleteTrip: vi.fn(),
+    loadTripBites: vi.fn(),
   };
-  const errorHandler = { handleError: jest.fn() };
-  const analytics = { logEvent: jest.fn() };
-  const toast = { present: jest.fn().mockResolvedValue(undefined) };
+  const errorHandler = { handleError: vi.fn() };
+  const analytics = { logEvent: vi.fn() };
+  const toast = { present: vi.fn().mockResolvedValue(undefined) };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         TripEffects,

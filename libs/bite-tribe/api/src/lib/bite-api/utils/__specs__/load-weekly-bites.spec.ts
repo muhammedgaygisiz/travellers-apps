@@ -2,9 +2,9 @@ import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import type { WeeklyBites } from 'model';
 import { loadWeeklyBites } from '../load-weekly-bites';
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: {
-    callByName: jest.fn(),
+    callByName: vi.fn(),
   },
 }));
 
@@ -20,9 +20,9 @@ const RESPONSE: WeeklyBites = {
 
 describe('loadWeeklyBites', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'error').mockImplementation();
-    jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
       data: RESPONSE,
     });
   });
@@ -49,9 +49,9 @@ describe('loadWeeklyBites', () => {
   });
 
   it('should resolve to undefined when the call fails', async () => {
-    jest
-      .mocked(FirebaseFunctions.callByName)
-      .mockRejectedValue(new Error('Function failed'));
+    vi.mocked(FirebaseFunctions.callByName).mockRejectedValue(
+      new Error('Function failed'),
+    );
 
     await expect(loadWeeklyBites(WEEK)).resolves.toBeUndefined();
   });

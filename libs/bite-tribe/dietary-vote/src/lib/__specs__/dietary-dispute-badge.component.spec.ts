@@ -78,7 +78,7 @@ describe(DietaryDisputeBadgeComponent.name, () => {
 
   it('the link asks for the sheet', () => {
     const fixture = TestBed.createComponent(DietaryDisputeLinkComponent);
-    const clicks = jest.fn();
+    const clicks = vi.fn();
     fixture.componentInstance.disputeClick.subscribe(clicks);
     fixture.detectChanges();
 

@@ -3,12 +3,12 @@ import { uploadImageAndUpdateBite } from '../upload-image-and-update-bite';
 import { replaceImageInFirestoreStorage } from '../replace-image-in-firestorestorage';
 import { Bite } from 'model';
 
-jest.mock('../delete-file-in-firebasestorage', () => ({
-  deleteFileInFirebaseStorage: jest.fn(),
+vi.mock('../delete-file-in-firebasestorage', () => ({
+  deleteFileInFirebaseStorage: vi.fn(),
 }));
 
-jest.mock('../upload-image-and-update-bite', () => ({
-  uploadImageAndUpdateBite: jest.fn(),
+vi.mock('../upload-image-and-update-bite', () => ({
+  uploadImageAndUpdateBite: vi.fn(),
 }));
 
 describe('replaceImageInFirestoreStorage', () => {

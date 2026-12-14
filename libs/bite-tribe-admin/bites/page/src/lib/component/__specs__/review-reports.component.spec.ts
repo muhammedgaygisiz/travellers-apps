@@ -19,8 +19,8 @@ class MockTranslocoPipe implements PipeTransform {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -67,8 +67,8 @@ describe(ReviewReportsComponent.name, () => {
   ): Promise<AlertButton['handler']> => {
     let buttons: AlertButton[] = [];
     const alert = document.createElement('ion-alert');
-    jest.spyOn(alert, 'present').mockResolvedValue();
-    jest.spyOn(alertController, 'create').mockImplementation((options) => {
+    vi.spyOn(alert, 'present').mockResolvedValue();
+    vi.spyOn(alertController, 'create').mockImplementation((options) => {
       buttons = (options?.buttons ?? []).filter(
         (button): button is AlertButton => typeof button !== 'string',
       );
@@ -154,7 +154,7 @@ describe(ReviewReportsComponent.name, () => {
 
   it('blocks the author only once confirmed', async () => {
     setInputs({ reports: [reported()], selected: reported() });
-    const emit = jest.spyOn(component.blockAuthor, 'emit');
+    const emit = vi.spyOn(component.blockAuthor, 'emit');
 
     const confirm = await confirmHandler(() => component.onBlockAuthor());
 
@@ -183,7 +183,7 @@ describe(ReviewReportsComponent.name, () => {
 
   it('keeps a review only with a reason, and only once confirmed', async () => {
     setInputs({ reports: [reported()], selected: reported() });
-    const emit = jest.spyOn(component.dismissReports, 'emit');
+    const emit = vi.spyOn(component.dismissReports, 'emit');
 
     expect(disabled('admin-review-reports-dismiss')).toBe(true);
 
@@ -205,7 +205,7 @@ describe(ReviewReportsComponent.name, () => {
   // Issue #2118.
   it('hides a review only with a reason, and only once confirmed', async () => {
     setInputs({ reports: [reported()], selected: reported() });
-    const emit = jest.spyOn(component.hideReview, 'emit');
+    const emit = vi.spyOn(component.hideReview, 'emit');
 
     expect(disabled('admin-review-reports-hide')).toBe(true);
 
@@ -229,7 +229,7 @@ describe(ReviewReportsComponent.name, () => {
     setInputs({ reports: [gone], selected: gone });
     component.onReasonChange('Clearing the queue.');
     fixture.detectChanges();
-    const emit = jest.spyOn(component.hideReview, 'emit');
+    const emit = vi.spyOn(component.hideReview, 'emit');
 
     await component.onHide();
 
@@ -273,7 +273,7 @@ describe(ReviewReportsComponent.name, () => {
   });
 
   it('asks nothing when blocking without a selection', async () => {
-    const create = jest.spyOn(alertController, 'create');
+    const create = vi.spyOn(alertController, 'create');
 
     await component.onBlockAuthor();
 
@@ -286,7 +286,7 @@ describe(ReviewReportsComponent.name, () => {
       selected: reported(),
       blockedAuthors: new Set(['u1']),
     });
-    const create = jest.spyOn(alertController, 'create');
+    const create = vi.spyOn(alertController, 'create');
 
     await component.onBlockAuthor();
 
@@ -303,7 +303,7 @@ describe(ReviewReportsComponent.name, () => {
 
   it('asks nothing when keeping without a reason', async () => {
     setInputs({ reports: [reported()], selected: reported() });
-    const create = jest.spyOn(alertController, 'create');
+    const create = vi.spyOn(alertController, 'create');
 
     await component.onDismiss();
 
@@ -312,7 +312,7 @@ describe(ReviewReportsComponent.name, () => {
 
   it('asks nothing when keeping without a selection', async () => {
     component.onReasonChange('Fine');
-    const create = jest.spyOn(alertController, 'create');
+    const create = vi.spyOn(alertController, 'create');
 
     await component.onDismiss();
 

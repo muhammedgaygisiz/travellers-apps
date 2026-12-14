@@ -3,7 +3,7 @@ import {
   toNotificationSurface,
 } from './notification-surface';
 
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   PATH: {
     RESTAURANT: 'restaurant',
     BITE: 'bite',

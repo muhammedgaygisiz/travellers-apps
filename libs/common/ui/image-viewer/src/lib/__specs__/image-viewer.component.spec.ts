@@ -11,9 +11,9 @@ import {
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -76,7 +76,7 @@ describe('ImageViewerComponent', () => {
 
   it('emits closed when the close button is used', () => {
     setup(IMAGES);
-    const closed = jest.fn();
+    const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);
 
     query('image-viewer-close')?.click();
@@ -97,7 +97,7 @@ describe('ImageViewerComponent', () => {
 
   it('emits the active index when the action is chosen', () => {
     setup(IMAGES, 1);
-    const actionSelected = jest.fn();
+    const actionSelected = vi.fn();
     fixture.componentInstance.actionSelected.subscribe(actionSelected);
 
     query('image-viewer-action')?.click();

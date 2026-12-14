@@ -3,19 +3,20 @@ import { AnalyticsEvent, AnalyticsService, AuthService } from 'ta-firestore';
 import { Preferences } from '@capacitor/preferences';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { CoachMarkStateService } from '../coach-mark-state.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
-jest.mock('@capacitor-firebase/firestore', () => ({
-  FirebaseFirestore: { getDocument: jest.fn(), updateDocument: jest.fn() },
+vi.mock('@capacitor-firebase/firestore', () => ({
+  FirebaseFirestore: { getDocument: vi.fn(), updateDocument: vi.fn() },
 }));
 
-const get = Preferences.get as jest.Mock;
-const set = Preferences.set as jest.Mock;
-const getDocument = FirebaseFirestore.getDocument as jest.Mock;
-const updateDocument = FirebaseFirestore.updateDocument as jest.Mock;
+const get = Preferences.get as Mock;
+const set = Preferences.set as Mock;
+const getDocument = FirebaseFirestore.getDocument as Mock;
+const updateDocument = FirebaseFirestore.updateDocument as Mock;
 
 /** The account's seen set, as the user document holds it. */
 const accountHolds = (coachMarksSeen?: string[]): void => {
@@ -26,10 +27,10 @@ const accountHolds = (coachMarksSeen?: string[]): void => {
 
 describe('CoachMarkStateService', () => {
   let service: CoachMarkStateService;
-  let logEvent: jest.Mock;
+  let logEvent: Mock;
 
   const setup = (uid: string | null = 'user-1'): void => {
-    logEvent = jest.fn();
+    logEvent = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -52,7 +53,7 @@ describe('CoachMarkStateService', () => {
     updateDocument.mockResolvedValue(undefined);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('hasSeen', () => {
     it('is false when there is no authenticated user', async () => {

@@ -82,10 +82,10 @@ describe(RestaurantOwnership.name, () => {
         {
           provide: AlertController,
           useValue: {
-            create: jest.fn((options: AlertOptions) => {
+            create: vi.fn((options: AlertOptions) => {
               alerts.push(options);
 
-              return Promise.resolve({ present: jest.fn() });
+              return Promise.resolve({ present: vi.fn() });
             }),
           },
         },

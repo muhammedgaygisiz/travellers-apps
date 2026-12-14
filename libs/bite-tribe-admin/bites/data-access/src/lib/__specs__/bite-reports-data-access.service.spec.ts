@@ -1,6 +1,6 @@
-const callByNameMock = jest.fn();
+const callByNameMock = vi.hoisted(() => vi.fn());
 
-jest.mock('@capacitor-firebase/functions', () => ({
+vi.mock('@capacitor-firebase/functions', () => ({
   FirebaseFunctions: { callByName: callByNameMock },
 }));
 
@@ -11,7 +11,7 @@ describe(BiteReportsDataAccessService.name, () => {
   let service: BiteReportsDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     callByNameMock.mockResolvedValue({ data: undefined });
     TestBed.configureTestingModule({});
     service = TestBed.inject(BiteReportsDataAccessService);

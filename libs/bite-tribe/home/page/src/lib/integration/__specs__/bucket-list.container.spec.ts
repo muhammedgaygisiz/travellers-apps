@@ -13,8 +13,8 @@ import { BucketListContainer } from '../bucket-list.container';
 import { HomeService } from '../home.service';
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -29,18 +29,18 @@ const MockHomeService = {
   isReloading: signal(false),
   hasErrorLoadingGpsPosition: signal(false),
   locationPermissionState: signal(undefined),
-  logout: jest.fn(),
-  likeButtonClicked: jest.fn(),
-  biteClicked: jest.fn(),
-  onAddButtonClicked: jest.fn(),
-  onMenuNavigate: jest.fn(),
-  onGotoEditClick: jest.fn(),
-  openMapView: jest.fn(),
-  refresh: jest.fn(),
-  closeGpsError: jest.fn(),
-  enableLocation: jest.fn(),
-  toggleTriedOut: jest.fn(),
-  rateNowClicked: jest.fn(),
+  logout: vi.fn(),
+  likeButtonClicked: vi.fn(),
+  biteClicked: vi.fn(),
+  onAddButtonClicked: vi.fn(),
+  onMenuNavigate: vi.fn(),
+  onGotoEditClick: vi.fn(),
+  openMapView: vi.fn(),
+  refresh: vi.fn(),
+  closeGpsError: vi.fn(),
+  enableLocation: vi.fn(),
+  toggleTriedOut: vi.fn(),
+  rateNowClicked: vi.fn(),
 };
 
 describe(BucketListContainer.name, () => {
@@ -60,8 +60,8 @@ describe(BucketListContainer.name, () => {
         {
           provide: CoachMarkStateService,
           useValue: {
-            hasSeen: jest.fn(() => new Promise<boolean>(() => undefined)),
-            markSeen: jest.fn(),
+            hasSeen: vi.fn(() => new Promise<boolean>(() => undefined)),
+            markSeen: vi.fn(),
           },
         },
         { provide: TranslocoService, useValue: MockTranslocoService },

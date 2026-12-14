@@ -8,6 +8,7 @@ import { of, throwError } from 'rxjs';
 import type { Bite, Menu, MenuItem, Restaurant } from 'model';
 import { MenuPage } from '../menu-page.component';
 import { MenuComponent } from '../../menu/menu.component';
+import type { Mock } from 'vitest';
 
 @Pipe({ name: 'transloco' })
 class MockTranslocoPipe implements PipeTransform {
@@ -19,11 +20,11 @@ class MockTranslocoPipe implements PipeTransform {
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  getActiveLang: jest.fn((): string => 'en'),
-  load: jest.fn(() => of({})),
+  translate: vi.fn((key: string): string => key),
+  getActiveLang: vi.fn((): string => 'en'),
+  load: vi.fn(() => of({})),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -47,9 +48,9 @@ const settle = (): Promise<void> =>
  * Ionic mounts alerts on the app root, so the page only ever holds a handle to
  * one. The handle is what the page presents and, on teardown, dismisses.
  */
-const alertStub = (): { present: jest.Mock; dismiss: jest.Mock } => ({
-  present: jest.fn(),
-  dismiss: jest.fn().mockResolvedValue(true),
+const alertStub = (): { present: Mock; dismiss: Mock } => ({
+  present: vi.fn(),
+  dismiss: vi.fn().mockResolvedValue(true),
 });
 
 describe(MenuPage.name, () => {
@@ -87,7 +88,7 @@ describe(MenuPage.name, () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('given a menu that is still loading', () => {
@@ -109,14 +110,14 @@ describe(MenuPage.name, () => {
     it('should block the page with a dismissal-proof alert offering the way back and the read again', async () => {
       const alert = alertStub();
       let created: Parameters<AlertController['create']>[0] | undefined;
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async (options) => {
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async (options) => {
           created = options;
           return alert as never;
-        });
-      jest.spyOn(component.goBack, 'emit');
-      jest.spyOn(component.retryLoad, 'emit');
+        },
+      );
+      vi.spyOn(component.goBack, 'emit');
+      vi.spyOn(component.retryLoad, 'emit');
 
       componentRef.setInput('isMenuUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -138,9 +139,9 @@ describe(MenuPage.name, () => {
     });
 
     it('should not show the empty state underneath, which would claim there is no menu', async () => {
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alertStub() as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alertStub() as never,
+      );
 
       componentRef.setInput('isMenuUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -151,7 +152,7 @@ describe(MenuPage.name, () => {
     });
 
     it('should report the failure once, not on every check', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementation(async () => alertStub() as never);
 
@@ -165,7 +166,7 @@ describe(MenuPage.name, () => {
     });
 
     it('should report the failure again once the retry fails again', async () => {
-      const create = jest
+      const create = vi
         .spyOn(alertController, 'create')
         .mockImplementation(async () => alertStub() as never);
 
@@ -191,8 +192,8 @@ describe(MenuPage.name, () => {
       // page then said nothing at all. See GitHub issue #1382.
       let finishDismiss!: () => void;
       const abandoned = {
-        present: jest.fn(),
-        dismiss: jest.fn(
+        present: vi.fn(),
+        dismiss: vi.fn(
           () =>
             new Promise<boolean>((resolve) => {
               finishDismiss = (): void => resolve(true);
@@ -200,8 +201,7 @@ describe(MenuPage.name, () => {
         ),
       };
       const presented = alertStub();
-      jest
-        .spyOn(alertController, 'create')
+      vi.spyOn(alertController, 'create')
         .mockImplementationOnce(async () => abandoned as never)
         .mockImplementation(async () => presented as never);
 
@@ -232,8 +232,8 @@ describe(MenuPage.name, () => {
       // it. A read that came back in the meantime has nothing left to report.
       let finishDismiss!: () => void;
       const abandoned = {
-        present: jest.fn(),
-        dismiss: jest.fn(
+        present: vi.fn(),
+        dismiss: vi.fn(
           () =>
             new Promise<boolean>((resolve) => {
               finishDismiss = (): void => resolve(true);
@@ -241,8 +241,7 @@ describe(MenuPage.name, () => {
         ),
       };
       const second = alertStub();
-      jest
-        .spyOn(alertController, 'create')
+      vi.spyOn(alertController, 'create')
         .mockImplementationOnce(async () => abandoned as never)
         .mockImplementation(async () => second as never);
 
@@ -269,9 +268,9 @@ describe(MenuPage.name, () => {
 
     it('should take its alert down with the page', async () => {
       const alert = alertStub();
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alert as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alert as never,
+      );
 
       componentRef.setInput('isMenuUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -295,9 +294,9 @@ describe(MenuPage.name, () => {
         throwError(() => new Error('offline')),
       );
       const alert = alertStub();
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alert as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alert as never,
+      );
 
       componentRef.setInput('isMenuUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();
@@ -310,9 +309,9 @@ describe(MenuPage.name, () => {
       MockTranslocoService.getActiveLang.mockReturnValueOnce(
         undefined as unknown as string,
       );
-      jest
-        .spyOn(alertController, 'create')
-        .mockImplementation(async () => alertStub() as never);
+      vi.spyOn(alertController, 'create').mockImplementation(
+        async () => alertStub() as never,
+      );
 
       componentRef.setInput('isMenuUnavailable', true);
       componentRef.changeDetectorRef.detectChanges();

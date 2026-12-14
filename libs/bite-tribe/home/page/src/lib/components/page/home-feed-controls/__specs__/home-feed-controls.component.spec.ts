@@ -4,13 +4,14 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { HomeFeedControlsComponent } from '../home-feed-controls.component';
+import type { Mock } from 'vitest';
 
 addNecessaryIcons();
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
+  translate: vi.fn((key: string): string => key),
   config: {
-    reRenderOnLangChange: jest.fn(),
+    reRenderOnLangChange: vi.fn(),
   },
   langChanges$: of(),
 };
@@ -123,7 +124,7 @@ describe('HomeFeedControlsComponent', () => {
   it('should emit gotoSearch when the search chip is clicked', () => {
     fixture.componentRef.setInput('showSearchChip', true);
     fixture.detectChanges();
-    const emitSpy = jest.spyOn(component.gotoSearch, 'emit');
+    const emitSpy = vi.spyOn(component.gotoSearch, 'emit');
 
     fixture.nativeElement.querySelector('[data-testid="search-chip"]').click();
 
@@ -132,7 +133,7 @@ describe('HomeFeedControlsComponent', () => {
 
   it('should emit openMapView when the map chip is clicked', () => {
     fixture.detectChanges();
-    const emitSpy = jest.spyOn(component.openMapView, 'emit');
+    const emitSpy = vi.spyOn(component.openMapView, 'emit');
 
     fixture.nativeElement
       .querySelector('ion-chip:not(#select-tags):not(#select-sorting)')
@@ -142,7 +143,7 @@ describe('HomeFeedControlsComponent', () => {
   });
 
   it('should emit sortingChange with the new value', () => {
-    const emitSpy = jest.spyOn(component.sortingChange, 'emit');
+    const emitSpy = vi.spyOn(component.sortingChange, 'emit');
 
     component.emitSortingChange({ detail: { value: 'likes' } });
 
@@ -150,7 +151,7 @@ describe('HomeFeedControlsComponent', () => {
   });
 
   it('should not emit sortingChange if event.detail is undefined', () => {
-    const emitSpy = jest.spyOn(component.sortingChange, 'emit');
+    const emitSpy = vi.spyOn(component.sortingChange, 'emit');
 
     component.emitSortingChange({});
 
@@ -158,11 +159,11 @@ describe('HomeFeedControlsComponent', () => {
   });
 
   describe('onFilterChange', () => {
-    let modal: { dismiss: jest.Mock };
+    let modal: { dismiss: Mock };
 
     beforeEach(() => {
       modal = {
-        dismiss: jest.fn(),
+        dismiss: vi.fn(),
       };
     });
 
@@ -173,7 +174,7 @@ describe('HomeFeedControlsComponent', () => {
         priceFilter: 20,
       };
 
-      const filtersChangedSpy = jest.spyOn(component.filtersChanged, 'emit');
+      const filtersChangedSpy = vi.spyOn(component.filtersChanged, 'emit');
 
       component.onFilterChange(filterSelection, modal);
       expect(modal.dismiss).toHaveBeenCalled();
@@ -184,9 +185,9 @@ describe('HomeFeedControlsComponent', () => {
   describe('onFiltersClear', () => {
     it('should dismiss the modal and emit filterCleared', () => {
       const modal = {
-        dismiss: jest.fn(),
+        dismiss: vi.fn(),
       };
-      const filterClearedSpy = jest.spyOn(component.filterCleared, 'emit');
+      const filterClearedSpy = vi.spyOn(component.filterCleared, 'emit');
 
       component.onFiltersClear(modal);
       expect(modal.dismiss).toHaveBeenCalled();

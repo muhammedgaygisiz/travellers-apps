@@ -1,10 +1,11 @@
 import { PushNotifications } from '@capacitor/push-notifications';
 import type { Platform } from '@ionic/angular';
 import { clearNotificationsForSurface } from './clear-notifications';
+import type { Mock } from 'vitest';
 
 // Automocking yields undefined members and pulls Angular in through the `utils`
 // barrel, so the package is stubbed outright — as in `init-push.spec.ts`.
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   PATH: {
     BITE: 'bite',
     PROFILE: 'profile',
@@ -13,34 +14,34 @@ jest.mock('utils', () => ({
     WEEKLY_BITES: 'weekly-bites',
   },
 }));
-jest.mock('@capacitor/push-notifications', () => ({
+vi.mock('@capacitor/push-notifications', () => ({
   PushNotifications: {
-    getDeliveredNotifications: jest.fn(),
-    removeDeliveredNotifications: jest.fn(),
+    getDeliveredNotifications: vi.fn(),
+    removeDeliveredNotifications: vi.fn(),
   },
 }));
 
 const platformStub = (isCapacitor: boolean): Platform =>
-  ({ is: jest.fn(() => isCapacitor) }) as unknown as Platform;
+  ({ is: vi.fn(() => isCapacitor) }) as unknown as Platform;
 
 const delivered = (notifications: { id: string; tag?: string }[]): void => {
-  (PushNotifications.getDeliveredNotifications as jest.Mock).mockResolvedValue({
+  (PushNotifications.getDeliveredNotifications as Mock).mockResolvedValue({
     notifications,
   });
 };
 
 describe(clearNotificationsForSurface.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(console, 'warn').mockImplementation();
+    vi.clearAllMocks();
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    (
-      PushNotifications.removeDeliveredNotifications as jest.Mock
-    ).mockResolvedValue(undefined);
+    (PushNotifications.removeDeliveredNotifications as Mock).mockResolvedValue(
+      undefined,
+    );
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('does nothing off a device build', async () => {
@@ -116,9 +117,9 @@ describe(clearNotificationsForSurface.name, () => {
   });
 
   it('swallows a failure so the navigation behind it still stands', async () => {
-    (
-      PushNotifications.getDeliveredNotifications as jest.Mock
-    ).mockRejectedValue(new Error('no notification access'));
+    (PushNotifications.getDeliveredNotifications as Mock).mockRejectedValue(
+      new Error('no notification access'),
+    );
 
     await expect(
       clearNotificationsForSurface(platformStub(true), 'bite1'),

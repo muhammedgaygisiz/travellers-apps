@@ -7,6 +7,7 @@ import {
   PushNavigationService,
   STARTUP_NAVIGATION_WAIT_MS,
 } from '../push-navigation.service';
+import type { Mock } from 'vitest';
 
 const FOLLOWER_PROFILE = { commands: ['profile', 'user-2'] };
 
@@ -22,7 +23,7 @@ describe(PushNavigationService.name, () => {
   let navigationsInFlight: number;
   let resolveStartup: () => void;
   let hasSettled: boolean;
-  let navController: { navigateForward: jest.Mock };
+  let navController: { navigateForward: Mock };
   let service: PushNavigationService;
 
   /** Reports the router as busy until `settleOneNavigation` has run it down. */
@@ -39,7 +40,7 @@ describe(PushNavigationService.name, () => {
     events = new Subject<NavigationEnd>();
     navigationsInFlight = 0;
     hasSettled = true;
-    navController = { navigateForward: jest.fn().mockResolvedValue(true) };
+    navController = { navigateForward: vi.fn().mockResolvedValue(true) };
 
     const startupNavigation = {
       hasSettled: (): boolean => hasSettled,
@@ -193,7 +194,7 @@ describe(PushNavigationService.name, () => {
 
   it('opens the target anyway when startup navigation never settles', async () => {
     // A blocked or stalled startup must not swallow the tap without trace.
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     hasSettled = false;
 
     try {
@@ -202,7 +203,7 @@ describe(PushNavigationService.name, () => {
 
       expect(navController.navigateForward).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(STARTUP_NAVIGATION_WAIT_MS);
+      vi.advanceTimersByTime(STARTUP_NAVIGATION_WAIT_MS);
       await flush();
 
       expect(navController.navigateForward).toHaveBeenCalledWith(
@@ -210,7 +211,7 @@ describe(PushNavigationService.name, () => {
         undefined,
       );
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 });

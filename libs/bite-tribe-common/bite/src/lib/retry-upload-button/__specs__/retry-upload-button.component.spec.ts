@@ -47,8 +47,8 @@ describe(RetryUploadButtonComponent.name, () => {
 
   it('asks for a retry without the tap reaching the surface behind it', () => {
     fixture.detectChanges();
-    const retry = jest.fn();
-    const behind = jest.fn();
+    const retry = vi.fn();
+    const behind = vi.fn();
     fixture.componentInstance.retry.subscribe(retry);
     fixture.nativeElement.addEventListener('click', behind);
 

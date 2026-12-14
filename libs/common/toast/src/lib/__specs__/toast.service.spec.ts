@@ -10,31 +10,32 @@ import {
   TOAST_FAILURE_DURATION_MS,
   ToastService,
 } from '../toast.service';
+import type { Mock } from 'vitest';
 
 interface ToastStub {
-  present: jest.Mock;
-  dismiss: jest.Mock;
-  onDidDismiss: jest.Mock;
+  present: Mock;
+  dismiss: Mock;
+  onDidDismiss: Mock;
 }
 
 const createToastStub = (): ToastStub => ({
-  present: jest.fn().mockResolvedValue(undefined),
-  dismiss: jest.fn().mockResolvedValue(undefined),
-  onDidDismiss: jest.fn().mockReturnValue(new Promise<void>(() => undefined)),
+  present: vi.fn().mockResolvedValue(undefined),
+  dismiss: vi.fn().mockResolvedValue(undefined),
+  onDidDismiss: vi.fn().mockReturnValue(new Promise<void>(() => undefined)),
 });
 
 describe('ToastService', () => {
   let service: ToastService;
   let toast: ToastStub;
-  let create: jest.Mock;
-  let haptics: { success: jest.Mock; error: jest.Mock };
+  let create: Mock;
+  let haptics: { success: Mock; error: Mock };
 
   beforeEach(() => {
     toast = createToastStub();
-    create = jest.fn().mockResolvedValue(toast);
+    create = vi.fn().mockResolvedValue(toast);
     haptics = {
-      success: jest.fn().mockResolvedValue(undefined),
-      error: jest.fn().mockResolvedValue(undefined),
+      success: vi.fn().mockResolvedValue(undefined),
+      error: vi.fn().mockResolvedValue(undefined),
     };
 
     TestBed.configureTestingModule({
@@ -132,7 +133,7 @@ describe('ToastService', () => {
   });
 
   it('replaces the dismiss button with the action the toast offers', async () => {
-    const handler = jest.fn();
+    const handler = vi.fn();
 
     await service.present({
       messageKey: 'bitetrail-saved-as-bucket-list',
@@ -195,7 +196,7 @@ describe('ToastService', () => {
   // when the custom element was not defined, which silently blocked
   // registration for a whole release (issue #1219).
   it('gives up on a controller that never settles instead of hanging', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     create.mockReturnValue(new Promise<never>(() => undefined));
 
     const presented = service.present({
@@ -204,11 +205,11 @@ describe('ToastService', () => {
     });
 
     // Async, because the timer is only registered once `present` has yielded.
-    await jest.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(2_000);
 
     await expect(presented).resolves.toBeUndefined();
 
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('resolves quietly when the controller rejects', async () => {

@@ -15,13 +15,14 @@ import { AppCheckReadinessService } from '../../app-check-readiness.service';
 import { AuthStorageHealthService } from '../../auth-storage-health.service';
 import { AnalyticsService } from '../../analytics/analytics.service';
 import { AnalyticsEvent } from '../../analytics/analytics-events';
+import type { Mock, MockInstance } from 'vitest';
 
-jest.mock('utils', () => ({
-  ...jest.requireActual('utils'),
-  isAuthEntryPage: jest.fn(() => true),
+vi.mock('utils', async () => ({
+  ...(await vi.importActual('utils')),
+  isAuthEntryPage: vi.fn(() => true),
 }));
 
-jest.mock('@ionic/angular');
+vi.mock('@ionic/angular');
 
 const assertDeepEqual = (actual: unknown, expected: unknown): void => {
   expect(actual).toEqual(expected);
@@ -29,25 +30,25 @@ const assertDeepEqual = (actual: unknown, expected: unknown): void => {
 
 const AuthServiceMock = {
   isLoggedIn$: of(true),
-  initialize: jest.fn(),
-  loginWithUsernameAndPassword: jest.fn(),
-  logout: jest.fn(() => Promise.resolve()),
-  registerWithUsernameAndPassword: jest.fn(() => Promise.resolve()),
-  signInWithGoogleAccount: jest.fn(() => Promise.resolve()),
-  signInWithAppleAccount: jest.fn(() => Promise.resolve()),
-  authState: jest.fn(),
-  setupAnalyticsAndCrashlytics: jest.fn(),
-  hasAnyRole: jest.fn(() => Promise.resolve(true)),
-  endRejectedSession: jest.fn(() => Promise.resolve()),
+  initialize: vi.fn(),
+  loginWithUsernameAndPassword: vi.fn(),
+  logout: vi.fn(() => Promise.resolve()),
+  registerWithUsernameAndPassword: vi.fn(() => Promise.resolve()),
+  signInWithGoogleAccount: vi.fn(() => Promise.resolve()),
+  signInWithAppleAccount: vi.fn(() => Promise.resolve()),
+  authState: vi.fn(),
+  setupAnalyticsAndCrashlytics: vi.fn(),
+  hasAnyRole: vi.fn(() => Promise.resolve(true)),
+  endRejectedSession: vi.fn(() => Promise.resolve()),
 };
 
 const AnalyticsServiceMock = {
-  logEvent: jest.fn(),
+  logEvent: vi.fn(),
 };
 
 const MockNavController = {
-  navigateBack: jest.fn(),
-  navigateRoot: jest.fn(),
+  navigateBack: vi.fn(),
+  navigateRoot: vi.fn(),
 };
 
 describe(AuthEffects.name, () => {
@@ -55,16 +56,16 @@ describe(AuthEffects.name, () => {
   let effects: AuthEffects;
   let actions$: Observable<Action>;
   let store: MockStore;
-  let dispatchSpy: jest.SpyInstance;
+  let dispatchSpy: MockInstance;
 
   beforeEach(() => {
     scheduler = new TestScheduler(assertDeepEqual);
 
     // Reset all mocks before each test
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Default to an interactive sign-in; the startup-restore case sets its own.
-    (isAuthEntryPage as jest.Mock).mockReturnValue(true);
+    (isAuthEntryPage as Mock).mockReturnValue(true);
 
     // Set default implementations
     AuthServiceMock.loginWithUsernameAndPassword.mockResolvedValue({
@@ -96,7 +97,7 @@ describe(AuthEffects.name, () => {
 
     effects = TestBed.inject(AuthEffects);
     store = TestBed.inject(MockStore);
-    dispatchSpy = jest.spyOn(store, 'dispatch');
+    dispatchSpy = vi.spyOn(store, 'dispatch');
   });
 
   it('should not initialize auth from the NgRx effect constructor', () => {
@@ -119,7 +120,7 @@ describe(AuthEffects.name, () => {
 
   describe('loginEffect$', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     describe('given a login action', () => {
@@ -167,7 +168,7 @@ describe(AuthEffects.name, () => {
 
     describe('given a sign-in that never settles', () => {
       it('should ask whether the browser storage is stuck (#2253)', () => {
-        const check = jest
+        const check = vi
           .spyOn(TestBed.inject(AuthStorageHealthService), 'check')
           .mockResolvedValue('stuck');
         AuthServiceMock.loginWithUsernameAndPassword.mockReturnValue(
@@ -207,7 +208,7 @@ describe(AuthEffects.name, () => {
 
     describe('given an error is thrown', () => {
       it('should not ask the browser storage about a refused sign-in', async () => {
-        const check = jest.spyOn(
+        const check = vi.spyOn(
           TestBed.inject(AuthStorageHealthService),
           'check',
         );
@@ -516,7 +517,7 @@ describe(AuthEffects.name, () => {
     describe('given a loginSucceeded action', () => {
       describe('and the visitor is already inside the app', () => {
         beforeEach(() => {
-          (isAuthEntryPage as jest.Mock).mockReturnValue(false);
+          (isAuthEntryPage as Mock).mockReturnValue(false);
         });
 
         it('should leave them on the page they opened', async () => {
@@ -620,7 +621,7 @@ describe(AuthEffects.name, () => {
       });
 
       it('should still route when that work fails', async () => {
-        jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         setBeforeRouting(() => Promise.reject(new Error('offline')));
 
         await runSuccessfulLogin(AuthActions.loginSucceeded());
@@ -629,8 +630,8 @@ describe(AuthEffects.name, () => {
       });
 
       it('should not run it for a session restored inside the app', async () => {
-        (isAuthEntryPage as jest.Mock).mockReturnValue(false);
-        const run = jest.fn(async () => undefined);
+        (isAuthEntryPage as Mock).mockReturnValue(false);
+        const run = vi.fn(async () => undefined);
         setBeforeRouting(run);
 
         await runSuccessfulLogin(AuthActions.loginSucceeded());
@@ -639,7 +640,7 @@ describe(AuthEffects.name, () => {
       });
 
       it('should run it once when the same sign-in is reported twice', async () => {
-        const run = jest.fn(async () => undefined);
+        const run = vi.fn(async () => undefined);
         setBeforeRouting(run);
 
         await runSuccessfulLogin(
@@ -716,8 +717,8 @@ describe(`${AuthEffects.name} with App Check refusing the request`, () => {
     });
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    (isAuthEntryPage as jest.Mock).mockReturnValue(true);
+    vi.clearAllMocks();
+    (isAuthEntryPage as Mock).mockReturnValue(true);
     AuthServiceMock.hasAnyRole.mockResolvedValue(true);
 
     TestBed.resetTestingModule();
@@ -733,7 +734,7 @@ describe(`${AuthEffects.name} with App Check refusing the request`, () => {
 
     effects = TestBed.inject(AuthEffects);
     readiness = TestBed.inject(AppCheckReadinessService);
-    jest.spyOn(readiness, 'reportTokenLost').mockResolvedValue();
+    vi.spyOn(readiness, 'reportTokenLost').mockResolvedValue();
   });
 
   it('should route an email sign-in into the readiness path', async () => {
@@ -813,11 +814,11 @@ describe.each([
   ({ signIn, action, effect }) => {
     let effects: AuthEffects;
     let actions$: Observable<Action>;
-    let warn: jest.SpyInstance;
+    let warn: MockInstance;
 
     beforeEach(() => {
-      jest.clearAllMocks();
-      (isAuthEntryPage as jest.Mock).mockReturnValue(true);
+      vi.clearAllMocks();
+      (isAuthEntryPage as Mock).mockReturnValue(true);
 
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
@@ -831,12 +832,12 @@ describe.each([
       });
 
       effects = TestBed.inject(AuthEffects);
-      warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-      jest.spyOn(console, 'debug').mockImplementation(() => undefined);
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(console, 'debug').mockImplementation(() => undefined);
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     const run = (error: unknown): Promise<Action> => {
@@ -928,8 +929,8 @@ describe(`${AuthEffects.name} with a required role`, () => {
 
   beforeEach(() => {
     scheduler = new TestScheduler(assertDeepEqual);
-    jest.clearAllMocks();
-    (isAuthEntryPage as jest.Mock).mockReturnValue(true);
+    vi.clearAllMocks();
+    (isAuthEntryPage as Mock).mockReturnValue(true);
     AuthServiceMock.loginWithUsernameAndPassword.mockResolvedValue({
       user: { uid: '123' },
     });

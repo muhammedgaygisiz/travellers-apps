@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { FirebaseFunctions } from '@capacitor-firebase/functions';
 import { DietaryLabelApprovalsDataAccessService } from '../dietary-label-approvals-data-access.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
-const callByName = FirebaseFunctions.callByName as jest.Mock;
+const callByName = FirebaseFunctions.callByName as Mock;
 
 /** The calls behind the dietary label queue (GitHub issue #2198). */
 describe(DietaryLabelApprovalsDataAccessService.name, () => {

@@ -5,12 +5,12 @@ import {
   resolveEmulatorHost,
 } from '../resolve-emulator-host';
 
-jest.mock('@capacitor/core');
+vi.mock('@capacitor/core');
 
 describe(resolveEmulatorHost.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('web');
+    vi.clearAllMocks();
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('web');
   });
 
   it('should leave an explicit host untouched', () => {
@@ -25,13 +25,13 @@ describe(resolveEmulatorHost.name, () => {
     (host) => {
       expect(resolveEmulatorHost(host)).toBe(host);
 
-      jest.mocked(Capacitor.getPlatform).mockReturnValue('ios');
+      vi.mocked(Capacitor.getPlatform).mockReturnValue('ios');
       expect(resolveEmulatorHost(host)).toBe(host);
     },
   );
 
   it('should use the host machine alias on an Android emulator', () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('android');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
 
     expect(resolveEmulatorHost('localhost')).toBe('10.0.2.2');
     expect(resolveEmulatorHost('127.0.0.1')).toBe('10.0.2.2');
@@ -44,8 +44,8 @@ describe(resolveEmulatorHost.name, () => {
 
 describe(parseEmulatorUrl.name, () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('web');
+    vi.clearAllMocks();
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('web');
   });
 
   it('should split an emulator URL into plugin arguments', () => {
@@ -58,7 +58,7 @@ describe(parseEmulatorUrl.name, () => {
   });
 
   it('should resolve the host and rebuild the URL around it', () => {
-    jest.mocked(Capacitor.getPlatform).mockReturnValue('android');
+    vi.mocked(Capacitor.getPlatform).mockReturnValue('android');
 
     expect(parseEmulatorUrl('http://localhost:9099')).toEqual({
       host: '10.0.2.2',

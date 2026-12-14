@@ -4,16 +4,17 @@ import {
   USER_METADATA_UPDATE_INTERVAL_MS,
 } from '../user-metadata-throttle';
 import { Preferences } from '@capacitor/preferences';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/preferences', () => ({
-  Preferences: { get: jest.fn(), set: jest.fn() },
+vi.mock('@capacitor/preferences', () => ({
+  Preferences: { get: vi.fn(), set: vi.fn() },
 }));
 
-const get = Preferences.get as jest.Mock;
-const set = Preferences.set as jest.Mock;
+const get = Preferences.get as Mock;
+const set = Preferences.set as Mock;
 
 describe('user metadata throttle', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('shouldUpdateUserMetadata', () => {
     it('updates when there is no stored timestamp', async () => {
@@ -55,7 +56,7 @@ describe('user metadata throttle', () => {
   describe('markUserMetadataUpdated', () => {
     it('persists the current timestamp for the user', async () => {
       const now = 1_700_000_000_000;
-      jest.spyOn(Date, 'now').mockReturnValue(now);
+      vi.spyOn(Date, 'now').mockReturnValue(now);
       set.mockResolvedValue(undefined);
 
       await markUserMetadataUpdated('user-1');

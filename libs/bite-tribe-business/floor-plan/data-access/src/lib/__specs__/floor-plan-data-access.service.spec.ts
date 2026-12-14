@@ -15,11 +15,10 @@ import {
   RoomNotEmptyError,
 } from '../floor-plan-errors';
 
-jest.mock('@capacitor-firebase/firestore');
 // Auto-mocking the plugin leaves it without `callByName` in this environment,
 // so the one method this service calls is declared here.
-jest.mock('@capacitor-firebase/functions', () => ({
-  FirebaseFunctions: { callByName: jest.fn() },
+vi.mock('@capacitor-firebase/functions', () => ({
+  FirebaseFunctions: { callByName: vi.fn() },
 }));
 
 type FirestoreCollection = Awaited<
@@ -84,7 +83,7 @@ describe(FloorPlanDataAccessService.name, () => {
   let service: FloorPlanDataAccessService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     TestBed.configureTestingModule({
       providers: [FloorPlanDataAccessService],
@@ -101,14 +100,12 @@ describe(FloorPlanDataAccessService.name, () => {
      * of every read of the published room.
      */
     it('costs two document reads and one query, whatever the plan contains', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument(ROOM_ID, { ...ROOM, id: undefined }));
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(
-          asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
-        );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument(ROOM_ID, { ...ROOM, id: undefined }),
+      );
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
+      );
 
       const plan = await service.loadRoomPlan(RESTAURANT_ID, ROOM_ID);
 
@@ -139,12 +136,12 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('reports a room that is not there rather than an empty plan', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument(ROOM_ID, undefined));
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(asCollection([]));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument(ROOM_ID, undefined),
+      );
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([]),
+      );
 
       await expect(
         service.loadRoomPlan(RESTAURANT_ID, ROOM_ID),
@@ -158,11 +155,9 @@ describe(FloorPlanDataAccessService.name, () => {
      * table, without anybody parsing a plan or scanning a collection.
      */
     it('returns the one table carrying the label', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(
-          asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
-        );
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
+      );
 
       const table = await service.loadTableByLabel(RESTAURANT_ID, '12');
 
@@ -187,9 +182,9 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('reports a label nothing carries rather than throwing', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(asCollection([]));
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([]),
+      );
 
       await expect(
         service.loadTableByLabel(RESTAURANT_ID, '404'),
@@ -199,7 +194,7 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('loadRooms', () => {
     it('returns the rooms in the display order the owner chose', async () => {
-      jest.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
         asCollection([
           { id: 'terrace', data: { ...ROOM, order: 2 } },
           { id: 'main', data: { ...ROOM, order: 1 } },
@@ -214,9 +209,9 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('createRoom', () => {
     it('creates the room at the first version and returns its new id', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'addDocument')
-        .mockResolvedValue({ reference: { id: 'new-room' } } as FirestoreAdd);
+      vi.spyOn(FirebaseFirestore, 'addDocument').mockResolvedValue({
+        reference: { id: 'new-room' },
+      } as FirestoreAdd);
 
       const { id, version, ...rest } = ROOM;
       const created = await service.createRoom(RESTAURANT_ID, rest);
@@ -237,7 +232,7 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('saveRoom', () => {
     it('writes the successor of the version it read, and only the room', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       const saved = await service.saveRoom(RESTAURANT_ID, ROOM);
 
@@ -257,7 +252,7 @@ describe(FloorPlanDataAccessService.name, () => {
 
     /** No editor state can ride along into the stored document. */
     it('stores only the fields of a room', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveRoom(RESTAURANT_ID, {
         ...ROOM,
@@ -265,7 +260,7 @@ describe(FloorPlanDataAccessService.name, () => {
         dragOffset: { x: 5, y: 5 },
       } as Room);
 
-      const [[call]] = jest.mocked(FirebaseFirestore.setDocument).mock.calls;
+      const [[call]] = vi.mocked(FirebaseFirestore.setDocument).mock.calls;
 
       expect(Object.keys(call.data as object).sort()).toEqual([
         'name',
@@ -284,7 +279,7 @@ describe(FloorPlanDataAccessService.name, () => {
      * leaving a level with a blank name behind.
      */
     it('stores a floor only when the room names one', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveRoom(RESTAURANT_ID, { ...ROOM, floor: 'Upstairs' });
 
@@ -296,19 +291,19 @@ describe(FloorPlanDataAccessService.name, () => {
 
       await service.saveRoom(RESTAURANT_ID, { ...ROOM, floor: undefined });
 
-      const calls = jest.mocked(FirebaseFirestore.setDocument).mock.calls;
+      const calls = vi.mocked(FirebaseFirestore.setDocument).mock.calls;
       const [last] = calls[calls.length - 1];
 
       expect(last.data as object).not.toHaveProperty('floor');
     });
 
     it('reports a conflict when the stored room has moved on', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'setDocument')
-        .mockRejectedValue(new Error('PERMISSION_DENIED'));
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument(ROOM_ID, { ...ROOM, version: 4 }));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+        new Error('PERMISSION_DENIED'),
+      );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument(ROOM_ID, { ...ROOM, version: 4 }),
+      );
 
       const error = await service
         .saveRoom(RESTAURANT_ID, ROOM)
@@ -320,12 +315,12 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('reports a conflict when the room was deleted while the save was in flight', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'setDocument')
-        .mockRejectedValue(new Error('PERMISSION_DENIED'));
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument(ROOM_ID, undefined));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+        new Error('PERMISSION_DENIED'),
+      );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument(ROOM_ID, undefined),
+      );
 
       const error = await service
         .saveRoom(RESTAURANT_ID, ROOM)
@@ -343,10 +338,10 @@ describe(FloorPlanDataAccessService.name, () => {
     it('rethrows the original error when the stored version still matches', async () => {
       const denied = new Error('PERMISSION_DENIED');
 
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument(ROOM_ID, ROOM));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument(ROOM_ID, ROOM),
+      );
 
       await expect(service.saveRoom(RESTAURANT_ID, ROOM)).rejects.toBe(denied);
     });
@@ -354,10 +349,10 @@ describe(FloorPlanDataAccessService.name, () => {
     it('rethrows the original error when the room cannot be read back either', async () => {
       const denied = new Error('PERMISSION_DENIED');
 
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockRejectedValue(new Error('PERMISSION_DENIED'));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+        new Error('PERMISSION_DENIED'),
+      );
 
       await expect(service.saveRoom(RESTAURANT_ID, ROOM)).rejects.toBe(denied);
     });
@@ -368,9 +363,9 @@ describe(FloorPlanDataAccessService.name, () => {
    */
   describe('the draft', () => {
     it('reads it from the drafts subcollection of the room', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument('current', DRAFT));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument('current', DRAFT),
+      );
 
       await expect(service.loadDraft(RESTAURANT_ID, ROOM_ID)).resolves.toEqual(
         DRAFT,
@@ -383,9 +378,9 @@ describe(FloorPlanDataAccessService.name, () => {
     /** A room nobody is halfway through rearranging has no draft, and that is
      * an ordinary answer rather than a failure. */
     it('answers with nothing for a room that has no draft', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument('current', undefined));
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument('current', undefined),
+      );
 
       await expect(
         service.loadDraft(RESTAURANT_ID, ROOM_ID),
@@ -393,8 +388,8 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('writes the successor of the revision it read, and stamps the time', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
-      jest.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
 
       const saved = await service.saveDraft(
         RESTAURANT_ID,
@@ -420,7 +415,7 @@ describe(FloorPlanDataAccessService.name, () => {
      * editor field riding on a table object would otherwise reach Firestore
      * through the draft. */
     it('stores only the fields of a room and its tables', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveDraft(
         RESTAURANT_ID,
@@ -436,7 +431,7 @@ describe(FloorPlanDataAccessService.name, () => {
         0,
       );
 
-      const [[call]] = jest.mocked(FirebaseFirestore.setDocument).mock.calls;
+      const [[call]] = vi.mocked(FirebaseFirestore.setDocument).mock.calls;
       const data = call.data as FloorPlanDraft;
 
       expect(Object.keys(data.tables[0])).not.toContain('dragging');
@@ -445,12 +440,12 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('reports a conflict when another device wrote the draft first', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'setDocument')
-        .mockRejectedValue(new Error('permission-denied'));
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument('current', { ...DRAFT, revision: 9 }));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+        new Error('permission-denied'),
+      );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument('current', { ...DRAFT, revision: 9 }),
+      );
 
       await expect(
         service.saveDraft(
@@ -465,10 +460,10 @@ describe(FloorPlanDataAccessService.name, () => {
     it('rethrows the original error when the stored revision still matches', async () => {
       const denied = new Error('permission-denied');
 
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument('current', DRAFT));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument('current', DRAFT),
+      );
 
       await expect(
         service.saveDraft(
@@ -481,7 +476,7 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('stores a floor only when the draft names one', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveDraft(
         RESTAURANT_ID,
@@ -506,12 +501,12 @@ describe(FloorPlanDataAccessService.name, () => {
     /** The other device discarded the draft rather than writing one, which is
      * still a race this one lost. */
     it('reports a conflict when the stored draft is gone', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'setDocument')
-        .mockRejectedValue(new Error('permission-denied'));
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockResolvedValue(asDocument('current', undefined));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(
+        new Error('permission-denied'),
+      );
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        asDocument('current', undefined),
+      );
 
       const rejection = await service
         .saveDraft(
@@ -534,10 +529,10 @@ describe(FloorPlanDataAccessService.name, () => {
     it('rethrows the original error when the draft cannot be read back either', async () => {
       const denied = new Error('permission-denied');
 
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
-      jest
-        .spyOn(FirebaseFirestore, 'getDocument')
-        .mockRejectedValue(new Error('offline'));
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockRejectedValue(denied);
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockRejectedValue(
+        new Error('offline'),
+      );
 
       await expect(
         service.saveDraft(
@@ -552,7 +547,7 @@ describe(FloorPlanDataAccessService.name, () => {
     /** Deleting rather than writing an empty one, so "no draft" has exactly
      * one representation. */
     it('discards it by deleting the document', async () => {
-      jest.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
 
       await service.discardDraft(RESTAURANT_ID, ROOM_ID);
 
@@ -564,9 +559,9 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('the table documents', () => {
     it('creates a table and returns it with the id Firestore assigned', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'addDocument')
-        .mockResolvedValue({ reference: { id: 'table-99' } } as FirestoreAdd);
+      vi.spyOn(FirebaseFirestore, 'addDocument').mockResolvedValue({
+        reference: { id: 'table-99' },
+      } as FirestoreAdd);
 
       const { id, ...rest } = ROUND_TABLE;
       const created = await service.createTable(RESTAURANT_ID, rest);
@@ -580,7 +575,7 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('deletes a table by its own reference', async () => {
-      jest.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
 
       await service.deleteTable(RESTAURANT_ID, ROUND_TABLE.id);
 
@@ -610,7 +605,7 @@ describe(FloorPlanDataAccessService.name, () => {
         skippedTableIds: [],
       };
 
-      jest.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
         data: result,
       } as never);
 
@@ -626,12 +621,10 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('deleteRoom', () => {
     it('refuses to delete a room that still contains tables', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(
-          asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
-        );
-      jest.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([{ id: ROUND_TABLE.id, data: ROUND_TABLE }]),
+      );
+      vi.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
 
       const error = await service
         .deleteRoom(RESTAURANT_ID, ROOM_ID)
@@ -643,10 +636,10 @@ describe(FloorPlanDataAccessService.name, () => {
     });
 
     it('deletes a room once its tables are gone', async () => {
-      jest
-        .spyOn(FirebaseFirestore, 'getCollection')
-        .mockResolvedValue(asCollection([]));
-      jest.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'getCollection').mockResolvedValue(
+        asCollection([]),
+      );
+      vi.spyOn(FirebaseFirestore, 'deleteDocument').mockResolvedValue();
 
       await service.deleteRoom(RESTAURANT_ID, ROOM_ID);
 
@@ -658,7 +651,7 @@ describe(FloorPlanDataAccessService.name, () => {
 
   describe('saveTable', () => {
     it('stores a round table with a diameter and no size', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveTable(RESTAURANT_ID, ROUND_TABLE);
 
@@ -682,7 +675,7 @@ describe(FloorPlanDataAccessService.name, () => {
      * diameter behind, or the stored table describes two shapes at once.
      */
     it('drops the fields of the shape a table no longer has', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveTable(RESTAURANT_ID, {
         ...ROUND_TABLE,
@@ -691,18 +684,18 @@ describe(FloorPlanDataAccessService.name, () => {
         diameter: 900,
       } as unknown as RestaurantTable);
 
-      const [[call]] = jest.mocked(FirebaseFirestore.setDocument).mock.calls;
+      const [[call]] = vi.mocked(FirebaseFirestore.setDocument).mock.calls;
 
       expect(call.data).not.toHaveProperty('diameter');
       expect(call.data).toHaveProperty('size', { width: 1200, height: 800 });
     });
 
     it('omits a QR token that has not been issued yet', async () => {
-      jest.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
+      vi.spyOn(FirebaseFirestore, 'setDocument').mockResolvedValue();
 
       await service.saveTable(RESTAURANT_ID, ROUND_TABLE);
 
-      const [[call]] = jest.mocked(FirebaseFirestore.setDocument).mock.calls;
+      const [[call]] = vi.mocked(FirebaseFirestore.setDocument).mock.calls;
 
       expect(call.data).not.toHaveProperty('qrTokenId');
     });

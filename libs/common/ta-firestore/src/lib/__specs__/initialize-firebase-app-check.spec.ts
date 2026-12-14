@@ -19,40 +19,45 @@ import {
   resetFirebaseAppCheckInitializationForTesting,
 } from '../initialize-firebase-app-check';
 import { Analytics, logEvent } from 'firebase/analytics';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core');
-jest.mock('@capacitor/device', () => ({
+vi.mock('@capacitor/core');
+vi.mock('@capacitor/device', () => ({
   Device: {
-    getInfo: jest.fn().mockResolvedValue({ isVirtual: false }),
+    getInfo: vi.fn().mockResolvedValue({ isVirtual: false }),
   },
 }));
-jest.mock('@capacitor-firebase/app-check', () => ({
+vi.mock('@capacitor-firebase/app-check', () => ({
   FirebaseAppCheck: {
-    initialize: jest.fn().mockResolvedValue(undefined),
-    getToken: jest.fn().mockResolvedValue({
+    initialize: vi.fn().mockResolvedValue(undefined),
+    getToken: vi.fn().mockResolvedValue({
       token: 'native-token',
       expireTimeMillis: 123,
     }),
-    setTokenAutoRefreshEnabled: jest.fn().mockResolvedValue(undefined),
-    addListener: jest.fn(),
+    setTokenAutoRefreshEnabled: vi.fn().mockResolvedValue(undefined),
+    addListener: vi.fn(),
   },
 }));
-jest.mock('@capacitor-firebase/analytics', () => ({
+vi.mock('@capacitor-firebase/analytics', () => ({
   FirebaseAnalytics: {
-    logEvent: jest.fn().mockResolvedValue(undefined),
+    logEvent: vi.fn().mockResolvedValue(undefined),
   },
 }));
-jest.mock('firebase/app-check', () => ({
-  CustomProvider: jest.fn().mockImplementation((options) => ({
-    getToken: options.getToken,
-  })),
-  initializeAppCheck: jest.fn(),
-  ReCaptchaEnterpriseProvider: jest.fn().mockImplementation((siteKey) => ({
-    siteKey,
-  })),
+vi.mock('firebase/app-check', () => ({
+  CustomProvider: vi.fn().mockImplementation(function (options) {
+    return {
+      getToken: options.getToken,
+    };
+  }),
+  initializeAppCheck: vi.fn(),
+  ReCaptchaEnterpriseProvider: vi.fn().mockImplementation(function (siteKey) {
+    return {
+      siteKey,
+    };
+  }),
 }));
-jest.mock('firebase/analytics', () => ({
-  logEvent: jest.fn(),
+vi.mock('firebase/analytics', () => ({
+  logEvent: vi.fn(),
 }));
 
 describe(initializeFirebaseAppCheck.name, () => {
@@ -66,17 +71,17 @@ describe(initializeFirebaseAppCheck.name, () => {
 
   beforeEach(() => {
     resetFirebaseAppCheckInitializationForTesting();
-    jest.clearAllMocks();
-    jest.spyOn(FirebaseAppCheck, 'initialize').mockResolvedValue(undefined);
-    jest.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValue({
+    vi.clearAllMocks();
+    vi.spyOn(FirebaseAppCheck, 'initialize').mockResolvedValue(undefined);
+    vi.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValue({
       token: 'native-token',
       expireTimeMillis: 123,
     });
-    jest.spyOn(FirebaseAnalytics, 'logEvent').mockResolvedValue(undefined);
-    jest.mocked(Device.getInfo).mockResolvedValue({
+    vi.spyOn(FirebaseAnalytics, 'logEvent').mockResolvedValue(undefined);
+    vi.mocked(Device.getInfo).mockResolvedValue({
       isVirtual: false,
     } as Awaited<ReturnType<typeof Device.getInfo>>);
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('web');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('web');
     delete process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'];
     delete process.env['NX_APP_BITE_TRIBE_APP_CHECK_DEBUG_TOKEN'];
     delete process.env['NX_APP_BITE_TRIBE_IS_DEV'];
@@ -148,8 +153,12 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should not write App Check console logs in production mode', async () => {
-    const consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation();
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleInfoSpy = vi
+      .spyOn(console, 'info')
+      .mockImplementation(() => undefined);
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
 
     await initializeFirebaseAppCheck(firebaseApp, {
@@ -170,7 +179,9 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should warn when local production Firebase runs without a debug token', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     process.env['NX_APP_BITE_TRIBE_IS_DEV'] = 'false';
     process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
 
@@ -208,7 +219,9 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should skip initialization when the site key is not configured', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     await initializeFirebaseAppCheck(firebaseApp, {
       analytics,
@@ -236,7 +249,9 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should skip initialization quietly when the client connects to simulators', async () => {
-    const consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation();
+    const consoleInfoSpy = vi
+      .spyOn(console, 'info')
+      .mockImplementation(() => undefined);
     process.env['NX_APP_BITE_TRIBE_IS_DEV'] = 'true';
     process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
     process.env['NX_APP_BITE_TRIBE_APP_CHECK_DEBUG_TOKEN'] = 'debug-token';
@@ -255,7 +270,7 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should initialize the iOS Firebase JS SDK bridge with native tokens', async () => {
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
 
     await initializeFirebaseAppCheck(firebaseApp, {
       analytics,
@@ -273,8 +288,7 @@ describe(initializeFirebaseAppCheck.name, () => {
       isTokenAutoRefreshEnabled: true,
     });
 
-    const customProviderOptions = (CustomProvider as jest.Mock).mock
-      .calls[0][0];
+    const customProviderOptions = (CustomProvider as Mock).mock.calls[0][0];
 
     await expect(customProviderOptions.getToken()).resolves.toEqual({
       token: 'native-token',
@@ -307,7 +321,7 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should initialize the Android Firebase JS SDK bridge with native tokens', async () => {
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
 
     await initializeFirebaseAppCheck(firebaseApp, {
       analytics,
@@ -325,8 +339,7 @@ describe(initializeFirebaseAppCheck.name, () => {
       isTokenAutoRefreshEnabled: true,
     });
 
-    const customProviderOptions = (CustomProvider as jest.Mock).mock
-      .calls[0][0];
+    const customProviderOptions = (CustomProvider as Mock).mock.calls[0][0];
 
     await expect(customProviderOptions.getToken()).resolves.toEqual({
       token: 'native-token',
@@ -348,11 +361,11 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should add a short expiry fallback when native token expiry is unavailable', async () => {
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-    const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+    const dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_000);
     // The startup preflight now spends a `getToken` of its own before the
     // CustomProvider is ever asked, so this fixture answers every call.
-    jest.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValue({
+    vi.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValue({
       token: 'native-token-without-expiry',
     });
 
@@ -361,8 +374,7 @@ describe(initializeFirebaseAppCheck.name, () => {
       runtimeMode: 'local_prod_firebase',
     });
 
-    const customProviderOptions = (CustomProvider as jest.Mock).mock
-      .calls[0][0];
+    const customProviderOptions = (CustomProvider as Mock).mock.calls[0][0];
 
     await expect(customProviderOptions.getToken()).resolves.toEqual({
       token: 'native-token-without-expiry',
@@ -373,10 +385,12 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should skip initialization on unsupported native platforms', async () => {
-    const consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation();
-    jest
-      .spyOn(Capacitor, 'getPlatform')
-      .mockReturnValue('electron' as ReturnType<typeof Capacitor.getPlatform>);
+    const consoleInfoSpy = vi
+      .spyOn(console, 'info')
+      .mockImplementation(() => undefined);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue(
+      'electron' as ReturnType<typeof Capacitor.getPlatform>,
+    );
 
     await initializeFirebaseAppCheck(firebaseApp, {
       analytics,
@@ -402,7 +416,7 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should initialize native App Check bridge only once', async () => {
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
 
     await initializeFirebaseAppCheck(firebaseApp);
     await initializeFirebaseAppCheck(firebaseApp);
@@ -414,9 +428,11 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should log initialization failures without throwing', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     const error = new Error('App Check failed');
-    jest.spyOn(FirebaseAppCheck, 'initialize').mockRejectedValueOnce(error);
+    vi.spyOn(FirebaseAppCheck, 'initialize').mockRejectedValueOnce(error);
     process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
 
     await expect(
@@ -450,12 +466,15 @@ describe(initializeFirebaseAppCheck.name, () => {
   });
 
   it('should log native bridge initialization failures without throwing', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
     const error = new Error('Native App Check failed');
-    jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
-    jest
-      .spyOn(FirebaseAppCheck, 'setTokenAutoRefreshEnabled')
-      .mockRejectedValueOnce(error);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    vi.spyOn(
+      FirebaseAppCheck,
+      'setTokenAutoRefreshEnabled',
+    ).mockRejectedValueOnce(error);
 
     await expect(
       initializeFirebaseAppCheck(firebaseApp, {
@@ -480,9 +499,13 @@ describe(initializeFirebaseAppCheck.name, () => {
   it.each(['ios', 'android'] as const)(
     'should not log native App Check token values on %s',
     async (platform) => {
-      const consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation();
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
+      const consoleInfoSpy = vi
+        .spyOn(console, 'info')
+        .mockImplementation(() => undefined);
+      const consoleWarnSpy = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
 
       await initializeFirebaseAppCheck(firebaseApp);
 
@@ -528,9 +551,10 @@ describe(initializeFirebaseAppCheck.name, () => {
     it('should block when the token preflight returns no token', async () => {
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockResolvedValueOnce({ token: '', expireTimeMillis: 0 });
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValueOnce({
+        token: '',
+        expireTimeMillis: 0,
+      });
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -546,13 +570,15 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should block when the token preflight throws', async () => {
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
       process.env['NX_APP_BITE_TRIBE_IS_DEV'] = 'false';
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY'] = 'site-key';
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockRejectedValueOnce(new Error('no token'));
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
+        new Error('no token'),
+      );
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -564,7 +590,9 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should fail closed when the site key is missing under enforcement', async () => {
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
@@ -600,7 +628,7 @@ describe(initializeFirebaseAppCheck.name, () => {
       new Promise((resolve) => setTimeout(resolve, 0));
 
     it('should preflight a token and report the outcome when enforcement is off', async () => {
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
 
       await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -623,10 +651,10 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should report a failed preflight without blocking a non-enforced startup', async () => {
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockRejectedValue(new Error('App Attest is not supported'));
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValue(
+        new Error('App Attest is not supported'),
+      );
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -648,10 +676,11 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should report an empty token as a failed preflight', async () => {
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockResolvedValue({ token: '', expireTimeMillis: 123 });
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockResolvedValue({
+        token: '',
+        expireTimeMillis: 123,
+      });
 
       await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -682,10 +711,10 @@ describe(initializeFirebaseAppCheck.name, () => {
 
     it('should block an enforced startup when the preflight fails', async () => {
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockRejectedValue(new Error('App Attest is not supported'));
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValue(
+        new Error('App Attest is not supported'),
+      );
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -711,12 +740,10 @@ describe(initializeFirebaseAppCheck.name, () => {
     ])(
       'should report a %s client with isVirtual %s as %s',
       async (platform, isVirtual, deviceClass) => {
-        jest.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
-        jest
-          .mocked(Device.getInfo)
-          .mockResolvedValue({ isVirtual } as Awaited<
-            ReturnType<typeof Device.getInfo>
-          >);
+        vi.spyOn(Capacitor, 'getPlatform').mockReturnValue(platform);
+        vi.mocked(Device.getInfo).mockResolvedValue({ isVirtual } as Awaited<
+          ReturnType<typeof Device.getInfo>
+        >);
 
         await initializeFirebaseAppCheck(firebaseApp, {
           analytics,
@@ -747,10 +774,10 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should fall back to unknown when the device lookup fails', async () => {
-      jest.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-      jest
-        .mocked(Device.getInfo)
-        .mockRejectedValue(new Error('plugin unavailable'));
+      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
+      vi.mocked(Device.getInfo).mockRejectedValue(
+        new Error('plugin unavailable'),
+      );
 
       const readiness = await initializeFirebaseAppCheck(firebaseApp, {
         analytics,
@@ -791,9 +818,9 @@ describe(initializeFirebaseAppCheck.name, () => {
 
     it('should stay blocked when enforced and the token is still unavailable', async () => {
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockRejectedValueOnce(new Error('still no token'));
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
+        new Error('still no token'),
+      );
 
       const readiness = await refreshFirebaseAppCheckReadiness({
         analytics,
@@ -852,9 +879,9 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should report a recovery as blocked when the token is still refused', async () => {
-      jest
-        .spyOn(FirebaseAppCheck, 'getToken')
-        .mockRejectedValueOnce(new Error('still no token'));
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
+        new Error('still no token'),
+      );
 
       const readiness = await refreshFirebaseAppCheckReadiness({
         analytics,
@@ -874,9 +901,9 @@ describe(initializeFirebaseAppCheck.name, () => {
         attempt?: number;
       }): Promise<void> => {
         process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
-        jest
-          .spyOn(FirebaseAppCheck, 'getToken')
-          .mockRejectedValueOnce(new Error('still no token'));
+        vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
+          new Error('still no token'),
+        );
 
         await refreshFirebaseAppCheckReadiness({
           analytics,
@@ -886,7 +913,7 @@ describe(initializeFirebaseAppCheck.name, () => {
       };
 
       const blockedEvents = (): unknown[] =>
-        jest
+        vi
           .mocked(logEvent)
           .mock.calls.filter(
             ([, eventName]) => eventName === 'app_check_enforced_blocked',
@@ -941,7 +968,7 @@ describe(initializeFirebaseAppCheck.name, () => {
     // reported, rather than counted with it (issue #1621).
     it('should report the SDK throttle as its own state', async () => {
       process.env['NX_APP_BITE_TRIBE_APP_CHECK_ENFORCED'] = 'true';
-      jest.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
+      vi.spyOn(FirebaseAppCheck, 'getToken').mockRejectedValueOnce(
         Object.assign(
           new Error('AppCheck: Requests throttled due to previous 403 error.'),
           {
@@ -992,21 +1019,21 @@ describe(initializeFirebaseAppCheck.name, () => {
 
     const subscribe = async (
       listener: () => void,
-    ): Promise<{ emit: TokenChanged; stop: () => void; remove: jest.Mock }> => {
-      const remove = jest.fn().mockResolvedValue(undefined);
-      jest
-        .mocked(FirebaseAppCheck.addListener)
-        .mockResolvedValueOnce({ remove } as never);
+    ): Promise<{ emit: TokenChanged; stop: () => void; remove: Mock }> => {
+      const remove = vi.fn().mockResolvedValue(undefined);
+      vi.mocked(FirebaseAppCheck.addListener).mockResolvedValueOnce({
+        remove,
+      } as never);
 
       const stop = await onFirebaseAppCheckTokenChanged(listener);
-      const emit = jest.mocked(FirebaseAppCheck.addListener).mock
+      const emit = vi.mocked(FirebaseAppCheck.addListener).mock
         .calls[0][1] as unknown as TokenChanged;
 
       return { emit, stop, remove };
     };
 
     it('should call back when the SDK holds a new token', async () => {
-      const listener = jest.fn();
+      const listener = vi.fn();
       const { emit } = await subscribe(listener);
 
       emit({ token: 'fresh-token' });
@@ -1019,7 +1046,7 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should not call back for an empty token', async () => {
-      const listener = jest.fn();
+      const listener = vi.fn();
       const { emit } = await subscribe(listener);
 
       emit({ token: '' });
@@ -1028,7 +1055,7 @@ describe(initializeFirebaseAppCheck.name, () => {
     });
 
     it('should stop listening through the returned function', async () => {
-      const { stop, remove } = await subscribe(jest.fn());
+      const { stop, remove } = await subscribe(vi.fn());
 
       stop();
 
@@ -1037,11 +1064,11 @@ describe(initializeFirebaseAppCheck.name, () => {
 
     // The listener is a shortcut. Losing it must not take startup with it.
     it('should survive a plugin that cannot subscribe', async () => {
-      jest
-        .mocked(FirebaseAppCheck.addListener)
-        .mockRejectedValueOnce(new Error('not implemented'));
+      vi.mocked(FirebaseAppCheck.addListener).mockRejectedValueOnce(
+        new Error('not implemented'),
+      );
 
-      const stop = await onFirebaseAppCheckTokenChanged(jest.fn());
+      const stop = await onFirebaseAppCheckTokenChanged(vi.fn());
 
       expect(() => stop()).not.toThrow();
     });

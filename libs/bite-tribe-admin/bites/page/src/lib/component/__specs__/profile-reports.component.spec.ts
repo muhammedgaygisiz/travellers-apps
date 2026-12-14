@@ -10,6 +10,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ReportedUser } from 'model';
 import { ProfileReportsComponent } from '../profile-reports.component';
+import type { MockInstance } from 'vitest';
 
 @Pipe({ name: 'transloco' })
 class MockTranslocoPipe implements PipeTransform {
@@ -19,8 +20,8 @@ class MockTranslocoPipe implements PipeTransform {
 }
 
 const MockTranslocoService = {
-  translate: jest.fn((key: string): string => key),
-  config: { reRenderOnLangChange: jest.fn() },
+  translate: vi.fn((key: string): string => key),
+  config: { reRenderOnLangChange: vi.fn() },
   langChanges$: of(),
 };
 
@@ -71,8 +72,8 @@ describe(ProfileReportsComponent.name, () => {
   ): Promise<AlertButton['handler']> => {
     let buttons: AlertButton[] = [];
     const alert = document.createElement('ion-alert');
-    jest.spyOn(alert, 'present').mockResolvedValue();
-    jest.spyOn(alertController, 'create').mockImplementation((options) => {
+    vi.spyOn(alert, 'present').mockResolvedValue();
+    vi.spyOn(alertController, 'create').mockImplementation((options) => {
       buttons = (options?.buttons ?? []).filter(
         (button): button is AlertButton => typeof button !== 'string',
       );
@@ -153,7 +154,7 @@ describe(ProfileReportsComponent.name, () => {
 
   it('blocks the account once confirmed', async () => {
     setInputs({ selected: reported() });
-    const emit = jest.spyOn(component.blockAccount, 'emit');
+    const emit = vi.spyOn(component.blockAccount, 'emit');
 
     const confirm = await confirmHandler(() => component.onBlockAccount());
     expect(emit).not.toHaveBeenCalled();
@@ -183,7 +184,7 @@ describe(ProfileReportsComponent.name, () => {
     fixture.detectChanges();
     expect(disabled('admin-profile-reports-dismiss')).toBe(false);
 
-    const emit = jest.spyOn(component.dismissReports, 'emit');
+    const emit = vi.spyOn(component.dismissReports, 'emit');
     const confirm = await confirmHandler(() => component.onDismiss());
     confirm?.(undefined);
 
@@ -209,10 +210,10 @@ describe(ProfileReportsComponent.name, () => {
   });
 
   describe('guards', () => {
-    let create: jest.SpyInstance;
+    let create: MockInstance;
 
     beforeEach(() => {
-      create = jest.spyOn(alertController, 'create');
+      create = vi.spyOn(alertController, 'create');
     });
 
     it('asks nothing without a selection', async () => {
@@ -245,7 +246,7 @@ describe(ProfileReportsComponent.name, () => {
     it('names the account by its uid when it has no display name', async () => {
       setInputs({ selected: reported({ displayName: '' }) });
       const alert = document.createElement('ion-alert');
-      jest.spyOn(alert, 'present').mockResolvedValue();
+      vi.spyOn(alert, 'present').mockResolvedValue();
       create.mockResolvedValue(alert);
 
       await component.onBlockAccount();

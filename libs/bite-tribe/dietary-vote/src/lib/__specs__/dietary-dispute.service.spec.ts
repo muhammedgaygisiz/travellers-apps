@@ -19,7 +19,7 @@ const saved: VoteDietaryLabelResult = {
 describe(DietaryDisputeService.name, () => {
   let dismissal: Dismissal;
   const created: Record<string, unknown>[] = [];
-  const toast = { present: jest.fn(async () => undefined) };
+  const toast = { present: vi.fn(async () => undefined) };
 
   let service: DietaryDisputeService;
 
@@ -33,7 +33,7 @@ describe(DietaryDisputeService.name, () => {
         {
           provide: ModalController,
           useValue: {
-            create: jest.fn(async (options: Record<string, unknown>) => {
+            create: vi.fn(async (options: Record<string, unknown>) => {
               created.push(options);
 
               return {
@@ -58,7 +58,7 @@ describe(DietaryDisputeService.name, () => {
         tallies: { halal: { dispute: 2 } },
         preselected: 'vegan',
       },
-      jest.fn(),
+      vi.fn(),
     );
 
     const props = created[0]['componentProps'] as Record<string, () => unknown>;
@@ -71,7 +71,7 @@ describe(DietaryDisputeService.name, () => {
   });
 
   it('sends nothing and says nothing when the diner cancels', async () => {
-    const send = jest.fn();
+    const send = vi.fn();
 
     expect(await service.run({ labels: ['vegan'] }, send)).toBeUndefined();
     expect(send).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ describe(DietaryDisputeService.name, () => {
         note: 'Bacon on top',
       },
     };
-    const send = jest.fn(async () => saved);
+    const send = vi.fn(async () => saved);
 
     const results = await service.run({ labels: ['vegan', 'halal'] }, send);
 
@@ -120,7 +120,7 @@ describe(DietaryDisputeService.name, () => {
         ],
       },
     };
-    const send = jest.fn(async (): Promise<VoteDietaryLabelResult> => ({
+    const send = vi.fn(async (): Promise<VoteDietaryLabelResult> => ({
       status: 'ineligible',
       reason: 'account-too-new',
     }));
@@ -140,7 +140,7 @@ describe(DietaryDisputeService.name, () => {
       role: 'confirm',
       data: { choices: [{ label: 'vegan', reason: 'other' }] },
     };
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const results = await service.run({ labels: ['vegan'] }, async () => {
       throw new Error('offline');

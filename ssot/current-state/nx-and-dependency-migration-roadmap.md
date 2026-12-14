@@ -26,18 +26,18 @@ The goal is to improve project-graph reliability and keep the toolchain supporte
 
 As of 8 December 2026:
 
-| Area              | Current State                                                                                                 | Migration Relevance                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                            | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
-| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                            | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
-| TypeScript        | `6.0.3` (issue [#1037])                                                                                       | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
-| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`             | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
-| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                            | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
-| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                         | No third-party Nx plugin pins the Nx version any more.                                          |
-| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                      | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
-| E2E               | Playwright consumer suite; legacy Cypress business project removed                                            | Cypress removed; place all E2E coverage in Playwright.                                          |
-| Jest task wiring  | `@nx/jest/plugin` inferred `test` targets; no `@nx/jest:jest` executor anywhere (issues [#1379], [#2443])     | Off the Nx 24 removal path; shared config lives in `nx.json` `targetDefaults.test`.             |
-| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443]) | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
+| Area              | Current State                                                                                                                        | Migration Relevance                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Nx                | `24.1.1` across the official top-level packages (issues [#1033], [#2438], [#2443])                                                   | Nx 24 carries Angular 22; `affected.legacy` keeps project-level `nx affected` selection.        |
+| Angular           | `22.3.2` framework / `22.3.0` CLI family (issues [#1037], [#2438])                                                                   | Phase 4 complete; the workspace is on the Angular 22 major.                                     |
+| TypeScript        | `6.0.3` (issue [#1037])                                                                                                              | Inside Angular 22's supported `>=6.0 <6.1` range. TypeScript 7 is not installed.                |
+| Node.js           | Pinned to `24.15.0`+ (`24.18.0`) via `.nvmrc`, `package.json` engines, and CI `node-version-file`                                    | Aligned and pinned (issue [#1030]); inside the supported Node 24 line for Nx 23 and Angular 22. |
+| NgRx              | `22.0.1` (issues [#1037], [#2438])                                                                                                   | Stable NgRx 22 published on 24 August 2026; it peers `@angular/core ^22.0.0`.                   |
+| Capacitor targets | `nx:run-commands` through `tools/cap.mjs`; `@nxext/capacitor` removed (issue [#2443])                                                | No third-party Nx plugin pins the Nx version any more.                                          |
+| Visual regression | `loki@0.35.1` invoked directly via repository scripts; `nx-loki` removed                                                             | Nx adapter removed (issue [#1040]); Loki now runs through `loki.config.js`.                     |
+| E2E               | Playwright consumer suite; legacy Cypress business project removed                                                                   | Cypress removed; place all E2E coverage in Playwright.                                          |
+| Unit-test wiring  | Vitest 4 through `@nx/vitest` inferred `test` targets and `tools/vitest/angular.preset.mts` (issue [#2507]); Functions stays on Jest | Off Jest for the Angular projects; shared config lives in `nx.json` `targetDefaults.test`.      |
+| Lint task wiring  | `@nx/eslint/plugin` inferred `lint` targets; no `@nx/eslint:lint` executor anywhere (issues [#1379], [#2443])                        | Off the Nx 24 removal path; the plugin's own inputs replaced the `targetDefaults` entry.        |
 
 The installed dependency tree now contains a single Nx generation. `@nxext/capacitor` was removed with Nx 24 (issue [#2443]), the `nx-loki` adapter has been removed, and the previously nested `nx@21`/`@nx/devkit@21` under `@nxext/capacitor`/`@nxext/common` is gone. This closes the documented multi-generation project-graph risk.
 
@@ -117,9 +117,9 @@ After the winter 2026 round (epic [#2437]), issue [#2453] removed what nothing i
 
 Packages that look unused but are kept:
 
-- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js` and `ts-node` for `jest.config.ts`.
+- Peers of a used package: the Angular Devkit and schematics packages for `@nx/angular`, `@analogjs/vite-plugin-angular`, `@swc/*`, `@typescript-eslint/parser` and `utils`, `eslint-config-prettier` and `@eslint/js`. `ts-node`, kept for loading `jest.config.ts`, went with the move to Vitest (issue [#2507]).
 - Ambient types for imported untyped libraries: `@types/canvas-confetti`, `@types/memoizee`, `@types/topojson-client`.
-- Loaded by name, not imported: `jest-environment-node` and `jest-environment-jsdom`, `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
+- Loaded by name, not imported: `jest-environment-node` (the Functions suite; `jest-environment-jsdom` went with the move to Vitest), `tslib` (`importHelpers`), `cz-conventional-changelog` (`.czrc`), and `@capacitor/android` / `@capacitor/ios` (the native projects).
 - `@angular-devkit/build-angular` and `@typescript-eslint/eslint-plugin`, which carry the `overrides` entries.
 
 ### Phase 0 validation gate
@@ -757,3 +757,4 @@ The roadmap is complete when:
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445
 [#2449]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2449
 [#2450]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2450
+[#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507

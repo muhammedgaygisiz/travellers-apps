@@ -1,4 +1,4 @@
-import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { setupZonelessTestEnv } from '../../../../../tools/vitest/setup-env/zoneless';
 
 setupZonelessTestEnv({
   errorOnUnknownElements: true,
@@ -7,4 +7,4 @@ setupZonelessTestEnv({
 
 // `ngx-image-cropper`, reached through `image-upload` on the new-restaurant
 // form, touches this at module scope and jsdom does not ship it.
-URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+URL.createObjectURL = vi.fn(() => 'blob:mock-url');

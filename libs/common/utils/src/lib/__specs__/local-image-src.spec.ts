@@ -1,24 +1,25 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem } from '@capacitor/filesystem';
 import { localImageSrc } from '../local-image-src';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/core', () => ({
+vi.mock('@capacitor/core', () => ({
   Capacitor: {
-    isNativePlatform: jest.fn(),
-    convertFileSrc: jest.fn((uri: string) => `capacitor-served/${uri}`),
+    isNativePlatform: vi.fn(),
+    convertFileSrc: vi.fn((uri: string) => `capacitor-served/${uri}`),
   },
 }));
 
-jest.mock('@capacitor/filesystem', () => ({
-  Filesystem: { readFile: jest.fn() },
+vi.mock('@capacitor/filesystem', () => ({
+  Filesystem: { readFile: vi.fn() },
 }));
 
-const isNativePlatform = Capacitor.isNativePlatform as jest.Mock;
-const readFile = Filesystem.readFile as jest.Mock;
+const isNativePlatform = Capacitor.isNativePlatform as Mock;
+const readFile = Filesystem.readFile as Mock;
 
 describe('localImageSrc', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('on a device', () => {
@@ -92,7 +93,7 @@ describe('localImageSrc', () => {
     });
 
     it('yields nothing rather than a broken request when the read fails', async () => {
-      jest.spyOn(console, 'error').mockImplementation();
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       readFile.mockRejectedValue(new Error('File does not exist.'));
 
       expect(await localImageSrc('gone.jpg', 'DOCUMENTS/gone.jpg')).toBe('');

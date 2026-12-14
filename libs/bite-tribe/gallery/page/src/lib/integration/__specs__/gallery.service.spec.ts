@@ -3,25 +3,26 @@ import { TestBed } from '@angular/core/testing';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { localImageDirectory } from 'utils';
 import { GalleryService } from '../gallery.service';
+import type { Mock } from 'vitest';
 
-jest.mock('@capacitor/filesystem', () => ({
+vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Documents: 'DOCUMENTS' },
   Filesystem: {
-    deleteFile: jest.fn(),
-    readdir: jest.fn(),
+    deleteFile: vi.fn(),
+    readdir: vi.fn(),
   },
 }));
 
 // Turning a stored file into a loadable URL differs per platform and is covered
 // by its own tests; here it only has to be deterministic. The per-user
 // directory has its own tests too, so here it is just a name.
-jest.mock('utils', () => ({
+vi.mock('utils', () => ({
   LOCAL_IMAGE_DIRECTORY: 'DATA',
-  localImageSrc: jest.fn((_name: string, uri: string) => Promise.resolve(uri)),
-  localImageDirectory: jest.fn(() => Promise.resolve('user-1')),
+  localImageSrc: vi.fn((_name: string, uri: string) => Promise.resolve(uri)),
+  localImageDirectory: vi.fn(() => Promise.resolve('user-1')),
 }));
 
-const localImageDirectoryMock = localImageDirectory as jest.Mock;
+const localImageDirectoryMock = localImageDirectory as Mock;
 
 describe(GalleryService.name, () => {
   let service: GalleryService;
@@ -32,10 +33,10 @@ describe(GalleryService.name, () => {
     service = TestBed.inject(GalleryService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('loads only local image files ordered by modification time', async () => {
-    (Filesystem.readdir as jest.Mock).mockResolvedValue({
+    (Filesystem.readdir as Mock).mockResolvedValue({
       files: [
         { name: 'notes.txt', type: 'file', uri: 'notes', mtime: 3 },
         { name: 'older.jpg', type: 'file', uri: 'older-uri', mtime: 1 },
@@ -60,7 +61,7 @@ describe(GalleryService.name, () => {
   // of the first one. See GitHub issue #1328.
   it('reads only the directory of the signed-in user', async () => {
     localImageDirectoryMock.mockResolvedValue('user-2');
-    (Filesystem.readdir as jest.Mock).mockResolvedValue({ files: [] });
+    (Filesystem.readdir as Mock).mockResolvedValue({ files: [] });
 
     await service.loadImages();
 
@@ -85,8 +86,8 @@ describe(GalleryService.name, () => {
       { name: 'first.jpg', src: 'first-uri' },
       { name: 'second.webp', src: 'second-uri' },
     ]);
-    (Filesystem.deleteFile as jest.Mock).mockResolvedValue(undefined);
-    (Filesystem.readdir as jest.Mock).mockResolvedValue({ files: [] });
+    (Filesystem.deleteFile as Mock).mockResolvedValue(undefined);
+    (Filesystem.readdir as Mock).mockResolvedValue({ files: [] });
 
     await service.deleteAllImages();
 
@@ -99,10 +100,8 @@ describe(GalleryService.name, () => {
   });
 
   it('returns an empty gallery when the directory cannot be read', async () => {
-    jest.spyOn(console, 'error').mockImplementation();
-    (Filesystem.readdir as jest.Mock).mockRejectedValue(
-      new Error('unavailable'),
-    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    (Filesystem.readdir as Mock).mockRejectedValue(new Error('unavailable'));
 
     await service.loadImages();
 
@@ -112,15 +111,15 @@ describe(GalleryService.name, () => {
 
   it('reports partial deletion failures and reloads remaining images', async () => {
     const errorHandler = TestBed.inject(ErrorHandler);
-    jest.spyOn(errorHandler, 'handleError').mockImplementation();
+    vi.spyOn(errorHandler, 'handleError').mockImplementation(() => undefined);
     service.images.set([
       { name: 'deleted.jpg', src: 'deleted-uri' },
       { name: 'remaining.jpg', src: 'remaining-uri' },
     ]);
-    (Filesystem.deleteFile as jest.Mock)
+    (Filesystem.deleteFile as Mock)
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('delete failed'));
-    (Filesystem.readdir as jest.Mock).mockResolvedValue({
+    (Filesystem.readdir as Mock).mockResolvedValue({
       files: [
         {
           name: 'remaining.jpg',

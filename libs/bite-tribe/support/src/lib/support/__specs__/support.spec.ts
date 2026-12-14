@@ -7,8 +7,6 @@ import { addNecessaryIcons, getIonicConfig, PATH } from 'utils';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
-jest.mock('@capacitor-firebase/analytics');
-
 addNecessaryIcons();
 
 const en = {
@@ -112,7 +110,9 @@ describe(Support.name, () => {
     describe('given year 2026', () => {
       it('should return 2026', () => {
         const mockDate = new Date('2026-01-01T00:00:00Z');
-        jest.spyOn(global, 'Date').mockImplementation(() => mockDate);
+        vi.spyOn(global, 'Date').mockImplementation(function () {
+          return mockDate;
+        });
 
         render();
 
@@ -123,7 +123,7 @@ describe(Support.name, () => {
 
   describe('ionViewDidEnter', () => {
     it('should set current screen to Support', () => {
-      jest.spyOn(FirebaseAnalytics, 'setCurrentScreen');
+      vi.spyOn(FirebaseAnalytics, 'setCurrentScreen');
       render();
 
       component.ionViewDidEnter();

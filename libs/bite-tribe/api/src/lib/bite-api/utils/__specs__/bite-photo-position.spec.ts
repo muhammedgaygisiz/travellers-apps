@@ -4,19 +4,19 @@ import {
   saveBitePhotoPosition,
 } from '../bite-photo-position';
 
-jest.mock('@capacitor-firebase/firestore');
-
 /** The author-only photo position of a Bite (GitHub issue #1290). */
 describe('bite photo position', () => {
   const reference = 'bites/bite-1/authorPrivate/author-1';
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   describe('saveBitePhotoPosition', () => {
     it('writes the author and the coordinates, and nothing else', async () => {
-      const setDocument = jest
+      const setDocument = vi
         .spyOn(FirebaseFirestore, 'setDocument')
         .mockResolvedValue(undefined);
 
@@ -38,10 +38,10 @@ describe('bite photo position', () => {
     });
 
     it('removes the document when the photo has no position', async () => {
-      const deleteDocument = jest
+      const deleteDocument = vi
         .spyOn(FirebaseFirestore, 'deleteDocument')
         .mockResolvedValue(undefined);
-      const setDocument = jest.spyOn(FirebaseFirestore, 'setDocument');
+      const setDocument = vi.spyOn(FirebaseFirestore, 'setDocument');
 
       await saveBitePhotoPosition('bite-1', 'author-1', null);
 
@@ -52,7 +52,7 @@ describe('bite photo position', () => {
 
   describe('loadBitePhotoPosition', () => {
     it('answers the stored coordinates', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: {
           id: 'author-1',
           path: reference,
@@ -69,7 +69,7 @@ describe('bite photo position', () => {
     });
 
     it('answers nothing when no position was stored', async () => {
-      jest.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue({
         snapshot: { id: 'author-1', path: reference, data: null },
       });
 

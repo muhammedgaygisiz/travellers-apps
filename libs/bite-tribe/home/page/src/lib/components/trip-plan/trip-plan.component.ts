@@ -15,12 +15,14 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Bucketlist } from 'model';
 import { bucketlistProgress } from 'utils';
+import { SpotListComponent } from '../spot-list/spot-list.component';
 
 /**
  * A trip's Plan tab (issue #2501, canvas screen 1a). Without a plan it offers
  * to create a plan list named after the trip or to use an existing Bucket
  * List; with one, it names the list, shows how much of it was tried, and
- * offers to switch or unlink it. The list's spots and Bites follow in #2503.
+ * offers to switch or unlink it, and lists its spots under "Add spot" (#2502).
+ * Its Bites and the tried state follow in #2503.
  *
  * `plan` is `undefined` while the lists are read and `null` without a plan.
  */
@@ -34,6 +36,7 @@ import { bucketlistProgress } from 'utils';
     IonProgressBar,
     IonSkeletonText,
     IonText,
+    SpotListComponent,
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +47,7 @@ export class TripPlanComponent {
   readonly createPlan = output<void>();
   readonly choosePlan = output<void>();
   readonly unlinkPlan = output<void>();
+  readonly addSpot = output<void>();
 
   /** Tried spots are counted once the Plan list knows the owner's Bites. */
   protected readonly progress = computed(() => bucketlistProgress(this.plan()));

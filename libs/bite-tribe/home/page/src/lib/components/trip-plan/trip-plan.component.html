@@ -57,5 +57,6 @@
         {{ 'trip-plan-unlink' | transloco }}
       </ion-button>
     </div>
+    <bt-spot-list [spots]="current.spots" (addSpot)="addSpot.emit()" />
   </section>
 }

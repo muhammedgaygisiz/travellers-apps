@@ -29,7 +29,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content [class.alt-content]="!showResults()">
   <ion-searchbar
     (ionInput)="searchbarInput($event)"
     [placeholder]="'restaurant-selector-search-placeholder' | transloco"

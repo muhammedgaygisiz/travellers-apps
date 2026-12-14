@@ -1397,7 +1397,7 @@ lifesaver Leela, and was the first post whose city page went up with it.
 Zurich (13 November 2026) followed. Cusco (14 November 2026) was the first
 scheduled rather than shared at once: made earlier that evening and set for 22:00
 on Instagram and on the Facebook Page. Phuket (15 November 2026), Porto (16 November 2026), Amman (17 November 2026), Diyarbakır (18 November 2026), Bangkok (19 November 2026), Lucerne (20 November 2026), Sousse (21 November 2026), Hamburg (22 November 2026), Sydney (23 November 2026), Kastamonu (24 November 2026) and Málaga (25 November 2026) were scheduled the same way. Pai (26 November 2026) went up at once, because it was ready only after 22:00.
-Montevideo (27 November 2026), Erzincan (28 November 2026), Venlo (29 November 2026), Tunis (30 November 2026), Thun (1 December 2026), Arequipa (3 December 2026) and Giresun (5 December 2026) were scheduled for 22:00 again.
+Montevideo (27 November 2026), Erzincan (28 November 2026), Venlo (29 November 2026), Tunis (30 November 2026), Thun (1 December 2026), Arequipa (3 December 2026), Giresun (5 December 2026), Berlin (8 December 2026) and Ayutthaya (13 December 2026) were scheduled for 22:00 again.
 The
 [`instagram-city-top5`](../../skills/instagram-city-top5/SKILL.md) skill is how
 an agent makes one: it takes a city, asking for one if none is given, and
@@ -1910,6 +1910,40 @@ These seven were recorded on 5 December 2026. For Montevideo, Erzincan, Venlo
 and Tunis, the record comes from the live posts and the session notes; how
 each of their tags was confirmed was not kept here. Every one of them except
 Thun has a city page with both post links.
+
+**Berlin** (8 December 2026) tags all five dish slides, each account checked
+against the Bite's place: `@rueyamgemuesekebap` (Gemüse döner; Hauptstraße 36,
+with the look-alike `@rueyamgemuesekebab` avoided), `@lastellaneraberlin`
+(vegan pizza diavola; Leykestraße 18), `@didipaberlin` (fufu with meat;
+Sonnenallee 31), `@cocoloramen` (niboshi ramen; the Cocolo X-Berg branch on
+Graefestraße) and `@brammibalsdonuts` (vegan cookie cheesecake doughnut;
+Maybachufer 8). The user swapped two of the first five: the niboshi ramen came
+in for a pho, and the vegan pizza for a döner plate. Leela wears a modern
+Berlin look, a black bucket hat with sunglasses, a hoodie under a bomber
+jacket and a Berlin-bear tote, after the user turned down a 1920s flapper
+look; the cover photo is the Brandenburg Gate. Leela's cover line is "Berlin
+made the döner famous, but save room for the doughnuts".
+
+**Ayutthaya** (13 December 2026) was the first city post from Asia since
+Bangkok, at the user's request. All 21 Bites there come from one author, and
+nine from one Vietnamese restaurant, Angeum, so the post has two of them. It
+tags three of five dish slides: `@angeum.vietnamese` on two (pho pork, and
+crispy spring rolls; its Linktree gives an address in Khlong Suan Plu, near
+Central Ayutthaya) and `@the.summer.house` (iced butterfly pea coconut latte;
+its bio gives "The Summer House Ayutthaya" and its address in Koh Rean).
+Kung Phuean Praew (grilled river prawns) and the Ayutthaya branch of Marukin
+Ramen have no account that could be found, so they are named in the caption
+only. Two dishes approved at the gate, a poke bowl and an iced cacao, were
+swapped for the spring rolls and the ramen once their photos turned out
+weak. The prawn slide is titled "Grilled River Prawns", while the Bite and
+the city page keep its own name, "3kg Shrimps". Leela wears an
+Ayutthaya-era Thai dress, a gold sabai shawl over a red silk skirt with gold
+jewellery, and holds a grilled river prawn; the cover photo is Wat Yai Chai
+Mongkhon. Leela's cover line is "Old temples by day, giant river prawns by
+night".
+
+Berlin and Ayutthaya were recorded on 14 December 2026. Both have a city page
+with both post links, and both posts' tags were read back after 22:00.
 
 **Scheduling works from the web.** Instagram web's create dialog has a
 **Schedule content** switch, under the location, that takes a date and a time;

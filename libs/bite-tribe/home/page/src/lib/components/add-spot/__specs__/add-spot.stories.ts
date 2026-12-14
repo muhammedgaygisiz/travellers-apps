@@ -1,9 +1,8 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { IonApp, provideIonicAngular } from '@ionic/angular';
-import type { GooglePlace, Restaurant, Spot } from 'model';
+import type { GooglePlace, Restaurant } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { AddSpotComponent } from '../add-spot.component';
-import { SpotListComponent } from '../../spot-list/spot-list.component';
 
 addNecessaryIcons();
 
@@ -100,33 +99,4 @@ export const ListOfResults: Story = {
 export const MapOfResults: Story = {
   args: { googlePlaces, knownRestaurants, initialView: 'map' },
   parameters: { loki: { skip: true } },
-};
-
-const spot = (
-  placeId: string,
-  name: string,
-  address: string,
-  at: number,
-): Spot => ({
-  placeId,
-  name,
-  address,
-  position: { latitude: 18.8, longitude: 98.98 },
-  addedAt: new Date(at).toISOString(),
-  addedAtTimestamp: at,
-});
-
-/** A list's spots, newest first, under "Add spot". */
-export const SpotList: StoryObj<SpotListComponent> = {
-  render: (args) => ({
-    props: args,
-    template: `<bt-spot-list [spots]="spots" />`,
-    moduleMetadata: { imports: [SpotListComponent] },
-  }),
-  args: {
-    spots: [
-      spot('jay-fai', 'Jay Fai', 'Maha Chai Rd, Bangkok', 1),
-      spot('mae-manee', 'Khao Soi Mae Manee', 'Chang Phueak, Chiang Mai', 2),
-    ],
-  },
 };

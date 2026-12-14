@@ -120,3 +120,7 @@ export {
   getAccountDeletionFailureReason,
   type AccountDeletionFailureReason,
 } from './lib/account-deletion-error-reason';
+export {
+  PlaceNavigationService,
+  type NavigationTarget,
+} from './lib/place-navigation.service';

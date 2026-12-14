@@ -40,7 +40,6 @@ import {
   IonSkeletonText,
   IonTextarea,
   PopoverController,
-  Platform,
 } from '@ionic/angular';
 import { ImageViewerComponent, ImageViewerImage } from 'common/ui/image-viewer';
 import { CurrencyPipe } from '@angular/common';
@@ -60,7 +59,6 @@ import {
   getUserLikeType,
   LikesComponent,
 } from 'bite-tribe-common/bite';
-import { AppLauncher } from '@capacitor/app-launcher';
 import { StarRatingComponent } from 'common/ui/star-rating';
 import { TagsInputComponent } from 'common/ui/tags';
 import { TaggedUsersComponent } from '../tagged-users/tagged-users.component';
@@ -77,6 +75,7 @@ import {
   ReviewReplySubmit,
   ReviewThreadComponent,
 } from '../review-thread/review-thread.component';
+import { PlaceNavigationService } from 'utils';
 
 const NEW_LIST_NAME_INPUT = 'name';
 
@@ -244,8 +243,8 @@ export class DetailsPage {
 
   private readonly formBuilder = inject(FormBuilder);
   private popoverController = inject(PopoverController);
-  private readonly platform = inject(Platform);
   private readonly alertController = inject(AlertController);
+  private readonly placeNavigation = inject(PlaceNavigationService);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -917,90 +916,13 @@ export class DetailsPage {
     }
   }
 
-  private async isGoogleMapsInstalled(): Promise<boolean> {
-    const result = await AppLauncher.canOpenUrl({ url: 'comgooglemaps://' });
-    return result.value;
-  }
-
+  /** Directions to the Bite, in the maps app (see `PlaceNavigationService`). */
   async openNavigation(): Promise<void> {
     const biteData = this.bite();
-    if (!biteData?.position) {
-      return;
+
+    if (biteData?.position) {
+      await this.placeNavigation.open(biteData);
     }
-
-    const { latitude, longitude } = biteData.position;
-    const destination = `${latitude},${longitude}`;
-    let url: string;
-    let target = '_system';
-
-    if (this.platform.is('ios')) {
-      try {
-        const appleMapsUrl = `maps://?daddr=${destination}`;
-        const googleMapsUrl = `comgooglemaps://?daddr=${destination}&directionsmode=driving`;
-        url = appleMapsUrl;
-
-        const isGoogleMapsInstalled = await this.isGoogleMapsInstalled();
-        if (isGoogleMapsInstalled) {
-          await this.letUserChooseWhichMapToOpen(
-            appleMapsUrl,
-            target,
-            googleMapsUrl,
-          );
-          return;
-        }
-      } catch {
-        url = `maps://?daddr=${destination}`;
-      }
-    } else if (this.platform.is('android')) {
-      url = this.buildUrlForAndroidChooser(biteData, destination);
-    } else {
-      url = this.buildUrlForBrowser(destination);
-      target = '_blank';
-    }
-
-    window.open(url, target);
-  }
-
-  private buildUrlForBrowser(destination: string): string {
-    return `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-  }
-
-  private buildUrlForAndroidChooser(
-    biteData: Bite,
-    destination: string,
-  ): string {
-    const label = encodeURIComponent(biteData.name || 'Destination');
-    return `geo:0,0?q=${destination}(${label})`;
-  }
-
-  private async letUserChooseWhichMapToOpen(
-    appleMapsUrl: string,
-    target: string,
-    googleMapsUrl: string,
-  ): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'Choose Navigation App',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-        },
-        {
-          text: 'Apple Maps',
-          handler: (): void => {
-            window.open(appleMapsUrl, target);
-          },
-        },
-        {
-          text: 'Google Maps',
-          handler: (): void => {
-            window.open(googleMapsUrl, target);
-          },
-        },
-      ],
-    });
-
-    await alert.present();
   }
 
   onShareBiteClicked(bite: Bite | undefined): void {

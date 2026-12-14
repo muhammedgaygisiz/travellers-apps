@@ -1808,24 +1808,6 @@ describe('DetailsPage', () => {
     });
   });
 
-  describe('isGoogleMapsInstalled', () => {
-    it('should return true when Google Maps is installed', async () => {
-      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: true });
-
-      const result = await component['isGoogleMapsInstalled']();
-
-      expect(result).toBe(true);
-    });
-
-    it('should return false when Google Maps is not installed', async () => {
-      (AppLauncher.canOpenUrl as Mock).mockResolvedValue({ value: false });
-
-      const result = await component['isGoogleMapsInstalled']();
-
-      expect(result).toBe(false);
-    });
-  });
-
   describe('editBite', () => {
     it('should emit gotoEdit event when bite is provided', () => {
       const mockBite = { id: '1', name: 'Test Bite' } as Bite;

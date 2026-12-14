@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -17,6 +18,12 @@ import {
   type TripTab,
 } from '../components/trip-plan/trip-tabs.component';
 import { TripDetailService } from 'bite-tribe/store';
+import {
+  PlanDataAccessService,
+  type PlanItem,
+  type PlanSpotItem,
+} from 'bite-tribe/home-data-access';
+import { PlanSpotSheetComponent } from './plan-spot-sheet.component';
 import { PATH } from 'utils';
 
 /**
@@ -26,7 +33,7 @@ import { PATH } from 'utils';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [TripDetailService],
+  providers: [TripDetailService, PlanDataAccessService],
   template: `
     <bt-home
       class="ion-page"
@@ -57,6 +64,8 @@ import { PATH } from 'utils';
       (refresh)="detail.reload()"
       (openMapView)="openMap()"
     >
+      <!-- One node per @if: Angular projects only a block's single root into
+           a named slot, and bt-home has no default slot to catch the rest. -->
       @if (detail.trip()) {
         <bt-trip-tabs
           home-tabs
@@ -64,13 +73,18 @@ import { PATH } from 'utils';
           [eatenCount]="detail.bites()?.length"
           (tabChange)="tab.set($event)"
         />
+      }
+      @if (detail.trip()) {
         <bt-trip-plan
           home-alt-content
           [plan]="detail.plan()"
+          [items]="planData.items()"
+          [triedSpots]="planData.triedSpots()"
           (createPlan)="detail.createPlan()"
           (choosePlan)="pickerOpen.set(true)"
           (unlinkPlan)="detail.setPlan(undefined)"
           (addSpot)="addSpotOpen.set(true)"
+          (openItem)="openItem($event)"
         />
       }
     </bt-home>
@@ -93,12 +107,17 @@ import { PATH } from 'utils';
       [open]="addSpotOpen()"
       (closed)="addSpotOpen.set(false)"
     />
+    <bt-plan-spot-sheet
+      [item]="openSpot()"
+      (closed)="openSpot.set(undefined)"
+    />
   `,
   imports: [
     AddSpotSheetComponent,
     BiteTribeHomeComponent,
     BucketlistPickerComponent,
     IonModal,
+    PlanSpotSheetComponent,
     TripPlanComponent,
     TripTabsComponent,
   ],
@@ -112,6 +131,21 @@ export class TripContainer {
   protected readonly tab = signal<TripTab>('plan');
   protected readonly pickerOpen = signal(false);
   protected readonly addSpotOpen = signal(false);
+  protected readonly planData = inject(PlanDataAccessService);
+  protected readonly openSpot = signal<PlanSpotItem | undefined>(undefined);
+
+  constructor() {
+    effect(() => this.planData.list.set(this.detail.plan()));
+  }
+
+  /** A spot to try opens its sheet; a tried spot and a Bite open the Bite. */
+  protected openItem(item: PlanItem): void {
+    if (item.kind === 'spot' && !item.bite) {
+      this.openSpot.set(item);
+    } else if (item.bite) {
+      this.service.biteClicked(item.bite);
+    }
+  }
 
   protected linkPlan(bucketlistId: string): void {
     this.detail.setPlan(bucketlistId);
@@ -120,6 +154,7 @@ export class TripContainer {
 
   ionViewWillEnter(): void {
     this.detail.enter(this.route.snapshot.paramMap.get('tripId') ?? '');
+    this.planData.refresh();
   }
 
   protected openMap(): void {

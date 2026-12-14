@@ -1,7 +1,7 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
 import { BitePlaceComponent } from '../bite-place.component';
-import { Bite, Like } from 'model';
+import { Bite, Like, Spot } from 'model';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
 
 addNecessaryIcons();
@@ -102,5 +102,19 @@ export const NotFound: Story = {
     bite: undefined,
     bites: [],
     notFound: true,
+  },
+};
+
+/** A plan's spot opened as its place, with the spot's actions (#2506). */
+export const FromSpot: Story = {
+  args: {
+    spot: {
+      placeId: 'g-1',
+      name: 'Wengihaus',
+      address: 'Gerberngasse 9, 4500 Solothurn, Switzerland',
+      position: { latitude: 47.2069, longitude: 7.5376 },
+    } as Spot,
+    spotDistance: '30.12',
+    bites: [],
   },
 };

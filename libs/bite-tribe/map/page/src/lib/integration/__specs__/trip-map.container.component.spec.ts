@@ -8,8 +8,7 @@ import {
   type PlanItem,
 } from 'bite-tribe/home-data-access';
 import { TripDetailService } from 'bite-tribe/store';
-import type { Bucketlist, Geopoint, Spot } from 'model';
-import { PATH } from 'utils';
+import type { Bite, Bucketlist, Spot } from 'model';
 import { MapService } from '../map.service';
 import { TripMapContainerComponent } from '../trip-map.container.component';
 
@@ -21,13 +20,16 @@ const spot = (placeId: string): Spot =>
     position: { latitude: 13.75, longitude: 100.5 },
   }) as Spot;
 
+const dish = (
+  id: string,
+  position = { latitude: 13.7, longitude: 100.4 },
+): Bite => ({ id, name: id, position }) as Bite;
+
 type Container = {
-  spotPins: () => Geopoint[];
-  openSpot: () => Spot | undefined;
-  openSpotDistance: () => string | undefined;
+  openSpots: () => Spot[];
+  spotDistances: () => Record<string, string | undefined>;
+  openDishes: () => Bite[];
   openSpotById: (placeId: string) => void;
-  createBiteAt: (spot: Spot) => void;
-  removeSpot: (spot: Spot) => void;
   ionViewWillEnter: () => void;
   ionViewDidEnter: () => void;
 };
@@ -36,20 +38,40 @@ type Container = {
 describe(TripMapContainerComponent.name, () => {
   const open = spot('open');
   const tried = spot('tried');
+  const openDish = dish('pad-thai');
   const plan = { id: 'list-1' } as Bucketlist;
   const detail = { plan: signal(plan), enter: vi.fn() };
   const planData = {
     withBites: signal(true),
     list: signal<Bucketlist | null | undefined>(undefined),
     spotItems: signal<PlanItem[]>([
-      { kind: 'spot', key: 'spot:open', spot: open, tried: false },
+      {
+        kind: 'spot',
+        key: 'spot:open',
+        spot: open,
+        distance: '1.20',
+        tried: false,
+      },
       { kind: 'spot', key: 'spot:tried', spot: tried, tried: true },
     ]),
+    items: signal<PlanItem[]>([
+      { kind: 'spot', key: 'spot:open', spot: open, tried: false },
+      { kind: 'bite', key: 'bite:open', bite: openDish, tried: false },
+      { kind: 'bite', key: 'bite:tried', bite: dish('som-tam'), tried: true },
+      {
+        kind: 'bite',
+        key: 'bite:nowhere',
+        bite: { id: 'nowhere', name: 'nowhere' } as Bite,
+        tried: false,
+      },
+    ]),
     refresh: vi.fn(),
-    distanceTo: vi.fn(() => '0.50'),
-    navigateTo: vi.fn(),
-    prepareBiteAt: vi.fn(),
-    removeSpot: vi.fn(),
+    spotPagePath: vi.fn((spot: Spot) => [
+      'my-bucketlists',
+      'list-1',
+      'spot',
+      spot.placeId,
+    ]),
   };
   const navController = { navigateForward: vi.fn() };
   let container: Container;
@@ -84,37 +106,36 @@ describe(TripMapContainerComponent.name, () => {
 
   afterEach(() => vi.clearAllMocks());
 
-  it("pins the plan's open spots only, and leaves its Bites unread", () => {
-    expect(planData.withBites()).toBe(false);
+  it("pins the plan's open spots only", () => {
     expect(planData.list()).toBe(plan);
-    expect(container.spotPins()).toEqual([
-      { id: 'open', latitude: 13.75, longitude: 100.5 },
+    expect(container.openSpots()).toEqual([open]);
+    expect(container.spotDistances()).toEqual({
+      open: '1.20',
+      tried: undefined,
+    });
+  });
+
+  /** See GitHub issue #2506. */
+  it("pins the plan's saved dishes still to try, and reads its Bites", () => {
+    expect(planData.withBites()).toBe(true);
+    expect(container.openDishes()).toEqual([openDish]);
+  });
+
+  it("opens the place page from a spot's card in the panel (issue #2506)", () => {
+    container.openSpotById('open');
+
+    expect(navController.navigateForward).toHaveBeenCalledWith([
+      'my-bucketlists',
+      'list-1',
+      'spot',
+      'open',
     ]);
   });
 
-  it('opens the sheet of a tapped spot pin, with its distance', () => {
-    container.openSpotById('open');
-
-    expect(container.openSpot()).toBe(open);
-    expect(container.openSpotDistance()).toBe('0.50');
-
+  it('opens nothing for a pin that is no open spot', () => {
     container.openSpotById('tried');
-    expect(container.openSpot()).toBeUndefined();
-    expect(container.openSpotDistance()).toBeUndefined();
-  });
 
-  it('opens Create Bite on the spot, and removes a spot', () => {
-    container.openSpotById('open');
-    container.createBiteAt(open);
-
-    expect(planData.prepareBiteAt).toHaveBeenCalledWith(open);
-    expect(navController.navigateForward).toHaveBeenCalledWith([PATH.NEW_BITE]);
-    expect(container.openSpot()).toBeUndefined();
-
-    container.openSpotById('open');
-    container.removeSpot(open);
-    expect(planData.removeSpot).toHaveBeenCalledWith(open);
-    expect(container.openSpot()).toBeUndefined();
+    expect(navController.navigateForward).not.toHaveBeenCalled();
   });
 
   it('reads the trip and the plan again on entering', () => {

@@ -153,7 +153,11 @@ describe('trip plan components (issue #2501)', () => {
         progress: () => number;
       };
 
-      byTestId(fixture.nativeElement as HTMLElement, 'spot:p')?.click();
+      (
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="spot:p"] ion-card',
+        ) as HTMLElement
+      ).click();
 
       expect(component.tried()).toBe(2);
       expect(component.progress()).toBe(2 / 4);

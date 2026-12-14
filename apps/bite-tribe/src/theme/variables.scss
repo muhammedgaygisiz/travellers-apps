@@ -283,6 +283,10 @@ $BORDER_RADIUS: 24px;
 }
 
 @mixin dark-theme {
+  // The browser's own controls follow it too: a date field's calendar stayed
+  // white in dark mode (trip form, issue #2506).
+  color-scheme: dark;
+
   /**  Colors **/
   @include dark-primary-color;
   @include dark-secondary-color;

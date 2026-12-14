@@ -11,7 +11,6 @@ import { of } from 'rxjs';
 import { BiteTribeHomeComponent } from '../../components/page/home.component';
 import { AddSpotSheetComponent } from '../add-spot-sheet.component';
 import { PlanListComponent } from '../../components/plan-list/plan-list.component';
-import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
 import { NavController } from '@ionic/angular';
 import { PATH } from 'utils';
 import {
@@ -63,9 +62,12 @@ const planData = {
   list: signal<Bucketlist | null | undefined>(undefined),
   spotItems: signal<PlanItem[]>([]),
   refresh: vi.fn(),
-  distanceTo: vi.fn(() => '0.50'),
-  prepareBiteAt: vi.fn(),
-  removeSpot: vi.fn(),
+  spotPagePath: vi.fn((spot: Spot) => [
+    'my-bucketlists',
+    'list-1',
+    'spot',
+    spot.placeId,
+  ]),
   linkedTrips: signal([{ id: 'trip-a', title: 'Bukhara 2025' }]),
   loadTrips: vi.fn(),
   planTrip: vi.fn(),
@@ -102,7 +104,6 @@ describe(BucketListContainer.name, () => {
           AddSpotSheetComponent,
           BiteTribeHomeComponent,
           PlanListComponent,
-          SpotSheetModalComponent,
           BucketlistTripsComponent,
           TripFormComponent,
         ],
@@ -157,39 +158,49 @@ describe(BucketListContainer.name, () => {
     MockHomeService.selectedBucketlist.set(undefined);
   });
 
-  it('opens a spot to try in its sheet and a tried spot as its Bite (issue #2503)', () => {
+  it('opens a spot as its place page and a Bite as the Bite (issue #2506)', () => {
     const container = fixture.componentInstance as unknown as {
       openItem: (item: PlanItem) => void;
-      openSpot: () => Spot | undefined;
-      openSpotDistance: () => string | undefined;
-      createBiteAt: (spot: Spot) => void;
-      removeSpot: (spot: Spot) => void;
       ionViewWillEnter: () => void;
     };
     const spot = { placeId: 'p' } as Spot;
-    const open: PlanItem = { kind: 'spot', key: 'spot:p', spot, tried: false };
     const bite = { id: 'b' } as Bite;
 
-    container.openItem(open);
-    const distance = container.openSpotDistance();
-    container.openItem({ ...open, bite, tried: true });
+    container.openItem({
+      kind: 'spot',
+      key: 'spot:p',
+      spot,
+      bite,
+      tried: true,
+    });
+    container.openItem({ kind: 'bite', key: 'bite:b', bite, tried: false });
     container.ionViewWillEnter();
 
-    expect(container.openSpot()).toBe(spot);
-    expect(distance).toBe('0.50');
+    expect(navController.navigateForward).toHaveBeenCalledWith([
+      'my-bucketlists',
+      'list-1',
+      'spot',
+      'p',
+    ]);
     expect(MockHomeService.biteClicked).toHaveBeenCalledWith(bite);
     expect(planData.refresh).toHaveBeenCalled();
+  });
 
-    container.createBiteAt(spot);
-    expect(planData.prepareBiteAt).toHaveBeenCalledWith(spot);
-    expect(navController.navigateForward).toHaveBeenCalledWith([PATH.NEW_BITE]);
-    expect(container.openSpot()).toBeUndefined();
+  it('opens nothing for a spot while its list is not known', () => {
+    const container = fixture.componentInstance as unknown as {
+      openItem: (item: PlanItem) => void;
+    };
+    navController.navigateForward.mockClear();
+    planData.spotPagePath.mockReturnValueOnce(undefined);
 
-    container.openItem(open);
-    container.removeSpot(spot);
-    expect(planData.removeSpot).toHaveBeenCalledWith(spot);
-    expect(container.openSpot()).toBeUndefined();
-    expect(container.openSpotDistance()).toBeUndefined();
+    container.openItem({
+      kind: 'spot',
+      key: 'spot:p',
+      spot: { placeId: 'p' } as Spot,
+      tried: false,
+    });
+
+    expect(navController.navigateForward).not.toHaveBeenCalled();
   });
 
   /** See GitHub issue #2506. */

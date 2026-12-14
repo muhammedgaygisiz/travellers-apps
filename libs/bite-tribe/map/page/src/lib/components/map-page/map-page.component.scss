@@ -82,7 +82,8 @@
   }
 
   .legend-stop,
-  .legend-spot {
+  .legend-spot,
+  .legend-dish {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -105,6 +106,13 @@
     border: 2px solid #f08c00;
     background: #fff;
     color: #f08c00;
+  }
+
+  .legend-dish {
+    // The pin's own colours, see `DISH_MARKER_COLOR` in the map library.
+    border: 2px solid #4a90d9;
+    background: #fff;
+    color: #4a90d9;
   }
 
   .my-position-fab {

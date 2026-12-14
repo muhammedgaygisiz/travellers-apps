@@ -19,10 +19,12 @@
         [clusterMarkers]="clusterMarkers()"
         [gpsPosition]="gpsPosition()"
         [vendors]="vendorPositions()"
-        [spots]="spots()"
+        [spots]="spotPositions()"
+        [dishes]="dishPositions()"
         (clickOnMarker)="onGeopointSelection($event)"
         (clickOnVendor)="onVendorSelection($event)"
         (clickOnSpot)="onSpotSelection($event)"
+        (clickOnDish)="onDishSelection($event)"
         (touchstart)="keepTouchOnMap($event)"
       />
       @if (dietaryLabels().length || showFoodTrucksLayer()) {
@@ -56,20 +58,30 @@
           }
         </div>
       }
-      @if (spots().length) {
+      @if (spots().length || dishes().length) {
         <div class="map-legend" data-testid="map-legend">
-          @if (bites()?.length) {
+          @if (showRoute() && bites()?.length) {
             <span class="legend-item">
               <span class="legend-stop" aria-hidden="true">1</span>
               {{ 'trip-map-legend-eaten' | transloco }}
             </span>
           }
-          <span class="legend-item">
-            <span class="legend-spot" aria-hidden="true">
-              <ion-icon name="location-outline" />
+          @if (spots().length) {
+            <span class="legend-item">
+              <span class="legend-spot" aria-hidden="true">
+                <ion-icon name="location-outline" />
+              </span>
+              {{ 'trip-map-legend-spots' | transloco }}
             </span>
-            {{ 'trip-map-legend-spots' | transloco }}
-          </span>
+          }
+          @if (dishes().length) {
+            <span class="legend-item" data-testid="map-legend-dishes">
+              <span class="legend-dish" aria-hidden="true">
+                <ion-icon name="restaurant-outline" />
+              </span>
+              {{ 'trip-map-legend-dishes' | transloco }}
+            </span>
+          }
         </div>
       }
       @if (showMyPositionButton()) {
@@ -95,11 +107,37 @@
           (closeClick)="closeSelectedBite()"
         >
           <ng-template>
-            <bt-bite
-              [bite]="bite"
-              [userId]="userId()"
-              (biteClick)="biteClick.emit($event)"
-              (likeButtonClick)="likeButtonClick.emit($event)"
+            <!-- A plan's dish still to try looks as it does in the plan
+            (issue #2506). -->
+            @if (isDish(bite)) {
+              <bt-dish-card
+                [bite]="bite"
+                [userId]="userId()"
+                (biteClick)="biteClick.emit($event)"
+                (likeButtonClick)="likeButtonClick.emit($event)"
+              />
+            } @else {
+              <bt-bite
+                [bite]="bite"
+                [userId]="userId()"
+                (biteClick)="biteClick.emit($event)"
+                (likeButtonClick)="likeButtonClick.emit($event)"
+              />
+            }
+          </ng-template>
+        </bt-map-selection>
+      } @else if (selectedSpot; as spot) {
+        <!-- A plan's spot opens in the panel as the plan shows it; its card
+        then opens the place page (issue #2506). -->
+        <bt-map-selection
+          [heading]="spot.name"
+          (closeClick)="closeSelectedBite()"
+        >
+          <ng-template>
+            <bt-spot-card
+              [spot]="spot"
+              [distance]="spotDistances()[spot.placeId]"
+              (cardClick)="spotClick.emit(spot.placeId)"
             />
           </ng-template>
         </bt-map-selection>

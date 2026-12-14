@@ -366,6 +366,19 @@ describe(BiteEffects.name, () => {
       });
     });
 
+    /** See GitHub issue #2506. */
+    it('loads them once the lists arrive after a refresh', () => {
+      scheduler.run(({ cold, expectObservable }) => {
+        actions$ = cold('a', {
+          a: BucketlistActions.loadedFromAPI({ bucketlists: [] }),
+        });
+
+        expectObservable(effects.loadBitesByBucketlistId$).toBe('a', {
+          a: BiteActions.loadedByBucketlistFromAPI({ bites: [] }),
+        });
+      });
+    });
+
     describe('given no bucketlist', () => {
       beforeEach(() => {
         vi.spyOn(storeService, 'selectedBucketlist').mockReturnValue(
@@ -373,6 +386,16 @@ describe(BiteEffects.name, () => {
             typeof storeService.selectedBucketlist
           >,
         );
+      });
+
+      it('reads nothing when the lists arrive off a list page', () => {
+        scheduler.run(({ cold, expectObservable }) => {
+          actions$ = cold('a', {
+            a: BucketlistActions.loadedFromAPI({ bucketlists: [] }),
+          });
+
+          expectObservable(effects.loadBitesByBucketlistId$).toBe('-');
+        });
       });
 
       it('should return noBucketlistFound on navigating to bucketlist url', () => {

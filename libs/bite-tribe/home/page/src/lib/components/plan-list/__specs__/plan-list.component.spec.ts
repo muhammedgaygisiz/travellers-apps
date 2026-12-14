@@ -40,7 +40,7 @@ describe(PlanListComponent.name, () => {
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const rows = (): string[] =>
-    [...root().querySelectorAll('ion-item[data-testid]')].map(
+    [...root().querySelectorAll('.plan-card')].map(
       (row) => row.getAttribute('data-testid') ?? '',
     );
 
@@ -88,6 +88,16 @@ describe(PlanListComponent.name, () => {
       'bite:tried',
     ]);
     expect(root().querySelector('[data-testid="plan-tried"]')).not.toBeNull();
+    expect(root().querySelectorAll('.plan-card.tried')).toHaveLength(2);
+    // Every tried item wears the Bucket List's tick; a saved dish still to
+    // try says so, like a spot (issue #2506).
+    expect(root().querySelectorAll('.tried-badge')).toHaveLength(2);
+    expect(
+      root().querySelectorAll('[data-testid="plan-dish-open"]'),
+    ).toHaveLength(1);
+    expect(
+      root().querySelector('[data-testid="bite:open"] bt-dish-card'),
+    ).not.toBeNull();
     expect(root().textContent).toContain('plan-tried-with');
     expect(root().querySelectorAll('bt-distance')).toHaveLength(2);
   });
@@ -105,8 +115,17 @@ describe(PlanListComponent.name, () => {
     fixture.componentRef.setInput('items', items);
     fixture.detectChanges();
 
-    (root().querySelector('[data-testid="bite:open"]') as HTMLElement).click();
+    (
+      root().querySelector('[data-testid="spot:open"] ion-card') as HTMLElement
+    ).click();
+    (
+      root().querySelector('[data-testid="bite:open"] ion-card') as HTMLElement
+    ).click();
 
-    expect(open).toHaveBeenCalledWith(items[1]);
+    expect(open).toHaveBeenNthCalledWith(1, items[0]);
+    expect(open).toHaveBeenNthCalledWith(2, {
+      ...items[1],
+      bite: { ...bite, distance: '0.40' },
+    });
   });
 });

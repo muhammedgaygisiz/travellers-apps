@@ -123,6 +123,14 @@ export class MapComponent implements OnDestroy {
   spots = input<Geopoint[]>([]);
   clickOnSpot = output<Geopoint>();
 
+  /**
+   * A plan's saved dishes still to try (issue #2506): blue pins beside the
+   * spots, in a layer of their own and framed with them. A tap reports the
+   * dish through {@link clickOnDish}.
+   */
+  dishes = input<Geopoint[]>([]);
+  clickOnDish = output<Geopoint>();
+
   private readonly createTileLayer = inject(TILE_LAYER_FACTORY);
   private map!: L.Map;
   private markerClusterGroup: L.Layer = createMarkerClusterGroup();
@@ -130,6 +138,7 @@ export class MapComponent implements OnDestroy {
   private routeLine: L.Polyline | undefined;
   private vendorLayer: L.Layer | undefined;
   private spotLayer: L.Layer | undefined;
+  private dishLayer: L.Layer | undefined;
   private hasFramedSpots = false;
   private hasAutoFitted = false;
   private centeredGeopointId?: string;
@@ -242,9 +251,13 @@ export class MapComponent implements OnDestroy {
       : undefined;
   });
 
-  /** Redraws the spot pins whenever the spots change (issue #2504). */
+  /**
+   * Redraws the plan's pins, spots (issue #2504) and dishes (issue #2506),
+   * whenever they change.
+   */
   spotLayerEffect = afterRenderEffect(() => {
     const spots = this.spots();
+    const dishes = this.dishes();
 
     if (!this.map) {
       return;
@@ -258,10 +271,25 @@ export class MapComponent implements OnDestroy {
       ? addSpotLayer(spots, this.map, (spot) => this.clickOnSpot.emit(spot))
       : undefined;
 
-    if (spots.length && !this.hasFramedSpots) {
+    if (this.dishLayer) {
+      clearMarkers(this.dishLayer, this.map);
+    }
+
+    this.dishLayer = dishes.length
+      ? addSpotLayer(
+          dishes,
+          this.map,
+          (dish) => this.clickOnDish.emit(dish),
+          'dish',
+        )
+      : undefined;
+
+    const planPins = [...spots, ...dishes];
+
+    if (planPins.length && !this.hasFramedSpots) {
       this.hasFramedSpots = true;
       // After the geopoints' own fit, which ends on a 100 ms timer.
-      const points = [...untracked(() => this.cleanUpPoints()), ...spots];
+      const points = [...untracked(() => this.cleanUpPoints()), ...planPins];
       setTimeout(() => this.frame(points), 150);
     }
   });

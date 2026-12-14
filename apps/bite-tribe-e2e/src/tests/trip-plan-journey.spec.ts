@@ -175,10 +175,13 @@ test.describe('Plan a trip with spots', () => {
     const bucketlistId = String(trip?.['bucketlistId'] ?? '');
     expect(bucketlistId).not.toBe('');
 
-    // The sheet starts a Bite at the spot's place.
+    // The spot opens as its place page, which starts a Bite at it (#2506).
     await spotRow.click();
-    await expect(page.getByTestId('spot-sheet-name')).toHaveText(spotName);
-    await page.getByTestId('spot-create-bite').click();
+    await page.waitForURL(`**/my-bucketlists/${bucketlistId}/spot/${placeId}`);
+    await expect(page.locator('[data-testid="place-name"]:visible')).toHaveText(
+      spotName,
+    );
+    await page.locator('[data-testid="spot-create-bite"]:visible').click();
     await page.waitForURL('**/new-bite');
 
     const createBite = new CreateBitePage(page);

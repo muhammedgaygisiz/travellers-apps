@@ -1,2 +1,2 @@
-export * from './lib/spot-sheet.component';
-export * from './lib/spot-sheet-modal.component';
+export * from './lib/spot-card.component';
+export * from './lib/dish-card.component';

@@ -63,20 +63,30 @@ Once a trip is saved:
   shows first in the list. A typed name alone is not offered, and a place already on the
   list is not added twice.
 - The Plan tab lists the plan's spots and Bites as one list ([#2503]): what is still to try
-  first, nearest first when the position is known, then what was tried under "Tried". A
-  spot row shows the place, its address and its distance; a tried spot names the Bite that
-  tried it. The Bucket List page lists its spots the same way above its Bites.
-- Tapping a spot to try opens its sheet: "Create Bite here" opens Create Bite on the spot's
-  place, "Navigate" opens the maps app at it (Apple or Google Maps on iOS, the chooser on
-  Android, Google Maps on the web), and "Remove from plan" drops it. Tapping a tried spot
-  opens its Bite. Back on the page the Bites are read again, so a Bite just posted at the
-  spot, from the sheet or not, shows it tried.
+  first, nearest first when the position is known, then what was tried under "Tried". Spots
+  and Bites are cards in the columns of the Bite feed ([#2506]): a spot card is the size of a
+  Bite card, with the map's amber pin where the photo would be, the place, its address and
+  its distance; a tried spot names the Bite that tried it. A saved Bite still to try wears
+  a "Dish · Not tried yet" badge and a dashed blue outline, so it does not read as a Bite
+  eaten on the trip. Every tried item carries the Bucket List's tick. The Bucket List page
+  shows its spots the same way above its Bites.
+- Tapping a spot picked from BiteTribe's restaurants opens that restaurant's page. Tapping
+  a spot found on Google opens it as the place it most likely is ([#2506]): the page of a
+  not-verified restaurant, with the spot's name, address, distance and position and the
+  Bites recorded there. "Create Bite here" opens Create Bite on the spot's place,
+  "Navigate" opens the maps app at it (Apple or Google Maps on iOS, the chooser on Android,
+  Google Maps on the web), and "Remove from plan" drops it. Back on the plan the Bites are
+  read again, so a Bite just posted at the spot shows it tried.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.
 - Beside the route, the trip's map shows the plan's spots still to try as un-numbered pins
   of their own, with a legend telling stops and spots apart ([#2504]). A tried spot drops
-  off. Tapping a pin opens the spot sheet. A trip with spots to try offers the map even
+  off. Tapping a pin shows the spot's card in the map's side panel, like a stop on the
+  route, and tapping the card opens the spot's place page. The plan's saved Bites still to try show
+  the same way as blue dish pins, "Dishes to try" in the legend; tapping one opens the Bite
+  in the map's side panel, like a stop on the route ([#2506]). A Bucket List's map shows its spots to try
+  the same way beside its Bites ([#2506]). A trip with spots to try offers the map even
   before it has a Bite, and the map then opens on the spots.
 - User renames or re-dates the trip; its Bites follow the new range.
 - User deletes the trip after confirming. Its Bites stay.
@@ -120,7 +130,7 @@ asks for no location permission.
   trip, delete, and another account's trip id reading as not found.
 - `apps/bite-tribe-e2e/src/tests/trip-plan-journey.spec.ts` ([#2505]), the plan journey:
   a new plan list, a spot added by search (Google answered with a fixed place), Create Bite
-  from the spot's sheet, then the spot tried and the Bite under Eaten. Another account is
+  from the spot's place page, then the spot tried and the Bite under Eaten. Another account is
   refused relinking the trip's plan and adding spots to it.
 - The `/trips` cases in the Firestore rules emulator spec.
 
@@ -135,7 +145,7 @@ asks for no location permission.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
 - Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs;
   issue [#2502] - adding a spot by search, as a list or on a map; issue [#2503] - the plan
-  list, the spot sheet and the tried state; issue [#2504] - the open spots on the trip map;
+  list and the tried state; issue [#2504] - the open spots on the trip map;
   issue [#2505] - the plan journey end to end; issue [#2506] - planning a trip from a Bucket
   List.
 

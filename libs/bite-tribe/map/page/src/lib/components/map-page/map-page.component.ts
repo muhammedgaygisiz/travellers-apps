@@ -25,10 +25,12 @@ import {
   type Geopoint,
   type LikeClick,
   type Restaurant,
+  type Spot,
   currentPositionOf,
 } from 'model';
 import { DietaryFilterComponent } from 'bite-tribe/dietary-filter';
 import { BiteComponent } from 'bite-tribe-common/bite';
+import { DishCardComponent, SpotCardComponent } from 'bite-tribe-common/spot';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
@@ -47,6 +49,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
     IonIcon,
     MapComponent,
     BiteComponent,
+    DishCardComponent,
+    SpotCardComponent,
     MapSelectionComponent,
     TranslocoPipe,
   ],
@@ -95,16 +99,44 @@ export class MapPageComponent {
   readonly vendorClick = output<Restaurant>();
 
   /**
-   * A trip plan's spots still to try (issue #2504), as un-numbered pins apart
-   * from the route, with a legend telling the two apart. A tap reports the
-   * spot's id, its `placeId`.
+   * A plan's spots still to try (issue #2504), as un-numbered pins apart from
+   * the route, with a legend telling the two apart. A tap opens the spot's
+   * card in the side panel, like a Bite's marker (issue #2506); a tap on the
+   * card reports the spot's `placeId`.
    */
-  spots = input<Geopoint[]>([]);
+  spots = input<Spot[]>([]);
+  /** How far each spot is, by `placeId`, for its card. */
+  spotDistances = input<Record<string, string | undefined>>({});
+
+  protected readonly spotPositions = computed((): Geopoint[] =>
+    this.spots().map(({ placeId, position }) => ({
+      id: placeId,
+      latitude: position.latitude,
+      longitude: position.longitude,
+    })),
+  );
+
   readonly spotClick = output<string>();
+
+  /**
+   * A trip plan's saved dishes still to try (issue #2506), as blue pins of
+   * their own beside the spots. A tap opens the Bite in the side panel, as a
+   * tap on a Bite's marker does.
+   */
+  dishes = input<Bite[]>([]);
+
+  protected readonly dishPositions = computed((): Geopoint[] =>
+    this.dishes().flatMap(({ id, position }) =>
+      position
+        ? [{ id, latitude: position.latitude, longitude: position.longitude }]
+        : [],
+    ),
+  );
 
   private readonly map = viewChild(MapComponent);
 
   selectedBite: Bite | undefined | null;
+  selectedSpot: Spot | undefined;
 
   private readonly selection = viewChild(MapSelectionComponent);
 
@@ -125,6 +157,7 @@ export class MapPageComponent {
 
   closeSelectedBite(): void {
     this.selectedBite = undefined;
+    this.selectedSpot = undefined;
   }
 
   /**
@@ -177,14 +210,24 @@ export class MapPageComponent {
     }
   }
 
-  onSpotSelection(spot: Geopoint): void {
+  onSpotSelection(pin: Geopoint): void {
     this.selectedBite = undefined;
-    if (spot.id) {
-      this.spotClick.emit(spot.id);
-    }
+    this.selectedSpot = this.spots().find(({ placeId }) => placeId === pin.id);
+  }
+
+  /** Whether the Bite is one of the plan's dishes still to try. */
+  protected isDish(bite: Bite): boolean {
+    return this.dishes().some(({ id }) => id === bite.id);
+  }
+
+  onDishSelection(dish: Geopoint): void {
+    this.selectedSpot = undefined;
+    this.selectedBite = this.dishes().find((bite) => bite.id === dish.id);
   }
 
   onGeopointSelection(geopoint: Geopoint | undefined): void {
+    this.selectedSpot = undefined;
+
     if (!geopoint) {
       this.selectedBite = undefined;
       return;

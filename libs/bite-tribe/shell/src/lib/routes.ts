@@ -278,6 +278,12 @@ const APP_ROUTES: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/${PATH.SPOT}/:placeId`,
+    loadComponent: () =>
+      import('bite-tribe/restaurant').then((m) => m.SpotPlaceContainer),
+    canActivate: [authGuard],
+  },
+  {
     path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/map-view`,
     loadComponent: () =>
       import('bite-tribe/map').then((m) => m.BucketListMapContainerComponent),

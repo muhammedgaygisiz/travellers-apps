@@ -4,8 +4,10 @@ import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { Bite, Bucketlist, Spot, TripDraft } from 'model';
 import {
   bucketlistProgress,
+  PATH,
   PlaceNavigationService,
   resourceValue,
+  spotBites,
 } from 'utils';
 import { planItemsOf, triedSpotCount } from './plan-items';
 
@@ -113,6 +115,33 @@ export class PlanDataAccessService {
     return this.items().find(
       (item) => item.kind === 'spot' && item.spot.placeId === spot.placeId,
     )?.distance;
+  }
+
+  /**
+   * The Bites recorded at a spot, by the rule a spot shares with a restaurant:
+   * the ones around its position that name it (issue #2506).
+   */
+  async bitesAt(spot: Spot): Promise<Bite[]> {
+    const nearby = await this.api.bitesByPosition({
+      coords: spot.position,
+    } as GeolocationPosition);
+
+    return spotBites(nearby, spot);
+  }
+
+  /**
+   * Where a spot opens (issue #2506): a spot picked from BiteTribe's own
+   * restaurants opens that restaurant's page; one found on Google opens the
+   * page of the place it most likely is, under the plan's list. Nothing for
+   * the latter while the list is not known.
+   */
+  spotPagePath(spot: Spot): string[] | undefined {
+    if (spot.restaurantId) {
+      return [PATH.RESTAURANT, spot.restaurantId];
+    }
+
+    const id = this.list()?.id;
+    return id ? [PATH.MY_BUCKETLISTS, id, PATH.SPOT, spot.placeId] : undefined;
   }
 
   removeSpot(spot: Spot): void {

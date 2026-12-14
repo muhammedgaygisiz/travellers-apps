@@ -19,8 +19,10 @@ export const shouldLoadBucketlists = (): UnaryFunction<
         const { payload } = action;
         const urlAfterRedirects = payload.event.urlAfterRedirects;
         return (
-          (urlAfterRedirects.startsWith(`/${PATH.MY_BUCKETLISTS}`) &&
-            urlAfterRedirects.endsWith(PATH.MY_BUCKETLISTS)) ||
+          // The overview and every page under it: a list, its map, a spot,
+          // edit and rate all read the lists, also when opened or refreshed
+          // from their own address (issue #2506).
+          urlAfterRedirects.startsWith(`/${PATH.MY_BUCKETLISTS}`) ||
           (urlAfterRedirects.startsWith(`/${PATH.BITE}`) &&
             !urlAfterRedirects.includes(`${PATH.RESTAURANT}`)) ||
           // A trip's page shows its plan, a Bucket List (issue #2501).

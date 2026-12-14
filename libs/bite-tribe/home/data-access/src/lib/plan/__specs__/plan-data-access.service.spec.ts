@@ -31,6 +31,7 @@ describe(PlanDataAccessService.name, () => {
   let api: {
     bitesByBucketlist: ReturnType<typeof vi.fn>;
     bitesByUser: ReturnType<typeof vi.fn>;
+    bitesByPosition: ReturnType<typeof vi.fn>;
   };
   let store: {
     position: ReturnType<typeof signal>;
@@ -55,6 +56,9 @@ describe(PlanDataAccessService.name, () => {
     api = {
       bitesByBucketlist: vi.fn().mockResolvedValue([listBite]),
       bitesByUser: vi.fn().mockResolvedValue([ownBite]),
+      bitesByPosition: vi
+        .fn()
+        .mockResolvedValue([ownBite, { ...ownBite, id: 'x', place: 'Other' }]),
     };
     store = {
       position: signal(undefined),
@@ -183,6 +187,33 @@ describe(PlanDataAccessService.name, () => {
       'list-1',
       'g-1',
     );
+  });
+
+  /** See GitHub issue #2506. */
+  it('reads the Bites at a spot: around it, naming it', async () => {
+    await expect(service.bitesAt(spot)).resolves.toEqual([ownBite]);
+    expect(api.bitesByPosition).toHaveBeenCalledWith({
+      coords: spot.position,
+    });
+  });
+
+  /** See GitHub issue #2506. */
+  it("opens a spot under its plan's list, and nowhere without one", () => {
+    expect(service.spotPagePath(spot)).toBeUndefined();
+
+    service.list.set(list);
+
+    expect(service.spotPagePath(spot)).toEqual([
+      'my-bucketlists',
+      'list-1',
+      'spot',
+      'g-1',
+    ]);
+  });
+
+  /** See GitHub issue #2506. */
+  it("opens a spot that is a BiteTribe restaurant as the restaurant's page", () => {
+    expect(service.spotPagePath(known)).toEqual(['restaurant', 'r-1']);
   });
 
   /** See GitHub issue #2506. */

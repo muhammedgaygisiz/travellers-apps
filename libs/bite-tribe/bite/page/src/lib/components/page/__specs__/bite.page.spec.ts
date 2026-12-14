@@ -1211,6 +1211,18 @@ describe('BitePage', () => {
       expect(component.biteFormGroup.controls['currency'].value).toBe('CHF');
     });
 
+    // Issue #2506: a spot seeds the place, but no price.
+    it('should leave the price empty for a draft without one', () => {
+      fixture = TestBed.createComponent(BitePage);
+      component = fixture.componentInstance;
+      componentRef = fixture.componentRef;
+      componentRef.setInput('bite', { place: 'Wengihaus' } as Bite);
+      fixture.detectChanges();
+
+      expect(component.biteFormGroup.controls['price'].value).toBeNull();
+      expect(component.biteFormGroup.controls['place'].value).toBe('Wengihaus');
+    });
+
     // Issue #2129: a menu that states no currency gives a draft without one.
     it('should keep a valid currency for a draft without one when no location currency arrives', () => {
       fixture = TestBed.createComponent(BitePage);

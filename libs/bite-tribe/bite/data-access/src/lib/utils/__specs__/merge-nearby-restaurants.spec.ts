@@ -40,6 +40,32 @@ describe('mergeNearbyRestaurants', () => {
     ).toHaveLength(1);
   });
 
+  it('keeps a stored branch of the same name elsewhere as a place of its own (#2498)', () => {
+    const station: NearbyRestaurant = {
+      name: "McDonald's",
+      distance: '0.4',
+      position: { latitude: 53.553, longitude: 10.006 },
+    };
+    const altona = {
+      id: 'mcd-altona',
+      name: "McDonald's",
+      position: { latitude: 53.551, longitude: 9.935 },
+    } as Restaurant;
+    const nextDoor = {
+      id: 'mcd-station',
+      name: "McDonald's",
+      position: { latitude: 53.5531, longitude: 10.0061 },
+    } as Restaurant;
+
+    const merged = mergeNearbyRestaurants([station], [altona, nextDoor], HERE);
+
+    expect(merged).toHaveLength(2);
+    expect(merged.map((entry) => entry.restaurantId).sort()).toEqual([
+      'mcd-altona',
+      'mcd-station',
+    ]);
+  });
+
   it('links a Bite-derived name to the stored restaurant it names', () => {
     const [entry] = mergeNearbyRestaurants(
       [{ name: 'QA Trattoria', distance: '0.1' }],

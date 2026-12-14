@@ -4,10 +4,37 @@ import {
   type NearbyRestaurant,
   type Restaurant,
 } from 'model';
-import { haversineDistance } from 'utils';
+import { haversineDistance, MAX_RESTAURANT_DISTANCE_METERS } from 'utils';
 
 const sameName = (a: string, b: string): boolean =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Whether two entries of one name can be the same place: within the radius
+ * that decides which Bites belong to a restaurant, or not measurable. A stored
+ * branch of a chain far from a Bite-derived one of the same name is a place of
+ * its own (GitHub issue #2498).
+ */
+const atOnePlace = (
+  a: Geopoint | undefined,
+  b: Geopoint | undefined,
+): boolean => {
+  if (!a || !b) {
+    return true;
+  }
+
+  const metres = haversineDistance(
+    a.latitude,
+    a.longitude,
+    b.latitude,
+    b.longitude,
+    'm',
+  );
+
+  return (
+    metres === undefined || Number(metres) <= MAX_RESTAURANT_DISTANCE_METERS
+  );
+};
 
 const distanceTo = (
   target: Geopoint | undefined,
@@ -26,8 +53,8 @@ const distanceTo = (
  * added (GitHub issue #2308). A restaurant set up in the business app with no
  * Bite yet used to be missing, so its first guest added it again by name.
  *
- * A stored restaurant already in the list - by id, or by name for a Bite that
- * never linked one - is not repeated; a name match without an id gains the
+ * A stored restaurant already in the list - by id, or by name at the same
+ * place for a Bite that never linked one - is not repeated; a name match without an id gains the
  * stored id, so picking it links the Bite to that restaurant. The result is in
  * name order, like the Bite-derived list.
  *
@@ -65,7 +92,8 @@ export const mergeNearbyRestaurants = (
     const known = merged.find(
       (entry) =>
         (!!entry.restaurantId && entry.restaurantId === restaurant.id) ||
-        sameName(entry.name, restaurant.name),
+        (sameName(entry.name, restaurant.name) &&
+          atOnePlace(entry.position, restaurant.position)),
     );
 
     if (known) {

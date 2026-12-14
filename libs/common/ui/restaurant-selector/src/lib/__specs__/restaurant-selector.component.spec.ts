@@ -137,11 +137,14 @@ describe('RestaurantSelectorComponent', () => {
 
   it('should emit restaurantSelected when a restaurant is selected', () => {
     const emitSpy = vi.spyOn(component.restaurantSelected, 'emit');
-    const restaurantName = 'Test Restaurant';
+    const restaurant = {
+      name: 'Test Restaurant',
+      position: { latitude: 1, longitude: 2 },
+    };
 
-    component.selectRestaurant(restaurantName);
+    component.selectRestaurant(restaurant);
 
-    expect(emitSpy).toHaveBeenCalledWith(restaurantName);
+    expect(emitSpy).toHaveBeenCalledWith(restaurant);
   });
 
   it('should emit restaurantSelected with custom text when custom option is selected', () => {
@@ -151,7 +154,7 @@ describe('RestaurantSelectorComponent', () => {
 
     component.selectCustomRestaurant();
 
-    expect(emitSpy).toHaveBeenCalledWith(customText);
+    expect(emitSpy).toHaveBeenCalledWith({ name: customText });
   });
 
   describe('adding an unlisted place by name (#2296)', () => {
@@ -186,7 +189,7 @@ describe('RestaurantSelectorComponent', () => {
 
       customOption()?.click();
 
-      expect(emitSpy).toHaveBeenCalledWith('Food stand');
+      expect(emitSpy).toHaveBeenCalledWith({ name: 'Food stand' });
     });
 
     it('is not offered when the name matches a listed restaurant exactly', () => {
@@ -214,13 +217,69 @@ describe('RestaurantSelectorComponent', () => {
     expect(component.showGoogleSearchOption()).toBe(true);
   });
 
-  it('should not offer the Google Maps search when there are local hits', () => {
-    fixture.componentRef.setInput('restaurants', [{ name: 'Sushi Corner' }]);
-    component.rawSearchTerm.set('sushi');
+  describe('a known place of the typed name (#2498)', () => {
+    const googleRow = (): HTMLElement | null =>
+      fixture.nativeElement
+        .querySelector('ion-item ion-icon[name="logo-google"]')
+        ?.closest('ion-item') ?? null;
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('restaurants', [
+        { name: "McDonald's", distance: '0.4' },
+      ]);
+      component.rawSearchTerm.set('mcdonalds');
+      fixture.detectChanges();
+    });
+
+    it('still offers the Google Maps search, below the local hit', () => {
+      expect(component.hasLocalHits()).toBe(true);
+      expect(component.showGoogleSearchOption()).toBe(true);
+
+      const rows = Array.from(
+        fixture.nativeElement.querySelectorAll('ion-list ion-item'),
+      );
+      const localRow = rows.findIndex((row) =>
+        (row as HTMLElement).textContent?.includes("McDonald's"),
+      );
+      expect(localRow).toBeGreaterThanOrEqual(0);
+      expect(rows.indexOf(googleRow() as Element)).toBeGreaterThan(localRow);
+    });
+
+    it('searches Google for the typed term from that row', () => {
+      const emitSpy = vi.spyOn(component.searchInGoogleMaps, 'emit');
+
+      googleRow()?.click();
+
+      expect(emitSpy).toHaveBeenCalledWith('mcdonalds');
+    });
+  });
+
+  it('lists two places of one name as two rows, and emits the one picked', () => {
+    const station = {
+      name: "McDonald's",
+      distance: '0.4',
+      position: { latitude: 53.553, longitude: 10.006 },
+    };
+    const altona = {
+      name: "McDonald's",
+      distance: '5.2',
+      position: { latitude: 53.551, longitude: 9.935 },
+    };
+    const emitSpy = vi.spyOn(component.restaurantSelected, 'emit');
+    fixture.componentRef.setInput('restaurants', [station, altona]);
+    component.rawSearchTerm.set('mcdonalds');
     fixture.detectChanges();
 
-    expect(component.hasLocalHits()).toBe(true);
-    expect(component.showGoogleSearchOption()).toBe(false);
+    const rows = Array.from(
+      fixture.nativeElement.querySelectorAll('ion-list ion-item'),
+    ).filter((row) =>
+      (row as HTMLElement).textContent?.includes("McDonald's"),
+    ) as HTMLElement[];
+    expect(rows).toHaveLength(2);
+
+    rows[1].click();
+
+    expect(emitSpy).toHaveBeenCalledWith(altona);
   });
 
   it('should format the distance shown on restaurant rows', () => {

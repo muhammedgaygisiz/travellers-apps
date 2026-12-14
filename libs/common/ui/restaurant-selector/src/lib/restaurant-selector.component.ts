@@ -127,7 +127,12 @@ export class RestaurantSelectorComponent {
    */
   bitePosition = input<SelectorPosition | undefined>(undefined);
 
-  restaurantSelected = output<string>();
+  /**
+   * The picked row, or `{ name }` alone for the typed `Add "abc" as a new
+   * place` fallback. The whole row rather than its name, because two places
+   * can share a name (GitHub issue #2498) and only the row says which.
+   */
+  restaurantSelected = output<RestaurantOption>();
   selectionCancel = output<void>();
   searchInGoogleMaps = output<string>();
   googlePlaceSelected = output<GooglePlaceOption>();
@@ -201,12 +206,16 @@ export class RestaurantSelectorComponent {
 
   hasLocalHits = computed(() => this.filteredRestaurants().length > 0);
 
-  // Offer the Google Maps search once there are no local hits for the
-  // current term and it has not been searched on Google yet.
+  /**
+   * Offer the Google Maps search for any typed term that has not been searched
+   * on Google yet, below the local hits rather than instead of them. A local
+   * hit is only one place of that name: a second McDonald's in the same city
+   * could not be found while the first one, already known, hid the search.
+   * See GitHub issue #2498.
+   */
   showGoogleSearchOption = computed(
     () =>
       this.rawSearchTerm().length > 0 &&
-      !this.hasLocalHits() &&
       this.googleSearchTerm() !== this.rawSearchTerm(),
   );
 
@@ -332,14 +341,14 @@ export class RestaurantSelectorComponent {
     this.rawSearchTerm.set(target.value || '');
   }
 
-  selectRestaurant(name: string): void {
-    this.restaurantSelected.emit(name);
+  selectRestaurant(restaurant: RestaurantOption): void {
+    this.restaurantSelected.emit(restaurant);
   }
 
   selectCustomRestaurant(): void {
     const searchTerm = this.rawSearchTerm();
     if (searchTerm) {
-      this.restaurantSelected.emit(searchTerm);
+      this.restaurantSelected.emit({ name: searchTerm });
     }
   }
 

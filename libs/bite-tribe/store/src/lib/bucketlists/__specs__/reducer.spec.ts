@@ -19,6 +19,7 @@ describe('Bucketlists Reducer', () => {
 
       expect(reducer(INITIAL_STATE, logoutSucceededAction)).toEqual({
         ...NEW_STATE,
+        loaded: false,
       });
     });
   });
@@ -40,8 +41,10 @@ describe('Bucketlists Reducer', () => {
         bucketlists: [{ id: 'id' } as unknown as Bucketlist],
       });
 
+      // Marked read, so a missing list means deleted, not loading (#2501).
       expect(reducer(INITIAL_STATE, loadedBucketlistsFromApiAction)).toEqual({
         ...NEW_STATE,
+        loaded: true,
       });
     });
   });

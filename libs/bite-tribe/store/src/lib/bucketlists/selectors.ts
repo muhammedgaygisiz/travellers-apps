@@ -1,16 +1,20 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { key } from './key';
-import { adapter } from './adapter';
-import { EntityState } from '@ngrx/entity';
-import type { Bucketlist } from 'model';
+import { adapter, type BucketlistState } from './adapter';
 import { bucketlistId } from '../router/selectors';
 import { sortBucketlistsByName } from './utils/sort-bucketlists-by-name';
 
-const slice = createFeatureSelector<EntityState<Bucketlist>>(key);
+const slice = createFeatureSelector<BucketlistState>(key);
 
 const { selectAll } = adapter.getSelectors();
 
 export const bucketlists = createSelector(slice, selectAll);
+
+/** Whether the signed-in user's lists were read since sign-in (#2501). */
+export const bucketlistsLoaded = createSelector(
+  slice,
+  (state) => state.loaded === true,
+);
 
 export const selectedBucketlist = createSelector(
   bucketlistId,

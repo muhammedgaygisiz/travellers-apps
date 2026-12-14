@@ -117,6 +117,11 @@ export class BiteTribeHomeComponent {
   hasErrorLoadingBites = input(false, { transform: booleanAttribute });
   locationPermissionState = input<LocationPermissionState | undefined>();
   showFilters = input(true, { transform: booleanAttribute });
+  /**
+   * False puts the page's `home-alt-content` in place of the Bite list, as
+   * the trip page's Plan tab does (issue #2501). `home-tabs` sits above both.
+   */
+  showBiteList = input(true, { transform: booleanAttribute });
   showSearchChip = input(false, { transform: booleanAttribute });
   showSearch = input(false, { transform: booleanAttribute });
   enableTriedOutSwipe = input(false, { transform: booleanAttribute });

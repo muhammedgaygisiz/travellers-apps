@@ -97,6 +97,22 @@ export class TripEffects {
     ),
   );
 
+  /** A new plan list ends like a linked one: the stored trip, or a failure. */
+  createTripPlan$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TripActions.createTripPlan),
+      mergeMap(({ trip }) =>
+        from(this.api.createTripPlan(trip)).pipe(
+          map((saved) => TripActions.setTripPlanSucceeded({ trip: saved })),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(TripActions.setTripPlanFailed());
+          }),
+        ),
+      ),
+    ),
+  );
+
   loadTripBites$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TripActions.loadTripBites),

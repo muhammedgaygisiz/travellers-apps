@@ -97,6 +97,8 @@
     </div>
 
     <div class="home-scrolling-content-container">
+      <ng-content select="[home-tabs]" />
+
       @if (hasErrorLoadingGpsPosition()) {
         <bt-gps-error-card
           [permissionState]="locationPermissionState()"
@@ -185,38 +187,42 @@
         />
       }
 
-      @if (isSearchVisible()) {
-        <ion-searchbar
-          data-testid="search-input"
-          [placeholder]="'search-bites-or-places' | transloco"
-          [value]="searchTerm()"
-          (ionInput)="onSearchInput($event)"
-          [animated]="true"
+      @if (!showBiteList()) {
+        <ng-content select="[home-alt-content]" />
+      } @else {
+        @if (isSearchVisible()) {
+          <ion-searchbar
+            data-testid="search-input"
+            [placeholder]="'search-bites-or-places' | transloco"
+            [value]="searchTerm()"
+            (ionInput)="onSearchInput($event)"
+            [animated]="true"
+          />
+        }
+
+        <bt-bite-list
+          [bites]="displayedBites()"
+          [userId]="userId()"
+          [editableBites]="editableBites()"
+          [hasErrorLoadingGpsPosition]="hasErrorLoadingGpsPosition()"
+          [enableTriedOutSwipe]="enableTriedOutSwipe()"
+          [triedOutBiteIds]="triedOutBiteIds()"
+          [hasMore]="hasMore()"
+          [showSkeleton]="showBiteListSkeleton()"
+          [enableImageRetry]="enableImageRetry()"
+          [searchTerm]="searchTerm()"
+          [emptyMessageKey]="emptyMessageKey()"
+          (clearSearch)="clearSearch()"
+          (retryImageUpload)="retryImageUpload.emit($event)"
+          (biteClick)="biteClick.emit($event)"
+          (likeButtonClick)="likeButtonClick.emit($event)"
+          (gotoEdit)="gotoEdit.emit($event)"
+          (deleteBite)="deleteBite.emit($event)"
+          (rateNowClick)="rateNowClick.emit($event)"
+          (triedOutChange)="triedOutChange.emit($event)"
+          (loadMore)="onLoadMore()"
         />
       }
-
-      <bt-bite-list
-        [bites]="displayedBites()"
-        [userId]="userId()"
-        [editableBites]="editableBites()"
-        [hasErrorLoadingGpsPosition]="hasErrorLoadingGpsPosition()"
-        [enableTriedOutSwipe]="enableTriedOutSwipe()"
-        [triedOutBiteIds]="triedOutBiteIds()"
-        [hasMore]="hasMore()"
-        [showSkeleton]="showBiteListSkeleton()"
-        [enableImageRetry]="enableImageRetry()"
-        [searchTerm]="searchTerm()"
-        [emptyMessageKey]="emptyMessageKey()"
-        (clearSearch)="clearSearch()"
-        (retryImageUpload)="retryImageUpload.emit($event)"
-        (biteClick)="biteClick.emit($event)"
-        (likeButtonClick)="likeButtonClick.emit($event)"
-        (gotoEdit)="gotoEdit.emit($event)"
-        (deleteBite)="deleteBite.emit($event)"
-        (rateNowClick)="rateNowClick.emit($event)"
-        (triedOutChange)="triedOutChange.emit($event)"
-        (loadMore)="onLoadMore()"
-      />
     </div>
   </ion-content>
 </ta-page>

@@ -178,6 +178,33 @@ describe(TripApiService.name, () => {
       );
     });
 
+    it('creates a list named after the trip and links it', async () => {
+      vi.mocked(FirebaseFirestore.addDocument).mockResolvedValue({
+        reference: { id: 'list-new', path: 'bucketlists/list-new' },
+      } as never);
+
+      const saved = await service.createTripPlan(trip);
+
+      expect(FirebaseFirestore.addDocument).toHaveBeenCalledWith({
+        reference: 'bucketlists',
+        data: {
+          userId: 'owner',
+          name: 'Southeast Asia',
+          biteIds: [],
+          createdAt: NOW.toISOString(),
+          createdAtTimestamp: NOW.getTime(),
+        },
+      });
+      expect(saved.bucketlistId).toBe('list-new');
+    });
+
+    it('creates no list without a signed-in user', async () => {
+      user = undefined;
+
+      await expect(service.createTripPlan(trip)).rejects.toThrow();
+      expect(FirebaseFirestore.addDocument).not.toHaveBeenCalled();
+    });
+
     it('unlinks by leaving the field out, and writes no undefined', async () => {
       await service.setTripPlan({
         ...trip,

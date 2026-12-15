@@ -1162,6 +1162,8 @@
   "trip-plan-progress": "{{tried}} su {{total}} provati",
   "trip-plan-switch": "Cambia lista",
   "trip-plan-unlink": "Scollega",
+  "trip-plan-unlinked": "Piano scollegato",
+  "undo": "Annulla",
   "trip-plan-picker-title": "Collega una lista di preferiti",
   "trip-plan-picker-empty": "Non hai ancora liste di preferiti. Crea invece una lista del piano.",
   "trip-plan-picker-link": "Collega al viaggio",

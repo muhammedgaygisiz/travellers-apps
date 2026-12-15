@@ -34,12 +34,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [startingVendorId]="service.startingVendorId()"
       [vendorSharingProblem]="service.vendorSharingProblem()"
       [vendorSharingStalled]="service.vendorSharingStalled()"
-      [vendorSharingBackground]="service.vendorSharingBackground()"
-      [vendorSharingBackgroundStarting]="
-        service.vendorSharingBackgroundStarting()
-      "
       (vendorShareChange)="service.changeVendorSharing($event)"
-      (vendorBackgroundChange)="service.changeVendorBackground($event)"
     />
   `,
   imports: [ProfileComponent],

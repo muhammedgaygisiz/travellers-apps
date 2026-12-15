@@ -148,14 +148,8 @@ export class ProfileComponent {
   vendorSharingProblem = input<VendorSharingProblem | undefined>();
   /** No position of the shared vendor reached guests for 2 minutes. */
   vendorSharingStalled = input(false);
-  /** The shared vendor keeps sharing in the background (GitHub issue #2347). */
-  vendorSharingBackground = input(false);
-  /** Background access is being asked for. */
-  vendorSharingBackgroundStarting = input(false);
   /** A vendor's sharing switch was flipped. */
   readonly vendorShareChange = output<VendorShareChange>();
-  /** "Keep sharing in the background" was flipped for the shared vendor. */
-  readonly vendorBackgroundChange = output<VendorShareChange>();
 
   showVendorSharing = computed(
     (): boolean => this.isOwnProfile() && this.mobileVendors().length > 0,

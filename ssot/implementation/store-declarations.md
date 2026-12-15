@@ -108,7 +108,7 @@ them out; on Apple they are the same `Other User Content` type:
 | -------------- | ----------------------------- | ------------------------------------------ | ------------------------------ |
 | Contact Info   | Name                          | App Functionality                          | Name                           |
 | Contact Info   | Email Address                 | App Functionality                          | Email address                  |
-| Location       | Precise Location \*           | App Functionality                          | Precise location \*            |
+| Location       | Precise Location              | App Functionality                          | Precise location               |
 | User Content   | Photos or Videos              | App Functionality                          | Photos                         |
 | User Content   | Other User Content            | App Functionality                          | –                              |
 | User Content   | Other User Content (pronouns) | App Functionality                          | Other info                     |
@@ -124,11 +124,6 @@ App Store Connect keeps the linked answer per purpose. A purpose added to an exi
 is published as **not linked**, although the dialog shows `Yes`, unless `Yes` is clicked
 again. After publishing, check that the Product Page Preview has no "Data Not Linked to
 You" block. There is no draft: the last button of each dialog publishes at once.
-
-\* Also collected in the background while an owner shares a mobile vendor's position with
-"Keep sharing in the background" on ([#2347]). Neither form has a background question, so
-the row's answers stay; the background use is declared to Apple in the review notes and to
-Play in its location-permissions form. See below.
 
 Three answers that needed evidence rather than assumption:
 

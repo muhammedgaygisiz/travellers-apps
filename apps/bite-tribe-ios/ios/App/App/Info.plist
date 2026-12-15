@@ -48,7 +48,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>BiteTribe needs access to your camera to capture food photos and share them with others.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>If you run a mobile vendor and turn on “Keep sharing in the background”, BiteTribe uses your location while the app is in the background or the phone is locked, so guests see where your vendor is until you stop sharing. It is not used in the background for anything else.</string>
+	<string>BiteTribe uses your location to help you tag where you enjoyed a meal and discover nearby bites. If you run a mobile vendor and share its location, guests see where it is while you share it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>BiteTribe uses your location to help you tag where you enjoyed a meal and discover nearby bites. If you run a mobile vendor and share its location, guests see where it is while you share it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -57,7 +57,6 @@
 	<string>BiteTribe saves the images you create of your Bites to your photo library.</string>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>location</string>
 		<string>remote-notification</string>
 	</array>
 	<key>UILaunchStoryboardName</key>

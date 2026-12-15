@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail እንደ ዝርዝር ተቀምጧል!",
   "bucket-list-created-with-bite": "ዝርዝር ተፈጥሯል እና Bite ታክሏል!",
   "bucket-list-create-with-bite-failed": "ዝርዝሩን መፍጠር አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+  "spot-add-failed": "ቦታውን ማከል አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+  "spot-remove-failed": "ቦታውን ማስወገድ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
   "bucket-list-bite-not-listable": "ፎቶው እስኪጫን ድረስ ይህ Bite ወደ ምኞት ዝርዝር ሊቀመጥ አይችልም።",
   "go-to-bucket-lists": "ወደ ዝርዝሮቼ ይሂዱ",
   "no-stay-public": "አይ፣ ይፋዊ ሆኖ ይቆይ",

@@ -53,6 +53,24 @@ describe(PlaceNavigationService.name, () => {
     );
   });
 
+  it('routes Google Maps to a Google place by its id (issue #2503)', async () => {
+    await service.open({ ...place, placeId: 'ChIJ-jay-fai' });
+
+    expect(open).toHaveBeenCalledWith(
+      'https://www.google.com/maps/dir/?api=1&destination=13.75,100.5&destination_place_id=ChIJ-jay-fai',
+      '_blank',
+    );
+  });
+
+  it("ignores a known restaurant's place id, which is not Google's", async () => {
+    await service.open({ ...place, placeId: 'restaurant:r-1' });
+
+    expect(open).toHaveBeenCalledWith(
+      'https://www.google.com/maps/dir/?api=1&destination=13.75,100.5',
+      '_blank',
+    );
+  });
+
   it('hands Android a geo URL named after the place', async () => {
     platform.is.mockImplementation((name: string) => name === 'android');
 

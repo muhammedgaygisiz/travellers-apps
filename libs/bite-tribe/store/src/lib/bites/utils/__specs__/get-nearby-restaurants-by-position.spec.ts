@@ -52,14 +52,17 @@ describe('getNearbyRestaurantsByPosition', () => {
         id: '2',
         place: 'Pizza Place',
         distance: '0.5',
-        position: { latitude: 11, longitude: 21 },
+        position: { latitude: 10.0005, longitude: 20.0005 },
       },
     ] as Bite[];
 
     const result = getNearbyRestaurantsByPosition(bites);
 
     expect(result).toHaveLength(1);
-    expect(result[0].position).toEqual({ latitude: 11, longitude: 21 });
+    expect(result[0].position).toEqual({
+      latitude: 10.0005,
+      longitude: 20.0005,
+    });
     expect(result[0].distance).toBe('0.5');
   });
 
@@ -75,7 +78,7 @@ describe('getNearbyRestaurantsByPosition', () => {
         id: '2',
         place: 'Pizza Place',
         distance: '2',
-        position: { latitude: 11, longitude: 21 },
+        position: { latitude: 10.0005, longitude: 20.0005 },
         restaurantId: 'restaurant-123',
       },
     ] as Bite[];
@@ -98,5 +101,50 @@ describe('getNearbyRestaurantsByPosition', () => {
     const result = getNearbyRestaurantsByPosition(bites);
 
     expect(result[0].restaurantId).toBeUndefined();
+  });
+
+  describe('two places of one name (#2498)', () => {
+    const station = { latitude: 53.553, longitude: 10.006 };
+    const altona = { latitude: 53.551, longitude: 9.935 };
+
+    it('lists each place, nearest first, with its own position', () => {
+      const bites = [
+        { id: '1', place: "McDonald's", distance: '5.2', position: altona },
+        { id: '2', place: "McDonald's", distance: '0.4', position: station },
+        {
+          id: '3',
+          place: "McDonald's",
+          distance: '0.41',
+          position: { latitude: 53.5531, longitude: 10.0061 },
+          restaurantId: 'mcd-station',
+        },
+      ] as Bite[];
+
+      const result = getNearbyRestaurantsByPosition(bites);
+
+      expect(result).toEqual([
+        {
+          name: "McDonald's",
+          position: station,
+          distance: '0.4',
+          restaurantId: 'mcd-station',
+        },
+        {
+          name: "McDonald's",
+          position: altona,
+          distance: '5.2',
+          restaurantId: undefined,
+        },
+      ]);
+    });
+
+    it('keeps a Bite without a position with the nearest place', () => {
+      const bites = [
+        { id: '1', place: "McDonald's", distance: '0.4', position: station },
+        { id: '2', place: "McDonald's", distance: '1' },
+      ] as Bite[];
+
+      expect(getNearbyRestaurantsByPosition(bites)).toHaveLength(1);
+    });
   });
 });

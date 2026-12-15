@@ -781,7 +781,7 @@ describe('BitePage', () => {
             componentRef.setInput('nearbyRestaurants', [
               { name: 'Near Bistro', position: restaurantPosition },
             ]);
-            component.onRestaurantSelected('Near Bistro');
+            component.onRestaurantSelected({ name: 'Near Bistro' });
           },
         },
         google: {
@@ -1491,7 +1491,7 @@ describe('BitePage', () => {
         { name: 'Test Restaurant', position },
       ]);
 
-      component.onRestaurantSelected('Test Restaurant');
+      component.onRestaurantSelected({ name: 'Test Restaurant' });
 
       expect(component.positionSource()).toBe('restaurant');
       expect(component.restaurantPosition()).toEqual(position);
@@ -1501,7 +1501,7 @@ describe('BitePage', () => {
       component.onPositionFromImage({ latitude: 10, longitude: 20 });
       componentRef.setInput('nearbyRestaurants', [{ name: 'No Position' }]);
 
-      component.onRestaurantSelected('No Position');
+      component.onRestaurantSelected({ name: 'No Position' });
 
       expect(component.positionSource()).toBe('photo');
       expect(component.restaurantPosition()).toBeUndefined();
@@ -1603,7 +1603,7 @@ describe('BitePage', () => {
     it('should set place in the form group and close the selector modal', () => {
       component.isRestaurantModalOpen.set(true);
 
-      component.onRestaurantSelected('Test Restaurant');
+      component.onRestaurantSelected({ name: 'Test Restaurant' });
 
       expect(component.biteFormGroup.controls['place'].value).toBe(
         'Test Restaurant',
@@ -1617,13 +1617,32 @@ describe('BitePage', () => {
         { name: 'Test Restaurant', position },
       ]);
 
-      component.onRestaurantSelected('Test Restaurant');
+      component.onRestaurantSelected({ name: 'Test Restaurant' });
 
       expect(component.biteFormGroup.controls['place'].value).toBe(
         'Test Restaurant',
       );
       expect(component.biteFormGroup.controls['position'].value).toEqual(
         position,
+      );
+    });
+
+    it('should patch the branch picked when two candidates share a name (#2498)', () => {
+      const station = { latitude: 53.553, longitude: 10.006 };
+      const altona = { latitude: 53.551, longitude: 9.935 };
+      component.biteFormGroup.controls['position'].patchValue(altona);
+      fixture.componentRef.setInput('nearbyRestaurants', [
+        { name: "McDonald's", position: station, restaurantId: 'mcd-station' },
+        { name: "McDonald's", position: altona, restaurantId: 'mcd-altona' },
+      ]);
+
+      component.onRestaurantSelected({ name: "McDonald's", position: altona });
+
+      expect(component.biteFormGroup.controls['position'].value).toEqual(
+        altona,
+      );
+      expect(component.biteFormGroup.controls['restaurantId'].value).toBe(
+        'mcd-altona',
       );
     });
 
@@ -1636,7 +1655,7 @@ describe('BitePage', () => {
         },
       ]);
 
-      component.onRestaurantSelected('Verified Restaurant');
+      component.onRestaurantSelected({ name: 'Verified Restaurant' });
 
       expect(component.biteFormGroup.controls['restaurantId'].value).toBe(
         'restaurant-123',
@@ -1652,7 +1671,7 @@ describe('BitePage', () => {
         },
       ]);
 
-      component.onRestaurantSelected('Unverified Restaurant');
+      component.onRestaurantSelected({ name: 'Unverified Restaurant' });
 
       expect(component.biteFormGroup.controls['restaurantId'].value).toBe('');
     });
@@ -1660,7 +1679,7 @@ describe('BitePage', () => {
     it('should clear the restaurantId for a custom fallback selection', () => {
       component.biteFormGroup.controls['restaurantId'].patchValue('stale-id');
 
-      component.onRestaurantSelected('Some Custom Place');
+      component.onRestaurantSelected({ name: 'Some Custom Place' });
 
       expect(component.biteFormGroup.controls['restaurantId'].value).toBe('');
     });
@@ -1672,7 +1691,7 @@ describe('BitePage', () => {
         { name: 'Known Place', position: { latitude: 9, longitude: 9 } },
       ]);
 
-      component.onRestaurantSelected('Some Custom Place');
+      component.onRestaurantSelected({ name: 'Some Custom Place' });
 
       expect(component.biteFormGroup.controls['place'].value).toBe(
         'Some Custom Place',
@@ -1693,7 +1712,7 @@ describe('BitePage', () => {
         },
       ]);
 
-      component.onRestaurantSelected('Tuktuk Bistro');
+      component.onRestaurantSelected({ name: 'Tuktuk Bistro' });
 
       expect(component.biteFormGroup.controls['position'].value).toEqual(ronda);
       expect(component.biteFormGroup.controls['restaurantId'].value).toBe('');

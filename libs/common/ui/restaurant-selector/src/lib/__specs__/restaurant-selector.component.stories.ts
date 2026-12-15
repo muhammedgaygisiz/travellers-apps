@@ -156,6 +156,44 @@ export const AddUnlistedPlace: Story = {
 };
 
 /**
+ * Two branches of a chain known in one city, typed by name. Both are listed,
+ * each with its own distance, and the Google search is still offered below
+ * them for a third branch nobody has posted at yet. Before GitHub issue #2498
+ * one known branch hid the Google search and stood in for every other.
+ */
+export const KnownPlaceStillOffersGoogle: Story = {
+  args: {
+    restaurants: [
+      {
+        name: "McDonald's",
+        distance: '0.4',
+        position: { latitude: 53.553, longitude: 10.006 },
+      },
+      {
+        name: "McDonald's",
+        distance: '5.2',
+        position: { latitude: 53.551, longitude: 9.935 },
+      },
+      { name: 'Pizza Place', distance: '0.7' },
+    ],
+    selectedRestaurant: '',
+    googlePlaces: [],
+    googlePlacesLoading: false,
+  },
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const searchbar = canvasElement.querySelector('ion-searchbar');
+    if (!searchbar) {
+      return;
+    }
+    searchbar.value = 'mcdonalds';
+    searchbar.dispatchEvent(new CustomEvent('ionInput'));
+  },
+};
+
+/**
  * The `Posting later` case from GitHub issue #1269: the device is in Bern and
  * the Bite carries a position in Ronda, so every candidate is ~1539 km away and
  * only the distance from the Bite separates them. Both origins are named, and

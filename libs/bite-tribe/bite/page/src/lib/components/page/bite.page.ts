@@ -33,7 +33,10 @@ import {
   IonToolbar,
   Platform,
 } from '@ionic/angular';
-import { RestaurantSelectorComponent } from 'restaurant-selector';
+import {
+  RestaurantSelectorComponent,
+  type RestaurantOption,
+} from 'restaurant-selector';
 import { AlertButton } from '@ionic/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -1151,12 +1154,18 @@ export class BitePage {
     }
   }
 
-  onRestaurantSelected(restaurantName: string): void {
+  onRestaurantSelected(selected: RestaurantOption): void {
+    const restaurantName = selected.name;
     // Resolved against the offered candidates, not the full device-sourced list,
     // so a far-away restaurant that happens to share the name cannot patch its
-    // position into a Bite it has nothing to do with.
+    // position into a Bite it has nothing to do with. The row's own position
+    // tells two candidates of one name apart (GitHub issue #2498).
     const selectedRestaurant = this.restaurantsNearBite().find(
-      (restaurant) => restaurant.name === restaurantName,
+      (restaurant) =>
+        restaurant.name === restaurantName &&
+        (!selected.position ||
+          (restaurant.position?.latitude === selected.position.latitude &&
+            restaurant.position?.longitude === selected.position.longitude)),
     );
 
     // Mirror the Google place selection: patch the position of the selected

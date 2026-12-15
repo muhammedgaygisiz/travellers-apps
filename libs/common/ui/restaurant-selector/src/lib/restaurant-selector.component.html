@@ -61,8 +61,12 @@
   }
 
   <ion-list [inset]="true">
-    @for (restaurant of filteredRestaurants(); track restaurant.name) {
-      <ion-item [detail]="false" (click)="selectRestaurant(restaurant.name)">
+    <!--
+      Tracked by position in the list, not by name: two places can share one
+      name, such as two branches of a chain. See GitHub issue #2498.
+    -->
+    @for (restaurant of filteredRestaurants(); track $index) {
+      <ion-item [detail]="false" (click)="selectRestaurant(restaurant)">
         <ion-label>
           <h2>{{ restaurant.name }}</h2>
           <ng-container

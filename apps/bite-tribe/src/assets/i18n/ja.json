@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrailをバケットリストとして保存しました！",
   "bucket-list-created-with-bite": "バケットリストを作成し、Biteを追加しました！",
   "bucket-list-create-with-bite-failed": "バケットリストを作成できませんでした。もう一度お試しください。",
+  "spot-add-failed": "スポットを追加できませんでした。もう一度お試しください。",
+  "spot-remove-failed": "スポットを削除できませんでした。もう一度お試しください。",
   "bucket-list-bite-not-listable": "このBiteは、写真のアップロードが完了するまでバケットリストに保存できません。",
   "go-to-bucket-lists": "バケットリストへ移動",
   "no-stay-public": "いいえ、公開のままにします",

@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "บันทึก BiteTrail เป็นรายการความฝันแล้ว!",
   "bucket-list-created-with-bite": "สร้างรายการความฝันและเพิ่ม Bite แล้ว!",
   "bucket-list-create-with-bite-failed": "สร้างรายการความฝันไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "spot-add-failed": "เพิ่มสถานที่ไม่ได้ โปรดลองอีกครั้ง",
+  "spot-remove-failed": "นำสถานที่ออกไม่ได้ โปรดลองอีกครั้ง",
   "bucket-list-bite-not-listable": "ยังบันทึก Bite นี้ลงในรายการความฝันไม่ได้จนกว่ารูปภาพจะอัปโหลดเสร็จ",
   "go-to-bucket-lists": "ไปที่รายการความฝัน",
   "no-stay-public": "ไม่ ยังคงสาธารณะ",

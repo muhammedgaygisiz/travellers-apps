@@ -134,6 +134,42 @@ export const spotBites = <T extends RestaurantBiteLike>(
     spot.name,
   );
 
+/** How close two spots of one name must be to count as one place. */
+export const SAME_SPOT_DISTANCE_METERS = 50;
+
+/**
+ * Whether two spots are one place (issue #2502). A place can be picked from
+ * BiteTribe's restaurants and from Google, under two place ids, so the same
+ * restaurant, or the same name within 50 m, also counts as the same place.
+ */
+export const isSameSpot = (
+  a: SpotLike & { placeId: string },
+  b: SpotLike & { placeId: string },
+): boolean => {
+  if (a.placeId === b.placeId) {
+    return true;
+  }
+
+  if (a.restaurantId && a.restaurantId === b.restaurantId) {
+    return true;
+  }
+
+  const meters = parseFloat(
+    haversineDistance(
+      a.position.latitude,
+      a.position.longitude,
+      b.position.latitude,
+      b.position.longitude,
+      'm',
+    ) ?? 'Infinity',
+  );
+
+  return (
+    meters <= SAME_SPOT_DISTANCE_METERS &&
+    getSimilarityScore(normalize(a.name), normalize(b.name)).length > 0
+  );
+};
+
 /**
  * How many of a list's spots the owner has tried, by `spotBites`. Every place
  * that shows or celebrates a list's progress counts with this, so they agree

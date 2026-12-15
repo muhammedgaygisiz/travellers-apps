@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail als Bucket-Liste gespeichert!",
   "bucket-list-created-with-bite": "Bucket-Liste erstellt und Bite hinzugefügt!",
   "bucket-list-create-with-bite-failed": "Bucket-Liste konnte nicht erstellt werden. Bitte versuche es erneut.",
+  "spot-add-failed": "Der Ort konnte nicht hinzugefügt werden. Bitte versuche es erneut.",
+  "spot-remove-failed": "Der Ort konnte nicht entfernt werden. Bitte versuche es erneut.",
   "bucket-list-bite-not-listable": "Dieser Bite kann erst auf eine Bucket-Liste, wenn sein Foto hochgeladen ist.",
   "go-to-bucket-lists": "Zu den Bucket-Listen gehen",
   "no-stay-public": "Nein, öffentlich bleiben",

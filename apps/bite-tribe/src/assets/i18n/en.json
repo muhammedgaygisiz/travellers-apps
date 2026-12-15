@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail saved as bucket list!",
   "bucket-list-created-with-bite": "Bucket list created and Bite added!",
   "bucket-list-create-with-bite-failed": "Couldn't create the bucket list. Please try again.",
+  "spot-add-failed": "Couldn't add the spot. Please try again.",
+  "spot-remove-failed": "Couldn't remove the spot. Please try again.",
   "bucket-list-bite-not-listable": "This Bite can’t be saved to a bucket list until its photo is uploaded.",
   "go-to-bucket-lists": "Go to Bucket Lists",
   "no-stay-public": "No, stay public",

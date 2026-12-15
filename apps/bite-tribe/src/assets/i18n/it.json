@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail salvato come lista di preferiti!",
   "bucket-list-created-with-bite": "Lista di preferiti creata e Bite aggiunto!",
   "bucket-list-create-with-bite-failed": "Impossibile creare la lista di preferiti. Riprova.",
+  "spot-add-failed": "Impossibile aggiungere il posto. Riprova.",
+  "spot-remove-failed": "Impossibile rimuovere il posto. Riprova.",
   "bucket-list-bite-not-listable": "Questo Bite non può essere salvato in una lista di preferiti finché la sua foto non è caricata.",
   "go-to-bucket-lists": "Vai alle liste di preferiti",
   "no-stay-public": "No, mantieni il profilo pubblico",

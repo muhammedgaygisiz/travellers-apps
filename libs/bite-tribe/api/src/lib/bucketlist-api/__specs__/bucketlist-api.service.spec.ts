@@ -629,6 +629,20 @@ describe(BucketlistApiService.name, () => {
       expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
     });
 
+    it('does not add a restaurant picked again from Google (issue #2502)', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([{ ...spot, placeId: 'restaurant:r-1', restaurantId: 'r-1' }]),
+      );
+
+      await service.addSpotToBucketlist('list-1', {
+        ...spot,
+        placeId: 'ChIJ-1',
+        restaurantId: 'r-1',
+      });
+
+      expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
+    });
+
     it('passes a failed write on to the caller', async () => {
       vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
         listWith([]),

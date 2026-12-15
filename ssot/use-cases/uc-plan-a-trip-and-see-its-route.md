@@ -58,6 +58,15 @@ Once a trip is saved:
   list places it by distance like any other open item. A typed name alone is not offered,
   and a place already on the list is not added twice, also when it was first picked from
   the other source: the same restaurant, or the same name within 50 m, is the same place.
+- The Plan tab lists the plan's spots and Bites as one list ([#2503]): what is still to try
+  first, nearest first when the position is known, then what was tried under "Tried". A
+  spot row shows the place, its address and its distance; a tried spot names the Bite that
+  tried it. The Bucket List page lists its spots the same way above its Bites.
+- Tapping a spot to try opens its sheet: "Create Bite here" opens Create Bite on the spot's
+  place, "Navigate" opens the maps app at it (Apple or Google Maps on iOS, the chooser on
+  Android, Google Maps on the web), and "Remove from plan" drops it. Tapping a tried spot
+  opens its Bite. Back on the page the Bites are read again, so a Bite just posted at the
+  spot, from the sheet or not, shows it tried.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.
@@ -113,7 +122,8 @@ asks for no location permission.
 - Issue [#2350] - the end-to-end test of the journey.
 - Issue [#2356] - the photo's capture date, so a late-posted Bite still lands in its trip.
 - Epic [#2499] - plan where to eat on a trip; issue [#2501] - the Plan and Eaten tabs;
-  issue [#2502] - adding a spot by search, as a list or on a map.
+  issue [#2502] - adding a spot by search, as a list or on a map; issue [#2503] - the plan
+  list, the spot sheet and the tried state.
 
 ## Related Domains
 
@@ -137,3 +147,4 @@ asks for no location permission.
 [#2499]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2499
 [#2501]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2501
 [#2502]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2502
+[#2503]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2503

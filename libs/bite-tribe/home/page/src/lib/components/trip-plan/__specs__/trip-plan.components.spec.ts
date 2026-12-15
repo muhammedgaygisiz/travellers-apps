@@ -6,7 +6,8 @@ import {
   Translation,
   TranslocoLoader,
 } from '@jsverse/transloco';
-import type { Bucketlist } from 'model';
+import type { PlanItem } from 'bite-tribe/home-data-access';
+import type { Bucketlist, Spot } from 'model';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BucketlistPickerComponent } from '../bucketlist-picker.component';
@@ -127,6 +128,36 @@ describe('trip plan components (issue #2501)', () => {
       byTestId(fixture.nativeElement as HTMLElement, 'add-spot')?.click();
 
       expect(add).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts the tried spots and opens an item of the list (issue #2503)', () => {
+      const fixture = render(
+        list('1', {
+          triedOutBites: [{ biteId: 'a' }] as Bucketlist['triedOutBites'],
+          spots: [{ placeId: 'p' }] as Bucketlist['spots'],
+        }),
+      );
+      const item: PlanItem = {
+        kind: 'spot',
+        key: 'spot:p',
+        spot: { placeId: 'p', name: 'Jay Fai', address: 'Bangkok' } as Spot,
+        tried: false,
+      };
+      fixture.componentRef.setInput('items', [item]);
+      fixture.componentRef.setInput('triedSpots', 1);
+      fixture.detectChanges();
+      const open = vi.fn();
+      fixture.componentInstance.openItem.subscribe(open);
+      const component = fixture.componentInstance as unknown as {
+        tried: () => number;
+        progress: () => number;
+      };
+
+      byTestId(fixture.nativeElement as HTMLElement, 'spot:p')?.click();
+
+      expect(component.tried()).toBe(2);
+      expect(component.progress()).toBe(2 / 4);
+      expect(open).toHaveBeenCalledWith(item);
     });
 
     it('counts nothing for a list without Bites', () => {

@@ -10,7 +10,12 @@ import type { Bite, Bucketlist } from 'model';
 import { of } from 'rxjs';
 import { BiteTribeHomeComponent } from '../../components/page/home.component';
 import { AddSpotSheetComponent } from '../add-spot-sheet.component';
-import { SpotListComponent } from '../../components/spot-list/spot-list.component';
+import { PlanListComponent } from '../../components/plan-list/plan-list.component';
+import { PlanSpotSheetComponent } from '../plan-spot-sheet.component';
+import {
+  PlanDataAccessService,
+  type PlanItem,
+} from 'bite-tribe/home-data-access';
 import { BucketListContainer } from '../bucket-list.container';
 import { HomeService } from '../home.service';
 
@@ -46,6 +51,13 @@ const MockHomeService = {
   rateNowClicked: vi.fn(),
 };
 
+const planData = {
+  withBites: signal(true),
+  list: signal<Bucketlist | null | undefined>(undefined),
+  spotItems: signal<PlanItem[]>([]),
+  refresh: vi.fn(),
+};
+
 describe(BucketListContainer.name, () => {
   let fixture: ComponentFixture<BucketListContainer>;
 
@@ -74,10 +86,15 @@ describe(BucketListContainer.name, () => {
         imports: [
           AddSpotSheetComponent,
           BiteTribeHomeComponent,
-          SpotListComponent,
+          PlanListComponent,
+          PlanSpotSheetComponent,
         ],
+        providers: [PlanDataAccessService],
       },
-      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      add: {
+        providers: [{ provide: PlanDataAccessService, useValue: planData }],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
 
     fixture = TestBed.createComponent(BucketListContainer);
@@ -112,12 +129,38 @@ describe(BucketListContainer.name, () => {
     };
 
     root
-      .querySelector('bt-spot-list')
+      .querySelector('bt-plan-list')
       ?.dispatchEvent(new CustomEvent('addSpot'));
     fixture.detectChanges();
 
-    expect(root.querySelector('bt-spot-list')).not.toBeNull();
+    expect(root.querySelector('bt-plan-list')).not.toBeNull();
     expect(sheet).not.toBeNull();
+    expect(planData.withBites()).toBe(false);
+    expect(planData.list()?.id).toBe('list-1');
     MockHomeService.selectedBucketlist.set(undefined);
+  });
+
+  it('opens a spot to try in its sheet and a tried spot as its Bite (issue #2503)', () => {
+    const container = fixture.componentInstance as unknown as {
+      openItem: (item: PlanItem) => void;
+      openSpot: () => PlanItem | undefined;
+      ionViewWillEnter: () => void;
+    };
+    const spot = { placeId: 'p' };
+    const open: PlanItem = {
+      kind: 'spot',
+      key: 'spot:p',
+      spot: spot as never,
+      tried: false,
+    };
+    const bite = { id: 'b' } as Bite;
+
+    container.openItem(open);
+    container.openItem({ ...open, bite, tried: true });
+    container.ionViewWillEnter();
+
+    expect(container.openSpot()).toBe(open);
+    expect(MockHomeService.biteClicked).toHaveBeenCalledWith(bite);
+    expect(planData.refresh).toHaveBeenCalled();
   });
 });

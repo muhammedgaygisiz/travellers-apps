@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail enregistré comme liste de souhaits !",
   "bucket-list-created-with-bite": "Liste de souhaits créée et Bite ajouté !",
   "bucket-list-create-with-bite-failed": "La liste de souhaits n'a pas pu être créée. Réessaie.",
+  "spot-add-failed": "Impossible d'ajouter le lieu. Veuillez réessayer.",
+  "spot-remove-failed": "Impossible de retirer le lieu. Veuillez réessayer.",
   "bucket-list-bite-not-listable": "Ce Bite ne peut pas être ajouté à une liste de souhaits avant que sa photo soit envoyée.",
   "go-to-bucket-lists": "Aller aux listes de souhaits",
   "no-stay-public": "Non, garder le profil public",

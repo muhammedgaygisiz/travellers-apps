@@ -612,7 +612,7 @@ describe(BucketlistApiService.name, () => {
       expect(FirebaseFirestore.updateDocument).toHaveBeenCalledWith({
         reference: 'bucketlists/list-1',
         data: {
-          spots: [spot],
+          spots: { __type__: 'arrayUnion', elements: [spot] },
           updatedAt: mockDate.toISOString(),
           updatedAtTimestamp: mockDate.getTime(),
         },
@@ -625,6 +625,20 @@ describe(BucketlistApiService.name, () => {
       );
 
       await service.addSpotToBucketlist('list-1', { ...spot, name: 'Again' });
+
+      expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not add a restaurant picked again from Google (issue #2502)', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([{ ...spot, placeId: 'restaurant:r-1', restaurantId: 'r-1' }]),
+      );
+
+      await service.addSpotToBucketlist('list-1', {
+        ...spot,
+        placeId: 'ChIJ-1',
+        restaurantId: 'r-1',
+      });
 
       expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
     });
@@ -652,10 +666,20 @@ describe(BucketlistApiService.name, () => {
       expect(FirebaseFirestore.updateDocument).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            spots: [{ ...spot, placeId: 'place-2' }],
+            spots: { __type__: 'arrayRemove', elements: [spot] },
           }),
         }),
       );
+    });
+
+    it('writes nothing to remove a spot the list no longer has', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([{ ...spot, placeId: 'place-2' }]),
+      );
+
+      await service.removeSpotFromBucketlist('list-1', 'place-1');
+
+      expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
     });
   });
 });

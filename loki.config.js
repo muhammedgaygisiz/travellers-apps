@@ -15,6 +15,14 @@ module.exports = {
   // even though the render is otherwise deterministic - while still flagging any
   // visible change. Keep as low as practical; do not raise it to hide real diffs.
   chromeTolerance: 2.5,
+  // `looks-same` already skips anti-aliased pixels, but at its strictest
+  // setting it misses the edge of a curve that Chrome anti-aliases one of two
+  // ways from run to run. Since Ionic 9 that failed about one CI run in three:
+  // two pixels of an SVG avatar ring, seven of a dashed rounded border (issue
+  // #2525). This loosens only the test that decides whether a pixel is
+  // anti-aliasing; any other pixel is still held to `chromeTolerance`, and a
+  // one-pixel shift, a one-pixel line or a slight colour change still fail.
+  'looks-same': { antialiasingTolerance: 4 },
   chromeRetries: 5,
   // Loki fails a story if any request fails to load. Visual references must not
   // depend on live third-party services (OpenStreetMap tiles, web fonts, Google

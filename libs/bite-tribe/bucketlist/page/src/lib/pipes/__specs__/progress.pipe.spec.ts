@@ -48,4 +48,15 @@ describe('ProgressPipe', () => {
     expect(pipe.transform(null as unknown as Bucketlist)).toBe(0);
     expect(pipe.transform(undefined as unknown as Bucketlist)).toBe(0);
   });
+
+  it('should count the tried spots with the Bites', () => {
+    const bucketlist = {
+      biteIds: ['1'],
+      triedOutBites: [{ biteId: '1', date: '', timestamp: 0 }],
+      spots: [{}, {}, {}],
+    } as unknown as Bucketlist;
+
+    expect(pipe.transform(bucketlist)).toBe(0.25);
+    expect(pipe.transform(bucketlist, 3)).toBe(1);
+  });
 });

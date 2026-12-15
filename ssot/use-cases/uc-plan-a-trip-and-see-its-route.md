@@ -54,9 +54,10 @@ Once a trip is saved:
   restaurant search titled "Add spot", by the typed text only, without the device position.
   Known BiteTribe restaurants around the Google results show above them. The results show as
   a List or on a Map centred on them, with the device's dot only when it is in view; a pin
-  shows the place and "Add as spot". A pick adds the spot, closes the search and the spot
-  shows first in the list. A typed name alone is not offered, and a place already on the
-  list is not added twice.
+  shows the place and "Add as spot". A pick adds the spot and closes the search; the
+  list places it by distance like any other open item. A typed name alone is not offered,
+  and a place already on the list is not added twice, also when it was first picked from
+  the other source: the same restaurant, or the same name within 50 m, is the same place.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.

@@ -6,12 +6,14 @@ import { bucketlistProgress } from 'utils';
  *
  * Read off the list as the reducer left it: the tick is applied optimistically
  * before any effect runs, so the list before it is that list without the Bite.
- * Un-ticking never completes anything, and neither does an empty list.
+ * Un-ticking never completes anything, and neither does an empty list. A tick
+ * does not change which spots were tried, so `triedSpots` counts for both.
  */
 export const completesBucketlist = (
   bucketlist: Bucketlist | undefined,
   biteId: string,
   checked: boolean,
+  triedSpots = 0,
 ): boolean => {
   if (!checked || !bucketlist) {
     return false;
@@ -24,5 +26,8 @@ export const completesBucketlist = (
     ),
   };
 
-  return bucketlistProgress(before) < 1 && bucketlistProgress(bucketlist) >= 1;
+  return (
+    bucketlistProgress(before, triedSpots) < 1 &&
+    bucketlistProgress(bucketlist, triedSpots) >= 1
+  );
 };

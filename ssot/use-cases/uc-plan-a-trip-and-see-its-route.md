@@ -114,6 +114,10 @@ asks for no location permission.
 - `apps/bite-tribe-e2e/src/tests/trip-journey.spec.ts`, which walks the whole flow against
   the emulator: create, the trip's Bites and their order, the numbered route, a re-dated
   trip, delete, and another account's trip id reading as not found.
+- `apps/bite-tribe-e2e/src/tests/trip-plan-journey.spec.ts` ([#2505]), the plan journey:
+  a new plan list, a spot added by search (Google answered with a fixed place), Create Bite
+  from the spot's sheet, then the spot tried and the Bite under Eaten. Another account is
+  refused relinking the trip's plan and adding spots to it.
 - The `/trips` cases in the Firestore rules emulator spec.
 
 ## Related GitHub Scope
@@ -153,3 +157,4 @@ asks for no location permission.
 [#2502]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2502
 [#2503]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2503
 [#2504]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2504
+[#2505]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2505

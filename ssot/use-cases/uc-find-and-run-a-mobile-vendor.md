@@ -19,7 +19,9 @@ a "Your mobile vendor" card with "Share my location" for each held mobile vendor
 and Android app only, and a banner with Stop shows on every page while it is on.
 Sharing in the background ([#2347]) is built: while sharing, the card offers "Keep sharing in
 the background", which asks for background location only then. It is not yet checked on a
-device with the screen locked, and Play's background-location declaration is not yet accepted.
+device with the screen locked, and Play's background-location declaration is not yet accepted,
+so 1.5.0 was released without it; see
+[Implementation - Store Declarations](../implementation/store-declarations.md#held-back-from-150).
 Linking earlier Bites ([#2346]) is built: Guest Bites in the business app has a "Bites
 naming <vendor>" section on a mobile vendor, with or without a menu ([#2479]).
 

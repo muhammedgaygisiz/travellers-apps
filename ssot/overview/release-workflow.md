@@ -81,6 +81,11 @@ was started from, because the release is defined by the branch rather than by
 whoever pressed the button. It creates `bump-version-<x>`, runs the release
 helper, and calls the native build with the tag the helper made.
 
+**While `develop` holds background vendor sharing back from the stores, do not cut
+from it.** See
+[Implementation - Store Declarations](../implementation/store-declarations.md#held-back-from-150)
+for what is missing and how 1.5.0 (105) was released from a branch instead.
+
 The same thing locally, when a workstation is preferred or the workflow is
 unavailable:
 

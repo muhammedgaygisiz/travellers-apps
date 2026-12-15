@@ -98,23 +98,32 @@ console.
 
 ### Apple Nutrition Labels
 
-Completed and **published** on 21 August 2026. Nine data types, every one
+Completed and **published** on 21 August 2026, and extended on 15 December 2026 with
+the three dietary types and the second purpose of Product Interaction. Twelve data types, every one
 **linked to the user's identity** and **none used for tracking**, with the Play
 equivalent alongside. Pronouns get a row of their own only because Play splits
 them out; on Apple they are the same `Other User Content` type:
 
-| Apple category | Type                          | Purpose                      | Play equivalent     |
-| -------------- | ----------------------------- | ---------------------------- | ------------------- |
-| Contact Info   | Name                          | App Functionality            | Name                |
-| Contact Info   | Email Address                 | App Functionality            | Email address       |
-| Location       | Precise Location \*           | App Functionality            | Precise location \* |
-| User Content   | Photos or Videos              | App Functionality            | Photos              |
-| User Content   | Other User Content            | App Functionality            | –                   |
-| User Content   | Other User Content (pronouns) | App Functionality            | Other info          |
-| Identifiers    | User ID                       | Analytics, App Functionality | User IDs            |
-| Identifiers    | Device ID                     | App Functionality            | Device or other IDs |
-| Usage Data     | Product Interaction           | Analytics                    | App interactions    |
-| Diagnostics    | Crash Data                    | Analytics                    | Crash logs          |
+| Apple category | Type                          | Purpose                                    | Play equivalent                |
+| -------------- | ----------------------------- | ------------------------------------------ | ------------------------------ |
+| Contact Info   | Name                          | App Functionality                          | Name                           |
+| Contact Info   | Email Address                 | App Functionality                          | Email address                  |
+| Location       | Precise Location \*           | App Functionality                          | Precise location \*            |
+| User Content   | Photos or Videos              | App Functionality                          | Photos                         |
+| User Content   | Other User Content            | App Functionality                          | –                              |
+| User Content   | Other User Content (pronouns) | App Functionality                          | Other info                     |
+| Identifiers    | User ID                       | Analytics, App Functionality               | User IDs                       |
+| Identifiers    | Device ID                     | App Functionality                          | Device or other IDs            |
+| Usage Data     | Product Interaction           | Analytics, App Functionality               | App interactions               |
+| Diagnostics    | Crash Data                    | Analytics                                  | Crash logs                     |
+| Health         | Health                        | App Functionality, Product Personalization | Health info                    |
+| Sensitive Info | Sensitive Info                | App Functionality, Product Personalization | Political or religious beliefs |
+| Other Data     | Other Data Types              | App Functionality, Product Personalization | Other info                     |
+
+App Store Connect keeps the linked answer per purpose. A purpose added to an existing type
+is published as **not linked**, although the dialog shows `Yes`, unless `Yes` is clicked
+again. After publishing, check that the Product Page Preview has no "Data Not Linked to
+You" block. There is no draft: the last button of each dialog publishes at once.
 
 \* Also collected in the background while an owner shares a mobile vendor's position with
 "Keep sharing in the background" on ([#2347]). Neither form has a background question, so
@@ -325,11 +334,39 @@ before a build with background sharing rolls out:
 | Play  | App content, `Location permissions` (background location)  | Core feature: a street vendor's owner shares where the vendor stands so guests can find it, also with the phone locked, until they stop. A video showing the switch, the system prompt, the notification with Stop, and the vendor on a guest's map           |
 | Play  | App content, `Foreground service permissions` (`location`) | User-initiated location sharing for a mobile vendor, shown in an ongoing notification with Stop and ended by Stop. The same video                                                                                                                             |
 
-The disclosure Play asks for before the permission is the switch's own hint,
-"Keeps sharing with the phone locked or another app open. Your phone asks to use
-your location always.", which the owner reads before turning it on. If Play's
-review asks for a separate disclosure screen, it goes before
-`requestBackgroundLocationPermission` in `VendorSharingService.setBackground`.
+#### Held Back From 1.5.0
+
+No released build has background sharing. 1.5.0 (105) was built from the tag
+`build-1.5.0-105` on the branch `2347-hold-back-background-sharing`, which
+reverts it, while `develop` keeps it. **A release cut from `develop` ships it**,
+so these come first:
+
+- **A prominent disclosure in the app**, shown before the system prompt, that
+  names location and its use in the background. The switch's hint line is not
+  one. It goes before `requestBackgroundLocationPermission` in
+  `VendorSharingService.setBackground`.
+- **A video**, 30 seconds or shorter, recorded on Android, that shows the
+  disclosure, the system prompt and the feature in the background.
+- **A core feature.** Play approves background location only for one, and expects
+  the store description to mention it.
+- **A run on a device with the screen locked**, on iOS and Android.
+
+Until then, a release needs the same revert on a branch of its own, and its tag
+pushed from there.
+
+### Precise Location Is A Declaration Of Its Own
+
+Since December 2026 Play asks every app with `ACCESS_FINE_LOCATION` to declare
+why approximate location is not enough, under **App content → Location
+permissions**. The Console's compliance deadline is 28 January 2027. Saved on
+15 December 2026, and it goes to review with 1.5.0. BiteTribe's answers:
+
+- **Search nearby:** Bites and restaurants around the user, with their distance.
+- **Location tagging by user:** Create Bite offers the restaurant the user is at.
+- **Live tracking:** a mobile vendor's owner shares its position while the app is
+  open ([#2345]).
+- **One-time location sharing:** a guest may share the position once when
+  confirming a table; the check compares it at 500 m.
 
 ### Measuring The Share Funnel Changes No Declaration
 
@@ -422,8 +459,9 @@ device. That is a record of how the member used the app, kept on the server and
 linked to their account, for a feature of the app: Apple's **Product
 Interaction** ("saved place in a game, video, or song, or other information about
 how the user interacts with the app") and Play's **App interactions**, both
-declared so far for Analytics alone. **The console answers below are not given
-yet**, and a build that ships the rail of [#2470] needs them first:
+declared so far for Analytics alone. **The console answers below were given
+on 15 December 2026**: Apple's is published, and Play's is saved and goes to review with
+1.5.0:
 
 | Store | Data type                          | Answer                                                                                    |
 | ----- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -440,8 +478,8 @@ Since [#2196] a member can store dietary choices on their private `settings/{uid
 ([UC - Find Dishes That Fit A Dietary Choice](../use-cases/uc-find-dishes-that-fit-a-dietary-choice.md)). Some of them - halal, kosher, avoiding pork or
 alcohol, gluten-free, lactose-free, nut-free - reveal religion or health, which GDPR Art. 9
 treats as special-category data, so they are stored only with the member's consent. **The
-two console answers below are not given yet**, and a build that ships the settings section
-needs them first:
+two console answers below were given on 15 December 2026**, after the feature had been live
+since 1.3.0: Apple's is published, and Play's is saved and goes to review with 1.5.0:
 
 | Store | Data type                                                                                                                                         | Answer                                                                                                                                                                           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,75 @@
 # Changelog
 
+## build-104 (2026-12-15)
+
+Tag: `build-1.5.0-104`
+
+<!-- changelog-start-rev: a0884864 -->
+<!-- changelog-end-rev: 859aacd5 -->
+
+### Features
+
+- **bite-tribe**: a mobile vendor keeps sharing its position in the background (#2347) (#2487) (bc06074f)
+- **bite-tribe/home**: plan a trip from a Bucket List (#2506) (#2522) (0bfed899)
+- **bite-tribe/map**: show a trip plan's open spots on the trip map (#2504) (#2520) (136b755f)
+- **bite-tribe/home**: a spot opens Navigate and Create Bite here, and a Bite there marks it tried (#2503) (#2519) (1b561981)
+- **bite-tribe/home**: add a spot by search, as a list or on a map (#2502) (#2518) (ccd286a0)
+- **bite-tribe/home**: a trip's Plan tab starts a plan from a new or an existing Bucket List (#2501) (#2517) (cf36f3b3)
+- **bite-tribe/store**: a trip links to a Bucket List, which holds spots that know when they are tried (#2500) (#2515) (0c639589)
+- **bite-tribe/onboarding**: ask a member with no Bite for a first one on the finish step (#2496) (#2497) (71f997a0)
+- **bite-tribe-firebase**: a food truck in the QA seed, and seeding the emulators (#2349) (#2480) (9d4df63a)
+- **bite-tribe**: find people to follow widens its radius and offers a search when nobody qualifies (#2473) (#2476) (87a287e4)
+- **bite-tribe**: the home tribe rail shows the tribe's Bites of the last 24 hours until they are opened (#2470) (#2471) (401829f8)
+- **bite-tribe-business**: the owner links earlier Bites to a mobile vendor (#2346) (#2463) (578499af)
+- **bite-tribe**: the owner shares a mobile vendor's position from the phone app while it is open (#2345) (#2462) (c7e61f2d)
+- **bite-tribe**: Create Bite offers a mobile vendor, and its Bites match by link only (#2344) (#2430) (fa4b6cf1)
+
+### Bug Fixes
+
+- **bite-tribe**: Select Restaurant keeps the Google search and both branches of a chain (#2498) (#2514) (5b9212a4)
+- **bite-tribe**: vendor sharing warns at the first stall check when the phone hands back its last known position (#2485) (#2486) (6767813e)
+- **bite-tribe**: vendor sharing keeps reporting after a location error and warns when no position reaches guests (#2483) (#2484) (c33b1567)
+- **bite-tribe-business**: the owner of a mobile vendor without a menu reaches the Bites that name it (#2479) (#2482) (aea0c8c6)
+- **bite-tribe**: Create Bite offers a mobile vendor where it stands now, not where it stood at the first read (#2478) (#2481) (de59ca04)
+- **bite-tribe**: the home tribe rail shows the Bites' photos instead of a placeholder (#2468) (#2469) (9f3889b5)
+
+### Refactoring
+
+- **bite-tribe/store**: read the store through selectSignal instead of toSignal (#2454) (#2488) (6a2128a0)
+- replace the deprecated ion-img with a lazy img (#2450) (#2467) (c3d8c11c)
+
+### Documentation
+
+- record the Berlin and Ayutthaya city posts (#2510) (ed9cdaf4)
+- record the Android and iOS device runs for the dependency upgrades epic (#2437) (#2492) (98f8f034)
+
+### Build System
+
+- turn on Angular's strictUnknownElements template check (#2449) (#2466) (efcf13c6)
+
+### Tests
+
+- **storybook-host**: ignore a curve's anti-aliasing flip in Loki (#2525) (#2526) (32999e2d)
+- **bite-tribe-e2e**: the plan journey runs end to end (#2505) (#2521) (97fe5214)
+- **bite-tribe/profile**: capture the Bite Search stories once the scroll has settled (#2436) (aaa4178f)
+
+### Chores
+
+- sync the 1.5.0 marketing version into the native projects (859aacd5)
+- bump marketing version to 1.5.0 (#2527) (c8308a40)
+- type the onboarding Worker test stub and normalise five snapshot endings (#2512) (#2513) (38bda280)
+- move the unit tests from Jest to Vitest (#2507) (#2511) (7b80e104)
+- remove the dependencies the winter upgrades left unused (#2453) (#2477) (2ba29576)
+- **bite-tribe-android**: pin the splash fade before Capacitor 9 changes its default (#2452) (#2475) (147b876a)
+- **storybook-host**: move Storybook to the Vite-based Angular builder (#2451) (#2472) (be73ae4c)
+- **bite-tribe-ios**: move the native dependencies from CocoaPods to Swift Package Manager (#2445) (#2465) (7f722019)
+- upgrade the independent majors (#2444) (#2464) (25c33920)
+- move to Nx 24 and replace @nxext/capacitor (#2443) (#2461) (3b35880a)
+- upgrade Storybook to 11 and jest-preset-angular to 17 (#2442) (#2460) (503ed908)
+- upgrade Ionic to 9 (#2441) (#2459) (4796fb21)
+- move to ESLint 10 (#2440) (#2457) (5b3e3132)
+- update every dependency within its current major (#2438) (#2455) (b5e77c23)
+
 ## build-103 (2026-12-06)
 
 Tag: `build-1.4.0-103`

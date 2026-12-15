@@ -51,6 +51,8 @@ import type { Trip, TripDraft } from 'model';
 })
 export class TripFormComponent {
   readonly trip = input<Trip | undefined>();
+  /** A new trip's title to start from, such as its Bucket List's name (#2506). */
+  readonly initialTitle = input('');
 
   readonly save = output<TripDraft>();
   readonly cancelled = output<void>();
@@ -75,7 +77,7 @@ export class TripFormComponent {
   constructor() {
     effect(() => {
       const trip = this.trip();
-      this.title.set(trip?.title ?? '');
+      this.title.set(trip?.title ?? this.initialTitle());
       this.startDate.set(trip?.startDate ?? '');
       this.endDate.set(trip?.endDate ?? '');
       this.attempted.set(false);

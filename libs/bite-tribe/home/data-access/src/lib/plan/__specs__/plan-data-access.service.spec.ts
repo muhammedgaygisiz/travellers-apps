@@ -32,12 +32,16 @@ describe(PlanDataAccessService.name, () => {
   let api: {
     bitesByBucketlist: ReturnType<typeof vi.fn>;
     bitesByUser: ReturnType<typeof vi.fn>;
+    bitesByPosition: ReturnType<typeof vi.fn>;
   };
   let store: {
     position: ReturnType<typeof signal>;
     user: ReturnType<typeof signal>;
     cacheBite: ReturnType<typeof vi.fn>;
     removeSpotFromBucketlist: ReturnType<typeof vi.fn>;
+    sortedTrips: ReturnType<typeof signal>;
+    loadMyTrips: ReturnType<typeof vi.fn>;
+    createTrip: ReturnType<typeof vi.fn>;
     addSpotToBucketlist: ReturnType<typeof vi.fn>;
   };
   const toast = { present: vi.fn().mockResolvedValue(undefined) };
@@ -55,12 +59,22 @@ describe(PlanDataAccessService.name, () => {
     api = {
       bitesByBucketlist: vi.fn().mockResolvedValue([listBite]),
       bitesByUser: vi.fn().mockResolvedValue([ownBite]),
+      bitesByPosition: vi
+        .fn()
+        .mockResolvedValue([ownBite, { ...ownBite, id: 'x', place: 'Other' }]),
     };
     store = {
       position: signal(undefined),
       user: signal({ uid: 'me' }),
       cacheBite: vi.fn(),
       removeSpotFromBucketlist: vi.fn(),
+      sortedTrips: signal([
+        { id: 'trip-a', bucketlistId: 'list-1', title: 'Bukhara 2025' },
+        { id: 'trip-b', title: 'Japan' },
+        { id: 'trip-c', bucketlistId: 'list-1', title: 'Bukhara 2027' },
+      ]),
+      loadMyTrips: vi.fn(),
+      createTrip: vi.fn(),
       addSpotToBucketlist: vi.fn(),
     };
     toast.present.mockClear();
@@ -179,6 +193,75 @@ describe(PlanDataAccessService.name, () => {
       'list-1',
       'g-1',
     );
+  });
+
+  /** See GitHub issue #2506. */
+  it('reads the Bites at a spot: around it, naming it', async () => {
+    await expect(service.bitesAt(spot)).resolves.toEqual([ownBite]);
+    expect(api.bitesByPosition).toHaveBeenCalledWith({
+      coords: spot.position,
+    });
+  });
+
+  /** See GitHub issue #2506. */
+  it("opens a spot under its plan's list, and nowhere without one", () => {
+    expect(service.spotPagePath(spot)).toBeUndefined();
+
+    service.list.set(list);
+
+    expect(service.spotPagePath(spot)).toEqual([
+      'my-bucketlists',
+      'list-1',
+      'spot',
+      'g-1',
+    ]);
+  });
+
+  /** See GitHub issue #2506. */
+  it("opens a spot that is a BiteTribe restaurant as the restaurant's page, under its list", () => {
+    expect(service.spotPagePath(known)).toBeUndefined();
+
+    service.list.set(list);
+
+    expect(service.spotPagePath(known)).toEqual([
+      'my-bucketlists',
+      'list-1',
+      'restaurant',
+      'r-1',
+    ]);
+  });
+
+  /** See GitHub issue #2506. */
+  describe('trips', () => {
+    const draft = { title: 'Bukhara', startDate: '2027-05-01' };
+
+    it('lists no trips and plans none before it knows its list', () => {
+      service.planTrip(draft);
+
+      expect(service.linkedTrips()).toEqual([]);
+      expect(store.createTrip).not.toHaveBeenCalled();
+    });
+
+    it("lists every trip planning from the list, and loads the owner's trips", () => {
+      service.list.set({ id: 'list-1' } as Bucketlist);
+      service.loadTrips();
+
+      expect(service.linkedTrips().map((trip) => trip.id)).toEqual([
+        'trip-a',
+        'trip-c',
+      ]);
+      expect(store.loadMyTrips).toHaveBeenCalled();
+    });
+
+    it('plans a trip with the list as its plan, and opens it', () => {
+      service.list.set({ id: 'list-1' } as Bucketlist);
+      service.planTrip(draft);
+
+      expect(store.createTrip).toHaveBeenCalledWith(draft, {
+        bucketlistId: 'list-1',
+        open: true,
+      });
+    });
   });
 
   it('offers to put a removed spot back', () => {

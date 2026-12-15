@@ -111,6 +111,18 @@ describe(TripApiService.name, () => {
       const { data } = vi.mocked(FirebaseFirestore.addDocument).mock
         .calls[0][0];
       expect(data).not.toHaveProperty('endDate');
+      expect(data).not.toHaveProperty('bucketlistId');
+    });
+
+    it('links the plan in the same write (issue #2506)', async () => {
+      await service.createTrip(
+        { title: 'Bukhara', startDate: '2026-12-01' },
+        'list-1',
+      );
+
+      const { data } = vi.mocked(FirebaseFirestore.addDocument).mock
+        .calls[0][0];
+      expect(data).toMatchObject({ title: 'Bukhara', bucketlistId: 'list-1' });
     });
 
     it('passes a failed write on to the caller', async () => {

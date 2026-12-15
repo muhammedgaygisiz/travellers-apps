@@ -276,6 +276,19 @@ describe('shouldLoadBucketlists', () => {
       expect(await passes(navigatedTo('/my-trips'))).toBe(false);
     });
 
+    /** A refresh on a list's own address left it empty (issue #2506). */
+    it('loads the lists on every page under the Bucket Lists', async () => {
+      for (const url of [
+        '/my-bucketlists/list-1',
+        '/my-bucketlists/list-1/map-view',
+        '/my-bucketlists/list-1/spot/g-1',
+        '/my-bucketlists/list-1/edit',
+      ]) {
+        expect(await passes(navigatedTo(url))).toBe(true);
+      }
+      expect(await passes(navigatedTo('/my-trips-bucketlists'))).toBe(false);
+    });
+
     it('loads them again after a spot write or a new plan link', async () => {
       expect(
         await passes(

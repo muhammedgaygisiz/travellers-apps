@@ -50,4 +50,21 @@ describe('addSpotLayer', () => {
       }),
     );
   });
+
+  /** See GitHub issue #2506. */
+  it('draws a saved dish as a blue badge with a dish icon', () => {
+    addSpotLayer(
+      [{ id: 'pad-thai', latitude: 13.75, longitude: 100.5 }],
+      {} as L.Map,
+      vi.fn(),
+      'dish',
+    );
+
+    expect(L.divIcon).toHaveBeenCalledWith(
+      expect.objectContaining({
+        className: 'bt-dish-marker',
+        html: expect.stringMatching(/#4a90d9.*restaurant-outline/s),
+      }),
+    );
+  });
 });

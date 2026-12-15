@@ -23,8 +23,6 @@ import {
   PlanDataAccessService,
   type PlanItem,
 } from 'bite-tribe/home-data-access';
-import type { Spot } from 'model';
-import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
 import { PATH } from 'utils';
 
 /**
@@ -108,21 +106,12 @@ import { PATH } from 'utils';
       [open]="addSpotOpen()"
       (closed)="addSpotOpen.set(false)"
     />
-    <bt-spot-sheet-modal
-      [spot]="openSpot()"
-      [distance]="openSpotDistance()"
-      (navigate)="planData.navigateTo($event)"
-      (createBite)="createBiteAt($event)"
-      (remove)="removeSpot($event)"
-      (closed)="openSpot.set(undefined)"
-    />
   `,
   imports: [
     AddSpotSheetComponent,
     BiteTribeHomeComponent,
     BucketlistPickerComponent,
     IonModal,
-    SpotSheetModalComponent,
     TripPlanComponent,
     TripTabsComponent,
   ],
@@ -137,37 +126,27 @@ export class TripContainer {
   protected readonly pickerOpen = signal(false);
   protected readonly addSpotOpen = signal(false);
   protected readonly planData = inject(PlanDataAccessService);
-  protected readonly openSpot = signal<Spot | undefined>(undefined);
   /** The map also shows the plan's spots still to try (issue #2504). */
   protected readonly hasOpenSpots = computed(() =>
     this.planData.items().some((item) => item.kind === 'spot' && !item.tried),
   );
-  protected readonly openSpotDistance = computed(() => {
-    const spot = this.openSpot();
-    return spot ? this.planData.distanceTo(spot) : undefined;
-  });
 
   constructor() {
     effect(() => this.planData.list.set(this.detail.plan()));
   }
 
-  /** Create Bite on the spot's place (issue #2503). */
-  protected createBiteAt(spot: Spot): void {
-    this.planData.prepareBiteAt(spot);
-    this.openSpot.set(undefined);
-    void this.navController.navigateForward([PATH.NEW_BITE]);
-  }
-
-  protected removeSpot(spot: Spot): void {
-    this.planData.removeSpot(spot);
-    this.openSpot.set(undefined);
-  }
-
-  /** A spot to try opens its sheet; a tried spot and a Bite open the Bite. */
+  /**
+   * A spot opens the page of the place it most likely is (issue #2506); a
+   * Bite opens the Bite.
+   */
   protected openItem(item: PlanItem): void {
-    if (item.kind === 'spot' && !item.bite) {
-      this.openSpot.set(item.spot);
-    } else if (item.bite) {
+    if (item.kind === 'spot') {
+      const path = this.planData.spotPagePath(item.spot);
+
+      if (path) {
+        void this.navController.navigateForward(path);
+      }
+    } else {
       this.service.biteClicked(item.bite);
     }
   }

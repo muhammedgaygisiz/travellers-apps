@@ -1,7 +1,11 @@
 import { Route, Routes } from '@angular/router';
 import { withAuthRoutes } from 'auth';
 import { authGuard, freshSessionGuard, startGuard } from 'ta-firestore';
-import { biteTitleResolver, restaurantMenuGuard } from 'bite-tribe/store';
+import {
+  biteTitleResolver,
+  restaurantMenuGuard,
+  spotTitleResolver,
+} from 'bite-tribe/store';
 import {
   gateAuthenticatedRoutes,
   onboardingCompletedGuard,
@@ -275,6 +279,23 @@ const APP_ROUTES: Routes = [
         (m) => m.RateBucketlistContainerComponent,
       ),
     title: 'Rate Bite Trail',
+    canActivate: [authGuard],
+  },
+  {
+    path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/${PATH.SPOT}/:placeId`,
+    loadComponent: () =>
+      import('bite-tribe/restaurant').then((m) => m.SpotPlaceContainer),
+    title: spotTitleResolver,
+    canActivate: [authGuard],
+  },
+  {
+    // A spot that is a known restaurant opens the restaurant's page with the
+    // spot's actions (issue #2506). Its `restaurantId` param is the one the
+    // restaurant page reads, so the page loads as under `restaurant/:id`.
+    path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/${PATH.RESTAURANT}/:restaurantId`,
+    loadComponent: () =>
+      import('bite-tribe/restaurant').then((m) => m.SpotRestaurantContainer),
+    title: 'Restaurant Bites',
     canActivate: [authGuard],
   },
   {

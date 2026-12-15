@@ -10,16 +10,19 @@ import { CoachMarkComponent } from 'bite-tribe/coach-mark';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
-import { NavController } from '@ionic/angular';
+import { IonModal, NavController } from '@ionic/angular';
 import { PATH } from 'utils';
 import { AddSpotSheetComponent } from './add-spot-sheet.component';
 import { PlanListComponent } from '../components/plan-list/plan-list.component';
-import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
 import {
   PlanDataAccessService,
   type PlanItem,
 } from 'bite-tribe/home-data-access';
-import type { Spot } from 'model';
+import type { TripDraft } from 'model';
+import {
+  BucketlistTripsComponent,
+  TripFormComponent,
+} from 'bite-tribe-common/trip';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +57,17 @@ import type { Spot } from 'model';
       (triedOutChange)="service.toggleTriedOut($event)"
       (rateNowClick)="service.rateNowClicked($event)"
     >
+      <!-- One node per @if: Angular projects only a block's single root into
+           a named slot. -->
+      @if (service.selectedBucketlist()) {
+        <bt-bucketlist-trips
+          home-tabs
+          class="bucketlist-trips"
+          [trips]="planData.linkedTrips()"
+          (planTrip)="tripFormOpen.set(true)"
+          (openTrip)="openTrip($event)"
+        />
+      }
       @if (service.selectedBucketlist()) {
         <bt-plan-list
           home-tabs
@@ -70,14 +84,16 @@ import type { Spot } from 'model';
       [open]="addSpotOpen()"
       (closed)="addSpotOpen.set(false)"
     />
-    <bt-spot-sheet-modal
-      [spot]="openSpot()"
-      [distance]="openSpotDistance()"
-      (navigate)="planData.navigateTo($event)"
-      (createBite)="createBiteAt($event)"
-      (remove)="removeSpot($event)"
-      (closed)="openSpot.set(undefined)"
-    />
+
+    <ion-modal [isOpen]="tripFormOpen()" (didDismiss)="tripFormOpen.set(false)">
+      <ng-template>
+        <bt-trip-form
+          [initialTitle]="service.selectedBucketlistTitle()"
+          (save)="planTrip($event)"
+          (cancelled)="tripFormOpen.set(false)"
+        />
+      </ng-template>
+    </ion-modal>
 
     <bt-coach-mark
       surface="bucket-list-swipe"
@@ -88,6 +104,7 @@ import type { Spot } from 'model';
     />
   `,
   styles: `
+    .bucketlist-trips,
     .bucketlist-spots {
       margin-bottom: 16px;
     }
@@ -95,9 +112,11 @@ import type { Spot } from 'model';
   imports: [
     AddSpotSheetComponent,
     BiteTribeHomeComponent,
+    BucketlistTripsComponent,
     CoachMarkComponent,
+    IonModal,
     PlanListComponent,
-    SpotSheetModalComponent,
+    TripFormComponent,
   ],
   providers: [PlanDataAccessService],
 })
@@ -108,42 +127,47 @@ export class BucketListContainer {
   /** "Add spot" collects places to try next to the Bites (issue #2502). */
   protected readonly addSpotOpen = signal(false);
 
+  /** "Plan a trip" from the list (issue #2506). */
+  protected readonly tripFormOpen = signal(false);
+
   /** The list's spots, tried by the owner's Bites there (issue #2503). */
   protected readonly planData = inject(PlanDataAccessService);
-  protected readonly openSpot = signal<Spot | undefined>(undefined);
-  protected readonly openSpotDistance = computed(() => {
-    const spot = this.openSpot();
-    return spot ? this.planData.distanceTo(spot) : undefined;
-  });
 
   constructor() {
     this.planData.withBites.set(false);
     effect(() => this.planData.list.set(this.service.selectedBucketlist()));
   }
 
-  /** Create Bite on the spot's place (issue #2503). */
-  protected createBiteAt(spot: Spot): void {
-    this.planData.prepareBiteAt(spot);
-    this.openSpot.set(undefined);
-    void this.navController.navigateForward([PATH.NEW_BITE]);
-  }
-
-  protected removeSpot(spot: Spot): void {
-    this.planData.removeSpot(spot);
-    this.openSpot.set(undefined);
-  }
-
-  /** A spot to try opens its sheet; a tried spot opens its Bite. */
+  /**
+   * A spot opens the page of the place it most likely is (issue #2506); a
+   * Bite opens the Bite.
+   */
   protected openItem(item: PlanItem): void {
-    if (item.bite) {
+    if (item.kind === 'spot') {
+      const path = this.planData.spotPagePath(item.spot);
+
+      if (path) {
+        void this.navController.navigateForward(path);
+      }
+    } else {
       this.service.biteClicked(item.bite);
-    } else if (item.kind === 'spot') {
-      this.openSpot.set(item.spot);
     }
   }
 
   ionViewWillEnter(): void {
     this.planData.refresh();
+    this.planData.loadTrips();
+  }
+
+  /** Saves the trip with this list as its plan; it opens once saved. */
+  protected planTrip(draft: TripDraft): void {
+    this.tripFormOpen.set(false);
+    this.planData.planTrip(draft);
+  }
+
+  /** A linked trip opens on its Plan tab, the trip page's first. */
+  protected openTrip(tripId: string): void {
+    void this.navController.navigateForward([PATH.MY_TRIPS, tripId]);
   }
 
   /**

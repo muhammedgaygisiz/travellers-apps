@@ -41,3 +41,8 @@ export const RefusedWithoutTitle: Story = {
       ?.click();
   },
 };
+
+/** "Plan a trip" on a Bucket List starts from the list's name (issue #2506). */
+export const FromBucketList: Story = {
+  args: { initialTitle: 'Bukhara' },
+};

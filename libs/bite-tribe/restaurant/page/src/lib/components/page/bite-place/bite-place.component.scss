@@ -44,6 +44,14 @@
     }
   }
 
+  .address {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -0.5rem 0 1rem;
+  }
+
+  /* Create Bite here across the column, the other two side by side under it. */
   .rating-container {
     white-space: nowrap;
 

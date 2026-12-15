@@ -6,6 +6,7 @@ export { TribeSlotService } from './lib/tribe-slot/tribe-slot.service';
 export { SignInLanguageService } from './lib/sign-in-language.service';
 
 export { biteTitleResolver } from './lib/utils/bite-title-resolver';
+export { spotTitleResolver } from './lib/utils/spot-title-resolver';
 export {
   menuIdOfRestaurant,
   publicMenuMemberGuard,

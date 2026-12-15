@@ -24,8 +24,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { PageComponent } from 'common/ui/page';
 import { isOngoingTrip } from 'model';
 import type { Trip, TripDraft } from 'model';
-import { TripFormComponent } from '../trip-form/trip-form.component';
-import { TripDatesPipe } from '../../pipes/trip-dates.pipe';
+import { TripDatesPipe, TripFormComponent } from 'bite-tribe-common/trip';
 
 const DELETE = 'delete';
 const CANCEL = 'cancel';

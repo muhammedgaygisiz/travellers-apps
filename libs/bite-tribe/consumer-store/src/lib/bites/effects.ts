@@ -143,11 +143,18 @@ export class BiteEffects {
     );
   });
 
+  /**
+   * A list's Bites, read on entering one of its pages, and again once the
+   * lists arrive: opened or refreshed from its own address, the list is not
+   * known yet when the navigation lands (issue #2506).
+   */
   loadBitesByBucketlistId$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(routerNavigatedAction),
-      filter(({ payload }) =>
-        payload.event.urlAfterRedirects.includes('/my-bucketlists/'),
+      ofType(routerNavigatedAction, BucketlistActions.loadedFromAPI),
+      filter((action) =>
+        action.type === BucketlistActions.loadedFromAPI.type
+          ? this.storeService.selectedBucketlist() !== undefined
+          : action.payload.event.urlAfterRedirects.includes('/my-bucketlists/'),
       ),
       switchMap(() => {
         const bucketlist = this.storeService.selectedBucketlist();

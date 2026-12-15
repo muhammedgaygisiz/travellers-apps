@@ -11,7 +11,15 @@ export const TripActions = createActionGroup({
     'Load My Trips': emptyProps(),
     'Loaded My Trips': props<{ trips: Trip[] }>(),
     'Load My Trips Failed': emptyProps(),
-    'Create Trip': props<{ draft: TripDraft }>(),
+    /**
+     * `bucketlistId` makes the list the new trip's plan in the same write, and
+     * `open` goes to the trip once it is saved (issue #2506).
+     */
+    'Create Trip': props<{
+      draft: TripDraft;
+      bucketlistId?: string;
+      open?: boolean;
+    }>(),
     'Created Trip': props<{ trip: Trip }>(),
     'Create Trip Failed': emptyProps(),
     'Update Trip': props<{ trip: Trip; draft: TripDraft }>(),

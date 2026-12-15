@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ComponentRef } from '@angular/core';
+import { Component, ComponentRef, input } from '@angular/core';
+import { MapComponent } from 'bite-tribe-common/map';
 import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import { BitePlaceComponent } from '../bite-place.component';
-import { Bite } from 'model';
+import { Bite, Spot } from 'model';
 
 const getDistanceMock = vi.hoisted(() => vi.fn());
 vi.mock('../../../../utils/get-distance', () => ({
@@ -33,6 +34,13 @@ const MockTranslocoService = {
   langChanges$: of(),
 };
 
+/** Leaflet does not draw in jsdom; the page only hands the map its point. */
+@Component({ selector: 'bt-map', template: '' })
+class StubMapComponent {
+  readonly geopoints = input<unknown>();
+  readonly readonly = input<unknown>();
+}
+
 describe('BitePlaceComponent', () => {
   let component: BitePlaceComponent;
   let fixture: ComponentFixture<BitePlaceComponent>;
@@ -44,6 +52,9 @@ describe('BitePlaceComponent', () => {
         provideIonicAngular(getIonicConfig()),
         { provide: TranslocoService, useValue: MockTranslocoService },
       ],
+    }).overrideComponent(BitePlaceComponent, {
+      remove: { imports: [MapComponent] },
+      add: { imports: [StubMapComponent] },
     });
 
     fixture = TestBed.createComponent(BitePlaceComponent);
@@ -251,5 +262,77 @@ describe('BitePlaceComponent', () => {
       query('place-not-found-back')?.click();
       expect(backClicks).toHaveLength(1);
     });
+  });
+
+  /** See GitHub issue #2506. */
+  describe('opened from a spot', () => {
+    const spot = {
+      placeId: 'g-1',
+      name: 'Wengihaus',
+      address: 'Gerberngasse 9, Solothurn',
+      position: { latitude: 47.2, longitude: 7.5 },
+    } as Spot;
+    const byTestId = (id: string): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `[data-testid="${id}"]`,
+      );
+
+    beforeEach(() => {
+      componentRef.setInput('spot', spot);
+      componentRef.setInput('spotDistance', '30.12');
+      componentRef.setInput('bites', []);
+      fixture.detectChanges();
+    });
+
+    it('names, places and measures the spot without a Bite', () => {
+      expect(component.isLoading()).toBe(false);
+      expect(component.placeName()).toBe('Wengihaus');
+      expect(component.position()).toEqual(spot.position);
+      expect(component.placeDistance()).toBe('30.12');
+      expect(byTestId('place-address')?.textContent).toContain(
+        'Gerberngasse 9',
+      );
+    });
+
+    it("offers the spot's actions", () => {
+      const created = vi.fn();
+      const navigated = vi.fn();
+      const removed = vi.fn();
+      component.createBiteClick.subscribe(created);
+      component.navigateClick.subscribe(navigated);
+      component.removeSpotClick.subscribe(removed);
+
+      byTestId('spot-create-bite')?.click();
+      byTestId('spot-navigate')?.click();
+      byTestId('spot-remove')?.click();
+
+      expect(created).toHaveBeenCalledTimes(1);
+      expect(navigated).toHaveBeenCalledTimes(1);
+      expect(removed).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens the Bites at the spot from its first one', () => {
+      const shown = vi.fn();
+      const bite = { id: 'b', place: 'Wengihaus', rating: 4 } as Bite;
+      component.showBitesClick.subscribe(shown);
+      componentRef.setInput('bites', [bite]);
+      fixture.detectChanges();
+
+      byTestId('place-bites-link')?.click();
+
+      expect(shown).toHaveBeenCalledWith(bite);
+    });
+  });
+
+  it('has no actions without a spot', () => {
+    componentRef.setInput('bite', { place: 'Mo' } as Bite);
+    componentRef.setInput('bites', []);
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="place-actions"]',
+      ),
+    ).toBeNull();
   });
 });

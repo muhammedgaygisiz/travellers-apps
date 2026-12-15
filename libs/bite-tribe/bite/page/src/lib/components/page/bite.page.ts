@@ -288,8 +288,13 @@ export class BitePage {
       return;
     }
 
-    // Price is stored as string in the backend but is a number in the model
-    const price = normalizePriceForForm(`${bite.price}`);
+    // Price is stored as string in the backend but is a number in the model.
+    // A draft without one, like a plan's spot (issue #2506), leaves the field
+    // empty: stringified, a missing price read "undefined".
+    const price =
+      bite.price === undefined || bite.price === null
+        ? null
+        : normalizePriceForForm(`${bite.price}`);
 
     this.biteFormGroup.patchValue({
       id: bite.id,

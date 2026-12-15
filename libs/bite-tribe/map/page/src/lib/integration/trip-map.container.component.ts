@@ -4,16 +4,12 @@ import {
   computed,
   effect,
   inject,
-  signal,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 import { NavController } from '@ionic/angular';
 import { PlanDataAccessService } from 'bite-tribe/home-data-access';
 import { TripDetailService } from 'bite-tribe/store';
-import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
-import type { Geopoint, Spot } from 'model';
-import { PATH } from 'utils';
 import { MapPageComponent } from '../components/map-page/map-page.component';
 import { MapService } from './map.service';
 
@@ -25,12 +21,15 @@ import { MapService } from './map.service';
  *
  * The plan's spots still to try show beside the route as pins of their own; a
  * tried spot drops off, since its Bite is on the route when it falls in the
- * trip. A tap opens the spot sheet (issue #2504).
+ * trip. A tap shows the spot's card in the map's side panel, and the card
+ * opens its place page (issues #2504, #2506). The plan's
+ * saved dishes still to try show as blue pins; a tap opens the Bite in the
+ * map's side panel, like a stop on the route.
  */
 @Component({
   selector: 'trip-map-container',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MapPageComponent, SpotSheetModalComponent],
+  imports: [MapPageComponent],
   providers: [TripDetailService, PlanDataAccessService],
   template: `
     <map-page
@@ -39,21 +38,15 @@ import { MapService } from './map.service';
       [markerLabels]="detail.stopNumbers()"
       [showRoute]="true"
       [clusterMarkers]="false"
-      [spots]="spotPins()"
+      [spots]="openSpots()"
+      [spotDistances]="spotDistances()"
+      [dishes]="openDishes()"
       [isAuthenticated]="service.isAuthenticated()"
       [userId]="service.userId()"
       (logoutClick)="service.logout()"
       (likeButtonClick)="service.likeButtonClicked($event)"
       (biteClick)="service.biteClicked($event)"
       (spotClick)="openSpotById($event)"
-    />
-    <bt-spot-sheet-modal
-      [spot]="openSpot()"
-      [distance]="openSpotDistance()"
-      (navigate)="planData.navigateTo($event)"
-      (createBite)="createBiteAt($event)"
-      (remove)="removeSpot($event)"
-      (closed)="openSpot.set(undefined)"
     />
   `,
 })
@@ -64,14 +57,8 @@ export class TripMapContainerComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly navController = inject(NavController);
 
-  protected readonly openSpot = signal<Spot | undefined>(undefined);
-  protected readonly openSpotDistance = computed(() => {
-    const spot = this.openSpot();
-    return spot ? this.planData.distanceTo(spot) : undefined;
-  });
-
   /** The plan's spots still to try, by `placeId`. */
-  private readonly openSpots = computed(() =>
+  protected readonly openSpots = computed(() =>
     this.planData
       .spotItems()
       .flatMap((item) =>
@@ -79,36 +66,40 @@ export class TripMapContainerComponent {
       ),
   );
 
-  protected readonly spotPins = computed((): Geopoint[] =>
-    this.openSpots().map(({ placeId, position }) => ({
-      id: placeId,
-      latitude: position.latitude,
-      longitude: position.longitude,
-    })),
+  /** How far each open spot is, by `placeId`, for its card in the panel. */
+  protected readonly spotDistances = computed(() =>
+    Object.fromEntries(
+      this.planData
+        .spotItems()
+        .flatMap((item) =>
+          item.kind === 'spot' ? [[item.spot.placeId, item.distance]] : [],
+        ),
+    ),
+  );
+
+  /** The plan's saved dishes still to try, with a position (issue #2506). */
+  protected readonly openDishes = computed(() =>
+    this.planData
+      .items()
+      .flatMap((item) =>
+        item.kind === 'bite' && !item.tried && item.bite.position
+          ? [item.bite]
+          : [],
+      ),
   );
 
   constructor() {
-    // The map shows spots only; the list's Bites are not read here.
-    this.planData.withBites.set(false);
     effect(() => this.planData.list.set(this.detail.plan()));
   }
 
+  /** A spot's card in the map's panel opens its place page (issue #2506). */
   protected openSpotById(placeId: string): void {
-    this.openSpot.set(
-      this.openSpots().find((spot) => spot.placeId === placeId),
-    );
-  }
+    const spot = this.openSpots().find((open) => open.placeId === placeId);
+    const path = spot && this.planData.spotPagePath(spot);
 
-  /** Create Bite on the spot's place (issue #2503). */
-  protected createBiteAt(spot: Spot): void {
-    this.planData.prepareBiteAt(spot);
-    this.openSpot.set(undefined);
-    void this.navController.navigateForward([PATH.NEW_BITE]);
-  }
-
-  protected removeSpot(spot: Spot): void {
-    this.planData.removeSpot(spot);
-    this.openSpot.set(undefined);
+    if (path) {
+      void this.navController.navigateForward(path);
+    }
   }
 
   ionViewWillEnter(): void {

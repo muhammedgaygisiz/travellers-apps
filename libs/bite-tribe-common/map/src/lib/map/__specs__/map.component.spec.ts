@@ -1136,6 +1136,26 @@ describe('MapComponent', () => {
       expect(zoomToGeopointMock).toHaveBeenCalledWith(spot, mockMap);
     });
 
+    /** See GitHub issue #2506. */
+    it('draws the dishes in a layer of their own and reports a tapped one', () => {
+      const clicked: Geopoint[] = [];
+      component.clickOnDish.subscribe((value) => clicked.push(value));
+      componentRef.setInput('dishes', [other]);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(200);
+
+      expect(addSpotLayerMock).toHaveBeenCalledTimes(1);
+      expect(addSpotLayerMock).toHaveBeenCalledWith(
+        [other],
+        mockMap,
+        expect.any(Function),
+        'dish',
+      );
+      addSpotLayerMock.mock.calls[0][2](other);
+      expect(clicked).toEqual([other]);
+      expect(zoomToGeopointMock).toHaveBeenCalledWith(other, mockMap);
+    });
+
     it('frames the spots with the geopoints once, and clears the layer when they go', () => {
       const layer = {};
       addSpotLayerMock.mockReturnValue(layer);

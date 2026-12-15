@@ -98,7 +98,13 @@
           class="explainer text-small text-secondary"
           data-testid="place-unverified-explainer"
         >
-          {{ 'not-verified-restaurant-explainer' | transloco }}
+          <!-- A spot's name and place come from Google, not from Bites. -->
+          {{
+            (spot()
+              ? 'spot-place-explainer'
+              : 'not-verified-restaurant-explainer'
+            ) | transloco
+          }}
         </span>
       </div>
 
@@ -106,8 +112,15 @@
         <div
           class="header-container ion-display-flex ion-justify-content-between ion-align-items-center ion-margin-bottom"
         >
-          <h1>{{ placeName() }}</h1>
+          <h1 data-testid="place-name">{{ placeName() }}</h1>
         </div>
+
+        @if (spot()?.address; as address) {
+          <p class="address text-secondary" data-testid="place-address">
+            <ion-icon name="location-outline" aria-hidden="true" />
+            {{ address }}
+          </p>
+        }
 
         <div
           class="rating-container ion-display-flex ion-align-items-center ion-margin-bottom"
@@ -128,7 +141,7 @@
               type="button"
               class="bites-link text-small"
               data-testid="place-bites-link"
-              (click)="showBitesClick.emit(biteData)"
+              (click)="showBitesClick.emit(biteData ?? bites()?.[0])"
             >
               {{ ratingLabel }}
             </button>
@@ -138,6 +151,18 @@
         </div>
 
         <bt-distance [distance]="placeDistance()" />
+
+        @if (spot()) {
+          <!-- What the spot sheet offered, on the place itself (issue
+          #2506). -->
+          <bt-spot-actions
+            [listName]="spotListName()"
+            [triedWith]="spotTriedWith()"
+            (createBiteClick)="createBiteClick.emit()"
+            (navigateClick)="navigateClick.emit()"
+            (removeSpotClick)="removeSpotClick.emit()"
+          />
+        }
 
         @if (uniqueTags().length) {
           <div class="ion-margin-top">

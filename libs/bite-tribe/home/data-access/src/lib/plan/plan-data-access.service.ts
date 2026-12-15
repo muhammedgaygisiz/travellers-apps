@@ -1,12 +1,14 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import type { Bite, Bucketlist, Spot, TripDraft } from 'model';
 import { ToastService } from 'toast';
-import type { Bite, Bucketlist, Spot } from 'model';
 import {
   bucketlistProgress,
+  PATH,
   PlaceNavigationService,
   resourceValue,
+  spotBites,
 } from 'utils';
 import { planItemsOf, triedSpotCount } from './plan-items';
 
@@ -118,6 +120,36 @@ export class PlanDataAccessService {
   }
 
   /**
+   * The Bites recorded at a spot, by the rule a spot shares with a restaurant:
+   * the ones around its position that name it (issue #2506).
+   */
+  async bitesAt(spot: Spot): Promise<Bite[]> {
+    const nearby = await this.api.bitesByPosition({
+      coords: spot.position,
+    } as GeolocationPosition);
+
+    return spotBites(nearby, spot);
+  }
+
+  /**
+   * Where a spot opens (issue #2506), always under the plan's list, so its
+   * page has the spot's actions: a spot that is a known restaurant opens that
+   * restaurant's page, one found on Google the page of the place it most
+   * likely is. Nothing while the list is not known.
+   */
+  spotPagePath(spot: Spot): string[] | undefined {
+    const id = this.list()?.id;
+
+    if (!id) {
+      return undefined;
+    }
+
+    return spot.restaurantId
+      ? [PATH.MY_BUCKETLISTS, id, PATH.RESTAURANT, spot.restaurantId]
+      : [PATH.MY_BUCKETLISTS, id, PATH.SPOT, spot.placeId];
+  }
+
+  /**
    * Removing acts on one tap, so it is confirmed with a toast whose Undo puts
    * the same spot back, with the date it was first added.
    */
@@ -137,5 +169,29 @@ export class PlanDataAccessService {
         handler: (): void => this.store.addSpotToBucketlist(id, spot),
       },
     });
+  }
+
+  /**
+   * The owner's trips that plan from the list (issue #2506), in the order of
+   * My Trips. One list may plan several trips. Read by {@link loadTrips}.
+   */
+  readonly linkedTrips = computed(() => {
+    const id = this.list()?.id;
+    return id
+      ? this.store.sortedTrips().filter((trip) => trip.bucketlistId === id)
+      : [];
+  });
+
+  loadTrips(): void {
+    this.store.loadMyTrips();
+  }
+
+  /** A new trip with the list as its plan, opened once it is saved. */
+  planTrip(draft: TripDraft): void {
+    const id = this.list()?.id;
+
+    if (id) {
+      this.store.createTrip(draft, { bucketlistId: id, open: true });
+    }
   }
 }

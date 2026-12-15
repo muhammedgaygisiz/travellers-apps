@@ -4,6 +4,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { TripApiService } from 'bite-tribe/api';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
+import { NavController } from '@ionic/angular';
+import { PATH } from 'utils';
 import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
 import { Store } from '@ngrx/store';
 import type { Trip } from 'model';
@@ -15,6 +17,7 @@ export class TripEffects {
   private readonly errorHandler = inject(ErrorHandler);
   private readonly analytics = inject(AnalyticsService);
   private readonly toast = inject(ToastService);
+  private readonly navController = inject(NavController);
   private readonly store = inject(Store);
 
   loadMyTrips$ = createEffect(() =>
@@ -35,8 +38,13 @@ export class TripEffects {
   createTrip$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TripActions.createTrip),
-      mergeMap(({ draft }) =>
-        from(this.api.createTrip(draft)).pipe(
+      mergeMap(({ draft, bucketlistId, open }) =>
+        from(this.api.createTrip(draft, bucketlistId)).pipe(
+          tap((trip) => {
+            if (open) {
+              void this.navController.navigateForward([PATH.MY_TRIPS, trip.id]);
+            }
+          }),
           map((trip) => TripActions.createdTrip({ trip })),
           catchError((error) => {
             this.errorHandler.handleError(error);

@@ -48,6 +48,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { averageRatingOf, ratedBitesOf } from 'utils';
 import { TagsInputComponent } from 'common/ui/tags';
 
+import { SpotActionsComponent } from '../../spot-actions/spot-actions.component';
 @Component({
   selector: 'restaurant',
   templateUrl: 'restaurant.component.html',
@@ -67,6 +68,7 @@ import { TagsInputComponent } from 'common/ui/tags';
     DistanceComponent,
     TranslocoPipe,
     TagsInputComponent,
+    SpotActionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -122,6 +124,18 @@ export class RestaurantComponent {
   readonly biteClick = output<Bite>();
   readonly likeButtonClick = output<LikeClick>();
   readonly backClick = output<void>();
+
+  /**
+   * Opened from a plan (issue #2506), the restaurant is one of its spots:
+   * the page then adds the spot's actions under its rating, named after the
+   * plan's list. Elsewhere it is unset and the page is as it always was.
+   */
+  readonly spotListName = input<string>();
+  /** The owner's Bite that tried the spot, once tried. */
+  readonly spotTriedWith = input<string>();
+  readonly spotCreateBiteClick = output<void>();
+  readonly spotNavigateClick = output<void>();
+  readonly spotRemoveClick = output<void>();
   readonly selectedSegment = signal<'bites' | 'menu'>('bites');
 
   /**

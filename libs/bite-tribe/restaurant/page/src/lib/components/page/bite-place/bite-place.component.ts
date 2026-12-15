@@ -12,7 +12,7 @@ import {
   IonIcon,
   IonSkeletonText,
 } from '@ionic/angular';
-import { Bite, LikeClick } from 'model';
+import { Bite, LikeClick, Spot } from 'model';
 import { MapComponent } from 'bite-tribe-common/map';
 import { getPosition } from '../../../utils/get-position';
 import { getDistance } from '../../../utils/get-distance';
@@ -22,6 +22,7 @@ import { uniqueTagsFromBites } from '../../../utils/unique-tags-from-bites';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TagsInputComponent } from 'common/ui/tags';
 
+import { SpotActionsComponent } from '../../spot-actions/spot-actions.component';
 @Component({
   selector: 'bite-place',
   templateUrl: 'bite-place.component.html',
@@ -36,6 +37,7 @@ import { TagsInputComponent } from 'common/ui/tags';
     DistanceComponent,
     TranslocoPipe,
     TagsInputComponent,
+    SpotActionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -48,8 +50,24 @@ export class BitePlaceComponent {
   /** The Bite this place was opened from, and so the place, is gone. */
   notFound = input(false);
 
+  /**
+   * A plan's spot opens this page as the place it most likely is (issue
+   * #2506): its name, address and position come from the spot, and the
+   * Bites are the ones recorded at it. It adds the spot's actions.
+   */
+  spot = input<Spot>();
+  /** The spot's distance from the device, as `bt-distance` reads it. */
+  spotDistance = input<string>();
+  /** The plan's list the spot is on. */
+  spotListName = input<string>();
+  /** The owner's Bite that tried the spot, once tried. */
+  spotTriedWith = input<string>();
+
   readonly showBitesClick = output<Bite | undefined>();
   readonly backClick = output<void>();
+  readonly createBiteClick = output<void>();
+  readonly navigateClick = output<void>();
+  readonly removeSpotClick = output<void>();
 
   /**
    * Holds a skeleton until the Bites arrive. The page used to render its
@@ -59,7 +77,9 @@ export class BitePlaceComponent {
    * #2125, and #2124 for the verified restaurant page.
    */
   isLoading = computed(
-    () => !this.notFound() && (this.bitesLoading() || !this.bite()),
+    () =>
+      !this.notFound() &&
+      (this.bitesLoading() || (!this.bite() && !this.spot())),
   );
   readonly biteClick = output<Bite>();
   readonly likeButtonClick = output<LikeClick>();
@@ -82,11 +102,15 @@ export class BitePlaceComponent {
     return Math.round(average * 10) / 10;
   });
 
-  placeName = computed(() => this.bite()?.place);
+  placeName = computed(() => this.spot()?.name ?? this.bite()?.place);
 
-  placeDistance = computed(() => getDistance(undefined, this.bite()));
+  placeDistance = computed(() =>
+    this.spot() ? this.spotDistance() : getDistance(undefined, this.bite()),
+  );
 
-  position = computed(() => getPosition(undefined, this.bite()));
+  position = computed(
+    () => this.spot()?.position ?? getPosition(undefined, this.bite()),
+  );
 
   uniqueBites = computed(() => {
     const bites = this.bites() || [];

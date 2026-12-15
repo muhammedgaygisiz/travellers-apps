@@ -30,6 +30,8 @@ export const PATH = {
   MY_VISITS: 'my-visits',
   RESTAURANT: 'restaurant',
   PLACE: 'place',
+  /** A plan's spot, under its Bucket List (GitHub issue #2506). */
+  SPOT: 'spot',
   MENU: 'menu',
   PRIVACY_POLICY: 'privacy',
   // Public store-review URL. The App Store's Support URL field takes a page,

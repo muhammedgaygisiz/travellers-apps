@@ -1162,6 +1162,8 @@
   "trip-plan-progress": "{{total}} yerden {{tried}} tanesi denendi",
   "trip-plan-switch": "Listeyi değiştir",
   "trip-plan-unlink": "Bağlantıyı kaldır",
+  "trip-plan-unlinked": "Plan bağlantısı kaldırıldı",
+  "undo": "Geri al",
   "trip-plan-picker-title": "Bir yapılacaklar listesi bağla",
   "trip-plan-picker-empty": "Henüz yapılacaklar listen yok. Bunun yerine bir plan listesi oluştur.",
   "trip-plan-picker-link": "Seyahate bağla",

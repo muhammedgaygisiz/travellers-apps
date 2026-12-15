@@ -1162,6 +1162,8 @@
   "trip-plan-progress": "{{tried}} dari {{total}} dicoba",
   "trip-plan-switch": "Ganti daftar",
   "trip-plan-unlink": "Lepaskan",
+  "trip-plan-unlinked": "Rencana dilepas",
+  "undo": "Urungkan",
   "trip-plan-picker-title": "Hubungkan daftar keinginan",
   "trip-plan-picker-empty": "Kamu belum punya daftar keinginan. Buat daftar rencana saja.",
   "trip-plan-picker-link": "Hubungkan ke perjalanan",

@@ -434,6 +434,24 @@ describe('BucketListEffect', () => {
     });
   });
 
+  describe('reportFailedSpotWrites$ (issue #2500)', () => {
+    it.each([
+      [BucketlistActions.addSpotToBucketlistFailed(), 'spot-add-failed'],
+      [
+        BucketlistActions.removeSpotFromBucketlistFailed(),
+        'spot-remove-failed',
+      ],
+    ])('tells the user a spot write failed', (action, messageKey) => {
+      actions$ = of(action);
+      effects.reportFailedSpotWrites$.subscribe();
+
+      expect(MockToastService.present).toHaveBeenCalledWith({
+        messageKey,
+        outcome: 'failure',
+      });
+    });
+  });
+
   describe('setBiteTriedOutStatusEffect$', () => {
     let updateBucketlistTriedOutStatusSpy: SpyInstance;
 

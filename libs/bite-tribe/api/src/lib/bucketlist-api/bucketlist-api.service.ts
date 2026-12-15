@@ -1,6 +1,6 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { AuthService } from 'ta-firestore';
-import { FirebaseFirestore } from '@capacitor-firebase/firestore';
+import { FieldValue, FirebaseFirestore } from '@capacitor-firebase/firestore';
 import type {
   Bucketlist,
   CreateAndSaveToBucketListParams,
@@ -168,6 +168,9 @@ export class BucketlistApiService {
    * Adds a place to try (issue #2500). A place already on the list, by its
    * Google `placeId`, is not added twice. Errors reach the caller, so the user
    * is told it worked only once Firestore has it.
+   *
+   * The spot is added with `arrayUnion` rather than by writing the read list
+   * back, so two adds in flight, or from two devices, cannot drop each other.
    */
   async addSpotToBucketlist(bucketlistId: string, spot: Spot): Promise<void> {
     const reference = `${BUCKETLIST_COLLECTION}/${bucketlistId}`;
@@ -181,14 +184,17 @@ export class BucketlistApiService {
     await FirebaseFirestore.updateDocument({
       reference,
       data: {
-        spots: [...spots, spot],
+        spots: FieldValue.arrayUnion(spot),
         updatedAt: new Date().toISOString(),
         updatedAtTimestamp: Date.now(),
       },
     });
   }
 
-  /** Removes a place to try by its Google `placeId` (issue #2500). */
+  /**
+   * Removes a place to try by its Google `placeId` (issue #2500), with
+   * `arrayRemove` of the stored entries, so a spot added meanwhile stays.
+   */
   async removeSpotFromBucketlist(
     bucketlistId: string,
     placeId: string,
@@ -196,11 +202,16 @@ export class BucketlistApiService {
     const reference = `${BUCKETLIST_COLLECTION}/${bucketlistId}`;
     const bucketListDoc = await FirebaseFirestore.getDocument({ reference });
     const spots = (bucketListDoc.snapshot.data?.['spots'] as Spot[]) ?? [];
+    const removed = spots.filter((spot) => spot.placeId === placeId);
+
+    if (!removed.length) {
+      return;
+    }
 
     await FirebaseFirestore.updateDocument({
       reference,
       data: {
-        spots: spots.filter((spot) => spot.placeId !== placeId),
+        spots: FieldValue.arrayRemove(...removed),
         updatedAt: new Date().toISOString(),
         updatedAtTimestamp: Date.now(),
       },

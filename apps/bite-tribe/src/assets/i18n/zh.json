@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail已保存为心愿清单！",
   "bucket-list-created-with-bite": "心愿清单已创建，Bite已添加！",
   "bucket-list-create-with-bite-failed": "无法创建心愿清单，请重试。",
+  "spot-add-failed": "无法添加该地点，请重试。",
+  "spot-remove-failed": "无法移除该地点，请重试。",
   "bucket-list-bite-not-listable": "这个Bite的照片上传完成后，才能保存到心愿清单。",
   "go-to-bucket-lists": "前往心愿清单",
   "no-stay-public": "不，保持公开",

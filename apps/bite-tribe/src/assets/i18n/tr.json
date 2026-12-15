@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail, yapılacaklar listesine eklendi!",
   "bucket-list-created-with-bite": "Liste oluşturuldu ve Bite eklendi!",
   "bucket-list-create-with-bite-failed": "Liste oluşturulamadı. Lütfen tekrar dene.",
+  "spot-add-failed": "Mekân eklenemedi. Lütfen tekrar deneyin.",
+  "spot-remove-failed": "Mekân kaldırılamadı. Lütfen tekrar deneyin.",
   "bucket-list-bite-not-listable": "Bu Bite, fotoğrafı yüklenene kadar bir istek listesine kaydedilemez.",
   "go-to-bucket-lists": "Yapılacaklar Listesine git",
   "no-stay-public": "Hayır, Herkeze acik kal",

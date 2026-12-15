@@ -6,7 +6,16 @@ import { AlertController, Platform } from '@ionic/angular';
 export interface NavigationTarget {
   name?: string;
   position?: { latitude: number; longitude: number };
+  /**
+   * A spot's place id. A Google one routes Google Maps to the place itself;
+   * a known restaurant's (`restaurant:<id>`) is not Google's and is ignored.
+   */
+  placeId?: string;
 }
+
+/** The Google place id of a target, when it has one. */
+const googlePlaceIdOf = ({ placeId }: NavigationTarget): string | undefined =>
+  placeId && !placeId.startsWith('restaurant:') ? placeId : undefined;
 
 /**
  * Opens the maps app with directions to a place. iOS opens Apple Maps, or
@@ -51,8 +60,15 @@ export class PlaceNavigationService {
       return;
     }
 
+    // With a Google place id the route ends at the place, with its name and
+    // opening hours, not at a dropped pin (issue #2503).
+    const googlePlaceId = googlePlaceIdOf(target);
+    const placeParam = googlePlaceId
+      ? `&destination_place_id=${encodeURIComponent(googlePlaceId)}`
+      : '';
+
     window.open(
-      `https://www.google.com/maps/dir/?api=1&destination=${destination}`,
+      `https://www.google.com/maps/dir/?api=1&destination=${destination}${placeParam}`,
       '_blank',
     );
   }

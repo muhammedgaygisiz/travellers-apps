@@ -90,6 +90,10 @@ const addVendorLayerMock = vi.hoisted(() => vi.fn());
 vi.mock('../utils/add-vendor-layer', () => ({
   addVendorLayer: (...args: unknown[]): unknown => addVendorLayerMock(...args),
 }));
+const addSpotLayerMock = vi.hoisted(() => vi.fn());
+vi.mock('../utils/add-spot-layer', () => ({
+  addSpotLayer: (...args: unknown[]): unknown => addSpotLayerMock(...args),
+}));
 
 describe('MapComponent', () => {
   let component: MapComponent;
@@ -1090,6 +1094,78 @@ describe('MapComponent', () => {
       expect(clearMarkersMock).toHaveBeenCalledWith(layer, mockMap);
       expect(mockMap.setView).not.toHaveBeenCalled();
       expect(zoomToMarkersMock).not.toHaveBeenCalled();
+    });
+  });
+
+  /** A plan's spots still to try, as pins of their own (GitHub issue #2504). */
+  describe('spots', () => {
+    const spot: Geopoint = { id: 'jay-fai', latitude: 13.75, longitude: 100.5 };
+    const other: Geopoint = { id: 'thip', latitude: 13.76, longitude: 100.51 };
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      vi.useFakeTimers();
+      createMapMock.mockReturnValue(mockMap);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('draws no spot layer on a map without spots', () => {
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      fixture.detectChanges();
+
+      expect(addSpotLayerMock).not.toHaveBeenCalled();
+    });
+
+    it('draws the spots, reports a tapped one, and frames one spot alone', () => {
+      const clicked: Geopoint[] = [];
+      component.clickOnSpot.subscribe((value) => clicked.push(value));
+      componentRef.setInput('spots', [spot]);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(200);
+
+      expect(addSpotLayerMock).toHaveBeenCalledWith(
+        [spot],
+        mockMap,
+        expect.any(Function),
+      );
+      addSpotLayerMock.mock.calls[0][2](spot);
+      expect(clicked).toEqual([spot]);
+      expect(zoomToGeopointMock).toHaveBeenCalledWith(spot, mockMap);
+    });
+
+    it('frames the spots with the geopoints once, and clears the layer when they go', () => {
+      const layer = {};
+      addSpotLayerMock.mockReturnValue(layer);
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      componentRef.setInput('spots', [spot, other]);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(200);
+
+      expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
+
+      mockMap.fitBounds.mockClear();
+      componentRef.setInput('spots', [spot]);
+      fixture.detectChanges();
+      componentRef.setInput('spots', []);
+      fixture.detectChanges();
+      vi.advanceTimersByTime(200);
+
+      expect(clearMarkersMock).toHaveBeenCalledWith(layer, mockMap);
+      expect(mockMap.fitBounds).not.toHaveBeenCalled();
+    });
+
+    it('draws no spots while there is no map to draw on', () => {
+      componentRef.setInput('geopoints', [mockGeopoint]);
+      fixture.detectChanges();
+      (component as unknown as { map?: unknown }).map = undefined;
+
+      componentRef.setInput('spots', [spot]);
+      fixture.detectChanges();
+
+      expect(addSpotLayerMock).not.toHaveBeenCalled();
     });
   });
 });

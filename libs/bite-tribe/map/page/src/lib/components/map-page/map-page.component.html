@@ -19,8 +19,10 @@
         [clusterMarkers]="clusterMarkers()"
         [gpsPosition]="gpsPosition()"
         [vendors]="vendorPositions()"
+        [spots]="spots()"
         (clickOnMarker)="onGeopointSelection($event)"
         (clickOnVendor)="onVendorSelection($event)"
+        (clickOnSpot)="onSpotSelection($event)"
         (touchstart)="keepTouchOnMap($event)"
       />
       @if (dietaryLabels().length || showFoodTrucksLayer()) {
@@ -52,6 +54,22 @@
               </ion-chip>
             </div>
           }
+        </div>
+      }
+      @if (spots().length) {
+        <div class="map-legend" data-testid="map-legend">
+          @if (bites()?.length) {
+            <span class="legend-item">
+              <span class="legend-stop" aria-hidden="true">1</span>
+              {{ 'trip-map-legend-eaten' | transloco }}
+            </span>
+          }
+          <span class="legend-item">
+            <span class="legend-spot" aria-hidden="true">
+              <ion-icon name="location-outline" />
+            </span>
+            {{ 'trip-map-legend-spots' | transloco }}
+          </span>
         </div>
       }
       @if (showMyPositionButton()) {

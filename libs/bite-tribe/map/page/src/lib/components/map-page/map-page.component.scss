@@ -61,6 +61,52 @@
     flex-shrink: 0;
   }
 
+  // Tells the numbered route apart from the spots still to try (issue #2504).
+  .map-legend {
+    position: absolute;
+    left: 0.5rem;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    z-index: 1000;
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 16px;
+    background: var(--ion-background-color, #fff);
+    font-size: 0.85rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .legend-stop,
+  .legend-spot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    box-sizing: border-box;
+    font-size: 0.7rem;
+  }
+
+  .legend-stop {
+    // A route stop's default pin colour, `MarkerColor.RED` in the map library.
+    background: #aa2929;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .legend-spot {
+    // The pin's own colours, see `SPOT_MARKER_COLOR` in the map library.
+    border: 2px solid #f08c00;
+    background: #fff;
+    color: #f08c00;
+  }
+
   .my-position-fab {
     // Lift the control clear of the bottom safe area so it reads like the
     // Google Maps "my location" button floating over the map.

@@ -1178,6 +1178,8 @@
   "spot-navigate": "길찾기",
   "spot-create-bite": "여기서 Bite 만들기",
   "spot-remove": "계획에서 삭제",
+  "trip-map-legend-eaten": "먹음",
+  "trip-map-legend-spots": "먹어 볼 곳",
   "spot-removed": "계획에서 삭제되었습니다",
   "your-tribe": "내 트라이브",
   "your-tribe-empty": "아직 트라이브의 Bite가 없어요. 사람들을 팔로우하면 그들이 먹은 음식이 여기에 표시돼요.",

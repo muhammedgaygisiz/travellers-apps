@@ -118,6 +118,35 @@ export const TripRoute: Story = {
   },
 };
 
+// The route with the plan's spots still to try beside it, and the legend that
+// tells them apart (issue #2504). Skipped in Loki for the route's reason.
+export const TripRouteWithSpots: Story = {
+  parameters: { loki: { skip: true } },
+  args: {
+    ...TripRoute.args,
+    spots: [
+      { id: 'jay-fai', latitude: 13.7527, longitude: 100.5047 },
+      { id: 'mae-manee', latitude: 18.8074, longitude: 98.9836 },
+    ],
+  },
+};
+
+// A trip that has spots and no Bites yet: the map opens on the spots.
+export const TripSpotsOnly: Story = {
+  parameters: { loki: { skip: true } },
+  args: {
+    isAuthenticated: true,
+    enableZoom: false,
+    bites: [],
+    showRoute: true,
+    clusterMarkers: false,
+    spots: [
+      { id: 'jay-fai', latitude: 13.7527, longitude: 100.5047 },
+      { id: 'thip-samai', latitude: 13.7528, longitude: 100.5049 },
+    ],
+  },
+};
+
 /** The home map under a member's dietary filter (GitHub issue #2200). */
 export const WithDietaryFilter: Story = {
   args: {

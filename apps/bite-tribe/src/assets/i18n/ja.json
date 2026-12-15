@@ -1178,6 +1178,8 @@
   "spot-navigate": "ナビ",
   "spot-create-bite": "ここでBiteを作成",
   "spot-remove": "プランから削除",
+  "trip-map-legend-eaten": "食べた",
+  "trip-map-legend-spots": "これから",
   "spot-removed": "プランから削除しました",
   "your-tribe": "あなたのTribe",
   "your-tribe-empty": "TribeのBiteはまだありません。人をフォローすると、その人が食べたものがここに表示されます。",

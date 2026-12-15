@@ -6,7 +6,6 @@ import {
   Translation,
   TranslocoLoader,
 } from '@jsverse/transloco';
-import type { PlanSpotItem } from 'bite-tribe/home-data-access';
 import type { Spot } from 'model';
 import { of } from 'rxjs';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
@@ -21,13 +20,11 @@ class EchoLoader implements TranslocoLoader {
   }
 }
 
-const item: PlanSpotItem = {
-  kind: 'spot',
-  key: 'spot:jay-fai',
-  spot: { placeId: 'jay-fai', name: 'Jay Fai', address: 'Bangkok' } as Spot,
-  distance: '0.45',
-  tried: false,
-};
+const spot = {
+  placeId: 'jay-fai',
+  name: 'Jay Fai',
+  address: 'Bangkok',
+} as Spot;
 
 describe(SpotSheetComponent.name, () => {
   let fixture: ComponentFixture<SpotSheetComponent>;
@@ -71,7 +68,8 @@ describe(SpotSheetComponent.name, () => {
     fixture.componentInstance.navigate.subscribe(navigate);
     fixture.componentInstance.createBite.subscribe(createBite);
     fixture.componentInstance.remove.subscribe(remove);
-    fixture.componentRef.setInput('item', item);
+    fixture.componentRef.setInput('spot', spot);
+    fixture.componentRef.setInput('distance', '0.45');
     fixture.detectChanges();
 
     click('spot-navigate');
@@ -81,13 +79,13 @@ describe(SpotSheetComponent.name, () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'Jay Fai',
     );
-    expect(navigate).toHaveBeenCalledWith(item);
-    expect(createBite).toHaveBeenCalledWith(item);
-    expect(remove).toHaveBeenCalledWith(item);
+    expect(navigate).toHaveBeenCalledWith(spot);
+    expect(createBite).toHaveBeenCalledWith(spot);
+    expect(remove).toHaveBeenCalledWith(spot);
   });
 
   it('leaves out the distance without a position', () => {
-    fixture.componentRef.setInput('item', { ...item, distance: undefined });
+    fixture.componentRef.setInput('spot', spot);
     fixture.detectChanges();
 
     expect(

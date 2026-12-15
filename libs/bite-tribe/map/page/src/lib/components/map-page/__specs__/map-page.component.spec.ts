@@ -288,4 +288,32 @@ describe('MapPageComponent', () => {
       expect(clicked).toEqual([taco]);
     });
   });
+
+  /** A trip plan's spots beside the route (GitHub issue #2504). */
+  describe('spots', () => {
+    const spot = { id: 'jay-fai', latitude: 13.75, longitude: 100.5 };
+    const legend = (): HTMLElement | null =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="map-legend"]',
+      );
+
+    it('names only the spots on a trip without Bites', () => {
+      componentRef.setInput('bites', []);
+      componentRef.setInput('spots', [spot]);
+      fixture.detectChanges();
+
+      expect(legend()?.querySelector('.legend-stop')).toBeNull();
+    });
+
+    it('reports a tapped spot and closes an open Bite', () => {
+      const clicked: string[] = [];
+      component.spotClick.subscribe((id) => clicked.push(id));
+      component.selectedBite = createBite('1', 1, 1);
+
+      component.onSpotSelection(spot);
+
+      expect(clicked).toEqual(['jay-fai']);
+      expect(component.selectedBite).toBeUndefined();
+    });
+  });
 });

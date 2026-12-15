@@ -1178,6 +1178,8 @@
   "spot-navigate": "Yol tarifi",
   "spot-create-bite": "Burada Bite oluştur",
   "spot-remove": "Plandan çıkar",
+  "trip-map-legend-eaten": "Yenenler",
+  "trip-map-legend-spots": "Denenecek",
   "spot-removed": "Plandan kaldırıldı",
   "your-tribe": "Kabilen",
   "your-tribe-empty": "Kabilenden henüz Bite yok. Ne yediklerini burada görmek için insanları takip et.",

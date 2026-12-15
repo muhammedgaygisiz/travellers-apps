@@ -1178,6 +1178,8 @@
   "spot-navigate": "นำทาง",
   "spot-create-bite": "สร้าง Bite ที่นี่",
   "spot-remove": "ลบออกจากแผน",
+  "trip-map-legend-eaten": "กินแล้ว",
+  "trip-map-legend-spots": "ที่จะลอง",
   "spot-removed": "นำออกจากแผนแล้ว",
   "your-tribe": "เผ่าของคุณ",
   "your-tribe-empty": "ยังไม่มี Bites จากเผ่าของคุณ ติดตามผู้คนเพื่อดูว่าพวกเขากินอะไรที่นี่",

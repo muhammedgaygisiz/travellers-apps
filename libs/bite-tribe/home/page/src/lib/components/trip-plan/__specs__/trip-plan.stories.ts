@@ -4,7 +4,7 @@ import { addNecessaryIcons, getIonicConfig } from 'utils';
 import type { Bite, Bucketlist, Spot } from 'model';
 import { planItemsOf } from 'bite-tribe/home-data-access';
 import { TripPlanComponent } from '../trip-plan.component';
-import { SpotSheetComponent } from '../../spot-sheet/spot-sheet.component';
+import { SpotSheetComponent } from 'bite-tribe-common/spot';
 import { PlanListComponent } from '../../plan-list/plan-list.component';
 import { BucketlistPickerComponent } from '../bucketlist-picker.component';
 import { TripTabsComponent } from '../trip-tabs.component';
@@ -198,10 +198,13 @@ export const TabsEaten: StoryObj<TripTabsComponent> = {
 export const SpotSheet: StoryObj<SpotSheetComponent> = {
   render: (args) => ({
     props: args,
-    template: `<bt-spot-sheet [item]="item" />`,
+    template: `<bt-spot-sheet [spot]="spot" [distance]="distance" />`,
     moduleMetadata: { imports: [SpotSheetComponent] },
   }),
-  args: { item: items.find(({ key }) => key === 'spot:jay-fai') as never },
+  args: {
+    spot: jayFai,
+    distance: items.find(({ key }) => key === 'spot:jay-fai')?.distance,
+  },
 };
 
 /** The Bucket List page's spots: one still to try, one tried with its Bite. */

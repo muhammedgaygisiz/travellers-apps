@@ -10,14 +10,16 @@ import { CoachMarkComponent } from 'bite-tribe/coach-mark';
 import { BiteTribeHomeComponent } from '../components/page/home.component';
 import { HomeService } from './home.service';
 import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
+import { NavController } from '@ionic/angular';
+import { PATH } from 'utils';
 import { AddSpotSheetComponent } from './add-spot-sheet.component';
 import { PlanListComponent } from '../components/plan-list/plan-list.component';
-import { PlanSpotSheetComponent } from './plan-spot-sheet.component';
+import { SpotSheetModalComponent } from 'bite-tribe-common/spot';
 import {
   PlanDataAccessService,
   type PlanItem,
-  type PlanSpotItem,
 } from 'bite-tribe/home-data-access';
+import type { Spot } from 'model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,8 +70,12 @@ import {
       [open]="addSpotOpen()"
       (closed)="addSpotOpen.set(false)"
     />
-    <bt-plan-spot-sheet
-      [item]="openSpot()"
+    <bt-spot-sheet-modal
+      [spot]="openSpot()"
+      [distance]="openSpotDistance()"
+      (navigate)="planData.navigateTo($event)"
+      (createBite)="createBiteAt($event)"
+      (remove)="removeSpot($event)"
       (closed)="openSpot.set(undefined)"
     />
 
@@ -91,23 +97,40 @@ import {
     BiteTribeHomeComponent,
     CoachMarkComponent,
     PlanListComponent,
-    PlanSpotSheetComponent,
+    SpotSheetModalComponent,
   ],
   providers: [PlanDataAccessService],
 })
 export class BucketListContainer {
   service = inject(HomeService);
+  private readonly navController = inject(NavController);
 
   /** "Add spot" collects places to try next to the Bites (issue #2502). */
   protected readonly addSpotOpen = signal(false);
 
   /** The list's spots, tried by the owner's Bites there (issue #2503). */
   protected readonly planData = inject(PlanDataAccessService);
-  protected readonly openSpot = signal<PlanSpotItem | undefined>(undefined);
+  protected readonly openSpot = signal<Spot | undefined>(undefined);
+  protected readonly openSpotDistance = computed(() => {
+    const spot = this.openSpot();
+    return spot ? this.planData.distanceTo(spot) : undefined;
+  });
 
   constructor() {
     this.planData.withBites.set(false);
     effect(() => this.planData.list.set(this.service.selectedBucketlist()));
+  }
+
+  /** Create Bite on the spot's place (issue #2503). */
+  protected createBiteAt(spot: Spot): void {
+    this.planData.prepareBiteAt(spot);
+    this.openSpot.set(undefined);
+    void this.navController.navigateForward([PATH.NEW_BITE]);
+  }
+
+  protected removeSpot(spot: Spot): void {
+    this.planData.removeSpot(spot);
+    this.openSpot.set(undefined);
   }
 
   /** A spot to try opens its sheet; a tried spot opens its Bite. */
@@ -115,7 +138,7 @@ export class BucketListContainer {
     if (item.bite) {
       this.service.biteClicked(item.bite);
     } else if (item.kind === 'spot') {
-      this.openSpot.set(item);
+      this.openSpot.set(item.spot);
     }
   }
 

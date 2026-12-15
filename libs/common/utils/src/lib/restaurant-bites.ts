@@ -134,6 +134,17 @@ export const spotBites = <T extends RestaurantBiteLike>(
     spot.name,
   );
 
+/**
+ * How many of a list's spots the owner has tried, by `spotBites`. Every place
+ * that shows or celebrates a list's progress counts with this, so they agree
+ * with the trip's plan (issue #2500). Pass only the owner's Bites.
+ */
+export const triedSpotsOf = <T extends RestaurantBiteLike>(
+  spots: readonly SpotLike[] | undefined,
+  ownBites: T[],
+): number =>
+  (spots ?? []).filter((spot) => spotBites(ownBites, spot).length > 0).length;
+
 /** The Bites that carry a rating; 0 and a missing one do not count. */
 export const ratedBitesOf = <T extends RestaurantBiteLike>(
   bites: T[],

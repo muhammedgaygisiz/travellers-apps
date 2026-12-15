@@ -31,6 +31,7 @@ const BiteTribeApiServiceMock = {
   biteById: vi.fn(),
   addSpotToBucketlist: vi.fn(),
   removeSpotFromBucketlist: vi.fn(),
+  bitesByUser: vi.fn(),
 };
 
 /** What the save guard reads back for a Bite id. */
@@ -516,6 +517,47 @@ describe('BucketListEffect', () => {
         expect(mockCelebrate).toHaveBeenCalledTimes(1);
         expect(mockCelebrate).toHaveBeenCalledWith('bite-trail-completed', {
           trail: 'Lisbon pastries',
+        });
+      });
+
+      describe('with spots (issue #2500)', () => {
+        const maeManee = { latitude: 18.8073, longitude: 98.9835 };
+        const withSpot = (): Bucketlist => ({
+          ...afterTick(['biteId'], ['biteId']),
+          spots: [
+            {
+              placeId: 'mae-manee',
+              name: 'Khao Soi Mae Manee',
+              address: '',
+              position: maeManee,
+              addedAt: 0,
+            },
+          ],
+        });
+
+        beforeEach(() => {
+          TestBed.inject(MockStore).overrideSelector(bucketlists, [withSpot()]);
+        });
+
+        it('celebrates the last tick once the spots are tried', () => {
+          BiteTribeApiServiceMock.bitesByUser.mockReturnValue(
+            of([{ place: 'Khao Soi Mae Manee', position: maeManee }]),
+          );
+
+          tick(true);
+
+          expect(BiteTribeApiServiceMock.bitesByUser).toHaveBeenCalledWith(
+            '123',
+          );
+          expect(mockCelebrate).toHaveBeenCalledTimes(1);
+        });
+
+        it('celebrates nothing while a spot is left to try', () => {
+          BiteTribeApiServiceMock.bitesByUser.mockReturnValue(of([]));
+
+          tick(true);
+
+          expect(mockCelebrate).not.toHaveBeenCalled();
         });
       });
 

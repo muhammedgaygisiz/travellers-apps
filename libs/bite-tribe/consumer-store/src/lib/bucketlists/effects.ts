@@ -17,9 +17,9 @@ import { routerNavigatedAction } from '@ngrx/router-store';
 import { AuthService } from 'ta-firestore';
 import { shouldLoadBucketlists } from './utils/should-load-bucketlists';
 import { NavController } from '@ionic/angular';
-import { PATH } from 'utils';
+import { PATH, triedSpotsOf } from 'utils';
 import { ToastService } from 'toast';
-import { isListableBite } from 'model';
+import { isListableBite, type Bucketlist } from 'model';
 import { Store } from '@ngrx/store';
 import { CelebrationService } from 'celebration';
 import { completesBucketlist } from './utils/completes-bucketlist';
@@ -279,6 +279,9 @@ export class BucketListEffect {
    * Merged rather than switched: posting a copied Bite ticks it off in every
    * list that holds it at once (issue #2018), and a switch would drop all but
    * the last list's celebration.
+   *
+   * A list with spots is complete only once they are tried too, which the
+   * owner's Bites tell; they are read only for such a list (issue #2500).
    */
   setBiteTriedOutStatusEffect$ = createEffect(() => {
     return this.actions$.pipe(
@@ -286,7 +289,6 @@ export class BucketListEffect {
       withLatestFrom(this.store.select(bucketlists)),
       mergeMap(([{ bucketlistId, biteId, checked }, lists]) => {
         const bucketlist = lists.find((list) => list.id === bucketlistId);
-        const completes = completesBucketlist(bucketlist, biteId, checked);
 
         return from(
           this.api.updateBucketlistTriedOutStatus({
@@ -295,7 +297,15 @@ export class BucketListEffect {
             checked,
           }),
         ).pipe(
-          tap(() => {
+          switchMap(() => this.triedSpotsOf(bucketlist, checked)),
+          tap((triedSpots) => {
+            const completes = completesBucketlist(
+              bucketlist,
+              biteId,
+              checked,
+              triedSpots,
+            );
+
             if (completes && bucketlist) {
               void this.celebration.celebrate('bite-trail-completed', {
                 trail: bucketlist.name,
@@ -322,6 +332,27 @@ export class BucketListEffect {
       ),
     );
   });
+
+  /**
+   * How many of the list's spots the owner tried, for its completion. Nothing
+   * is read for an un-tick or a list without spots; a failed read counts none,
+   * so it can cost a celebration but never the tick (issue #2500).
+   */
+  private triedSpotsOf(
+    bucketlist: Bucketlist | undefined,
+    checked: boolean,
+  ): Observable<number> {
+    const user = this.authService.getUser();
+
+    if (!checked || !bucketlist?.spots?.length || !user) {
+      return of(0);
+    }
+
+    return from(this.api.bitesByUser(user.uid)).pipe(
+      map((bites) => triedSpotsOf(bucketlist.spots, bites)),
+      catchError(() => of(0)),
+    );
+  }
 
   /**
    * The save is confirmed with the one thing the user is likely to want next,

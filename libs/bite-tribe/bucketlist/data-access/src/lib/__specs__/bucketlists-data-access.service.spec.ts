@@ -1,7 +1,8 @@
 import { BucketlistsDataAccessService } from '../bucketlists-data-access.service';
-import { ErrorHandler, signal } from '@angular/core';
+import { ErrorHandler, signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import { BiteTribeApiService } from 'bite-tribe/api';
 import { of } from 'rxjs';
 
 const createBucketListMock = vi.fn();
@@ -12,6 +13,7 @@ const removeBiteFromBucketlistMock = vi.fn();
 const getDocumentMock = vi.hoisted(() => vi.fn());
 const setDocumentMock = vi.hoisted(() => vi.fn());
 const handleErrorMock = vi.fn();
+const bitesByUserMock = vi.fn().mockResolvedValue([]);
 
 vi.mock('@capacitor-firebase/firestore', () => ({
   FirebaseFirestore: {
@@ -43,6 +45,10 @@ describe('BucketlistsDataAccessService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: BiteTribeStoreService, useValue: Mock },
+        {
+          provide: BiteTribeApiService,
+          useValue: { bitesByUser: bitesByUserMock },
+        },
         { provide: ErrorHandler, useValue: { handleError: handleErrorMock } },
       ],
     }).compileComponents();
@@ -50,6 +56,44 @@ describe('BucketlistsDataAccessService', () => {
     service = TestBed.inject<BucketlistsDataAccessService>(
       BucketlistsDataAccessService,
     );
+  });
+
+  describe('triedSpots', () => {
+    const maeManee = { latitude: 18.8073, longitude: 98.9835 };
+    const lists = Mock.sortedBucketlists as WritableSignal<unknown>;
+
+    afterEach(() => lists.set(undefined));
+
+    it('counts the spots of each list the owner tried (issue #2500)', async () => {
+      bitesByUserMock.mockResolvedValueOnce([
+        { place: 'Khao Soi Mae Manee', position: maeManee },
+      ]);
+      lists.set([
+        {
+          id: 'chiang-mai',
+          spots: [
+            { name: 'Khao Soi Mae Manee', position: maeManee },
+            { name: 'Mango Tango', position: maeManee },
+          ],
+        },
+        { id: 'lisbon', biteIds: ['a'] },
+      ]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(service.triedSpots()).toEqual({ 'chiang-mai': 1 });
+      });
+      expect(bitesByUserMock).toHaveBeenCalledWith('user-123');
+    });
+
+    it('reads no Bites while no list has spots', () => {
+      bitesByUserMock.mockClear();
+      lists.set([{ id: 'lisbon', biteIds: ['a'] }]);
+      TestBed.tick();
+
+      expect(service.triedSpots()).toEqual({});
+      expect(bitesByUserMock).not.toHaveBeenCalled();
+    });
   });
 
   describe('createAndSaveToBucketList', () => {

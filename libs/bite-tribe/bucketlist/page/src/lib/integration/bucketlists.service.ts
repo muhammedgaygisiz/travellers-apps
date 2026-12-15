@@ -12,6 +12,11 @@ export class BucketlistsService {
   private readonly analytics = inject(AnalyticsService);
 
   bucketlists = this.dataAccess.bucketlists;
+  triedSpots = this.dataAccess.triedSpots;
+
+  refreshTriedSpots(): void {
+    this.dataAccess.refreshTriedSpots();
+  }
 
   gotoBucketlistDetails(bucketlistId: string): void {
     this.navController.navigateForward(['my-bucketlists', bucketlistId]);

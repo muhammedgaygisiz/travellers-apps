@@ -1,3 +1,5 @@
+import type { Spot } from './spot';
+
 export interface TriedOutBucketlistBite {
   biteId: string;
   date: string;
@@ -11,6 +13,8 @@ export interface Bucketlist {
   biteIds: string[];
   triedOutBites?: TriedOutBucketlistBite[];
   biteTrailId?: string;
+  /** Places to try, next to the Bites (issue #2500). */
+  spots?: Spot[];
 
   createdAt?: string;
   createdAtTimestamp?: number;

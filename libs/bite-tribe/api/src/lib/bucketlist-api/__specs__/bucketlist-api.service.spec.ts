@@ -585,4 +585,87 @@ describe(BucketlistApiService.name, () => {
       });
     });
   });
+
+  describe('spots (issue #2500)', () => {
+    const spot = {
+      placeId: 'place-1',
+      name: 'Jay Fai',
+      address: 'Maha Chai Rd, Bangkok',
+      position: { latitude: 13.75, longitude: 100.5 },
+      addedAt: mockDate.toISOString(),
+      addedAtTimestamp: mockDate.getTime(),
+    };
+    const listWith = (spots: unknown[]): never =>
+      ({ snapshot: { path: 'bucketlists/list-1', data: { spots } } }) as never;
+
+    beforeEach(() => {
+      vi.mocked(FirebaseFirestore.updateDocument).mockClear();
+    });
+
+    it('adds a spot to the list', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([]),
+      );
+
+      await service.addSpotToBucketlist('list-1', spot);
+
+      expect(FirebaseFirestore.updateDocument).toHaveBeenCalledWith({
+        reference: 'bucketlists/list-1',
+        data: {
+          spots: { __type__: 'arrayUnion', elements: [spot] },
+          updatedAt: mockDate.toISOString(),
+          updatedAtTimestamp: mockDate.getTime(),
+        },
+      });
+    });
+
+    it('does not add a place twice', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([spot]),
+      );
+
+      await service.addSpotToBucketlist('list-1', { ...spot, name: 'Again' });
+
+      expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
+    });
+
+    it('passes a failed write on to the caller', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([]),
+      );
+      vi.mocked(FirebaseFirestore.updateDocument).mockRejectedValueOnce(
+        new Error('permission-denied'),
+      );
+
+      await expect(service.addSpotToBucketlist('list-1', spot)).rejects.toThrow(
+        'permission-denied',
+      );
+    });
+
+    it('removes a spot by its place id', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([spot, { ...spot, placeId: 'place-2' }]),
+      );
+
+      await service.removeSpotFromBucketlist('list-1', 'place-1');
+
+      expect(FirebaseFirestore.updateDocument).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            spots: { __type__: 'arrayRemove', elements: [spot] },
+          }),
+        }),
+      );
+    });
+
+    it('writes nothing to remove a spot the list no longer has', async () => {
+      vi.spyOn(FirebaseFirestore, 'getDocument').mockResolvedValue(
+        listWith([{ ...spot, placeId: 'place-2' }]),
+      );
+
+      await service.removeSpotFromBucketlist('list-1', 'place-1');
+
+      expect(FirebaseFirestore.updateDocument).not.toHaveBeenCalled();
+    });
+  });
 });

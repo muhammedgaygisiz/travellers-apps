@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { BucketlistActions, bucketlists } from 'bite-tribe/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { BiteTribeApiService } from 'bite-tribe/api';
@@ -17,9 +17,9 @@ import { routerNavigatedAction } from '@ngrx/router-store';
 import { AuthService } from 'ta-firestore';
 import { shouldLoadBucketlists } from './utils/should-load-bucketlists';
 import { NavController } from '@ionic/angular';
-import { PATH } from 'utils';
+import { PATH, triedSpotsOf } from 'utils';
 import { ToastService } from 'toast';
-import { isListableBite } from 'model';
+import { isListableBite, type Bucketlist } from 'model';
 import { Store } from '@ngrx/store';
 import { CelebrationService } from 'celebration';
 import { completesBucketlist } from './utils/completes-bucketlist';
@@ -44,6 +44,7 @@ export class BucketListEffect {
   private readonly navController = inject(NavController);
   private readonly store = inject(Store);
   private readonly celebration = inject(CelebrationService);
+  private readonly errorHandler = inject(ErrorHandler);
 
   loadMyBucketlists$ = createEffect(() => {
     return this.actions$.pipe(
@@ -56,6 +57,8 @@ export class BucketListEffect {
         BucketlistActions.deletedBucketlist,
         BucketlistActions.setBiteTriedOutStatusSucceeded,
         BucketlistActions.savedBiteTrailAsBucketList,
+        BucketlistActions.addedSpotToBucketlist,
+        BucketlistActions.removedSpotFromBucketlist,
       ),
       shouldLoadBucketlists(),
       switchMap(() => {
@@ -192,6 +195,64 @@ export class BucketListEffect {
     );
   });
 
+  /**
+   * Spot writes report their outcome as actions (issue #2500); a failed one
+   * is told with a toast, below. Merged, so a second spot added before the
+   * first write settles is still written; the write itself keeps both.
+   */
+  addSpotToBucketlistEffect$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BucketlistActions.addSpotToBucketlist),
+      mergeMap(({ bucketlistId, spot }) =>
+        from(this.api.addSpotToBucketlist(bucketlistId, spot)).pipe(
+          map(() => BucketlistActions.addedSpotToBucketlist({ bucketlistId })),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(BucketlistActions.addSpotToBucketlistFailed());
+          }),
+        ),
+      ),
+    );
+  });
+
+  removeSpotFromBucketlistEffect$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BucketlistActions.removeSpotFromBucketlist),
+      mergeMap(({ bucketlistId, placeId }) =>
+        from(this.api.removeSpotFromBucketlist(bucketlistId, placeId)).pipe(
+          map(() =>
+            BucketlistActions.removedSpotFromBucketlist({ bucketlistId }),
+          ),
+          catchError((error) => {
+            this.errorHandler.handleError(error);
+            return of(BucketlistActions.removeSpotFromBucketlistFailed());
+          }),
+        ),
+      ),
+    );
+  });
+
+  /** The sheet closes before the write, so a failure is the one thing told. */
+  reportFailedSpotWrites$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          BucketlistActions.addSpotToBucketlistFailed,
+          BucketlistActions.removeSpotFromBucketlistFailed,
+        ),
+        tap(({ type }) => {
+          void this.toast.present({
+            messageKey:
+              type === BucketlistActions.addSpotToBucketlistFailed.type
+                ? 'spot-add-failed'
+                : 'spot-remove-failed',
+            outcome: 'failure',
+          });
+        }),
+      ),
+    { dispatch: false },
+  );
+
   createBucketlistEffect$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(BucketlistActions.createBucketlist),
@@ -239,6 +300,9 @@ export class BucketListEffect {
    * Merged rather than switched: posting a copied Bite ticks it off in every
    * list that holds it at once (issue #2018), and a switch would drop all but
    * the last list's celebration.
+   *
+   * A list with spots is complete only once they are tried too, which the
+   * owner's Bites tell; they are read only for such a list (issue #2500).
    */
   setBiteTriedOutStatusEffect$ = createEffect(() => {
     return this.actions$.pipe(
@@ -246,7 +310,6 @@ export class BucketListEffect {
       withLatestFrom(this.store.select(bucketlists)),
       mergeMap(([{ bucketlistId, biteId, checked }, lists]) => {
         const bucketlist = lists.find((list) => list.id === bucketlistId);
-        const completes = completesBucketlist(bucketlist, biteId, checked);
 
         return from(
           this.api.updateBucketlistTriedOutStatus({
@@ -255,7 +318,15 @@ export class BucketListEffect {
             checked,
           }),
         ).pipe(
-          tap(() => {
+          switchMap(() => this.triedSpotsOf(bucketlist, checked)),
+          tap((triedSpots) => {
+            const completes = completesBucketlist(
+              bucketlist,
+              biteId,
+              checked,
+              triedSpots,
+            );
+
             if (completes && bucketlist) {
               void this.celebration.celebrate('bite-trail-completed', {
                 trail: bucketlist.name,
@@ -282,6 +353,27 @@ export class BucketListEffect {
       ),
     );
   });
+
+  /**
+   * How many of the list's spots the owner tried, for its completion. Nothing
+   * is read for an un-tick or a list without spots; a failed read counts none,
+   * so it can cost a celebration but never the tick (issue #2500).
+   */
+  private triedSpotsOf(
+    bucketlist: Bucketlist | undefined,
+    checked: boolean,
+  ): Observable<number> {
+    const user = this.authService.getUser();
+
+    if (!checked || !bucketlist?.spots?.length || !user) {
+      return of(0);
+    }
+
+    return from(this.api.bitesByUser(user.uid)).pipe(
+      map((bites) => triedSpotsOf(bucketlist.spots, bites)),
+      catchError(() => of(0)),
+    );
+  }
 
   /**
    * The save is confirmed with the one thing the user is likely to want next,

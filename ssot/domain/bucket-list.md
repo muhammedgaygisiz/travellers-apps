@@ -26,6 +26,10 @@ Bucket Lists also bridge BiteTrails into a personal user journey.
 - Posting a Bite copied from a listed Bite marks the listed Bite as tried out in each of the user's Bucket Lists that holds it ([#2018]).
 - Deleting a Bucket List deletes the list, not the Bites.
 - Saving a BiteTrail as a Bucket List writes a sell record for that BiteTrail.
+- **A Bucket List also holds spots** ([#2500], epic [#2499]): places to try where no Bite exists yet, such as a restaurant or food stand found in a video. A spot is the place only: Google `placeId`, name, address, position, and a `restaurantId` when the place is a known BiteTribe restaurant. It carries no dish, note or link. One list holds a place once, by `placeId`, and at most 300 spots.
+- **A spot is tried once one of the owner's Bites was eaten there**, and is never ticked by hand. Tried is computed, never stored: `spotBites` in `utils` applies the rule a restaurant's Bites are found with, `matchRestaurantBites` over the Bites within 200 m of the spot, to the owner's Bites only. Another member's Bite at the place says nothing about the owner's plan.
+- The tried-out progress counts spots like Bites: tried Bites plus tried spots, over Bites plus spots.
+- Spots follow the list's visibility: any member can read a Bucket List, so any member can read its spots.
 - Creating a Bucket List from a Bite writes the list and that Bite's membership as one document, so the pair either both exist or neither does. The user is told it worked, or told it failed, only once that write has settled — never on the prompt closing. A list is not created before its Bite is loaded, since an unloaded Bite would leave an empty list behind. This is the contract GitHub issue [#1231] restored, where a first list created from a Bite's empty add dialog reported success and persisted nothing.
 
 ## Required Data
@@ -43,6 +47,7 @@ Current model fields:
 
 - `triedOutBites`
 - `biteTrailId`
+- `spots`
 - `createdAt`
 - `createdAtTimestamp`
 - `updatedAt`
@@ -180,6 +185,8 @@ No dedicated Bucket List Cloud Function is currently modeled.
 - [Bite](bite.md)
 
 [#1231]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1231
+[#2499]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2499
+[#2500]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2500
 [#1329]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1329
 [#2018]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2018
 [#2373]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2373

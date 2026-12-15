@@ -2,6 +2,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { BucketlistActions, bucketlists } from 'bite-tribe/store';
 import { Observable, of, throwError } from 'rxjs';
 import { BiteTribeApiService } from 'bite-tribe/api';
+import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -28,6 +29,9 @@ const BiteTribeApiServiceMock = {
   updateBucketlistTriedOutStatus: vi.fn(),
   createBucketListFromBiteTrail: vi.fn(),
   biteById: vi.fn(),
+  addSpotToBucketlist: vi.fn(),
+  removeSpotFromBucketlist: vi.fn(),
+  bitesByUser: vi.fn(),
 };
 
 /** What the save guard reads back for a Bite id. */
@@ -76,6 +80,7 @@ describe('BucketListEffect', () => {
         { provide: ToastService, useValue: MockToastService },
         { provide: NavController, useValue: MockNavController },
         { provide: CelebrationService, useValue: { celebrate: mockCelebrate } },
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
       ],
     });
 
@@ -429,6 +434,24 @@ describe('BucketListEffect', () => {
     });
   });
 
+  describe('reportFailedSpotWrites$ (issue #2500)', () => {
+    it.each([
+      [BucketlistActions.addSpotToBucketlistFailed(), 'spot-add-failed'],
+      [
+        BucketlistActions.removeSpotFromBucketlistFailed(),
+        'spot-remove-failed',
+      ],
+    ])('tells the user a spot write failed', (action, messageKey) => {
+      actions$ = of(action);
+      effects.reportFailedSpotWrites$.subscribe();
+
+      expect(MockToastService.present).toHaveBeenCalledWith({
+        messageKey,
+        outcome: 'failure',
+      });
+    });
+  });
+
   describe('setBiteTriedOutStatusEffect$', () => {
     let updateBucketlistTriedOutStatusSpy: SpyInstance;
 
@@ -515,6 +538,47 @@ describe('BucketListEffect', () => {
         });
       });
 
+      describe('with spots (issue #2500)', () => {
+        const maeManee = { latitude: 18.8073, longitude: 98.9835 };
+        const withSpot = (): Bucketlist => ({
+          ...afterTick(['biteId'], ['biteId']),
+          spots: [
+            {
+              placeId: 'mae-manee',
+              name: 'Khao Soi Mae Manee',
+              address: '',
+              position: maeManee,
+              addedAt: 0,
+            },
+          ],
+        });
+
+        beforeEach(() => {
+          TestBed.inject(MockStore).overrideSelector(bucketlists, [withSpot()]);
+        });
+
+        it('celebrates the last tick once the spots are tried', () => {
+          BiteTribeApiServiceMock.bitesByUser.mockReturnValue(
+            of([{ place: 'Khao Soi Mae Manee', position: maeManee }]),
+          );
+
+          tick(true);
+
+          expect(BiteTribeApiServiceMock.bitesByUser).toHaveBeenCalledWith(
+            '123',
+          );
+          expect(mockCelebrate).toHaveBeenCalledTimes(1);
+        });
+
+        it('celebrates nothing while a spot is left to try', () => {
+          BiteTribeApiServiceMock.bitesByUser.mockReturnValue(of([]));
+
+          tick(true);
+
+          expect(mockCelebrate).not.toHaveBeenCalled();
+        });
+      });
+
       it('celebrates nothing for a tick that leaves Bites untried', () => {
         TestBed.inject(MockStore).overrideSelector(bucketlists, [
           afterTick(['other', 'biteId', 'third'], ['biteId']),
@@ -572,6 +636,71 @@ describe('BucketListEffect', () => {
           a: BucketlistActions.setBiteTriedOutStatusFailed(),
         });
       });
+    });
+  });
+
+  describe('spots (issue #2500)', () => {
+    const spot = {
+      placeId: 'place-1',
+      name: 'Jay Fai',
+      address: 'Maha Chai Rd, Bangkok',
+      position: { latitude: 13.75, longitude: 100.5 },
+      addedAt: '2026-12-14T10:00:00.000Z',
+      addedAtTimestamp: 1797242400000,
+    };
+
+    it('adds a spot and reports it once stored', async () => {
+      BiteTribeApiServiceMock.addSpotToBucketlist.mockResolvedValue(undefined);
+      actions$ = of(
+        BucketlistActions.addSpotToBucketlist({ bucketlistId: 'list-1', spot }),
+      );
+
+      const result = await new Promise((resolve) =>
+        effects.addSpotToBucketlistEffect$.subscribe(resolve),
+      );
+
+      expect(result).toEqual(
+        BucketlistActions.addedSpotToBucketlist({ bucketlistId: 'list-1' }),
+      );
+      expect(BiteTribeApiServiceMock.addSpotToBucketlist).toHaveBeenCalledWith(
+        'list-1',
+        spot,
+      );
+    });
+
+    it('reports a failed add rather than claiming success', async () => {
+      BiteTribeApiServiceMock.addSpotToBucketlist.mockRejectedValue(
+        new Error('permission-denied'),
+      );
+      actions$ = of(
+        BucketlistActions.addSpotToBucketlist({ bucketlistId: 'list-1', spot }),
+      );
+
+      const result = await new Promise((resolve) =>
+        effects.addSpotToBucketlistEffect$.subscribe(resolve),
+      );
+
+      expect(result).toEqual(BucketlistActions.addSpotToBucketlistFailed());
+    });
+
+    it('removes a spot by its place id', async () => {
+      BiteTribeApiServiceMock.removeSpotFromBucketlist.mockResolvedValue(
+        undefined,
+      );
+      actions$ = of(
+        BucketlistActions.removeSpotFromBucketlist({
+          bucketlistId: 'list-1',
+          placeId: 'place-1',
+        }),
+      );
+
+      const result = await new Promise((resolve) =>
+        effects.removeSpotFromBucketlistEffect$.subscribe(resolve),
+      );
+
+      expect(result).toEqual(
+        BucketlistActions.removedSpotFromBucketlist({ bucketlistId: 'list-1' }),
+      );
     });
   });
 });

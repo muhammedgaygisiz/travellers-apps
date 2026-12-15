@@ -23,5 +23,8 @@ export const TripActions = createActionGroup({
     'Load Trip Bites': props<{ trip: Trip }>(),
     'Loaded Trip Bites': props<{ tripId: string; bites: Bite[] }>(),
     'Load Trip Bites Failed': props<{ tripId: string }>(),
+    'Set Trip Plan': props<{ trip: Trip; bucketlistId?: string }>(),
+    'Set Trip Plan Succeeded': props<{ trip: Trip }>(),
+    'Set Trip Plan Failed': emptyProps(),
   },
 });

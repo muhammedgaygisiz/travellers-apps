@@ -71,4 +71,21 @@ describe('trips reducer', () => {
       initialState,
     );
   });
+
+  it("stores a trip's new plan and keeps its Bites (issue #2500)", () => {
+    const loaded = reducer(
+      reducer(initialState, TripActions.loadedMyTrips({ trips: [trip('a')] })),
+      TripActions.loadedTripBites({ tripId: 'a', bites: [bite] }),
+    );
+
+    const state = reducer(
+      loaded,
+      TripActions.setTripPlanSucceeded({
+        trip: { ...trip('a'), bucketlistId: 'list-1' },
+      }),
+    );
+
+    expect(state.entities['a']?.bucketlistId).toBe('list-1');
+    expect(state.bitesByTripId['a']).toEqual([bite]);
+  });
 });

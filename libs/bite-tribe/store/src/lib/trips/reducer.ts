@@ -25,6 +25,10 @@ export const reducer = createReducer(
     ...state,
     bitesByTripId: withoutTripBites(state.bitesByTripId, tripId),
   })),
+  // The link moves no dates, so the trip's Bites stay as they were.
+  on(TripActions.setTripPlanSucceeded, (state, { trip }) =>
+    adapter.setOne(trip, state),
+  ),
   on(TripActions.deletedTrip, (state, { tripId }) => ({
     ...adapter.removeOne(tripId, state),
     bitesByTripId: withoutTripBites(state.bitesByTripId, tripId),

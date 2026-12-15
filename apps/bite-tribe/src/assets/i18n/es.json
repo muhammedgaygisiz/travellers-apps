@@ -767,10 +767,10 @@
   "privacy-policy-content-location": "datos de ubicación asociados a un Bite",
   "privacy-policy-content-note": "Este contenido se almacena para ofrecer las funciones principales de la App.",
   "privacy-policy-location-title": "1.3 Datos de ubicación",
-  "privacy-policy-location-intro": "Los datos de ubicación se usan únicamente mientras la app está abierta, para:",
+  "privacy-policy-location-intro": "Los datos de ubicación se usan mientras la app está abierta, y en segundo plano solo donde se indica abajo, para:",
   "privacy-policy-location-attach": "asociar una ubicación a un Bite",
   "privacy-policy-location-nearby": "mostrar publicaciones cercanas",
-  "privacy-policy-location-vendor": "Mostrar a los clientes dónde está tu puesto móvil mientras compartes su ubicación",
+  "privacy-policy-location-vendor": "Mostrar a los clientes dónde está tu puesto móvil mientras compartes su ubicación. Si activas «Seguir compartiendo en segundo plano», continúa con la app en segundo plano o el teléfono bloqueado hasta que lo detengas",
   "privacy-policy-location-note": "El acceso a la ubicación es opcional y se controla con los permisos de tu dispositivo.",
   "privacy-policy-location-photo": "Si una foto que añades a un Bite contiene una ubicación, guardamos esa ubicación con el Bite aunque elijas otra ubicación para él, para que puedas volver a ella al editarlo. Solo tú puedes verla, y se elimina junto con el Bite o tu cuenta.",
   "privacy-policy-usage-title": "1.4 Datos de uso",
@@ -1211,5 +1211,10 @@
   "vendor-sharing-banner": "Compartiendo la ubicación de {{vendor}}",
   "vendor-sharing-banner-stalled": "Tu ubicación no llega a los clientes",
   "vendor-sharing-hint-stalled": "Tu teléfono no encuentra tu posición desde hace 2 minutos. Los clientes ven la última durante 15 minutos como máximo. Comprueba que la ubicación esté activada o sal al aire libre.",
-  "vendor-sharing-stop": "Detener"
+  "vendor-sharing-stop": "Detener",
+  "vendor-sharing-background-toggle": "Seguir compartiendo en segundo plano",
+  "vendor-sharing-background-hint": "Sigue compartiendo con el teléfono bloqueado o con otra app abierta. Tu teléfono pedirá usar tu ubicación siempre.",
+  "vendor-sharing-hint-background": "Se comparte más o menos una vez por minuto, también con la app en segundo plano, hasta que lo detengas.",
+  "vendor-sharing-background-refused": "Compartir en segundo plano necesita acceso a tu ubicación siempre. Permítelo en los ajustes del teléfono. Mientras la app esté abierta, se sigue compartiendo.",
+  "vendor-sharing-notification-message": "Los clientes ven dónde estás hasta que lo detengas."
 }

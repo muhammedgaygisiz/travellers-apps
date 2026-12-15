@@ -20,7 +20,7 @@ apps/bite-tribe-android
 - Push notifications.
 - Device information for installation labelling.
 - Filesystem and local gallery support.
-- Geolocation and maps.
+- Geolocation and maps, and a mobile vendor's position in the background.
 - Native image handling and compression support.
 - Haptic feedback.
 - Interface sounds.
@@ -464,7 +464,8 @@ denied user to device settings.
 `libs/common/geolocation` splits this in two:
 
 - `getCurrentPosition` - reads the position on an existing grant and never prompts; it errors instead when permission is not granted, and callers already treat a missing position as non-fatal. Every position read goes through it: the login path (`dispatchGpsPosition` in `initAfterLogin$`) and the Bite details distance (`positionLoader` in `libs/bite-tribe/details/data-access`). Do not re-implement the check/read inline — that is how a stray `requestPermissions` call gets reintroduced.
-- `watchPosition` - follows the position with high accuracy on an existing grant until the returned function stops it, and never prompts: like `getCurrentPosition` it errors instead. Its one caller is sharing a mobile vendor's position (`libs/bite-tribe/vendor-sharing/data-access`, issue [#2345]), which stops the watch when the app goes to the background and asks for an unspent permission only from its own "Share my location" switch, an explicit action.
+- `watchPosition` - follows the position with high accuracy on an existing grant until the returned function stops it, and never prompts: like `getCurrentPosition` it errors instead. Its one caller is sharing a mobile vendor's position (`libs/bite-tribe/vendor-sharing/data-access`, issue [#2345]), which stops the watch when the app goes to the background, unless "Keep sharing in the background" is on, and asks for an unspent permission only from its own "Share my location" switch, an explicit action.
+- `watchPositionInBackground` - the same watch, but it goes on with the app in the background and the screen locked, through `@capgo/background-geolocation` (issue [#2347]): a foreground service of type `location` with a notification on Android, the location indicator on iOS. It never prompts. `requestBackgroundLocationPermission` asks for Always on iOS and "Allow all the time" on Android, plus Android's notification permission, and `getBackgroundLocationPermissionState` reads it without asking. The one caller is the vendor's "Keep sharing in the background" switch, and the only one that may ask for background location. iOS shows the Always prompt once per install and answers a later request with silence, so after the first ask a `when-in-use` state is read as refused rather than asked again.
 - `getLocationPermissionState` - reads the OS state and never prompts. `prompt`
   still has an unspent OS prompt; `denied` does not, and only the settings page
   can undo it; `unsupported` is the web build, which has nothing to pre-check.
@@ -891,6 +892,39 @@ because Xcode 27 requires it, and the app adopted it with Capacitor 8.6
   Code that reacts to them observes the `UIScene` notifications instead; the
   JS `pause` and `resume` events already follow the scene.
 
+## Background Location Plugin Rule
+
+Background location goes through `@capgo/background-geolocation`, pinned at
+`8.6.5` (issue [#2347]). It was chosen over
+`@capacitor-community/background-geolocation`, whose 1.3 line still installs
+on Capacitor 8 but whose 2.0 needs Capacitor 9, because it reads and asks for
+background access on its own (`checkPermissions` tells Always from While Using
+on iOS and reports `ACCESS_BACKGROUND_LOCATION` on Android), which the rule
+"refusing Always leaves foreground sharing working" depends on. Neither plugin
+puts an action on its Android notification.
+
+- **Stop on the notification** comes from `VendorSharingNotificationPlugin.java`
+  in the Android wrapper. It posts the plugin's notification again under the
+  plugin's own id (`28351`) and channel, with Stop added, which Android treats
+  as an update of the foreground service's notification; Stop reaches the web
+  layer as `stopRequested`. The id and channel are read from the plugin's
+  source, so a plugin bump that changes them leaves the notification without
+  Stop: check them on every bump.
+- **Geofencing is not used.** The plugin's geofence receivers are removed in
+  the app's `AndroidManifest.xml` with `tools:node="remove"`.
+  `RECEIVE_BOOT_COMPLETED`, which the plugin also declares, stays: WorkManager
+  declares it as well and reschedules its work with it after a reboot.
+- **The channel name** is the app string
+  `capacitor_background_geolocation_notification_channel_name`, translated in
+  the wrapper's `values-*` folders; the notification's own words and Stop come
+  from Transloco.
+- **iOS JavaScript in the background.** The reports are written by the web
+  layer, so they reach Firestore with the screen locked only while iOS keeps
+  the web view's JavaScript running beside the location updates. That is still
+  to be shown on a device. If it is not so, the plugin's native delivery (`url`
+  and `headers` on `start`) is the way to write without JavaScript, which needs
+  an authenticated HTTPS endpoint that does not exist yet.
+
 ## Web Plugin Loading Rule
 
 On the web, Capacitor builds a plugin's JavaScript implementation on its first call and does not share that load. Every call that arrives while the first load is still in flight gets **an instance of its own**, and later calls go to whichever instance was built last. A plugin that keeps state on its web instance splits that state across instances.
@@ -915,6 +949,7 @@ libs/bite-tribe/shell/src/lib/service-worker.ts
 libs/bite-tribe/shell/src/lib/press-feedback.ts
 libs/common/geolocation
 libs/bite-tribe/vendor-sharing
+apps/bite-tribe-android/android/app/src/main/java/com/bitetribe/app/VendorSharingNotificationPlugin.java
 libs/common/haptics
 libs/common/ui/star-rating
 apps/bite-tribe-android/android/app/src/main/java/com/bitetribe/app/BiteHapticsPlugin.java
@@ -986,5 +1021,6 @@ libs/common/ta-firestore/src/lib/preload-firestore-web-plugin.ts
 [#1904]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1904
 [#2135]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2135
 [#2345]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2345
+[#2347]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2347
 [#2438]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2438
 [#2445]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2445

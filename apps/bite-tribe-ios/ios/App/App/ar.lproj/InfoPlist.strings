@@ -3,7 +3,7 @@
    See ssot/implementation/localization.md. */
 
 "NSCameraUsageDescription" = "يحتاج BiteTribe إلى الوصول إلى الكاميرا لالتقاط صور الطعام ومشاركتها.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "يستخدم BiteTribe موقعك لمساعدتك في تحديد المكان الذي استمتعت فيه بوجبة واكتشاف Bites القريبة. إذا كان لديك متجر متنقل وشاركت موقعه، يرى الضيوف مكانه طوال مدة المشاركة.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "إذا كان لديك متجر متنقل وفعّلت «متابعة المشاركة في الخلفية»، يستخدم BiteTribe موقعك والتطبيق في الخلفية أو الهاتف مقفل، ليرى الضيوف مكان متجرك إلى أن توقف المشاركة. لا يُستخدم موقعك في الخلفية لأي غرض آخر.";
 "NSLocationWhenInUseUsageDescription" = "يستخدم BiteTribe موقعك لمساعدتك في تحديد المكان الذي استمتعت فيه بوجبة واكتشاف Bites القريبة. إذا كان لديك متجر متنقل وشاركت موقعه، يرى الضيوف مكانه طوال مدة المشاركة.";
 "NSPhotoLibraryUsageDescription" = "يحتاج BiteTribe إلى الوصول إلى مكتبة الصور لاختيار صور الطعام ومشاركتها.";
 "NSPhotoLibraryAddUsageDescription" = "يحفظ BiteTribe الصور المُنشأة من أطباقك (Bites) في مكتبة الصور لديك.";

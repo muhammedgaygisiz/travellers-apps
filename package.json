@@ -91,6 +91,7 @@
     "@capacitor/splash-screen": "8.0.2",
     "@capacitor/status-bar": "8.0.4",
     "@capawesome/capacitor-file-picker": "8.1.1",
+    "@capgo/background-geolocation": "8.6.5",
     "@ionic/angular": "9.0.15",
     "@jsverse/transloco": "8.4.0",
     "@ngrx/effects": "22.0.1",

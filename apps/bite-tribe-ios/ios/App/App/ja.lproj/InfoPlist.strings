@@ -3,7 +3,7 @@
    See ssot/implementation/localization.md. */
 
 "NSCameraUsageDescription" = "BiteTribeは、料理の写真を撮影してほかのユーザーとシェアするためにカメラを使用します。";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "BiteTribeは、食事をした場所をタグ付けし、近くのBiteを見つけるために位置情報を使用します。移動販売の位置情報を共有すると、共有している間、お客さまにその場所が表示されます。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "移動販売を運営していて「バックグラウンドでも共有を続ける」をオンにすると、アプリがバックグラウンドにあるときや端末がロック中でもBiteTribeが位置情報を使用し、共有を停止するまでお客さまにお店の場所が表示されます。それ以外の目的でバックグラウンドで使用することはありません。";
 "NSLocationWhenInUseUsageDescription" = "BiteTribeは、食事をした場所をタグ付けし、近くのBiteを見つけるために位置情報を使用します。移動販売の位置情報を共有すると、共有している間、お客さまにその場所が表示されます。";
 "NSPhotoLibraryUsageDescription" = "BiteTribeは、料理の写真を選択してシェアするために写真ライブラリにアクセスします。";
 "NSPhotoLibraryAddUsageDescription" = "BiteTribeは、Biteから作成した画像を写真ライブラリに保存します。";

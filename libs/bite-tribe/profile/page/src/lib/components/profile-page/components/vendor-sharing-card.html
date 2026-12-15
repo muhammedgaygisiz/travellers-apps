@@ -44,7 +44,31 @@
     {{ hintKey() | transloco }}
   </p>
 
-  @if (problemKey(); as key) {
+  @if (sharing()) {
+  <div class="vendor-sharing-card__background">
+    <div class="vendor-sharing-card__switch">
+      <span class="vendor-sharing-card__label"
+        >{{ 'vendor-sharing-background-toggle' | transloco }}</span
+      >
+      @if (backgroundStarting()) {
+      <ion-spinner
+        name="crescent"
+        data-testid="vendor-sharing-background-starting"
+      />
+      }
+      <ion-toggle
+        data-testid="vendor-sharing-background-toggle"
+        [attr.aria-label]="'vendor-sharing-background-toggle' | transloco"
+        [checked]="background() || backgroundStarting()"
+        [disabled]="backgroundStarting()"
+        (ionChange)="onBackgroundToggle($event)"
+      />
+    </div>
+    <p class="vendor-sharing-card__hint">
+      {{ 'vendor-sharing-background-hint' | transloco }}
+    </p>
+  </div>
+  } @if (problemKey(); as key) {
   <p
     class="vendor-sharing-card__problem"
     role="alert"

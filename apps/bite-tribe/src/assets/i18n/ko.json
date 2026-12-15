@@ -766,10 +766,10 @@
   "privacy-policy-content-location": "Bite와 연결된 위치 정보",
   "privacy-policy-content-note": "이 콘텐츠는 앱의 핵심 기능을 제공하기 위해 저장됩니다.",
   "privacy-policy-location-title": "1.3 위치 정보",
-  "privacy-policy-location-intro": "위치 정보는 앱이 열려 있는 동안 다음 목적으로만 이용됩니다:",
+  "privacy-policy-location-intro": "위치 정보는 앱이 열려 있는 동안 다음 목적으로 이용되며, 백그라운드에서는 아래에 적힌 경우에만 이용됩니다:",
   "privacy-policy-location-attach": "Bite에 위치 첨부",
   "privacy-policy-location-nearby": "주변 음식 게시물 표시",
-  "privacy-policy-location-vendor": "위치를 공유하는 동안 손님에게 이동 판매점의 위치 표시",
+  "privacy-policy-location-vendor": "위치를 공유하는 동안 손님에게 이동 판매점의 위치 표시. ‘백그라운드에서도 계속 공유’를 켜면 중지할 때까지 앱이 백그라운드에 있거나 휴대폰이 잠겨 있어도 계속됩니다",
   "privacy-policy-location-note": "위치 접근은 선택 사항이며 기기 권한으로 관리됩니다.",
   "privacy-policy-location-photo": "Bite에 추가한 사진에 위치 정보가 포함되어 있으면, Bite에 다른 위치를 선택하더라도 편집할 때 그 위치로 되돌릴 수 있도록 해당 위치를 Bite와 함께 보관합니다. 이 위치는 본인만 볼 수 있으며, Bite 또는 계정과 함께 삭제됩니다.",
   "privacy-policy-usage-title": "1.4 이용 데이터",
@@ -1211,5 +1211,10 @@
   "vendor-sharing-banner": "{{vendor}} 위치 공유 중",
   "vendor-sharing-banner-stalled": "내 위치가 손님에게 전달되지 않아요",
   "vendor-sharing-hint-stalled": "2분 동안 휴대폰이 현재 위치를 찾지 못했어요. 손님에게는 마지막 위치가 최대 15분간 보여요. 위치 서비스가 켜져 있는지 확인하거나 트인 곳으로 이동하세요.",
-  "vendor-sharing-stop": "중지"
+  "vendor-sharing-stop": "중지",
+  "vendor-sharing-background-toggle": "백그라운드에서도 계속 공유",
+  "vendor-sharing-background-hint": "휴대폰이 잠겨 있거나 다른 앱을 열어도 계속 공유해요. 휴대폰이 위치를 항상 사용하도록 허용할지 물어봐요.",
+  "vendor-sharing-hint-background": "앱이 백그라운드에 있어도 중지할 때까지 약 1분마다 공유해요.",
+  "vendor-sharing-background-refused": "백그라운드 공유에는 위치 접근을 항상 허용해야 해요. 휴대폰 설정에서 허용하세요. 앱이 열려 있는 동안은 계속 공유해요.",
+  "vendor-sharing-notification-message": "중지할 때까지 손님이 내 위치를 볼 수 있어요."
 }

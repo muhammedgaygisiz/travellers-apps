@@ -1,0 +1,65 @@
+:host {
+  display: contents;
+}
+
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline-end: 8px;
+
+  ion-icon {
+    font-size: 1.375rem;
+    color: var(--ion-color-medium);
+    transition: color 0.2s ease-in-out;
+
+    &.active {
+      color: var(--ion-color-primary);
+    }
+  }
+
+  ion-toggle {
+    padding: 0;
+    // As on the search page: the handle and the active icon carry the view.
+    --track-background-checked: var(--track-background);
+  }
+}
+
+.results-map {
+  // Fills the space under the search bar, as a flex item of the selector's
+  // content (restaurant-selector.component.scss). A height from the window
+  // ran past the bottom of the sheet on a tablet or desktop, and the pin's
+  // "Add as spot" card with it.
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 16px calc(16px + var(--ion-safe-area-bottom, 0px));
+
+  bt-map {
+    display: block;
+    height: 100%;
+
+    ::ng-deep .map-container {
+      height: 100%;
+    }
+  }
+}
+
+.pin-card {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 1000;
+  margin: 0;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+}

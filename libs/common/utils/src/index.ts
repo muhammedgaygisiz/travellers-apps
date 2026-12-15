@@ -51,6 +51,7 @@ export {
   MAX_RESTAURANT_DISTANCE_METERS,
   ratedBitesOf,
   spotBites,
+  isSameSpot,
   triedSpotsOf,
   type SpotLike,
   type RestaurantBiteLike,

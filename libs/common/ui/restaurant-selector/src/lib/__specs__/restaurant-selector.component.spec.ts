@@ -534,4 +534,45 @@ describe('RestaurantSelectorComponent', () => {
 
     expect(component.rawSearchTerm()).toBe(searchValue);
   });
+
+  describe('as "Add spot" on a plan (#2502)', () => {
+    it('offers no typed name alone, since a spot needs a real place', () => {
+      fixture.componentRef.setInput('allowCustomPlace', false);
+      component.rawSearchTerm.set('khao soi');
+      fixture.detectChanges();
+
+      expect(component.showCustomOption()).toBe(false);
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="restaurant-custom-option"]',
+        ),
+      ).toBeNull();
+    });
+
+    it('titles the sheet and hints with the keys it is given', () => {
+      fixture.componentRef.setInput('titleKey', 'add-spot-title');
+      fixture.componentRef.setInput('startTypingKey', 'add-spot-start-typing');
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('ion-title').textContent,
+      ).toContain('add-spot-title');
+      expect(fixture.nativeElement.textContent).toContain(
+        'add-spot-start-typing',
+      );
+    });
+
+    it('keeps the search bar and drops the result list for the alternative content', () => {
+      fixture.componentRef.setInput('showResults', false);
+      fixture.componentRef.setInput('restaurants', [{ name: 'Restaurant A' }]);
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="restaurant-search"]',
+        ),
+      ).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('ion-list')).toBeNull();
+    });
+  });
 });

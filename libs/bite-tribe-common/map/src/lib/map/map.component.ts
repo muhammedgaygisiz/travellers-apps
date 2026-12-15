@@ -58,6 +58,13 @@ export class MapComponent implements OnDestroy {
   emitMarkerClick = input(false, { transform: booleanAttribute });
   enableZoom = input(true, { transform: booleanAttribute });
   refitOnGeopointChanges = input(false, { transform: booleanAttribute });
+  /**
+   * Frames the markers on the first load even when a GPS position is known,
+   * which otherwise owns the camera. The position still shows as its dot when
+   * it is in view. For search results far from the device, such as the places
+   * of a trip's plan searched at home (issue #2502).
+   */
+  fitToMarkers = input(false, { transform: booleanAttribute });
   clickOnMap = output<Geopoint>();
   clickOnMarker = output<Geopoint | undefined>();
   gpsPosition = input<Geopoint | null | undefined>();
@@ -150,7 +157,9 @@ export class MapComponent implements OnDestroy {
       // there. The automatic fit ends on a timer and would otherwise win, which
       // is how the source modal opened on the device position while a candidate
       // 1500 km away was selected (issue #1306).
-      if (!this.focusedGeopoint()) {
+      if (this.fitToMarkers()) {
+        this.fitCameraToGeopoints(geopoints);
+      } else if (!this.focusedGeopoint()) {
         zoomToMarkers(gpsPosition, geopoints, this.markers, this.map);
       }
 
@@ -351,6 +360,14 @@ export class MapComponent implements OnDestroy {
 
     this.resizeObserver = new ResizeObserver(() => {
       this.map?.invalidateSize();
+
+      // A map that frames its markers frames them again at its settled size:
+      // the first fit can run while a sheet is still sizing (issue #2502).
+      const points = this.cleanUpPoints();
+
+      if (this.map && this.fitToMarkers() && points.length > 1) {
+        fitMapToMarkers(this.markers, points, this.map);
+      }
     });
     this.resizeObserver.observe(element.nativeElement);
   }

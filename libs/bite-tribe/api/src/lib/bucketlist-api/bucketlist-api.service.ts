@@ -1,6 +1,7 @@
 import { ErrorHandler, inject, Injectable } from '@angular/core';
 import { AuthService } from 'ta-firestore';
 import { FieldValue, FirebaseFirestore } from '@capacitor-firebase/firestore';
+import { isSameSpot } from 'utils';
 import type {
   Bucketlist,
   CreateAndSaveToBucketListParams,
@@ -165,8 +166,9 @@ export class BucketlistApiService {
   }
 
   /**
-   * Adds a place to try (issue #2500). A place already on the list, by its
-   * Google `placeId`, is not added twice. Errors reach the caller, so the user
+   * Adds a place to try (issue #2500). A place already on the list is not
+   * added twice: by its place id, its restaurant, or its name close by, as
+   * `isSameSpot` tells (issue #2502). Errors reach the caller, so the user
    * is told it worked only once Firestore has it.
    *
    * The spot is added with `arrayUnion` rather than by writing the read list
@@ -177,7 +179,7 @@ export class BucketlistApiService {
     const bucketListDoc = await FirebaseFirestore.getDocument({ reference });
     const spots = (bucketListDoc.snapshot.data?.['spots'] as Spot[]) ?? [];
 
-    if (spots.some((known) => known.placeId === spot.placeId)) {
+    if (spots.some((known) => isSameSpot(known, spot))) {
       return;
     }
 

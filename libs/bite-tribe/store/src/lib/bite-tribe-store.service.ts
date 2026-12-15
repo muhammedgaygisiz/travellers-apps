@@ -41,6 +41,7 @@ import type {
   Review,
   SaveToBucketListParams,
   Settings,
+  Spot,
   Trip,
   TripDraft,
 } from 'model';
@@ -360,6 +361,19 @@ export class BiteTribeStoreService implements StoreService {
 
   loadTripBites(trip: Trip): void {
     this.store.dispatch(TripActions.loadTripBites({ trip }));
+  }
+
+  /** Adds a place to try to a Bucket List (issue #2500). */
+  addSpotToBucketlist(bucketlistId: string, spot: Spot): void {
+    this.store.dispatch(
+      BucketlistActions.addSpotToBucketlist({ bucketlistId, spot }),
+    );
+  }
+
+  removeSpotFromBucketlist(bucketlistId: string, placeId: string): void {
+    this.store.dispatch(
+      BucketlistActions.removeSpotFromBucketlist({ bucketlistId, placeId }),
+    );
   }
 
   /** Links a Bucket List as the trip's plan, or unlinks it (issue #2501). */

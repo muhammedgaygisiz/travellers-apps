@@ -1,0 +1,63 @@
+<lib-restaurant-selector
+  class="ion-page"
+  titleKey="add-spot-title"
+  [allowCustomPlace]="false"
+  startTypingKey="add-spot-start-typing"
+  [showResults]="view() === 'list'"
+  [restaurants]="restaurantRows()"
+  [googlePlaces]="$any(googlePlaces())"
+  [googlePlacesLoading]="googlePlacesLoading()"
+  (restaurantSelected)="pickRestaurant($event)"
+  (googlePlaceSelected)="addPlace.emit($any($event))"
+  (searchInGoogleMaps)="onSearch($event)"
+  (selectionCancel)="closeSheet.emit()"
+>
+  <!-- The search page's List/Map toggle, at the end of the title bar. -->
+  <div selector-header-end class="view-toggle">
+    @if (hasResults()) {
+      <ion-icon
+        name="list-outline"
+        [class.active]="view() === 'list'"
+        aria-hidden="true"
+      />
+      <ion-toggle
+        [checked]="view() === 'map'"
+        [attr.aria-label]="'search-map-view' | transloco"
+        data-testid="add-spot-view"
+        (ionChange)="setView($event.detail.checked ? 'map' : 'list')"
+      />
+      <ion-icon
+        name="map-outline"
+        [class.active]="view() === 'map'"
+        aria-hidden="true"
+      />
+    }
+  </div>
+
+  <div selector-alt-content class="results-map" data-testid="add-spot-map">
+    <bt-map
+      [geopoints]="geopoints()"
+      [gpsPosition]="userPosition()"
+      [clusterMarkers]="false"
+      fitToMarkers
+      refitOnGeopointChanges
+      emitMarkerClick
+      (clickOnMarker)="selectPin($event)"
+    />
+    @if (selectedPin(); as pin) {
+      <ion-card class="pin-card" data-testid="add-spot-pin-card">
+        <ion-card-content>
+          <h2>{{ pin.name }}</h2>
+          <p>{{ pin.address }}</p>
+          <ion-button
+            expand="block"
+            data-testid="add-spot-pin-add"
+            (click)="addSelectedPin()"
+          >
+            {{ 'add-spot-add' | transloco }}
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+</lib-restaurant-selector>

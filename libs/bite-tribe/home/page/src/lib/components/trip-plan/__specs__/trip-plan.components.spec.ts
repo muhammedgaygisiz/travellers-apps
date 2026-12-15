@@ -119,6 +119,16 @@ describe('trip plan components (issue #2501)', () => {
       expect(unlink).toHaveBeenCalledTimes(1);
     });
 
+    it('asks for a new spot from a linked plan (issue #2502)', () => {
+      const fixture = render(list('1'));
+      const add = vi.fn();
+      fixture.componentInstance.addSpot.subscribe(add);
+
+      byTestId(fixture.nativeElement as HTMLElement, 'add-spot')?.click();
+
+      expect(add).toHaveBeenCalledTimes(1);
+    });
+
     it('counts nothing for a list without Bites', () => {
       const fixture = render({ id: 'x', name: 'Empty' } as Bucketlist);
       const component = fixture.componentInstance as unknown as {

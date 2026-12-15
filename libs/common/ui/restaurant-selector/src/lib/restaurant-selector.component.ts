@@ -117,6 +117,25 @@ export class RestaurantSelectorComponent {
   nearbyGooglePlaces = input<GooglePlaceOption[]>([]);
   nearbyGooglePlacesLoading = input<boolean>(false);
 
+  /** Transloco key of the title, e.g. "Add spot" on a trip's plan (#2502). */
+  titleKey = input('restaurant-selector-title');
+
+  /**
+   * Whether a typed name that matches nothing may be picked as a new place.
+   * Off where a pick needs a real place with a position, such as a spot.
+   */
+  allowCustomPlace = input(true);
+
+  /** Transloco key of the hint before typing; the default offers to add a name. */
+  startTypingKey = input('restaurant-selector-start-typing');
+
+  /**
+   * False puts the host's `selector-alt-content` under the search bar in place
+   * of the result list, such as a map of the same results (#2502). The host's
+   * `selector-header-end` sits at the end of the title bar.
+   */
+  showResults = input(true);
+
   /** Where the device currently is, used for the `how far is this from me` distance. */
   userPosition = input<SelectorPosition | undefined>(undefined);
 
@@ -201,7 +220,7 @@ export class RestaurantSelectorComponent {
       (restaurant) => normalize(restaurant.name) === normalizedSearchTerm,
     );
 
-    return !hasExactMatch && searchTerm.length > 0;
+    return this.allowCustomPlace() && !hasExactMatch && searchTerm.length > 0;
   });
 
   hasLocalHits = computed(() => this.filteredRestaurants().length > 0);

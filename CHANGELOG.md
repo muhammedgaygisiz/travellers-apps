@@ -1,5 +1,16 @@
 # Changelog
 
+## build-105 (2026-12-15)
+
+Tag: `build-1.5.0-105`
+
+<!-- changelog-start-rev: 859aacd5 -->
+<!-- changelog-end-rev: 304f209d -->
+
+### Reverts
+
+- hold background vendor sharing back from 1.5.0 (#2347) (c2ddc28f), on the release branch only
+
 ## build-104 (2026-12-15)
 
 Tag: `build-1.5.0-104`

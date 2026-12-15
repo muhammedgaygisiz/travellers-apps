@@ -97,12 +97,6 @@ export class TripApiService {
   }
 
   /**
-   * Links a Bucket List as the trip's plan, or unlinks it when `bucketlistId`
-   * is undefined (issue #2500). The whole document is written, as in
-   * {@link updateTrip}, because unlinking removes the field. Neither the list
-   * nor the trip's Bites are touched.
-   */
-  /**
    * Creates a Bucket List named after the trip and links it as the trip's
    * plan (issue #2501). Two writes: should the link fail, the new list stays
    * in My Bucket Lists, where it can still be picked.
@@ -124,6 +118,12 @@ export class TripApiService {
     return this.setTripPlan(trip, reference.id);
   }
 
+  /**
+   * Links a Bucket List as the trip's plan, or unlinks it when `bucketlistId`
+   * is undefined (issue #2500). The whole document is written, as in
+   * {@link updateTrip}, because unlinking removes the field. Neither the list
+   * nor the trip's Bites are touched.
+   */
   async setTripPlan(trip: Trip, bucketlistId?: string): Promise<Trip> {
     const now = Date.now();
     const { id, ...stored } = trip;

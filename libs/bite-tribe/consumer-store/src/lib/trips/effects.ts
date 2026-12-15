@@ -5,6 +5,8 @@ import { TripApiService } from 'bite-tribe/api';
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { ToastService } from 'toast';
 import { catchError, from, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { Store } from '@ngrx/store';
+import type { Trip } from 'model';
 
 @Injectable()
 export class TripEffects {
@@ -13,6 +15,7 @@ export class TripEffects {
   private readonly errorHandler = inject(ErrorHandler);
   private readonly analytics = inject(AnalyticsService);
   private readonly toast = inject(ToastService);
+  private readonly store = inject(Store);
 
   loadMyTrips$ = createEffect(() =>
     this.actions$.pipe(
@@ -82,11 +85,20 @@ export class TripEffects {
     ),
   );
 
+  /**
+   * Unlinking acts on one tap, so it is confirmed with a toast that links the
+   * list again. Neither write touches the list itself.
+   */
   setTripPlan$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TripActions.setTripPlan),
       mergeMap(({ trip, bucketlistId }) =>
         from(this.api.setTripPlan(trip, bucketlistId)).pipe(
+          tap((saved) => {
+            if (!bucketlistId && trip.bucketlistId) {
+              this.offerRelink(saved, trip.bucketlistId);
+            }
+          }),
           map((saved) => TripActions.setTripPlanSucceeded({ trip: saved })),
           catchError((error) => {
             this.errorHandler.handleError(error);
@@ -177,4 +189,17 @@ export class TripEffects {
       ),
     { dispatch: false },
   );
+
+  private offerRelink(trip: Trip, bucketlistId: string): void {
+    void this.toast.present({
+      messageKey: 'trip-plan-unlinked',
+      outcome: 'success',
+      action: {
+        labelKey: 'undo',
+        handler: (): void => {
+          this.store.dispatch(TripActions.setTripPlan({ trip, bucketlistId }));
+        },
+      },
+    });
+  }
 }

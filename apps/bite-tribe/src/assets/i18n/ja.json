@@ -1162,6 +1162,8 @@
   "trip-plan-progress": "{{total}}件中{{tried}}件試した",
   "trip-plan-switch": "リストを変更",
   "trip-plan-unlink": "リンクを解除",
+  "trip-plan-unlinked": "プランのリンクを解除しました",
+  "undo": "元に戻す",
   "trip-plan-picker-title": "バケットリストをリンク",
   "trip-plan-picker-empty": "まだバケットリストがありません。プランリストを作成してください。",
   "trip-plan-picker-link": "旅にリンク",

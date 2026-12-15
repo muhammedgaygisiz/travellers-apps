@@ -1162,6 +1162,8 @@
   "trip-plan-progress": "ከ{{total}} {{tried}} ተሞክሯል",
   "trip-plan-switch": "ዝርዝር ይቀይሩ",
   "trip-plan-unlink": "ግንኙነቱን ያቋርጡ",
+  "trip-plan-unlinked": "ዕቅዱ ተለያይቷል",
+  "undo": "ቀልብስ",
   "trip-plan-picker-title": "ዝርዝር ያገናኙ",
   "trip-plan-picker-empty": "እስካሁን ዝርዝር የለዎትም። በምትኩ የእቅድ ዝርዝር ይፍጠሩ።",
   "trip-plan-picker-link": "ከጉዞው ጋር ያገናኙ",

@@ -30,6 +30,8 @@ import { RestaurantService } from './restaurant.service';
       class="ion-page"
       [spot]="spot()"
       [spotDistance]="distance()"
+      [spotListName]="list()?.name"
+      [spotTriedWith]="triedWith()"
       [bites]="bites()"
       [userId]="restaurant.userId()"
       [bitesLoading]="bitesLoading()"
@@ -50,7 +52,7 @@ export class SpotPlaceContainer {
   private readonly store = inject(BiteTribeStoreService);
   private readonly params = inject(ActivatedRoute).snapshot.paramMap;
 
-  private readonly list = computed(() =>
+  protected readonly list = computed(() =>
     this.store
       .bucketlists()
       .find(({ id }) => id === this.params.get('bucketlistId')),
@@ -61,6 +63,19 @@ export class SpotPlaceContainer {
       ({ placeId }) => placeId === this.params.get('placeId'),
     ),
   );
+
+  /** The owner's Bite that tried the spot, by the rule the plan uses. */
+  protected readonly triedWith = computed(() => {
+    const placeId = this.spot()?.placeId;
+    const item = this.planData
+      .spotItems()
+      .find(
+        (spotItem) =>
+          spotItem.kind === 'spot' && spotItem.spot.placeId === placeId,
+      );
+
+    return item?.tried ? item.bite?.name : undefined;
+  });
 
   /** The list is known and holds no such spot, or no longer does. */
   protected readonly notFound = computed(

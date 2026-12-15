@@ -218,8 +218,17 @@ describe(PlanDataAccessService.name, () => {
   });
 
   /** See GitHub issue #2506. */
-  it("opens a spot that is a BiteTribe restaurant as the restaurant's page", () => {
-    expect(service.spotPagePath(known)).toEqual(['restaurant', 'r-1']);
+  it("opens a spot that is a BiteTribe restaurant as the restaurant's page, under its list", () => {
+    expect(service.spotPagePath(known)).toBeUndefined();
+
+    service.list.set(list);
+
+    expect(service.spotPagePath(known)).toEqual([
+      'my-bucketlists',
+      'list-1',
+      'restaurant',
+      'r-1',
+    ]);
   });
 
   /** See GitHub issue #2506. */

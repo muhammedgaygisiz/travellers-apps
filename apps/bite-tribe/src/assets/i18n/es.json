@@ -1181,6 +1181,7 @@
   "spot-navigate": "Cómo llegar",
   "spot-create-bite": "Crear Bite aquí",
   "spot-remove": "Quitar del plan",
+  "spot-on-plan": "En tu plan · {{list}}",
   "spot-card-badge": "Lugar",
   "spot-card-open": "Aún sin probar",
   "plan-dish-badge": "Plato",

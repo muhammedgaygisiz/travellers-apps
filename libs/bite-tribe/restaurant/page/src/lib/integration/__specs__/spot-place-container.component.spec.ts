@@ -25,6 +25,7 @@ type Container = {
   distance: () => string | undefined;
   bites: () => Bite[];
   bitesLoading: () => boolean;
+  triedWith: () => string | undefined;
   createBite: () => void;
   navigate: () => void;
   removeSpot: () => void;
@@ -45,6 +46,7 @@ describe(SpotPlaceContainer.name, () => {
     prepareBiteAt: vi.fn(),
     navigateTo: vi.fn(),
     removeSpot: vi.fn(),
+    spotItems: signal<unknown[]>([]),
   };
   const navController = { navigateForward: vi.fn(), back: vi.fn() };
   let container: Container;
@@ -107,6 +109,24 @@ describe(SpotPlaceContainer.name, () => {
     expect(container.bites()).toEqual([bite]);
     expect(container.bitesLoading()).toBe(false);
     expect(planData.bitesAt).toHaveBeenCalledWith(spot);
+  });
+
+  it('names the Bite that tried the spot (issue #2506)', async () => {
+    store.bucketlists.set([list]);
+    await settle();
+
+    expect(container.triedWith()).toBeUndefined();
+
+    planData.spotItems.set([
+      {
+        kind: 'spot',
+        spot,
+        tried: true,
+        bite: { ...bite, name: 'Rösti' },
+      },
+    ]);
+
+    expect(container.triedWith()).toBe('Rösti');
   });
 
   it('is not found once the lists hold no such spot', async () => {

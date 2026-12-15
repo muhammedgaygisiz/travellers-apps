@@ -22,6 +22,7 @@ import { uniqueTagsFromBites } from '../../../utils/unique-tags-from-bites';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TagsInputComponent } from 'common/ui/tags';
 
+import { SpotActionsComponent } from '../../spot-actions/spot-actions.component';
 @Component({
   selector: 'bite-place',
   templateUrl: 'bite-place.component.html',
@@ -36,6 +37,7 @@ import { TagsInputComponent } from 'common/ui/tags';
     DistanceComponent,
     TranslocoPipe,
     TagsInputComponent,
+    SpotActionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -56,6 +58,10 @@ export class BitePlaceComponent {
   spot = input<Spot>();
   /** The spot's distance from the device, as `bt-distance` reads it. */
   spotDistance = input<string>();
+  /** The plan's list the spot is on. */
+  spotListName = input<string>();
+  /** The owner's Bite that tried the spot, once tried. */
+  spotTriedWith = input<string>();
 
   readonly showBitesClick = output<Bite | undefined>();
   readonly backClick = output<void>();

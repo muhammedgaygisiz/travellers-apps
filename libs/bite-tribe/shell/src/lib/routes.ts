@@ -289,6 +289,16 @@ const APP_ROUTES: Routes = [
     canActivate: [authGuard],
   },
   {
+    // A spot that is a known restaurant opens the restaurant's page with the
+    // spot's actions (issue #2506). Its `restaurantId` param is the one the
+    // restaurant page reads, so the page loads as under `restaurant/:id`.
+    path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/${PATH.RESTAURANT}/:restaurantId`,
+    loadComponent: () =>
+      import('bite-tribe/restaurant').then((m) => m.SpotRestaurantContainer),
+    title: 'Restaurant Bites',
+    canActivate: [authGuard],
+  },
+  {
     path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/map-view`,
     loadComponent: () =>
       import('bite-tribe/map').then((m) => m.BucketListMapContainerComponent),

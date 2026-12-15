@@ -1181,6 +1181,7 @@
   "spot-navigate": "አቅጣጫ",
   "spot-create-bite": "እዚህ Bite ይፍጠሩ",
   "spot-remove": "ከዕቅዱ ያስወግዱ",
+  "spot-on-plan": "በዕቅድዎ ውስጥ · {{list}}",
   "spot-card-badge": "ቦታ",
   "spot-card-open": "ገና አልተሞከረም",
   "plan-dish-badge": "ምግብ",

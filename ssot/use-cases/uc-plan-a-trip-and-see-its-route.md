@@ -71,13 +71,16 @@ Once a trip is saved:
   a "Dish · Not tried yet" badge and a dashed blue outline, so it does not read as a Bite
   eaten on the trip. Every tried item carries the Bucket List's tick. The Bucket List page
   shows its spots the same way above its Bites.
-- Tapping a spot picked from BiteTribe's restaurants opens that restaurant's page. Tapping
-  a spot found on Google opens it as the place it most likely is ([#2506]): the page of a
-  not-verified restaurant, with the spot's name, address, distance and position and the
-  Bites recorded there. "Create Bite here" opens Create Bite on the spot's place,
-  "Navigate" opens the maps app at it (Apple or Google Maps on iOS, the chooser on Android,
-  Google Maps on the web), and "Remove from plan" drops it. Back on the plan the Bites are
-  read again, so a Bite just posted at the spot shows it tried.
+- Tapping a spot that is one of BiteTribe's restaurants opens that restaurant's page, under
+  the plan's list. Tapping a spot found on Google opens it as the place it most likely is
+  ([#2506]): the page of a not-verified restaurant, with the spot's name, address, distance
+  and position and the Bites recorded there. Either page then shows "On your plan · <list>",
+  with the Bite that tried the spot once it is tried, and the spot's actions: "Create Bite
+  here" opens Create Bite on the spot's place, "Navigate" opens the maps app at it (Apple or
+  Google Maps on iOS, the chooser on Android, Google Maps on the web, at the Google place
+  itself for a spot found on Google), and "Remove from plan" drops it, with an Undo. The
+  restaurant page reached from anywhere else shows no plan actions. Back on the plan the
+  Bites are read again, so a Bite just posted at the spot shows it tried.
 - The trip's map shows one numbered marker per Bite with a position, from 1 for the oldest,
   and a straight line through them in date order. Bites without a position stay in the list
   only. Tapping a marker opens its Bite.

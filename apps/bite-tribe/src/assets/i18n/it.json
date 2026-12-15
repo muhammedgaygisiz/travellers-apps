@@ -1181,6 +1181,7 @@
   "spot-navigate": "Indicazioni",
   "spot-create-bite": "Crea un Bite qui",
   "spot-remove": "Rimuovi dal piano",
+  "spot-on-plan": "Nel tuo piano · {{list}}",
   "spot-card-badge": "Posto",
   "spot-card-open": "Non ancora provato",
   "plan-dish-badge": "Piatto",

@@ -1181,6 +1181,7 @@
   "spot-navigate": "Navigate",
   "spot-create-bite": "Create Bite here",
   "spot-remove": "Remove from plan",
+  "spot-on-plan": "On your plan · {{list}}",
   "spot-card-badge": "Spot",
   "spot-card-open": "Not tried yet",
   "plan-dish-badge": "Dish",

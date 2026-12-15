@@ -387,6 +387,17 @@
           }
         </div>
 
+        @if (spotListName()) {
+          <bt-spot-actions
+            class="ion-margin-bottom"
+            [listName]="spotListName()"
+            [triedWith]="spotTriedWith()"
+            (createBiteClick)="spotCreateBiteClick.emit()"
+            (navigateClick)="spotNavigateClick.emit()"
+            (removeSpotClick)="spotRemoveClick.emit()"
+          />
+        }
+
         <div class="seperator"></div>
 
         @if (restaurantData?.description) {

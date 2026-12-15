@@ -1181,6 +1181,7 @@
   "spot-navigate": "길찾기",
   "spot-create-bite": "여기서 Bite 만들기",
   "spot-remove": "계획에서 삭제",
+  "spot-on-plan": "내 계획에 있음 · {{list}}",
   "spot-card-badge": "스팟",
   "spot-card-open": "아직 안 가 봄",
   "plan-dish-badge": "요리",

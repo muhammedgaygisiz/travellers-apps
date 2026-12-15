@@ -1181,6 +1181,7 @@
   "spot-navigate": "ナビ",
   "spot-create-bite": "ここでBiteを作成",
   "spot-remove": "プランから削除",
+  "spot-on-plan": "プランに追加済み · {{list}}",
   "spot-card-badge": "スポット",
   "spot-card-open": "まだ試していない",
   "plan-dish-badge": "料理",

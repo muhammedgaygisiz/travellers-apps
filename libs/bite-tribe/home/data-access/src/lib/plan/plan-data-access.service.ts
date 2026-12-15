@@ -132,18 +132,21 @@ export class PlanDataAccessService {
   }
 
   /**
-   * Where a spot opens (issue #2506): a spot picked from BiteTribe's own
-   * restaurants opens that restaurant's page; one found on Google opens the
-   * page of the place it most likely is, under the plan's list. Nothing for
-   * the latter while the list is not known.
+   * Where a spot opens (issue #2506), always under the plan's list, so its
+   * page has the spot's actions: a spot that is a known restaurant opens that
+   * restaurant's page, one found on Google the page of the place it most
+   * likely is. Nothing while the list is not known.
    */
   spotPagePath(spot: Spot): string[] | undefined {
-    if (spot.restaurantId) {
-      return [PATH.RESTAURANT, spot.restaurantId];
+    const id = this.list()?.id;
+
+    if (!id) {
+      return undefined;
     }
 
-    const id = this.list()?.id;
-    return id ? [PATH.MY_BUCKETLISTS, id, PATH.SPOT, spot.placeId] : undefined;
+    return spot.restaurantId
+      ? [PATH.MY_BUCKETLISTS, id, PATH.RESTAURANT, spot.restaurantId]
+      : [PATH.MY_BUCKETLISTS, id, PATH.SPOT, spot.placeId];
   }
 
   /**

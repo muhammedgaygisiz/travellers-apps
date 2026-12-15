@@ -1181,6 +1181,7 @@
   "spot-navigate": "导航",
   "spot-create-bite": "在这里创建 Bite",
   "spot-remove": "从计划中移除",
+  "spot-on-plan": "已在你的计划中 · {{list}}",
   "spot-card-badge": "地点",
   "spot-card-open": "还没尝过",
   "plan-dish-badge": "菜品",

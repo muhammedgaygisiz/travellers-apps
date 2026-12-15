@@ -155,38 +155,13 @@
         @if (spot()) {
           <!-- What the spot sheet offered, on the place itself (issue
           #2506). -->
-          <div class="place-actions" data-testid="place-actions">
-            <ion-button
-              class="create-bite"
-              expand="block"
-              data-testid="spot-create-bite"
-              (click)="createBiteClick.emit()"
-            >
-              <ion-icon slot="start" name="camera-outline" aria-hidden="true" />
-              {{ 'spot-create-bite' | transloco }}
-            </ion-button>
-            <ion-button
-              fill="outline"
-              data-testid="spot-navigate"
-              (click)="navigateClick.emit()"
-            >
-              <ion-icon
-                slot="start"
-                name="navigate-outline"
-                aria-hidden="true"
-              />
-              {{ 'spot-navigate' | transloco }}
-            </ion-button>
-            <ion-button
-              fill="outline"
-              color="danger"
-              data-testid="spot-remove"
-              (click)="removeSpotClick.emit()"
-            >
-              <ion-icon slot="start" name="trash-outline" aria-hidden="true" />
-              {{ 'spot-remove' | transloco }}
-            </ion-button>
-          </div>
+          <bt-spot-actions
+            [listName]="spotListName()"
+            [triedWith]="spotTriedWith()"
+            (createBiteClick)="createBiteClick.emit()"
+            (navigateClick)="navigateClick.emit()"
+            (removeSpotClick)="removeSpotClick.emit()"
+          />
         }
 
         @if (uniqueTags().length) {

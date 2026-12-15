@@ -1181,6 +1181,7 @@
   "spot-navigate": "นำทาง",
   "spot-create-bite": "สร้าง Bite ที่นี่",
   "spot-remove": "ลบออกจากแผน",
+  "spot-on-plan": "อยู่ในแผนของคุณ · {{list}}",
   "spot-card-badge": "จุดหมาย",
   "spot-card-open": "ยังไม่ได้ลอง",
   "plan-dish-badge": "อาหาร",

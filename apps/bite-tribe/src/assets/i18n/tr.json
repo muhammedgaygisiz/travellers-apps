@@ -1181,6 +1181,7 @@
   "spot-navigate": "Yol tarifi",
   "spot-create-bite": "Burada Bite oluştur",
   "spot-remove": "Plandan çıkar",
+  "spot-on-plan": "Planında · {{list}}",
   "spot-card-badge": "Mekân",
   "spot-card-open": "Henüz denenmedi",
   "plan-dish-badge": "Yemek",

@@ -1181,6 +1181,7 @@
   "spot-navigate": "الملاحة",
   "spot-create-bite": "إنشاء Bite هنا",
   "spot-remove": "الإزالة من الخطة",
+  "spot-on-plan": "ضمن خطتك · {{list}}",
   "spot-card-badge": "مكان",
   "spot-card-open": "لم تتم تجربته بعد",
   "plan-dish-badge": "طبق",

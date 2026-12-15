@@ -196,9 +196,9 @@ export class BucketListEffect {
   });
 
   /**
-   * Spot writes report their outcome as actions; the page that adds a spot
-   * says what happened (issue #2500). Merged, so a second spot added before
-   * the first write settles is not dropped.
+   * Spot writes report their outcome as actions (issue #2500); a failed one
+   * is told with a toast, below. Merged, so a second spot added before the
+   * first write settles is still written; the write itself keeps both.
    */
   addSpotToBucketlistEffect$ = createEffect(() => {
     return this.actions$.pipe(
@@ -231,6 +231,27 @@ export class BucketListEffect {
       ),
     );
   });
+
+  /** The sheet closes before the write, so a failure is the one thing told. */
+  reportFailedSpotWrites$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          BucketlistActions.addSpotToBucketlistFailed,
+          BucketlistActions.removeSpotFromBucketlistFailed,
+        ),
+        tap(({ type }) => {
+          void this.toast.present({
+            messageKey:
+              type === BucketlistActions.addSpotToBucketlistFailed.type
+                ? 'spot-add-failed'
+                : 'spot-remove-failed',
+            outcome: 'failure',
+          });
+        }),
+      ),
+    { dispatch: false },
+  );
 
   createBucketlistEffect$ = createEffect(() => {
     return this.actions$.pipe(

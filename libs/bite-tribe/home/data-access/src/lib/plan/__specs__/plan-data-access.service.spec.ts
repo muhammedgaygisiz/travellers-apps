@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import { ToastService } from 'toast';
 import type { Bite, Bucketlist, Spot } from 'model';
 import { PlaceNavigationService } from 'utils';
 import { PlanDataAccessService } from '../plan-data-access.service';
@@ -41,7 +42,9 @@ describe(PlanDataAccessService.name, () => {
     sortedTrips: ReturnType<typeof signal>;
     loadMyTrips: ReturnType<typeof vi.fn>;
     createTrip: ReturnType<typeof vi.fn>;
+    addSpotToBucketlist: ReturnType<typeof vi.fn>;
   };
+  const toast = { present: vi.fn().mockResolvedValue(undefined) };
   let service: PlanDataAccessService;
   const placeNavigation = { open: vi.fn() };
 
@@ -72,13 +75,16 @@ describe(PlanDataAccessService.name, () => {
       ]),
       loadMyTrips: vi.fn(),
       createTrip: vi.fn(),
+      addSpotToBucketlist: vi.fn(),
     };
+    toast.present.mockClear();
     TestBed.configureTestingModule({
       providers: [
         PlanDataAccessService,
         { provide: BiteTribeApiService, useValue: api },
         { provide: BiteTribeStoreService, useValue: store },
         { provide: PlaceNavigationService, useValue: placeNavigation },
+        { provide: ToastService, useValue: toast },
       ],
     });
     service = TestBed.inject(PlanDataAccessService);
@@ -247,5 +253,18 @@ describe(PlanDataAccessService.name, () => {
         open: true,
       });
     });
+  });
+
+  it('offers to put a removed spot back', () => {
+    service.list.set(list);
+    service.removeSpot(spot);
+
+    const [request] = toast.present.mock.calls[0];
+    expect(request).toMatchObject({
+      messageKey: 'spot-removed',
+      action: { labelKey: 'undo' },
+    });
+    request.action.handler();
+    expect(store.addSpotToBucketlist).toHaveBeenCalledWith('list-1', spot);
   });
 });

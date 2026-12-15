@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "¡BiteTrail guardado como lista de deseos!",
   "bucket-list-created-with-bite": "¡Lista de deseos creada y Bite añadido!",
   "bucket-list-create-with-bite-failed": "No se pudo crear la lista de deseos. Inténtalo de nuevo.",
+  "spot-add-failed": "No se pudo añadir el lugar. Inténtalo de nuevo.",
+  "spot-remove-failed": "No se pudo quitar el lugar. Inténtalo de nuevo.",
   "bucket-list-bite-not-listable": "Este Bite no se puede guardar en una lista de deseos hasta que se suba su foto.",
   "go-to-bucket-lists": "Ir a las listas de deseos",
   "no-stay-public": "No, mantener el perfil público",

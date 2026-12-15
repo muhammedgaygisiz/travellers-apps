@@ -34,6 +34,8 @@ describe('BucketlistsContainerComponent', () => {
           provide: BucketlistsService,
           useValue: {
             bucketlists: signal(undefined),
+            triedSpots: signal({}),
+            refreshTriedSpots: vi.fn(),
             gotoBucketlistDetails: vi.fn(),
             createAndSaveToBucketList: vi.fn(),
             gotoEditBucketlist: vi.fn(),

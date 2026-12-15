@@ -47,7 +47,7 @@
           >
             <ion-label class="ion-margin-bottom ion-margin-top title-margin">
               <span>{{ bucketlist.name }}</span>
-              @if ((bucketlist | progress) === 1) {
+              @if ((bucketlist | progress: triedSpots()[bucketlist.id]) === 1) {
               <ion-icon
                 name="checkmark-circle-outline"
                 color="success"
@@ -83,10 +83,10 @@
             </div>
           </div>
           <ion-badge>{{ bucketlist.biteIds | count }}</ion-badge>
-          @if (bucketlist.biteIds | count) {
+          @if ((bucketlist.biteIds | count) || bucketlist.spots?.length) {
           <ion-progress-bar
             class="bucketlist-progress"
-            [value]="bucketlist | progress"
+            [value]="bucketlist | progress: triedSpots()[bucketlist.id]"
           />
           }
         </ion-item>

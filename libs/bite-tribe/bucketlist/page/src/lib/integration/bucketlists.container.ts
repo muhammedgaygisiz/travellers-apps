@@ -10,6 +10,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
     <bucketlists-page
       class="ion-page"
       [bucketlists]="service.bucketlists()"
+      [triedSpots]="service.triedSpots()"
       (gotoBucketlistDetails)="service.gotoBucketlistDetails($event)"
       (newList)="service.createAndSaveToBucketList($event)"
       (editBucketlist)="service.gotoEditBucketlist($event)"
@@ -30,6 +31,7 @@ export class BucketlistsContainerComponent {
   service = inject(BucketlistsService);
 
   ionViewDidEnter(): void {
+    this.service.refreshTriedSpots();
     FirebaseAnalytics.setCurrentScreen({
       screenName: 'My Bucketlists',
     });

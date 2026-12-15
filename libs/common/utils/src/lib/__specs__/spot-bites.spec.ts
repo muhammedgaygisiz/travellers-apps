@@ -1,4 +1,4 @@
-import { spotBites, triedSpotsOf } from '../restaurant-bites';
+import { isSameSpot, spotBites, triedSpotsOf } from '../restaurant-bites';
 
 /** Which of the owner's Bites settle a spot (issue #2500). */
 describe('spotBites', () => {
@@ -57,5 +57,48 @@ describe('triedSpotsOf', () => {
   it('is 0 without spots or Bites', () => {
     expect(triedSpotsOf(undefined, [])).toBe(0);
     expect(triedSpotsOf(spots, [])).toBe(0);
+  });
+});
+
+/** One place picked twice, under two place ids (issue #2502). */
+describe('isSameSpot', () => {
+  const sams = {
+    placeId: 'restaurant:sams',
+    name: "Sam's",
+    restaurantId: 'sams',
+    position: { latitude: 47.2069, longitude: 7.5386 },
+  };
+
+  it('is one place by place id, or by restaurant', () => {
+    expect(isSameSpot(sams, { ...sams, name: 'Other' })).toBe(true);
+    expect(
+      isSameSpot(sams, { ...sams, placeId: 'ChIJ-sams', name: 'Sams Bar' }),
+    ).toBe(true);
+  });
+
+  it('is one place by its name within 50 m', () => {
+    const google = {
+      placeId: 'ChIJ-sams',
+      name: "Sam's",
+      position: { latitude: 47.2071, longitude: 7.5387 },
+    };
+
+    expect(isSameSpot(sams, google)).toBe(true);
+  });
+
+  it('is two places by another name, or the same name farther off', () => {
+    const neighbour = {
+      placeId: 'ChIJ-n',
+      name: 'Wengihaus',
+      position: sams.position,
+    };
+    const branch = {
+      placeId: 'ChIJ-b',
+      name: "Sam's",
+      position: { latitude: 47.21, longitude: 7.54 },
+    };
+
+    expect(isSameSpot(sams, neighbour)).toBe(false);
+    expect(isSameSpot(sams, branch)).toBe(false);
   });
 });

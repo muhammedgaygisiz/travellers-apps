@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "BiteTrail disimpan sebagai daftar keinginan!",
   "bucket-list-created-with-bite": "Daftar keinginan dibuat dan Bite ditambahkan!",
   "bucket-list-create-with-bite-failed": "Daftar keinginan tidak dapat dibuat. Silakan coba lagi.",
+  "spot-add-failed": "Tempat tidak dapat ditambahkan. Silakan coba lagi.",
+  "spot-remove-failed": "Tempat tidak dapat dihapus. Silakan coba lagi.",
   "bucket-list-bite-not-listable": "Bite ini tidak bisa disimpan ke daftar keinginan sampai fotonya terunggah.",
   "go-to-bucket-lists": "Buka Daftar Keinginan",
   "no-stay-public": "Tidak, tetap publik",

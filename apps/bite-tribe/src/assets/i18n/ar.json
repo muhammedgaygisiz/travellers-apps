@@ -112,6 +112,8 @@
   "bitetrail-saved-as-bucket-list": "تم حفظ BiteTrail كقائمة آمال!",
   "bucket-list-created-with-bite": "تم إنشاء قائمة الآمال وإضافة الـ Bite!",
   "bucket-list-create-with-bite-failed": "تعذّر إنشاء قائمة الآمال. يرجى المحاولة مرة أخرى.",
+  "spot-add-failed": "تعذّرت إضافة المكان. يُرجى المحاولة مرة أخرى.",
+  "spot-remove-failed": "تعذّرت إزالة المكان. يُرجى المحاولة مرة أخرى.",
   "bucket-list-bite-not-listable": "لا يمكن حفظ هذا الـBite في قائمة الآمال قبل رفع صورته.",
   "go-to-bucket-lists": "الانتقال إلى قوائم الآمال",
   "no-stay-public": "لا، إبقاء الملف عامًا",

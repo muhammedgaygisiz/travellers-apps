@@ -92,13 +92,19 @@ export const planItemsOf = (
 
   const bites: PlanItem[] = listBites
     .filter(({ id }) => list.biteIds?.includes(id))
-    .map((bite) => ({
-      kind: 'bite',
-      key: `bite:${bite.id}`,
-      bite,
-      distance: distanceTo(position, bite.position),
-      tried: triedBiteIds.has(bite.id),
-    }));
+    .map((bite) => {
+      const distance = distanceTo(position, bite.position);
+
+      // The Bites are read without the store's metadata, so the card, in the
+      // list and in the map's panel, gets its distance from here.
+      return {
+        kind: 'bite',
+        key: `bite:${bite.id}`,
+        bite: { ...bite, distance: bite.distance ?? distance },
+        distance,
+        tried: triedBiteIds.has(bite.id),
+      };
+    });
 
   return [...spots, ...bites].sort(byPlanOrder);
 };

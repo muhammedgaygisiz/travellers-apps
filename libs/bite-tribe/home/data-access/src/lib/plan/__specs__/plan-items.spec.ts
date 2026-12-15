@@ -62,6 +62,18 @@ describe('planItemsOf', () => {
     expect(items[0].distance).toBeDefined();
   });
 
+  it('gives a saved Bite its distance, for its card', () => {
+    const [item] = planItemsOf(
+      list,
+      [bite('b-open', { position: { latitude: 13.8, longitude: 100.5 } })],
+      [],
+      here,
+    ).filter(({ kind }) => kind === 'bite');
+
+    expect(item.distance).toBeDefined();
+    expect(item.kind === 'bite' && item.bite.distance).toBe(item.distance);
+  });
+
   it('marks a spot tried with the newest of the Bites there', () => {
     const older = bite('older', {
       place: near.name,

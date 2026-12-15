@@ -1164,6 +1164,8 @@
   "trip-plan-progress": "{{tried}} von {{total}} probiert",
   "trip-plan-switch": "Liste wechseln",
   "trip-plan-unlink": "Verknüpfung lösen",
+  "trip-plan-unlinked": "Plan getrennt",
+  "undo": "Rückgängig",
   "trip-plan-picker-title": "Bucket-Liste verknüpfen",
   "trip-plan-picker-empty": "Du hast noch keine Bucket-Listen. Erstelle stattdessen eine Planliste.",
   "trip-plan-picker-link": "Mit Reise verknüpfen",

@@ -1164,6 +1164,8 @@
   "trip-plan-progress": "{{tried}} sur {{total}} essayés",
   "trip-plan-switch": "Changer de liste",
   "trip-plan-unlink": "Délier",
+  "trip-plan-unlinked": "Plan délié",
+  "undo": "Annuler",
   "trip-plan-picker-title": "Lier une liste de souhaits",
   "trip-plan-picker-empty": "Tu n'as pas encore de liste de souhaits. Crée plutôt une liste de plan.",
   "trip-plan-picker-link": "Lier au voyage",

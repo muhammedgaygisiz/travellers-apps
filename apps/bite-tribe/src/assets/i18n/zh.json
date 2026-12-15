@@ -1164,6 +1164,8 @@
   "trip-plan-progress": "已尝试 {{tried}}/{{total}}",
   "trip-plan-switch": "更换清单",
   "trip-plan-unlink": "取消关联",
+  "trip-plan-unlinked": "已取消关联计划",
+  "undo": "撤销",
   "trip-plan-picker-title": "关联心愿清单",
   "trip-plan-picker-empty": "你还没有心愿清单。请改为创建计划清单。",
   "trip-plan-picker-link": "关联到旅行",

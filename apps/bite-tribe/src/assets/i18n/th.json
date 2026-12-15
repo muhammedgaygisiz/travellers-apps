@@ -1164,6 +1164,8 @@
   "trip-plan-progress": "ลองแล้ว {{tried}} จาก {{total}}",
   "trip-plan-switch": "เปลี่ยนรายการ",
   "trip-plan-unlink": "ยกเลิกการลิงก์",
+  "trip-plan-unlinked": "ยกเลิกการเชื่อมโยงแผนแล้ว",
+  "undo": "เลิกทำ",
   "trip-plan-picker-title": "ลิงก์รายการความฝัน",
   "trip-plan-picker-empty": "คุณยังไม่มีรายการความฝัน สร้างรายการแผนแทน",
   "trip-plan-picker-link": "ลิงก์กับทริป",

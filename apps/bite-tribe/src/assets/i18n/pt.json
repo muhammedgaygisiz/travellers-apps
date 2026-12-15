@@ -1164,6 +1164,8 @@
   "trip-plan-progress": "{{tried}} de {{total}} provados",
   "trip-plan-switch": "Trocar lista",
   "trip-plan-unlink": "Desvincular",
+  "trip-plan-unlinked": "Plano desvinculado",
+  "undo": "Desfazer",
   "trip-plan-picker-title": "Vincular uma lista",
   "trip-plan-picker-empty": "Você ainda não tem listas. Crie uma lista do plano.",
   "trip-plan-picker-link": "Vincular à viagem",

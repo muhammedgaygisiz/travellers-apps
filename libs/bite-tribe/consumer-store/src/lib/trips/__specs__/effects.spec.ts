@@ -9,6 +9,7 @@ import { ToastService } from 'toast';
 import type { Bite, Trip } from 'model';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { TripEffects } from '../effects';
+import { Store } from '@ngrx/store';
 
 const trip: Trip = {
   id: 'trip-1',
@@ -34,6 +35,7 @@ describe(TripEffects.name, () => {
   const errorHandler = { handleError: vi.fn() };
   const analytics = { logEvent: vi.fn() };
   const toast = { present: vi.fn().mockResolvedValue(undefined) };
+  const store = { dispatch: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,6 +47,7 @@ describe(TripEffects.name, () => {
         { provide: ErrorHandler, useValue: errorHandler },
         { provide: AnalyticsService, useValue: analytics },
         { provide: ToastService, useValue: toast },
+        { provide: Store, useValue: store },
       ],
     });
     effects = TestBed.inject(TripEffects);
@@ -185,6 +188,34 @@ describe(TripEffects.name, () => {
         TripActions.setTripPlanSucceeded({ trip: linked }),
       );
       expect(api.setTripPlan).toHaveBeenCalledWith(trip, 'list-1');
+    });
+
+    it('offers to link the list again after an unlink', async () => {
+      const linked = { ...trip, bucketlistId: 'list-1' };
+      api.setTripPlan.mockResolvedValue(trip);
+      actions$ = of(TripActions.setTripPlan({ trip: linked }));
+
+      await firstValueFrom(effects.setTripPlan$);
+
+      const [request] = toast.present.mock.calls[0];
+      expect(request).toMatchObject({
+        messageKey: 'trip-plan-unlinked',
+        outcome: 'success',
+        action: { labelKey: 'undo' },
+      });
+      request.action.handler();
+      expect(store.dispatch).toHaveBeenCalledWith(
+        TripActions.setTripPlan({ trip, bucketlistId: 'list-1' }),
+      );
+    });
+
+    it('offers no undo for a link', async () => {
+      api.setTripPlan.mockResolvedValue({ ...trip, bucketlistId: 'list-1' });
+      actions$ = of(TripActions.setTripPlan({ trip, bucketlistId: 'list-1' }));
+
+      await firstValueFrom(effects.setTripPlan$);
+
+      expect(toast.present).not.toHaveBeenCalled();
     });
 
     it('creates a plan list and hands on the linked trip (issue #2501)', async () => {

@@ -25,7 +25,6 @@
     "@capacitor-firebase/messaging": "../../node_modules/@capacitor-firebase/messaging",
     "@capawesome/capacitor-file-picker": "../../node_modules/@capawesome/capacitor-file-picker",
     "@capacitor/share": "../../node_modules/@capacitor/share",
-    "@capacitor/network": "../../node_modules/@capacitor/network",
-    "@capgo/background-geolocation": "../../node_modules/@capgo/background-geolocation"
+    "@capacitor/network": "../../node_modules/@capacitor/network"
   }
 }

@@ -193,12 +193,7 @@
               [starting]="startingVendorId() === vendor.id"
               [problem]="problemFor(vendor.id)"
               [stalled]="vendorSharingStalled()"
-              [background]="vendorSharingBackground()"
-              [backgroundStarting]="vendorSharingBackgroundStarting()"
               (shareChange)="vendorShareChange.emit({ vendor, share: $event })"
-              (backgroundChange)="
-                vendorBackgroundChange.emit({ vendor, share: $event })
-              "
             />
           }
         }

@@ -17,9 +17,8 @@ and the owner's dashboard count only the Bites linked to it.
 Sharing from the phone app while it is open ([#2345]) is built: the owner's own profile has
 a "Your mobile vendor" card with "Share my location" for each held mobile vendor, in the iOS
 and Android app only, and a banner with Stop shows on every page while it is on.
-Sharing in the background ([#2347]) is built: while sharing, the card offers "Keep sharing in
-the background", which asks for background location only then. It is not yet checked on a
-device with the screen locked, and Play's background-location declaration is not yet accepted.
+Sharing in the background ([#2347]) was built and held back from 1.5.0; see
+[Implementation - Store Declarations](../implementation/store-declarations.md#background-sharing-was-held-back-from-150).
 Linking earlier Bites ([#2346]) is built: Guest Bites in the business app has a "Bites
 naming <vendor>" section on a mobile vendor, with or without a menu ([#2479]).
 
@@ -49,17 +48,10 @@ BiteTribe where it is.
   - by tracking from the BiteTribe phone app ([#2345]), for vendors on the move most of the
     time, such as bicycle vendors in Vietnam. Switching it on writes the position at once and
     replaces a hand-set one. It then reports when 60 seconds have passed or the phone moved 50
-    metres, never more than once every 15 seconds, while the app is open, and each report is
-    stale 15 minutes after it. Stop deletes the position, so the vendor reads as unknown at
+    metres, never more than once every 15 seconds, only while the app is open, and each report
+    is stale 15 minutes after it. Stop deletes the position, so the vendor reads as unknown at
     once. Sharing is held in memory: it survives the background, where no report is written,
-    and is off once the app is killed.
-  - in the background ([#2347]), when the owner turns on "Keep sharing in the background"
-    while sharing. Only that switch asks for background location: Always on iOS, "Allow all
-    the time" on Android. Granted, the same reports go on with the app in the background and
-    the screen locked, until Stop: in the app, on the banner, or on the notification Android
-    shows the whole time, while iOS shows its location indicator. Refused, the switch stays
-    off, the card says why, and sharing goes on while the app is open. The choice ends with
-    sharing. One vendor is shared at a time from a phone, and when
+    and is off once the app is killed. One vendor is shared at a time from a phone, and when
     several phones share the same vendor the last report wins. When no position reaches the
     phone for 2 minutes nothing is reported, so the banner turns amber and says the location
     isn't reaching guests, the card says what to check, and the phone starts watching again
@@ -107,13 +99,12 @@ and P5 behind the restaurant-owner features of epic [#2123].
 
 ## App Store Review Area
 
-Relevant since [#2345], whose tracking while the app is open uses the existing when-in-use
-permission. Background sharing ([#2347]) adds the Always permission with its own purpose
-string, `UIBackgroundModes` `location`, `ACCESS_BACKGROUND_LOCATION` and a foreground
-service of type `location`, and the privacy policy says when location is used in the
-background. What the stores are told, and the Play declarations still to be accepted before
-a build with it rolls out, are in
-[Implementation - Store Declarations](../implementation/store-declarations.md).
+Relevant since [#2345]. Tracking uses the existing when-in-use location permission and runs
+only while the app is open, so the store declarations stay as they are; the iOS purpose string
+and the privacy policy name the new use, as recorded in
+[Implementation - Store Declarations](../implementation/store-declarations.md). Background
+tracking ([#2347], P5) needs the Always permission on iOS and Play's background-location
+declaration with its review video, and updates the declarations in the same change.
 
 ## Out Of Scope
 

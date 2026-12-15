@@ -1,15 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name" translatable="false">BiteTribe</string>
-    <string name="title_activity_main" translatable="false">BiteTribe</string>
-    <string name="package_name" translatable="false">com.bitetribe.app</string>
-    <string name="custom_url_scheme" translatable="false">com.bitetribe.app</string>
+    <string name="app_name">BiteTribe</string>
+    <string name="title_activity_main">BiteTribe</string>
+    <string name="package_name">com.bitetribe.app</string>
+    <string name="custom_url_scheme">com.bitetribe.app</string>
     <!-- Meta's public App ID for the Stories hand-off (issue #1730). Not a
          secret: the App Secret and client token are never in the app. -->
     <string name="meta_app_id" translatable="false">1431506688471796</string>
-    <!-- The notification channel of a vendor's background sharing (issue
-         #2347), shown in the system's notification settings. Read by
-         @capgo/background-geolocation when it loads; translated in values-*.
-         The notification's own text and its Stop come from Transloco. -->
-    <string name="capacitor_background_geolocation_notification_channel_name">Location sharing</string>
 </resources>

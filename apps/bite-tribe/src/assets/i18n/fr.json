@@ -767,10 +767,10 @@
   "privacy-policy-content-location": "des données de localisation associées à un Bite",
   "privacy-policy-content-note": "Ces contenus sont stockés pour fournir les fonctionnalités principales de l’App.",
   "privacy-policy-location-title": "1.3 Données de localisation",
-  "privacy-policy-location-intro": "Les données de localisation sont utilisées lorsque l'app est ouverte, et en arrière-plan uniquement là où c'est indiqué ci-dessous, afin de :",
+  "privacy-policy-location-intro": "Les données de localisation sont utilisées uniquement lorsque l'app est ouverte, afin de :",
   "privacy-policy-location-attach": "associer un lieu à un Bite",
   "privacy-policy-location-nearby": "afficher les publications à proximité",
-  "privacy-policy-location-vendor": "Montrer aux clients où se trouve ton stand mobile pendant que tu partages sa position. Si tu actives « Continuer le partage en arrière-plan », le partage continue avec l'app en arrière-plan ou le téléphone verrouillé, jusqu'à ce que tu l'arrêtes",
+  "privacy-policy-location-vendor": "Montrer aux clients où se trouve ton stand mobile pendant que tu partages sa position",
   "privacy-policy-location-note": "L’accès à la localisation est facultatif et dépend des autorisations de votre appareil.",
   "privacy-policy-location-photo": "Si une photo que vous ajoutez à un Bite contient une localisation, nous conservons cette localisation avec le Bite même si vous choisissez une autre localisation pour celui-ci, afin que vous puissiez y revenir lors de la modification. Vous seul pouvez la voir, et elle est supprimée avec le Bite ou votre compte.",
   "privacy-policy-usage-title": "1.4 Données d’utilisation",
@@ -1211,10 +1211,5 @@
   "vendor-sharing-banner": "Position de {{vendor}} partagée",
   "vendor-sharing-banner-stalled": "Ta position n'arrive pas aux clients",
   "vendor-sharing-hint-stalled": "Ton téléphone ne trouve plus ta position depuis 2 minutes. Les clients voient la dernière pendant 15 minutes au plus. Vérifie que la localisation est activée, ou va à découvert.",
-  "vendor-sharing-stop": "Arrêter",
-  "vendor-sharing-background-toggle": "Continuer le partage en arrière-plan",
-  "vendor-sharing-background-hint": "Continue le partage quand le téléphone est verrouillé ou qu'une autre app est ouverte. Ton téléphone demande à utiliser ta position en permanence.",
-  "vendor-sharing-hint-background": "Partagée environ une fois par minute, même avec l'app en arrière-plan, jusqu'à ce que tu l'arrêtes.",
-  "vendor-sharing-background-refused": "Le partage en arrière-plan a besoin d'accéder à ta position en permanence. Autorise-le dans les réglages du téléphone. Le partage continue tant que l'app est ouverte.",
-  "vendor-sharing-notification-message": "Les clients voient où tu es jusqu'à ce que tu arrêtes."
+  "vendor-sharing-stop": "Arrêter"
 }

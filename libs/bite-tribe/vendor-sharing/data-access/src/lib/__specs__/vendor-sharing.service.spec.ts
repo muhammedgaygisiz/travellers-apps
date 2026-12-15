@@ -2,16 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { ErrorHandler, signal, type WritableSignal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { App } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import {
   getCurrentPosition,
   getLocationPermissionState,
-  requestBackgroundLocationPermission,
   requestLocationPermission,
   watchPosition,
-  watchPositionInBackground,
 } from 'geolocation';
 import {
   VENDOR_SHARING_SUPPORTED,
@@ -19,22 +16,12 @@ import {
 } from '../vendor-sharing.service';
 import { MAX_FIX_AGE_MS, REPORT_EVERY_MS } from '../report-rule';
 import type { Mock } from 'vitest';
-import { VendorSharingNotification } from '../sharing-notification';
 
 vi.mock('geolocation', () => ({
   getCurrentPosition: vi.fn(),
   getLocationPermissionState: vi.fn(),
-  requestBackgroundLocationPermission: vi.fn(),
   requestLocationPermission: vi.fn(),
   watchPosition: vi.fn(),
-  watchPositionInBackground: vi.fn(),
-}));
-
-vi.mock('../sharing-notification', () => ({
-  VendorSharingNotification: {
-    showStopAction: vi.fn(),
-    addListener: vi.fn(),
-  },
 }));
 
 vi.mock('@capacitor/app', () => ({
@@ -378,217 +365,6 @@ describe(VendorSharingService.name, () => {
 
       expect(service.sharing()).toBeUndefined();
       expect(api.saveCurrentPositionForRestaurant).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('keep sharing in the background', () => {
-    const TEXT = {
-      title: 'Sharing Bánh Mì Cart',
-      message: 'Guests see where you are until you stop.',
-      stopLabel: 'Stop',
-    };
-    let onBackgroundFix: (position: FakePosition) => void;
-    let stopBackgroundWatch: Mock;
-    let onStopRequested: () => void;
-
-    beforeEach(async () => {
-      stopBackgroundWatch = vi.fn().mockResolvedValue(undefined);
-      (requestBackgroundLocationPermission as Mock).mockResolvedValue(
-        'granted',
-      );
-      (watchPositionInBackground as Mock).mockImplementation(
-        async (_notification, callback) => {
-          onBackgroundFix = callback;
-
-          return stopBackgroundWatch;
-        },
-      );
-      (VendorSharingNotification.showStopAction as Mock).mockResolvedValue({
-        shown: true,
-      });
-      (VendorSharingNotification.addListener as Mock).mockImplementation(
-        (_event, callback) => {
-          onStopRequested = callback;
-
-          return Promise.resolve({ remove: vi.fn() });
-        },
-      );
-      setUp();
-      await service.start(VENDOR);
-      api.saveCurrentPositionForRestaurant.mockClear();
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it('should not ask for background access when sharing starts', () => {
-      expect(requestBackgroundLocationPermission).not.toHaveBeenCalled();
-      expect(watchPositionInBackground).not.toHaveBeenCalled();
-    });
-
-    it('should ask for it and swap to the background watch', async () => {
-      await service.setBackground(true, TEXT);
-
-      expect(requestBackgroundLocationPermission).toHaveBeenCalled();
-      expect(stopWatching).toHaveBeenCalled();
-      expect(watchPositionInBackground).toHaveBeenCalledWith(
-        { title: TEXT.title, message: TEXT.message },
-        expect.any(Function),
-        expect.any(Function),
-      );
-      expect(service.background()).toBe(true);
-    });
-
-    it('should keep reporting with the app in the background', async () => {
-      await service.setBackground(true, TEXT);
-
-      onAppState({ isActive: false });
-      await flush();
-      vi.setSystemTime(NOW + REPORT_EVERY_MS);
-      onBackgroundFix(positionAt(10.7769));
-      await flush();
-
-      expect(stopBackgroundWatch).not.toHaveBeenCalled();
-      expect(api.saveCurrentPositionForRestaurant).toHaveBeenCalledWith(
-        'cart-1',
-        expect.objectContaining({
-          mode: 'tracked',
-          staleAtTimestamp: NOW + REPORT_EVERY_MS + 15 * 60 * 1000,
-        }),
-      );
-    });
-
-    it('should keep foreground sharing when background access is refused', async () => {
-      (requestBackgroundLocationPermission as Mock).mockResolvedValue('denied');
-
-      await service.setBackground(true, TEXT);
-
-      expect(service.background()).toBe(false);
-      expect(service.problem()).toEqual({
-        restaurantId: 'cart-1',
-        reason: 'background-refused',
-      });
-      expect(service.sharing()).toBeDefined();
-      expect(stopWatching).not.toHaveBeenCalled();
-      expect(watchPositionInBackground).not.toHaveBeenCalled();
-    });
-
-    it('should go back to the foreground watch when switched off', async () => {
-      await service.setBackground(true, TEXT);
-      await service.setBackground(false);
-
-      expect(stopBackgroundWatch).toHaveBeenCalled();
-      expect(watchPosition).toHaveBeenCalledTimes(2);
-      expect(service.background()).toBe(false);
-      expect(service.sharing()).toBeDefined();
-    });
-
-    it('should end background sharing and delete the position on Stop', async () => {
-      await service.setBackground(true, TEXT);
-
-      await service.stop();
-
-      expect(stopBackgroundWatch).toHaveBeenCalled();
-      expect(service.background()).toBe(false);
-      expect(api.saveCurrentPositionForRestaurant).toHaveBeenCalledWith(
-        'cart-1',
-        undefined,
-      );
-    });
-
-    it('should do nothing while not sharing', async () => {
-      await service.stop();
-      (requestBackgroundLocationPermission as Mock).mockClear();
-
-      await service.setBackground(true, TEXT);
-
-      expect(requestBackgroundLocationPermission).not.toHaveBeenCalled();
-      expect(service.background()).toBe(false);
-    });
-
-    it('should offer Stop in the Android notification, which deletes the position', async () => {
-      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
-      await service.setBackground(true, TEXT);
-
-      onBackgroundFix(positionAt(10.7769));
-      await flush();
-
-      expect(VendorSharingNotification.showStopAction).toHaveBeenCalledWith(
-        TEXT,
-      );
-
-      onStopRequested();
-      await flush();
-
-      expect(service.sharing()).toBeUndefined();
-      expect(api.saveCurrentPositionForRestaurant).toHaveBeenLastCalledWith(
-        'cart-1',
-        undefined,
-      );
-    });
-
-    it('should not touch the Android notification on iOS', async () => {
-      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('ios');
-      await service.setBackground(true, TEXT);
-
-      onBackgroundFix(positionAt(10.7769));
-      await flush();
-
-      expect(VendorSharingNotification.showStopAction).not.toHaveBeenCalled();
-    });
-
-    it('should not start the background watch when Stop came while the owner was asked', async () => {
-      let answer: (state: string) => void = () => undefined;
-      (requestBackgroundLocationPermission as Mock).mockReturnValue(
-        new Promise((resolve) => (answer = resolve)),
-      );
-
-      const switching = service.setBackground(true, TEXT);
-      await service.setBackground(true, TEXT);
-      expect(service.backgroundStarting()).toBe(true);
-      await service.stop();
-      answer('granted');
-      await switching;
-
-      expect(requestBackgroundLocationPermission).toHaveBeenCalledTimes(1);
-      expect(watchPositionInBackground).not.toHaveBeenCalled();
-      expect(service.background()).toBe(false);
-      expect(service.backgroundStarting()).toBe(false);
-    });
-
-    it('should name the vendor in the notification and offer no Stop without its text', async () => {
-      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
-      await service.setBackground(true);
-
-      onBackgroundFix(positionAt(10.7769));
-      await flush();
-
-      expect(watchPositionInBackground).toHaveBeenCalledWith(
-        { title: VENDOR.name, message: '' },
-        expect.any(Function),
-        expect.any(Function),
-      );
-      expect(VendorSharingNotification.showStopAction).not.toHaveBeenCalled();
-    });
-
-    it('should keep sharing when the Android notification cannot offer Stop', async () => {
-      vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
-      const warn = vi.spyOn(console, 'warn').mockImplementation();
-      (VendorSharingNotification.showStopAction as Mock).mockRejectedValue(
-        new Error('no notification permission'),
-      );
-      await service.setBackground(true, TEXT);
-
-      onBackgroundFix(positionAt(10.7769));
-      await flush();
-
-      expect(warn).toHaveBeenCalledWith(
-        'Vendor sharing could not offer Stop: ',
-        expect.any(Error),
-      );
-      expect(service.sharing()).toBeDefined();
-      expect(service.background()).toBe(true);
     });
   });
 

@@ -6,7 +6,7 @@ import {
   PlanDataAccessService,
   type PlanItem,
 } from 'bite-tribe/home-data-access';
-import type { Bucketlist, Spot } from 'model';
+import type { Bite, Bucketlist, Spot } from 'model';
 import { MapService } from '../map.service';
 import { BucketListMapContainerComponent } from '../bucket-list-map.container.component';
 
@@ -20,6 +20,8 @@ const spot = (placeId: string): Spot =>
 
 type Container = {
   openSpots: () => Spot[];
+  triedBites: () => Bite[];
+  openDishes: () => Bite[];
   spotDistances: () => Record<string, string | undefined>;
   openSpotById: (placeId: string) => void;
   ionViewWillEnter: () => void;
@@ -30,7 +32,14 @@ type Container = {
 describe(BucketListMapContainerComponent.name, () => {
   const open = spot('open');
   const tried = spot('tried');
-  const list = { id: 'list-1' } as Bucketlist;
+  const list = {
+    id: 'list-1',
+    triedOutBites: [{ biteId: 'eaten', date: '', timestamp: 0 }],
+  } as Bucketlist;
+  const at = { latitude: 47.2, longitude: 7.5 };
+  const eaten = { id: 'eaten', position: at } as Bite;
+  const toTry = { id: 'to-try', position: at } as Bite;
+  const unplaced = { id: 'unplaced' } as Bite;
   const planData = {
     withBites: signal(true),
     list: signal<Bucketlist | null | undefined>(undefined),
@@ -65,7 +74,13 @@ describe(BucketListMapContainerComponent.name, () => {
     });
     TestBed.configureTestingModule({
       providers: [
-        { provide: MapService, useValue: { selectedBucketlist: signal(list) } },
+        {
+          provide: MapService,
+          useValue: {
+            selectedBucketlist: signal(list),
+            bitesBySelectedBucketlist: signal([eaten, toTry, unplaced]),
+          },
+        },
         { provide: NavController, useValue: navController },
       ],
     });
@@ -84,6 +99,11 @@ describe(BucketListMapContainerComponent.name, () => {
       open: '1.20',
       tried: undefined,
     });
+  });
+
+  it('pins the Bites still to try as dishes, and keeps the tried ones as Bites', () => {
+    expect(container.triedBites()).toEqual([eaten]);
+    expect(container.openDishes()).toEqual([toTry]);
   });
 
   it("opens the place page from a spot's card in the panel (issue #2506)", () => {

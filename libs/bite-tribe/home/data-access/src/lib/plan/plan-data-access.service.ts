@@ -3,7 +3,6 @@ import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
 import type { Bite, Bucketlist, Spot, TripDraft } from 'model';
 import { ToastService } from 'toast';
-import type { Bite, Bucketlist, Spot } from 'model';
 import {
   bucketlistProgress,
   PATH,

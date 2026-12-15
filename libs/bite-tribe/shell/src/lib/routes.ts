@@ -1,7 +1,11 @@
 import { Route, Routes } from '@angular/router';
 import { withAuthRoutes } from 'auth';
 import { authGuard, freshSessionGuard, startGuard } from 'ta-firestore';
-import { biteTitleResolver, restaurantMenuGuard } from 'bite-tribe/store';
+import {
+  biteTitleResolver,
+  restaurantMenuGuard,
+  spotTitleResolver,
+} from 'bite-tribe/store';
 import {
   gateAuthenticatedRoutes,
   onboardingCompletedGuard,
@@ -281,6 +285,7 @@ const APP_ROUTES: Routes = [
     path: `${PATH.MY_BUCKETLISTS}/:bucketlistId/${PATH.SPOT}/:placeId`,
     loadComponent: () =>
       import('bite-tribe/restaurant').then((m) => m.SpotPlaceContainer),
+    title: spotTitleResolver,
     canActivate: [authGuard],
   },
   {

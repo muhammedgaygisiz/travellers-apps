@@ -14,7 +14,9 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 /**
  * A Bucket List's Bites on a map, with its spots still to try as pins of
  * their own, as on a trip's map (issue #2504). A tap on a spot shows its card in
- * the side panel, and the card opens its place page (issue #2506).
+ * the side panel, and the card opens its place page (issue #2506). Its Bites
+ * still to try are the blue dish pins of the trip's map; the tried ones keep
+ * their Bite markers.
  */
 @Component({
   selector: 'bucketlist-map-container',
@@ -24,9 +26,10 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
   template: `
     <map-page
       class="ion-page"
-      [bites]="service.bitesBySelectedBucketlist()"
+      [bites]="triedBites()"
       [spots]="openSpots()"
       [spotDistances]="spotDistances()"
+      [dishes]="openDishes()"
       [isAuthenticated]="service.isAuthenticated()"
       [userId]="service.userId()"
       (logoutClick)="service.logout()"
@@ -40,6 +43,29 @@ export class BucketListMapContainerComponent {
   readonly service = inject(MapService);
   protected readonly planData = inject(PlanDataAccessService);
   private readonly navController = inject(NavController);
+
+  private readonly triedBiteIds = computed(
+    () =>
+      new Set(
+        (this.service.selectedBucketlist()?.triedOutBites ?? []).map(
+          ({ biteId }) => biteId,
+        ),
+      ),
+  );
+
+  /** The list's tried Bites, as Bite markers. */
+  protected readonly triedBites = computed(() =>
+    (this.service.bitesBySelectedBucketlist() ?? []).filter(({ id }) =>
+      this.triedBiteIds().has(id),
+    ),
+  );
+
+  /** The list's Bites still to try, with a position, as dish pins. */
+  protected readonly openDishes = computed(() =>
+    (this.service.bitesBySelectedBucketlist() ?? []).filter(
+      ({ id, position }) => !this.triedBiteIds().has(id) && !!position,
+    ),
+  );
 
   /** The list's spots still to try. */
   protected readonly openSpots = computed(() =>

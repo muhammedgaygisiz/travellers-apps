@@ -322,6 +322,19 @@ scrolls every container back to the top before the capture. It is opt-in
 because some stories scroll on purpose. When only the height of a capture
 differs, compare the PNG sizes before calling it a regression.
 
+**An SVG icon can be anti-aliased one of two ways from run to run.** Since
+Ionic 9, `Pages/Profile/Bite Search Without Matches` failed about one CI run in
+three on two pixels of the placeholder avatar ring (`person-circle-outline`),
+with byte-identical failing captures: the same path rasterised two ways, not a
+layout change (issue [#2525]). A diff confined to the curved edges of one
+icon, and the same in every failing run, is this. Keep the icon out of that
+story's capture, for example with a photo in place of the placeholder avatar.
+Do not raise `chromeTolerance`, which is global, and do not narrow the capture
+with `parameters.loki.chromeSelector` around an Ionic component: Loki's box
+walker counts zero-size descendants of `display: none` elements, such as the
+search bar's hidden clear icon, as boxes at the page origin, so the capture
+still starts at (0,0).
+
 ## Related Pages
 
 - [Architecture - Testing](../architecture/testing.md)
@@ -343,3 +356,4 @@ differs, compare the PNG sizes before calling it a regression.
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507
+[#2525]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2525

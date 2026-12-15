@@ -589,6 +589,12 @@ export const BiteSearch: Story = {
 export const BiteSearchWithoutMatches: Story = {
   args: {
     ...BiteSearch.args,
+    // With nothing found the page is too short to scroll, so unlike
+    // `BiteSearch` the header stays in frame. The placeholder avatar is an SVG
+    // ring that Chrome anti-aliases one of two ways run to run here, a
+    // two-pixel diff that failed about one CI run in three; a photo is a
+    // bitmap and draws the same every time.
+    user: { ...baseUser, photoUrl: 'assets/demo/avatar-demo.png' },
   },
   play: ({ canvasElement }) =>
     lokiAwaits(searchFromMenu(canvasElement, 'ramen')),

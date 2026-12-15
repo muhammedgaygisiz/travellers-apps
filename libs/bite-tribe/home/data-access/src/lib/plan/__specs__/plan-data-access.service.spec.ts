@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import { ToastService } from 'toast';
 import type { Bite, Bucketlist, Spot } from 'model';
 import { PlanDataAccessService } from '../plan-data-access.service';
 
@@ -36,7 +37,9 @@ describe(PlanDataAccessService.name, () => {
     user: ReturnType<typeof signal>;
     cacheBite: ReturnType<typeof vi.fn>;
     removeSpotFromBucketlist: ReturnType<typeof vi.fn>;
+    addSpotToBucketlist: ReturnType<typeof vi.fn>;
   };
+  const toast = { present: vi.fn().mockResolvedValue(undefined) };
   let service: PlanDataAccessService;
 
   const settle = async (): Promise<void> => {
@@ -56,12 +59,15 @@ describe(PlanDataAccessService.name, () => {
       user: signal({ uid: 'me' }),
       cacheBite: vi.fn(),
       removeSpotFromBucketlist: vi.fn(),
+      addSpotToBucketlist: vi.fn(),
     };
+    toast.present.mockClear();
     TestBed.configureTestingModule({
       providers: [
         PlanDataAccessService,
         { provide: BiteTribeApiService, useValue: api },
         { provide: BiteTribeStoreService, useValue: store },
+        { provide: ToastService, useValue: toast },
       ],
     });
     service = TestBed.inject(PlanDataAccessService);
@@ -158,5 +164,18 @@ describe(PlanDataAccessService.name, () => {
       'list-1',
       'g-1',
     );
+  });
+
+  it('offers to put a removed spot back', () => {
+    service.list.set(list);
+    service.removeSpot(spot);
+
+    const [request] = toast.present.mock.calls[0];
+    expect(request).toMatchObject({
+      messageKey: 'spot-removed',
+      action: { labelKey: 'undo' },
+    });
+    request.action.handler();
+    expect(store.addSpotToBucketlist).toHaveBeenCalledWith('list-1', spot);
   });
 });

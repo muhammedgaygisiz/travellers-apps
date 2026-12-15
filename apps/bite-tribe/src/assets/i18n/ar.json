@@ -1176,6 +1176,7 @@
   "spot-navigate": "الملاحة",
   "spot-create-bite": "إنشاء Bite هنا",
   "spot-remove": "الإزالة من الخطة",
+  "spot-removed": "تمت الإزالة من الخطة",
   "your-tribe": "قبيلتك",
   "your-tribe-empty": "لا توجد Bites من قبيلتك بعد. تابع أشخاصًا لترى هنا ما يأكلونه.",
   "tribe-slot-new-title": "{{count}} جديدة من قبيلتك",

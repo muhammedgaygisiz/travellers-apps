@@ -1176,6 +1176,7 @@
   "spot-navigate": "Indicazioni",
   "spot-create-bite": "Crea un Bite qui",
   "spot-remove": "Rimuovi dal piano",
+  "spot-removed": "Rimosso dal piano",
   "your-tribe": "La tua tribù",
   "your-tribe-empty": "Ancora nessun Bite dalla tua tribù. Segui delle persone per vedere qui cosa mangiano.",
   "tribe-slot-new-title": "{{count}} nuovi dalla tua tribù",

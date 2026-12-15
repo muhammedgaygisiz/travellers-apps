@@ -1176,6 +1176,7 @@
   "spot-navigate": "Yol tarifi",
   "spot-create-bite": "Burada Bite oluştur",
   "spot-remove": "Plandan çıkar",
+  "spot-removed": "Plandan kaldırıldı",
   "your-tribe": "Kabilen",
   "your-tribe-empty": "Kabilenden henüz Bite yok. Ne yediklerini burada görmek için insanları takip et.",
   "tribe-slot-new-title": "Kabilenden {{count}} yeni",

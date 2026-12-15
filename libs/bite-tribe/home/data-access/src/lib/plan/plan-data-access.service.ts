@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import { ToastService } from 'toast';
 import type { Bite, Bucketlist, Spot } from 'model';
 import { bucketlistProgress, resourceValue } from 'utils';
 import { planItemsOf, triedSpotCount } from './plan-items';
@@ -19,6 +20,7 @@ import { planItemsOf, triedSpotCount } from './plan-items';
 export class PlanDataAccessService {
   private readonly api = inject(BiteTribeApiService);
   private readonly store = inject(BiteTribeStoreService);
+  private readonly toast = inject(ToastService);
 
   /** The plan's Bucket List; `undefined` while it is not known yet. */
   readonly list = signal<Bucketlist | null | undefined>(undefined);
@@ -98,11 +100,25 @@ export class PlanDataAccessService {
     });
   }
 
+  /**
+   * Removing acts on one tap, so it is confirmed with a toast whose Undo puts
+   * the same spot back, with the date it was first added.
+   */
   removeSpot(spot: Spot): void {
-    const list = this.list();
+    const id = this.list()?.id;
 
-    if (list?.id) {
-      this.store.removeSpotFromBucketlist(list.id, spot.placeId);
+    if (!id) {
+      return;
     }
+
+    this.store.removeSpotFromBucketlist(id, spot.placeId);
+    void this.toast.present({
+      messageKey: 'spot-removed',
+      outcome: 'success',
+      action: {
+        labelKey: 'undo',
+        handler: (): void => this.store.addSpotToBucketlist(id, spot),
+      },
+    });
   }
 }

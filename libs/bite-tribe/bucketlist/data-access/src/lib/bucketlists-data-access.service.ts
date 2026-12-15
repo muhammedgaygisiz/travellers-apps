@@ -1,6 +1,18 @@
-import { ErrorHandler, inject, Injectable } from '@angular/core';
-import { BiteTrailRating, RemoveBiteFromBucketlistParams } from 'model';
+import {
+  computed,
+  ErrorHandler,
+  inject,
+  Injectable,
+  resource,
+} from '@angular/core';
+import type {
+  Bite,
+  BiteTrailRating,
+  RemoveBiteFromBucketlistParams,
+} from 'model';
+import { BiteTribeApiService } from 'bite-tribe/api';
 import { BiteTribeStoreService } from 'bite-tribe/store';
+import { resourceValue, triedSpotsOf } from 'utils';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { isBiteTrailRating } from './utils/is-bite-trail-rating';
 
@@ -11,10 +23,43 @@ const RATINGS_COLLECTION = 'ratings';
 export class BucketlistsDataAccessService {
   private readonly storeService = inject(BiteTribeStoreService);
   private readonly errorHandler = inject(ErrorHandler);
+  private readonly api = inject(BiteTribeApiService);
 
   bucketlists = this.storeService.sortedBucketlists;
 
   userId = this.storeService.userId;
+
+  /**
+   * The owner's Bites, which tell which spots were tried (issue #2500). Read
+   * only while a list has spots; the store's own feed of a user's Bites also
+   * holds other members' profiles, so it cannot stand in for these.
+   */
+  private readonly ownBitesResource = resource<Bite[], string | undefined>({
+    params: () =>
+      (this.bucketlists() ?? []).some((list) => list.spots?.length)
+        ? this.userId()
+        : undefined,
+    loader: ({ params }) => this.api.bitesByUser(params as string),
+    defaultValue: [],
+  });
+
+  private readonly ownBites = resourceValue(this.ownBitesResource, []);
+
+  /** How many spots of each list, by its id, the owner tried. */
+  readonly triedSpots = computed<Record<string, number>>(() => {
+    const ownBites = this.ownBites();
+
+    return Object.fromEntries(
+      (this.bucketlists() ?? [])
+        .filter((list) => list.spots?.length)
+        .map((list) => [list.id, triedSpotsOf(list.spots, ownBites)]),
+    );
+  });
+
+  /** Reads the owner's Bites again, so a Bite posted meanwhile counts. */
+  refreshTriedSpots(): void {
+    this.ownBitesResource.reload();
+  }
 
   selectedBucketlist = this.storeService.selectedBucketlist;
 

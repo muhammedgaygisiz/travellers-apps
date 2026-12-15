@@ -1,4 +1,4 @@
-import { spotBites } from '../restaurant-bites';
+import { spotBites, triedSpotsOf } from '../restaurant-bites';
 
 /** Which of the owner's Bites settle a spot (issue #2500). */
 describe('spotBites', () => {
@@ -37,5 +37,25 @@ describe('spotBites', () => {
     const unplaced = { place: 'Khao Soi Mae Manee' };
 
     expect(spotBites([neighbour, unplaced], spot)).toEqual([]);
+  });
+});
+
+/** How many spots of a list count as tried (issue #2500). */
+describe('triedSpotsOf', () => {
+  const maeManee = { latitude: 18.8073, longitude: 98.9835 };
+  const spots = [
+    { name: 'Khao Soi Mae Manee', position: maeManee },
+    { name: 'Mango Tango', position: { latitude: 18.79, longitude: 98.99 } },
+  ];
+
+  it('counts the spots one of the Bites was eaten at', () => {
+    const bite = { place: 'Khao Soi Mae Manee', position: maeManee };
+
+    expect(triedSpotsOf(spots, [bite, bite])).toBe(1);
+  });
+
+  it('is 0 without spots or Bites', () => {
+    expect(triedSpotsOf(undefined, [])).toBe(0);
+    expect(triedSpotsOf(spots, [])).toBe(0);
   });
 });

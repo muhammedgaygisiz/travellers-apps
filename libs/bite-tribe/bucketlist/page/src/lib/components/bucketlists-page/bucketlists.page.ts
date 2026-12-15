@@ -61,6 +61,9 @@ export class BucketlistsPage {
 
   bucketlists = input<Bucketlist[]>([]);
 
+  /** How many spots of each list, by its id, the owner tried (#2500). */
+  readonly triedSpots = input<Record<string, number>>({});
+
   gotoBucketlistDetails = output<string>();
   newList = output<string>();
   readonly editBucketlist = output<string>();

@@ -70,6 +70,30 @@ export class TripDetailService {
     ),
   );
 
+  /**
+   * The trip's plan, its linked Bucket List (issue #2501). `undefined` while
+   * the lists are not read yet; `null` when there is none, including a link to
+   * a list that was deleted since.
+   */
+  readonly plan = computed(() => {
+    const bucketlistId = this.trip()?.bucketlistId;
+
+    if (!bucketlistId) {
+      return null;
+    }
+
+    if (!this.store.bucketlistsLoaded()) {
+      return undefined;
+    }
+
+    return (
+      this.store.bucketlists().find(({ id }) => id === bucketlistId) ?? null
+    );
+  });
+
+  /** The lists the plan can be switched to: the user's own, by name. */
+  readonly planChoices = this.store.sortedBucketlists;
+
   /** True until the Bites are read, or until the trip turns out not to exist. */
   readonly isLoading = computed(() => !this.notFound() && !this.bites());
 
@@ -96,6 +120,23 @@ export class TripDetailService {
 
     if (!this.loaded()) {
       this.store.loadMyTrips();
+    }
+  }
+
+  createPlan(): void {
+    const trip = this.trip();
+
+    if (trip) {
+      this.store.createTripPlan(trip);
+    }
+  }
+
+  /** Links the list, or unlinks the plan when `bucketlistId` is undefined. */
+  setPlan(bucketlistId?: string): void {
+    const trip = this.trip();
+
+    if (trip && trip.bucketlistId !== bucketlistId) {
+      this.store.setTripPlan(trip, bucketlistId);
     }
   }
 

@@ -1,9 +1,11 @@
 import { shouldLoadBucketlists } from '../should-load-bucketlists';
-import { BucketlistActions } from 'bite-tribe/store';
+import { BucketlistActions, TripActions } from 'bite-tribe/store';
 import { TestScheduler } from 'rxjs/testing';
 import { createEffect, ofType } from '@ngrx/effects';
 import { routerNavigatedAction } from '@ngrx/router-store';
-import { tap } from 'rxjs';
+import { of, tap, toArray } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
+import type { Action } from '@ngrx/store';
 
 const assertEqual = (a: unknown, b: unknown): void => {
   expect(a).toEqual(b);
@@ -252,6 +254,46 @@ describe('shouldLoadBucketlists', () => {
 
         expectObservable(effect).toBe('----');
       });
+    });
+  });
+
+  describe('trip plans and spots (issues #2500, #2501)', () => {
+    const passes = async (action: Action): Promise<boolean> =>
+      (
+        await firstValueFrom(
+          of(action).pipe(shouldLoadBucketlists(), toArray()),
+        )
+      ).length === 1;
+    const navigatedTo = (url: string): Action =>
+      routerNavigatedAction({
+        payload: {
+          event: { urlAfterRedirects: url },
+        } as unknown as Parameters<typeof routerNavigatedAction>[0]['payload'],
+      });
+
+    it("loads the lists on a trip's page, which shows its plan", async () => {
+      expect(await passes(navigatedTo('/my-trips/trip-1'))).toBe(true);
+      expect(await passes(navigatedTo('/my-trips'))).toBe(false);
+    });
+
+    it('loads them again after a spot write or a new plan link', async () => {
+      expect(
+        await passes(
+          BucketlistActions.addedSpotToBucketlist({ bucketlistId: 'l' }),
+        ),
+      ).toBe(true);
+      expect(
+        await passes(
+          BucketlistActions.removedSpotFromBucketlist({ bucketlistId: 'l' }),
+        ),
+      ).toBe(true);
+      expect(
+        await passes(
+          TripActions.setTripPlanSucceeded({
+            trip: { id: 't', userId: 'u', title: 'T', startDate: '2027-01-01' },
+          }),
+        ),
+      ).toBe(true);
     });
   });
 });

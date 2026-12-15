@@ -36,7 +36,6 @@ import {
 import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
 import { countBitesByCountry } from './utils/count-bites-by-country';
 import { VendorSharingService } from 'bite-tribe/vendor-sharing-data-access';
-import { TranslocoService } from '@jsverse/transloco';
 import type { VendorShareChange } from '../components/profile-page/profile.component';
 
 /**
@@ -57,7 +56,6 @@ export class ProfileService {
   private readonly toast = inject(ToastService);
   private readonly analytics = inject(AnalyticsService);
   private readonly vendorSharing = inject(VendorSharingService);
-  private readonly transloco = inject(TranslocoService);
 
   isAuthenticated = this.dataAccess.isAuthenticated;
   myUser = this.dataAccess.myUser;
@@ -82,8 +80,6 @@ export class ProfileService {
   startingVendorId = this.vendorSharing.starting;
   vendorSharingProblem = this.vendorSharing.problem;
   vendorSharingStalled = this.vendorSharing.stalled;
-  vendorSharingBackground = this.vendorSharing.background;
-  vendorSharingBackgroundStarting = this.vendorSharing.backgroundStarting;
   emailVerificationResendRunning = this.emailVerification.resendRunning;
 
   // The own profile comes from the store instead of a resource, so it has no
@@ -405,20 +401,6 @@ export class ProfileService {
   /** Starts or stops sharing a vendor's position (GitHub issue #2345). */
   changeVendorSharing({ vendor, share }: VendorShareChange): void {
     void (share ? this.vendorSharing.start(vendor) : this.vendorSharing.stop());
-  }
-
-  /**
-   * Switches "Keep sharing in the background" for the shared vendor, with the
-   * words of Android's sharing notification (GitHub issue #2347).
-   */
-  changeVendorBackground({ vendor, share }: VendorShareChange): void {
-    void this.vendorSharing.setBackground(share, {
-      title: this.transloco.translate('vendor-sharing-banner', {
-        vendor: vendor.name,
-      }),
-      message: this.transloco.translate('vendor-sharing-notification-message'),
-      stopLabel: this.transloco.translate('vendor-sharing-stop'),
-    });
   }
 
   trackEmailVerificationPromptShown(surface: EmailVerificationSurface): void {

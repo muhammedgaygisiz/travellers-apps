@@ -767,10 +767,10 @@
   "privacy-policy-content-location": "بيانات الموقع المرتبطة بـ Bite",
   "privacy-policy-content-note": "يُحفظ هذا المحتوى لتوفير الوظائف الأساسية للتطبيق.",
   "privacy-policy-location-title": "1.3 بيانات الموقع",
-  "privacy-policy-location-intro": "تُستخدم بيانات الموقع ما دام التطبيق مفتوحًا، ولا تُستخدم في الخلفية إلا حيث يُذكر ذلك أدناه، وذلك من أجل:",
+  "privacy-policy-location-intro": "تُستخدم بيانات الموقع فقط ما دام التطبيق مفتوحًا، وذلك من أجل:",
   "privacy-policy-location-attach": "إرفاق موقع بـ Bite",
   "privacy-policy-location-nearby": "عرض المنشورات القريبة منك",
-  "privacy-policy-location-vendor": "إظهار مكان متجرك المتنقل للضيوف طوال مدة مشاركة موقعه. إذا فعّلت «متابعة المشاركة في الخلفية»، تستمر المشاركة والتطبيق في الخلفية أو الهاتف مقفل إلى أن توقفها",
+  "privacy-policy-location-vendor": "إظهار مكان متجرك المتنقل للضيوف طوال مدة مشاركة موقعه",
   "privacy-policy-location-note": "الوصول إلى الموقع اختياري ويتم التحكم فيه عبر أذونات جهازك.",
   "privacy-policy-location-photo": "إذا كانت الصورة التي تضيفها إلى Bite تتضمن موقعًا، فإننا نحتفظ بهذا الموقع مع الـ Bite حتى إذا اخترت له موقعًا آخر، لكي تتمكن من العودة إليه أثناء التعديل. لا يمكن لأحد غيرك رؤيته، ويُحذف مع الـ Bite أو مع حسابك.",
   "privacy-policy-usage-title": "1.4 بيانات الاستخدام",
@@ -1211,10 +1211,5 @@
   "vendor-sharing-banner": "جارٍ مشاركة موقع {{vendor}}",
   "vendor-sharing-banner-stalled": "موقعك لا يصل إلى الضيوف",
   "vendor-sharing-hint-stalled": "لم يعثر هاتفك على موقعك منذ دقيقتين. يرى الضيوف آخر موقع لمدة 15 دقيقة على الأكثر. تأكّد من تشغيل الموقع، أو انتقل إلى مكان مفتوح.",
-  "vendor-sharing-stop": "إيقاف",
-  "vendor-sharing-background-toggle": "متابعة المشاركة في الخلفية",
-  "vendor-sharing-background-hint": "تستمر المشاركة والهاتف مقفل أو عند فتح تطبيق آخر. سيطلب هاتفك السماح باستخدام موقعك دائمًا.",
-  "vendor-sharing-hint-background": "تتم المشاركة مرة كل دقيقة تقريبًا، حتى والتطبيق في الخلفية، إلى أن توقفها.",
-  "vendor-sharing-background-refused": "تتطلب المشاركة في الخلفية الوصول إلى موقعك دائمًا. يلزم السماح بذلك من إعدادات الهاتف. تستمر المشاركة ما دام التطبيق مفتوحًا.",
-  "vendor-sharing-notification-message": "يرى الضيوف مكانك إلى أن توقف المشاركة."
+  "vendor-sharing-stop": "إيقاف"
 }

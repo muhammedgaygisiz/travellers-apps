@@ -767,10 +767,10 @@
   "privacy-policy-content-location": "ከBite ጋር የተያያዘ የአካባቢ መረጃ",
   "privacy-policy-content-note": "ይህ ይዘት የመተግበሪያውን ዋና ተግባራት ለማቅረብ ይቀመጣል።",
   "privacy-policy-location-title": "1.3 የአካባቢ መረጃ",
-  "privacy-policy-location-intro": "የአካባቢ መረጃ የሚውለው መተግበሪያው ክፍት እስከሆነ ድረስ ሲሆን፣ በጀርባ የሚውለው ከዚህ በታች በተገለጸው ብቻ ነው፤ ዓላማውም፦",
+  "privacy-policy-location-intro": "የአካባቢ መረጃ የሚውለው መተግበሪያው ክፍት እስከሆነ ድረስ ብቻ ሲሆን ዓላማውም፦",
   "privacy-policy-location-attach": "ለBite አካባቢ ለማያያዝ",
   "privacy-policy-location-nearby": "በአቅራቢያዎ ያሉ ልጥፎችን ለማሳየት",
-  "privacy-policy-location-vendor": "አካባቢውን እስካጋሩ ድረስ ተንቀሳቃሽ መሸጫዎ የት እንዳለ ለእንግዶች ማሳየት። «በጀርባ ማጋራቱን ይቀጥሉ»ን ካበሩ፣ እስኪያቆሙት ድረስ መተግበሪያው በጀርባ ሲሆን ወይም ስልኩ ሲቆለፍም ይቀጥላል",
+  "privacy-policy-location-vendor": "አካባቢውን እስካጋሩ ድረስ ተንቀሳቃሽ መሸጫዎ የት እንዳለ ለእንግዶች ማሳየት",
   "privacy-policy-location-note": "የአካባቢ መዳረሻ በፈቃደኝነት ላይ የተመሠረተ ሲሆን በመሣሪያዎ ፈቃዶች ይቆጣጠራል።",
   "privacy-policy-location-photo": "ወደ Bite የሚያክሉት ፎቶ አካባቢ ከያዘ፣ ለBiteው ሌላ አካባቢ ቢመርጡም እንኳ በማርትዕ ጊዜ ወደ እሱ መመለስ እንዲችሉ ያንን አካባቢ ከBiteው ጋር እናስቀምጠዋለን። እሱን ማየት የሚችሉት እርስዎ ብቻ ነዎት፣ እና ከBiteው ወይም ከመለያዎ ጋር አብሮ ይሰረዛል።",
   "privacy-policy-usage-title": "1.4 የአጠቃቀም መረጃ",
@@ -1211,10 +1211,5 @@
   "vendor-sharing-banner": "የ{{vendor}} አካባቢ እየተጋራ ነው",
   "vendor-sharing-banner-stalled": "አካባቢዎ ለእንግዶች እየደረሰ አይደለም",
   "vendor-sharing-hint-stalled": "ስልክዎ ላለፉት 2 ደቂቃዎች አካባቢዎን አላገኘም። እንግዶች የመጨረሻውን አካባቢ እስከ 15 ደቂቃ ድረስ ያያሉ። አካባቢ መብራቱን ያረጋግጡ፣ ወይም ወደ ክፍት ቦታ ይሂዱ።",
-  "vendor-sharing-stop": "ያቁሙ",
-  "vendor-sharing-background-toggle": "በጀርባ ማጋራቱን ይቀጥሉ",
-  "vendor-sharing-background-hint": "ስልኩ ሲቆለፍ ወይም ሌላ መተግበሪያ ሲከፈት ማጋራቱን ይቀጥላል። ስልክዎ አካባቢዎን ሁልጊዜ ለመጠቀም ፈቃድ ይጠይቃል።",
-  "vendor-sharing-hint-background": "እስኪያቆሙት ድረስ መተግበሪያው በጀርባ ቢሆንም በደቂቃ አንድ ጊዜ ገደማ ይጋራል።",
-  "vendor-sharing-background-refused": "በጀርባ ማጋራት ሁልጊዜ የአካባቢ ፈቃድ ይፈልጋል። በስልክዎ ቅንብሮች ውስጥ ይፍቀዱ። መተግበሪያው ክፍት እስከሆነ ድረስ ማጋራቱ ይቀጥላል።",
-  "vendor-sharing-notification-message": "እስኪያቆሙ ድረስ እንግዶች ያሉበትን ቦታ ያያሉ።"
+  "vendor-sharing-stop": "ያቁሙ"
 }

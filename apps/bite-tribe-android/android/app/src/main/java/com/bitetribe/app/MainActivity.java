@@ -15,7 +15,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BiteSoundsPlugin.class);
         registerPlugin(SaveImagePlugin.class);
         registerPlugin(SocialSharePlugin.class);
-        registerPlugin(VendorSharingNotificationPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

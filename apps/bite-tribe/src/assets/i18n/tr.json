@@ -767,10 +767,10 @@
   "privacy-policy-content-location": "bir Bite ile ilişkili konum verileri",
   "privacy-policy-content-note": "Bu içerik, Uygulamanın temel işlevlerini sunmak için saklanır.",
   "privacy-policy-location-title": "1.3 Konum Verileri",
-  "privacy-policy-location-intro": "Konum verileri uygulama açıkken, arka planda ise yalnızca aşağıda belirtilen durumda şu amaçlarla kullanılır:",
+  "privacy-policy-location-intro": "Konum verileri yalnızca uygulama açıkken şu amaçlarla kullanılır:",
   "privacy-policy-location-attach": "bir Bite’a konum eklemek",
   "privacy-policy-location-nearby": "yakındaki paylaşımları göstermek",
-  "privacy-policy-location-vendor": "Konumunu paylaştığın sürece misafirlere seyyar satış noktanın nerede olduğunu göstermek. “Arka planda paylaşmaya devam et”i açarsan, sen durdurana kadar uygulama arka plandayken veya telefon kilitliyken de sürer",
+  "privacy-policy-location-vendor": "Konumunu paylaştığın sürece misafirlere seyyar satış noktanın nerede olduğunu göstermek",
   "privacy-policy-location-note": "Konum erişimi isteğe bağlıdır ve cihazının izinleriyle kontrol edilir.",
   "privacy-policy-location-photo": "Bir Bite’a eklediğin fotoğraf bir konum içeriyorsa, Bite için farklı bir konum seçsen bile bu konumu Bite ile birlikte saklarız; böylece düzenlerken ona geri dönebilirsin. Bu konumu yalnızca sen görebilirsin ve Bite ya da hesabınla birlikte silinir.",
   "privacy-policy-usage-title": "1.4 Kullanım Verileri",
@@ -1211,10 +1211,5 @@
   "vendor-sharing-banner": "{{vendor}} konumu paylaşılıyor",
   "vendor-sharing-banner-stalled": "Konumun misafirlere ulaşmıyor",
   "vendor-sharing-hint-stalled": "Telefonun 2 dakikadır konumunu bulamıyor. Misafirler son konumu en fazla 15 dakika görür. Konumun açık olduğunu kontrol et ya da açık bir alana çık.",
-  "vendor-sharing-stop": "Durdur",
-  "vendor-sharing-background-toggle": "Arka planda paylaşmaya devam et",
-  "vendor-sharing-background-hint": "Telefon kilitliyken veya başka bir uygulama açıkken paylaşmaya devam eder. Telefonun konumunu her zaman kullanmak için izin ister.",
-  "vendor-sharing-hint-background": "Uygulama arka plandayken de, sen durdurana kadar yaklaşık dakikada bir paylaşılır.",
-  "vendor-sharing-background-refused": "Arka planda paylaşım için konumuna her zaman erişim gerekir. Telefon ayarlarından izin ver. Uygulama açıkken paylaşım devam eder.",
-  "vendor-sharing-notification-message": "Sen durdurana kadar misafirler nerede olduğunu görür."
+  "vendor-sharing-stop": "Durdur"
 }

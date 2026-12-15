@@ -322,6 +322,23 @@ scrolls every container back to the top before the capture. It is opt-in
 because some stories scroll on purpose. When only the height of a capture
 differs, compare the PNG sizes before calling it a regression.
 
+**A curved edge can be anti-aliased one of two ways from run to run.** Since
+Ionic 9, Chrome in CI draws the edge pixels of some curves differently between
+runs. `Pages/Profile/Bite Search Without Matches` failed about one CI run in
+three on two pixels of the placeholder avatar ring, and `Components/Dish Card/Open`
+on seven pixels of its dashed rounded border; the failing captures were
+byte-identical, so the same shape was rasterised two ways, not laid out
+differently (issue [#2525]). `loki.config.js` therefore sets
+`'looks-same': { antialiasingTolerance: 4 }`, which loosens only the check
+that decides whether a pixel is anti-aliasing. Every other pixel is still held
+to `chromeTolerance`, and a one-pixel shift, a one-pixel line or a slight
+colour change still fail. Do not raise `chromeTolerance` for a diff like this:
+it is global and blinds every story to real colour changes. Narrowing the
+capture with `parameters.loki.chromeSelector` around an Ionic component does
+not work either: Loki's box walker counts zero-size descendants of
+`display: none` elements, such as the search bar's hidden clear icon, as boxes
+at the page origin, so the capture still starts at (0,0).
+
 ## Related Pages
 
 - [Architecture - Testing](../architecture/testing.md)
@@ -343,3 +360,4 @@ differs, compare the PNG sizes before calling it a regression.
 [#2444]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2444
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507
+[#2525]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2525

@@ -20,6 +20,8 @@ export const PATH = {
   MY_TRIPS: 'my-trips',
   /** The Bites of the people the signed-in user follows (GitHub issue #2387). */
   YOUR_TRIBE: 'your-tribe',
+  /** The member's year in Bites, open around New Year (GitHub issue #2538). */
+  YEAR_RECAP: 'year-recap',
   /**
    * The meals this account has finished (GitHub issue #1111).
    *

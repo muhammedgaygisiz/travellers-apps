@@ -1,0 +1,200 @@
+// How long a slide stays. The bar's animation is the timer.
+$slide-duration: 6s;
+
+:host {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #0e0f13;
+}
+
+.stage {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-top: var(--ion-safe-area-top, 0);
+  padding-bottom: var(--ion-safe-area-bottom, 0);
+  overflow: hidden;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+// The screen without the safe areas. `--u` is a 300th of its width, or less
+// where it is wide and low, so what fits the design's 300 by 620 always fits.
+.frame {
+  position: relative;
+  height: 100%;
+  container-type: size;
+}
+
+.bars,
+.controls,
+.content,
+.brand {
+  --u: min(100cqw / 300, 100cqh / 620);
+}
+
+.bars {
+  position: absolute;
+  inset: calc(14 * var(--u)) calc(18 * var(--u)) auto;
+  display: flex;
+  gap: 4px;
+}
+
+.bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.bar__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: currentColor;
+}
+
+.bar__fill--done {
+  width: 100%;
+}
+
+.bar__fill--current {
+  animation: year-recap-time $slide-duration linear forwards;
+
+  .stage--stopped & {
+    animation-play-state: paused;
+  }
+
+  // No animation, no end: nothing moves on by itself.
+  @media (prefers-reduced-motion: reduce) {
+    width: 100%;
+    animation: none;
+  }
+}
+
+@keyframes year-recap-time {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+.controls {
+  position: absolute;
+  inset-block-start: calc(20 * var(--u));
+  inset-inline-end: calc(6 * var(--u));
+  z-index: 2;
+  display: flex;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .controls__close {
+    font-size: 30px;
+  }
+}
+
+.content {
+  position: absolute;
+  inset: calc(66 * var(--u)) calc(24 * var(--u)) calc(66 * var(--u));
+  display: flex;
+  flex-direction: column;
+}
+
+bt-year-recap-slide {
+  flex: 1;
+}
+
+.brand {
+  position: absolute;
+  inset: auto calc(24 * var(--u)) calc(20 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  height: calc(32 * var(--u));
+  font-size: calc(17 * var(--u));
+
+  img {
+    width: calc(25 * var(--u));
+    height: 100%;
+    object-fit: contain;
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    margin-inline-start: auto;
+    font-size: calc(14 * var(--u));
+  }
+}
+
+.private {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding-top: calc(16 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+}
+
+.areas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  touch-action: manipulation;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.areas__back {
+  flex: 1;
+}
+
+.areas__next {
+  flex: 2;
+}
+
+.controls button:focus-visible,
+.areas button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+// On a wide screen the recap keeps a phone's shape.
+@media (min-width: 768px) {
+  .stage {
+    width: auto;
+    height: min(100%, 860px);
+    aspect-ratio: 300 / 620;
+    border-radius: 32px;
+  }
+}

@@ -10,9 +10,15 @@ import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
 import { signal } from '@angular/core';
 import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-access';
-import type { FollowSuggestion, TribeSlot } from 'model';
+import type { FollowSuggestion, TribeSlot, YearRecapCard } from 'model';
 import { TribeSlotService } from 'bite-tribe/store';
+import { YearRecapDataAccessService } from 'bite-tribe/year-recap-data-access';
 import type { MockInstance } from 'vitest';
+
+const yearRecapMock = {
+  card: signal<YearRecapCard | undefined>(undefined),
+  refreshCard: vi.fn().mockResolvedValue(undefined),
+};
 
 const tribeSlotMock = {
   slot: signal<TribeSlot | undefined>(undefined),
@@ -107,6 +113,7 @@ describe('HomeService', () => {
         { provide: LocalImagePickerService, useValue: localImagePickerMock },
         { provide: FollowSuggestionsService, useValue: followSuggestionsMock },
         { provide: TribeSlotService, useValue: tribeSlotMock },
+        { provide: YearRecapDataAccessService, useValue: yearRecapMock },
       ],
     }).compileComponents();
     homeDataAccessService = TestBed.inject(HomeDataAccessService);
@@ -1102,5 +1109,18 @@ describe('HomeService', () => {
       expect(reloadGPSPosition).toHaveBeenCalled();
       expect(tribeSlotMock.trackShown).toHaveBeenCalledWith('nearby');
     });
+  });
+
+  it('asks for the year recap card again, and opens the recap', () => {
+    const navigateForward = vi
+      .spyOn(TestBed.inject(NavController), 'navigateForward')
+      .mockImplementation(() => undefined);
+
+    const service = TestBed.inject(HomeService);
+    service.refreshYearRecapCard();
+    service.openYearRecap();
+
+    expect(yearRecapMock.refreshCard).toHaveBeenCalled();
+    expect(navigateForward).toHaveBeenCalledWith([PATH.YEAR_RECAP]);
   });
 });

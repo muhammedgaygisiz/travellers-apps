@@ -71,6 +71,8 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [tribeSlot]="service.tribeSlot()"
       (tribeSeeAll)="service.onTribeSeeAll()"
       (tribeFindPeople)="service.openTribeSuggestions()"
+      [yearRecapCard]="service.yearRecapCard()"
+      (openYearRecap)="service.openYearRecap()"
     />
 
     <bt-coach-mark
@@ -145,6 +147,16 @@ export class HomeContainer {
     }
   });
 
+  /**
+   * Whether the year-end recap is open is asked once the account is known, and
+   * again on every visit to this page (issue #2538).
+   */
+  private readonly yearRecapEffect = effect(() => {
+    if (this.service.userId()) {
+      untracked(() => this.service.refreshYearRecapCard());
+    }
+  });
+
   private readonly trackPromptEffect = effect(() => {
     if (this.service.emailVerificationPromptVisible()) {
       this.trackPromptShownOnce();
@@ -152,6 +164,8 @@ export class HomeContainer {
   });
 
   ionViewDidEnter(): void {
+    this.service.refreshYearRecapCard();
+
     void FirebaseAnalytics.setCurrentScreen({
       screenName: 'Home',
     });

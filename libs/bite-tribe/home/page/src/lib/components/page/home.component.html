@@ -158,6 +158,10 @@
         </ion-card>
       }
 
+      @if (yearRecapCard(); as card) {
+        <bt-year-recap-card [card]="card" (openRecap)="openYearRecap.emit()" />
+      }
+
       @if (tribeSlot(); as slot) {
         <bt-tribe-slot
           [slot]="slot"

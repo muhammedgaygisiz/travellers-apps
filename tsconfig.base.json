@@ -304,6 +304,15 @@
       "visits-page": ["./libs/bite-tribe/visits/page/src/index.ts"],
       "bite-tribe/share-image-ui": [
         "./libs/bite-tribe/share-image/ui/src/index.ts"
+      ],
+      "bite-tribe/year-recap": [
+        "./libs/bite-tribe/year-recap/page/src/index.ts"
+      ],
+      "bite-tribe/year-recap-data-access": [
+        "./libs/bite-tribe/year-recap/data-access/src/index.ts"
+      ],
+      "bite-tribe/year-recap-ui": [
+        "./libs/bite-tribe/year-recap/ui/src/index.ts"
       ]
     }
   },

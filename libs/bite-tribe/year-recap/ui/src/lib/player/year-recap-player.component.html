@@ -1,0 +1,95 @@
+<div
+  class="stage"
+  data-testid="year-recap"
+  [attr.dir]="direction()"
+  [attr.data-slide]="current().kind"
+  [class.stage--stopped]="!running()"
+  [style.background]="colours().background"
+  [style.color]="colours().color"
+>
+  <div class="frame">
+    <div class="bars" aria-hidden="true">
+      @for (bar of bars(); track bar.key) {
+        <span class="bar" data-testid="year-recap-bar">
+          <span
+            class="bar__fill"
+            [class.bar__fill--done]="bar.state === 'done'"
+            [class.bar__fill--current]="bar.state === 'current'"
+            (animationend)="timeUp()"
+          ></span>
+        </span>
+      }
+    </div>
+
+    <div class="controls">
+      <button
+        type="button"
+        data-testid="year-recap-pause"
+        [attr.aria-label]="
+          (paused() ? 'year-recap-play' : 'year-recap-pause') | transloco
+        "
+        (click)="togglePause()"
+      >
+        <ion-icon [name]="paused() ? 'play-outline' : 'pause-outline'" />
+      </button>
+      <button
+        type="button"
+        data-testid="year-recap-close"
+        [attr.aria-label]="'year-recap-close' | transloco"
+        (click)="closed.emit()"
+      >
+        <ion-icon class="controls__close" name="close-outline" />
+      </button>
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" class="content">
+      <!-- A list of one, so every slide is a new element and the photos of the
+      one before never show through. -->
+      @for (slide of [current()]; track slide.kind) {
+        <bt-year-recap-slide
+          [slide]="slide"
+          [totals]="totals()"
+          [people]="people()"
+        />
+        @if (slide.kind === 'table') {
+          <p class="private">
+            <ion-icon name="lock-closed-outline" aria-hidden="true" />
+            {{ 'year-recap-only-you' | transloco }}
+          </p>
+        }
+      }
+    </div>
+
+    <!-- The same on every slide, so a plain screenshot says where it is from. -->
+    <div class="brand" data-testid="year-recap-brand">
+      <img src="assets/icons/logo.svg" alt="" draggable="false" />
+      <b>BiteTribe</b>
+      <span>bitetribe.app</span>
+    </div>
+
+    <div
+      class="areas"
+      (pointerdown)="press($event)"
+      (pointerup)="release()"
+      (pointercancel)="release()"
+      (pointerleave)="release()"
+      (contextmenu)="$event.preventDefault()"
+    >
+      <button
+        type="button"
+        class="areas__back"
+        data-testid="year-recap-back"
+        [attr.aria-label]="'year-recap-previous' | transloco"
+        (click)="tap($event, -1)"
+      ></button>
+      <button
+        type="button"
+        class="areas__next"
+        data-testid="year-recap-next"
+        [attr.aria-label]="'year-recap-next' | transloco"
+        [attr.aria-disabled]="isLast()"
+        (click)="tap($event, 1)"
+      ></button>
+    </div>
+  </div>
+</div>

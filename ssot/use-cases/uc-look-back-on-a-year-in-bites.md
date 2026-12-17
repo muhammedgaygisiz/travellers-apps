@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates are built ([#2537]), and no screen shows them yet. The home page card and the slides ([#2538]), sharing ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), and the home page card and the slides ([#2538]) are built. Sharing ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
 
 ## Goal
 
@@ -32,7 +32,7 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 - The recap is open from 28 December 00:00 until 31 January 24:00, `Europe/Zurich`. While it is, a card on the home page opens it.
 - The app reads the member's own Bites and works the slides out on the device, each time the recap opens.
-- The slides play by themselves, in the order of `R-4`.
+- The slides play by themselves, in the order of `R-4`. The member can also move by hand, stop the time and close the recap (`R-13` to `R-15`).
 
 ## Rules And Invariants
 
@@ -68,6 +68,15 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 | **R-11** | `updateYearRecap` replaces the document every morning from 27 December to 1 January. The last run counts New Year's Eve. The dates follow from the year, so a new edition needs no change. |
 | **R-12** | The app decides by the document alone whether the recap is open and which year it is about. Without the document there is no recap.                                                        |
 
+### The Card And The Player
+
+| #        | Rule                                                                                                                                                                                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-13** | The card is on the main feed alone, and only while the recap is open. It names the member's year with up to three of their photos, or the tribe's year with the logo when they have no Bite in it.                                                          |
+| **R-14** | A slide stays for six seconds and its bar fills meanwhile. The last one stays. The time stops while the member holds the slide, presses pause, or has another page or app in front, and goes on from there. With reduced motion nothing moves on by itself. |
+| **R-15** | A tap on the last two thirds of the slide in reading direction moves on, and on the first third moves back. Both are buttons a keyboard and a screen reader reach, and Arabic mirrors them with the slide.                                                  |
+| **R-16** | Every slide ends with the BiteTribe logo, the name and `bitetribe.app`, so a plain screenshot says where it is from. Your table also says that only the member sees it.                                                                                     |
+
 ## Authorization
 
 **Enforced.** `firestore.rules` lets every member read `/meta/yearRecap` and no client write it. The member's Bites are read as everywhere else in the app.
@@ -84,6 +93,9 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 
 - `libs/bite-tribe-common/model`, `year-recap.ts` - `yearRecapSlides`, `foodieTypeOf`, `yearRecapPeople` and `isYearRecapOpen`, with the thresholds.
 - `apps/bite-tribe-firebase/functions/src/functions/recap/update-year-recap.ts` - the scheduled function, with its rules in `shared/utils/year-recap.ts`.
+- `libs/bite-tribe/year-recap` - the recap: `YearRecapDataAccessService` reads the document, the member's Bites and the tagged people; `bt-year-recap-card` and `bt-year-recap-player` draw the card and the slides; `YearRecapContainer` is the page at `/year-recap`.
+- `visibleTaggedUsers` in `bite-tribe/api` - the rule of `R-7`, shared with the Bite details page. A block needs no check of its own in the other direction, because `blockUser` takes the tags between the two accounts off their Bites.
+- `apps/bite-tribe-e2e/src/tests/year-recap.spec.ts` - the journey from the card to the last slide and back.
 - `year-recap-parity.spec.ts` - keeps the city rule of `R-3` the same on the device and in the backend.
 
 ## Related GitHub Scope

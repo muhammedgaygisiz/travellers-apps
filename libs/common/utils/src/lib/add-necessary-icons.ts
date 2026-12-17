@@ -78,7 +78,9 @@ import {
   navigateOutline,
   personAddOutline,
   personCircleOutline,
+  pauseOutline,
   pizzaOutline,
+  playOutline,
   notificationsOffOutline,
   notificationsOutline,
   pricetagOutline,
@@ -107,6 +109,8 @@ import {
 
 export const addNecessaryIcons = (): void => {
   addIcons({
+    pauseOutline,
+    playOutline,
     businessOutline,
     fastFoodOutline,
     globeOutline,

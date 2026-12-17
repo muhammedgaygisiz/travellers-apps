@@ -1,0 +1,360 @@
+// Everything is sized in `--u`, a 300th of the stage's width (see the player),
+// so a slide keeps its proportions from the smallest phone to the desktop.
+:host {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+  text-align: start;
+}
+
+h2,
+p,
+ul {
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+// A name may be one long word, so it breaks anywhere rather than run out of
+// the slide, and stops after a few lines.
+.clamp-2,
+.clamp-3 {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.clamp-3 {
+  -webkit-line-clamp: 3;
+}
+
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.center {
+  text-align: center;
+}
+
+.kicker {
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.title {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(38 * var(--u));
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.35;
+}
+
+// Flex, so the gap is not a space as wide as the number is large.
+.number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(10 * var(--u));
+  margin-top: calc(2 * var(--u));
+  font-size: calc(92 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+
+  span {
+    font-size: calc(34 * var(--u));
+  }
+}
+
+.number--small {
+  font-size: calc(56 * var(--u));
+
+  span {
+    font-size: calc(26 * var(--u));
+  }
+}
+
+.grid {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(6 * var(--u));
+  margin-bottom: calc(22 * var(--u));
+
+  bt-year-recap-photo {
+    aspect-ratio: 1;
+    border-radius: calc(10 * var(--u));
+  }
+}
+
+.grid--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid--one {
+  grid-template-columns: 1fr;
+
+  bt-year-recap-photo {
+    aspect-ratio: 6 / 5;
+    border-radius: calc(20 * var(--u));
+  }
+}
+
+// The photos give way to a long name, not the other way round.
+.hero {
+  flex: 0 1 calc(270 * var(--u));
+  min-height: calc(100 * var(--u));
+  margin-bottom: calc(20 * var(--u));
+  border-radius: calc(20 * var(--u));
+}
+
+.stars {
+  display: flex;
+  gap: calc(4 * var(--u));
+  margin-top: calc(12 * var(--u));
+  color: #f8b850;
+  font-size: calc(24 * var(--u));
+}
+
+.tags {
+  margin: calc(10 * var(--u)) 0 calc(24 * var(--u));
+
+  li {
+    margin-bottom: calc(10 * var(--u));
+    font-size: calc(14 * var(--u));
+  }
+
+  b {
+    color: #b4410f;
+    font-size: calc(38 * var(--u));
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  li:nth-child(2) b {
+    font-size: calc(31 * var(--u));
+  }
+
+  li:nth-child(3) b {
+    font-size: calc(25 * var(--u));
+  }
+}
+
+.spot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  margin-top: calc(12 * var(--u));
+
+  bt-year-recap-photo {
+    flex: none;
+    width: calc(76 * var(--u));
+    height: calc(76 * var(--u));
+    border-radius: calc(14 * var(--u));
+  }
+}
+
+.spot__text {
+  min-width: 0;
+
+  b {
+    font-size: calc(22 * var(--u));
+    line-height: 1.2;
+  }
+
+  span {
+    margin-top: calc(2 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(200 * var(--u));
+  height: calc(200 * var(--u));
+  margin: 0 auto calc(26 * var(--u));
+  border-radius: 50%;
+  background: #fff1d6;
+
+  img {
+    width: calc(118 * var(--u));
+    height: calc(150 * var(--u));
+    object-fit: contain;
+  }
+}
+
+.print {
+  display: flex;
+  flex: 0 1 calc(244 * var(--u));
+  box-sizing: border-box;
+  width: calc(216 * var(--u));
+  min-height: calc(110 * var(--u));
+  // Room for the corners the tilt lifts above the box.
+  margin: calc(8 * var(--u)) auto calc(26 * var(--u));
+  padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(34 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: #fff;
+  transform: rotate(-4deg);
+
+  bt-year-recap-photo {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.reactions {
+  display: flex;
+  gap: calc(18 * var(--u));
+  margin-top: calc(14 * var(--u));
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+}
+
+.people {
+  display: grid;
+  gap: calc(18 * var(--u));
+  margin-top: calc(24 * var(--u));
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+  }
+}
+
+.people__text {
+  display: block;
+  min-width: 0;
+  font-size: calc(15 * var(--u));
+
+  b {
+    font-size: calc(20 * var(--u));
+    line-height: 1.2;
+  }
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  border-radius: 50%;
+  overflow: hidden;
+  background: #b4410f;
+  color: #fff;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+
+  li:nth-child(2) & {
+    background: #0f2c4a;
+  }
+
+  li:nth-child(3) & {
+    background: #6b2a55;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// The cookie is drawn at another size and place in every file, and the logo's
+// fills its canvas. The widths and offsets below make the cookies equal.
+.crew {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(14 * var(--u)) calc(8 * var(--u));
+  margin-bottom: calc(30 * var(--u));
+
+  // The drawings are not mirrored, so neither are their offsets.
+  direction: ltr;
+
+  span {
+    position: relative;
+    height: calc(62 * var(--u));
+  }
+
+  img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    max-width: none;
+  }
+}
+
+.crew__logo {
+  width: calc(46 * var(--u));
+  height: calc(60 * var(--u));
+  margin-left: calc(-23 * var(--u));
+  object-fit: contain;
+}
+
+.crew__viking {
+  width: calc(64.5 * var(--u));
+  margin-inline: calc(-34.2 * var(--u)) 0;
+  margin-bottom: calc(-6 * var(--u));
+}
+
+.crew__arab {
+  width: calc(66.2 * var(--u));
+  margin-inline: calc(-34.9 * var(--u)) 0;
+  margin-bottom: calc(-6.6 * var(--u));
+}
+
+.crew__ethiopian {
+  width: calc(65.5 * var(--u));
+  margin-inline: calc(-35.8 * var(--u)) 0;
+  margin-bottom: calc(-7.9 * var(--u));
+}
+
+.crew__turk {
+  width: calc(72.5 * var(--u));
+  margin-inline: calc(-36.2 * var(--u)) 0;
+  margin-bottom: calc(-8.7 * var(--u));
+}
+
+.crew__chinese {
+  width: calc(68.3 * var(--u));
+  margin-inline: calc(-35.5 * var(--u)) 0;
+  margin-bottom: calc(-8.2 * var(--u));
+}
+
+.crew__japanese {
+  width: calc(66.9 * var(--u));
+  margin-inline: calc(-35.7 * var(--u)) 0;
+  margin-bottom: calc(-8.5 * var(--u));
+}
+
+.crew__swiss {
+  width: calc(67.6 * var(--u));
+  margin-inline: calc(-36.1 * var(--u)) 0;
+  margin-bottom: calc(-8.1 * var(--u));
+}

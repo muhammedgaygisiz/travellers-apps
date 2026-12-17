@@ -274,12 +274,20 @@ done
 
 Then re-run `loki test` with no filter and confirm it is green.
 
-**A story that renders the Leaflet map must set `parameters: { loki: { skip: true } }`.**
+**A story whose subject is what the Leaflet map draws must set `parameters: { loki: { skip: true } }`.**
 Markers never paint in Loki's Docker Chrome, so a baseline locks in a blank grey
 rectangle instead of the markers the story exists to show. See
 `libs/bite-tribe-common/map/src/lib/map/__specs__/map.component.stories.ts`, which
 carries the skip and the reason. The device is where map rendering gets confirmed
 instead — see [Implementation - Android Device Testing](android-device-testing.md).
+
+A page story that has a map in it, such as `Pages/Bitemap` or
+`Pages/Search/Country Map View`, keeps its baseline: it guards the controls,
+filters and panels around the map, not the markers. Two things on the map would
+make such a capture unstable, so `apps/storybook-host/.storybook/preview.ts`
+removes both under Loki and leaves them in manual Storybook: the live tiles,
+replaced by a blank layer, and Leaflet's credit, hidden because Chrome
+anti-aliases its letters one of two ways from run to run (issue [#2534]).
 
 **A story-level `viewport` parameter does not narrow a Loki capture, and
 `parameters.loki.skip` does not narrow it to one configuration.** Loki sizes the
@@ -361,3 +369,4 @@ at the page origin, so the capture still starts at (0,0).
 [#2451]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2451
 [#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507
 [#2525]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2525
+[#2534]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2534

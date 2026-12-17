@@ -391,6 +391,7 @@ deleteBiteAsOperator
 handleSharedLinkToBite
 sendWeeklyBiteNotification
 updateYearRecap
+sendYearRecapNotification
 ```
 
 Storage:

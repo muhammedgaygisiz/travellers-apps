@@ -136,6 +136,11 @@ export const buildCollapseKey = (
       // leaderboard, so opening it clears the push (issue #2031).
       return buildKey(type, 'LEADERBOARD_RANK_CHANGE');
 
+    case 'YEAR_RECAP_READY':
+      // Its surface is the recap, a fixed page, so the type stands in for it
+      // and opening the recap clears it (issue #2540).
+      return buildKey(type, type, data['year']);
+
     case 'WEEKLY_BITE_SUMMARY':
     case 'NEW_VERSION_AVAILABLE':
       // A fixed page, sent on a schedule. Yesterday's standing is superseded by

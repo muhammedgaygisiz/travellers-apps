@@ -56,6 +56,8 @@ export const en: NotificationMessages = {
   'weeklyBites.title': "🍽️ This week's bites are here 🤩",
   'weeklyBites.bodyOne': 'The BiteTribe shared 1 new bite last week',
   'weeklyBites.bodyMany': 'The BiteTribe shared {{count}} new bites last week',
+  'yearRecap.title': 'Your {{year}} in Bites is ready',
+  'yearRecap.body': 'See what you ate, and where',
   'leaderboard.title': 'Leaderboard Update',
   'leaderboard.enteredTop':
     'You entered the top {{limit}} at #{{rank}} on the leaderboard! 🎉',

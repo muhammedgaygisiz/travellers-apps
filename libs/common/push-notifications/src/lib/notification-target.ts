@@ -154,6 +154,11 @@ export const toNotificationTarget = (
         ? { commands: [PATH.MY_PROFILE] }
         : { commands: [PATH.PROFILE, data['userId']] };
 
+    case 'YEAR_RECAP_READY':
+      // Which year is open is the recap's own question to the backend, so the
+      // payload's year is not needed to get there (issue #2540).
+      return { commands: [PATH.YEAR_RECAP] };
+
     case 'WEEKLY_BITE_SUMMARY':
       // The summary counts one specific week, so carry its bounds into the page
       // instead of dropping the user on the home feed. Older payloads have no

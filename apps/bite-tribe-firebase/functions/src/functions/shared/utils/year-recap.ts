@@ -11,14 +11,11 @@ export const YEAR_RECAP_DOC = 'yearRecap';
 
 const FIRST_RUN_DAY = 27;
 const OPENING_DAY = 28;
+const PUSH_DAY = 29;
 
-/**
- * The year whose totals are due on a day, or undefined on every other day: the
- * running year from 27 to 31 December, and on 1 January the year before, so
- * that the last evening counts.
- */
-export const yearRecapDueOn = (now: Date): number | undefined => {
-  const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
+/** The calendar date in `Europe/Zurich`: year, month from 1, and day. */
+const zurichDate = (now: Date): number[] =>
+  new Intl.DateTimeFormat('en-CA', {
     timeZone: ZURICH_TZ,
     year: 'numeric',
     month: '2-digit',
@@ -28,11 +25,30 @@ export const yearRecapDueOn = (now: Date): number | undefined => {
     .split('-')
     .map(Number);
 
+/**
+ * The year whose totals are due on a day, or undefined on every other day: the
+ * running year from 27 to 31 December, and on 1 January the year before, so
+ * that the last evening counts.
+ */
+export const yearRecapDueOn = (now: Date): number | undefined => {
+  const [year, month, day] = zurichDate(now);
+
   if (month === 12 && day >= FIRST_RUN_DAY) {
     return year;
   }
 
   return month === 1 && day === 1 ? year - 1 : undefined;
+};
+
+/**
+ * Whether the push that the recap is ready goes out on a day: 29 December, or
+ * the 30th when the 29th is a Monday, the day of the weekly summary push.
+ */
+export const isYearRecapPushDay = (now: Date): boolean => {
+  const [year, month, day] = zurichDate(now);
+  const isMonday = new Date(Date.UTC(year, 11, PUSH_DAY)).getUTCDay() === 1;
+
+  return month === 12 && day === (isMonday ? PUSH_DAY + 1 : PUSH_DAY);
 };
 
 /** The year's first moment and the next year's, in `Europe/Zurich`. */

@@ -53,6 +53,8 @@ export const am: NotificationMessages = {
   'weeklyBites.title': '🍽️ የሳምንቱ ባይትስ ደርሰዋል 🤩',
   'weeklyBites.bodyOne': 'BiteTribe ባለፈው ሳምንት 1 አዲስ Bite አጋርቷል',
   'weeklyBites.bodyMany': 'BiteTribe ባለፈው ሳምንት {{count}} አዲስ ባይትስ አጋርቷል',
+  'yearRecap.title': 'የእርስዎ {{year}} በBites ዝግጁ ነው',
+  'yearRecap.body': 'ምን እንደበሉና የት እንደበሉ ይመልከቱ',
   'leaderboard.title': 'የመሪዎች ሰሌዳ ተዘምኗል',
   'leaderboard.enteredTop':
     'በመሪዎች ሰሌዳ ላይ በ{{rank}}ኛ ደረጃ ወደ ምርጥ {{limit}} ገብተዋል! 🎉',

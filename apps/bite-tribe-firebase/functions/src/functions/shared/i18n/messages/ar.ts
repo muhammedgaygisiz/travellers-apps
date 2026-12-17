@@ -55,6 +55,8 @@ export const ar: NotificationMessages = {
   'weeklyBites.title': '🍽️ قضمات الأسبوع وصلت 🤩',
   'weeklyBites.bodyOne': 'شاركت BiteTribe قضمة جديدة واحدة الأسبوع الماضي',
   'weeklyBites.bodyMany': 'شاركت BiteTribe {{count}} قضمة جديدة الأسبوع الماضي',
+  'yearRecap.title': 'عامك {{year}} في Bites جاهز',
+  'yearRecap.body': 'ما تناولته وأين',
   'leaderboard.title': 'تحديث لوحة المتصدرين',
   'leaderboard.enteredTop':
     'لقد دخلت أفضل {{limit}} في المركز {{rank}} على لوحة المتصدرين! 🎉',

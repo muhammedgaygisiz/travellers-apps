@@ -204,6 +204,11 @@ class FakeQuery {
     );
   }
 
+  /** Accepted for the query shape; the documents keep all their fields. */
+  select(..._fields: string[]): FakeQuery {
+    return this;
+  }
+
   limit(count: number): FakeQuery {
     return new FakeQuery(
       this.store,

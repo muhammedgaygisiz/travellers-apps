@@ -27,6 +27,7 @@ export {
   setLandingPageStatus,
 } from './functions/web/landing-pages-as-operator';
 export { sendWeeklyBiteNotification } from './functions/notifications/send-weekly-bite-notification';
+export { sendYearRecapNotification } from './functions/notifications/send-year-recap-notification';
 export { sendNewVersionNotification } from './functions/notifications/send-new-version-notification';
 export { setBiteImagePathOnUpload } from './functions/bites/set-bite-image-path-on-upload';
 export { setUserPhotoUrlOnUpload } from './functions/users/set-user-photo-url-on-upload';

@@ -330,6 +330,24 @@ describe('BiteTribeHomeComponent', () => {
     });
   });
 
+  it('shows the way into the year recap only while one is open', () => {
+    const card = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="year-recap-card"]');
+    const open = vi.spyOn(component.openYearRecap, 'emit');
+    fixture.detectChanges();
+    expect(card()).toBeNull();
+
+    componentRef.setInput('yearRecapCard', {
+      year: 2026,
+      hasBites: false,
+      photoBites: [],
+    });
+    fixture.detectChanges();
+    card()?.click();
+
+    expect(open).toHaveBeenCalled();
+  });
+
   describe('feed synchronization error', () => {
     const feedErrorCard = (): HTMLElement | null =>
       fixture.nativeElement.querySelector('bt-feed-error-card');

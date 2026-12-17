@@ -36,6 +36,9 @@ Examples:
 - `libs/bite-tribe/search/data-access`
 - `libs/bite-tribe/profile/page`
 - `libs/bite-tribe/profile/data-access`
+- `libs/bite-tribe/year-recap/page`
+- `libs/bite-tribe/year-recap/ui`
+- `libs/bite-tribe/year-recap/data-access`
 
 A screen that another feature opens, rather than a route of its own, is a `ui` library: the share
 image composer, `libs/bite-tribe/share-image/ui`, is presented as a modal by the Bite details

@@ -88,8 +88,17 @@ export type YearRecapSlide =
   | { kind: 'table'; people: YearRecapPerson[] }
   | { kind: 'tribe' };
 
+/** The home page's card: the member's year, or the tribe's without a Bite. */
+export interface YearRecapCard {
+  year: number;
+  hasBites: boolean;
+  /** Up to three Bites with a photo that may be shown, newest first. */
+  photoBites: Bite[];
+}
+
 /** The photos the year slide shows. */
 export const YEAR_RECAP_PHOTOS = 9;
+export const YEAR_RECAP_CARD_PHOTOS = 3;
 export const YEAR_RECAP_TAGS = 3;
 export const YEAR_RECAP_PEOPLE = 3;
 
@@ -347,4 +356,18 @@ export const yearRecapSlides = (
   }
 
   return [...slides, { kind: 'tribe' }];
+};
+
+/** What the home page's card shows about a member's Bites of the year. */
+export const yearRecapCard = (
+  ownBites: readonly Bite[],
+  year: number,
+): YearRecapCard => {
+  const bites = bitesOfYear(ownBites, year);
+
+  return {
+    year,
+    hasBites: bites.length > 0,
+    photoBites: bites.filter(isListableBite).slice(0, YEAR_RECAP_CARD_PHOTOS),
+  };
 };

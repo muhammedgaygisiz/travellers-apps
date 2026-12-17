@@ -62,6 +62,9 @@ export const AnalyticsEvent = {
   // The tribe slot on home (issue #2388)
   TribeSlotShown: 'tribe_slot_shown',
   TribeSlotSeeAll: 'tribe_slot_see_all',
+  // The year-end recap (issue #2538)
+  YearRecapOpened: 'year_recap_opened',
+  YearRecapFinished: 'year_recap_finished',
   // Table operations, business app (epic #1071, issue #1098)
   TableSeated: 'table_seated',
   TableFreed: 'table_freed',
@@ -308,6 +311,14 @@ export interface AnalyticsEventParamMap {
   };
   /** `See all` was tapped, from the state the slot was in. */
   [AnalyticsEvent.TribeSlotSeeAll]: { state: 'rail' | 'nearby' | 'far' };
+  /**
+   * The year-end recap started playing (GitHub issue #2538). The number of
+   * slides says how much of a recap the member's Bites supported; one slide is
+   * a member without a Bite in the year.
+   */
+  [AnalyticsEvent.YearRecapOpened]: { slide_count: number };
+  /** The recap's last slide came on screen, once per opening. */
+  [AnalyticsEvent.YearRecapFinished]: never;
   [AnalyticsEvent.TableSeated]: TableOperationParams & {
     from_status: TableOperationStatus;
     /**
@@ -736,6 +747,8 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.UserFollowed]: 'consumer',
   [AnalyticsEvent.TribeSlotShown]: 'consumer',
   [AnalyticsEvent.TribeSlotSeeAll]: 'consumer',
+  [AnalyticsEvent.YearRecapOpened]: 'consumer',
+  [AnalyticsEvent.YearRecapFinished]: 'consumer',
   [AnalyticsEvent.TableSeated]: 'business',
   [AnalyticsEvent.TableFreed]: 'business',
   [AnalyticsEvent.TableReserved]: 'business',

@@ -100,6 +100,8 @@ See [Architecture - Analytics](../architecture/analytics.md) for how this fits t
 | World globe    | `world_globe_country_tap`             | `country_code: string`, `has_bites: boolean`, `entry_point: 'globe' \| 'list'`                             | A country is tapped on the globe or in the list under it                                            | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
 | World globe    | `world_globe_zoom`                    | `control: 'button' \| 'gesture'`                                                                           | The first zoom of a visit to the page; later ones are not counted                                   | `libs/bite-tribe/profile/page/.../integration/world.container.ts`                                           |
 | Celebration    | `celebration_shown`                   | `moment: CelebrationMoment`, `count?: number`, `rank?: number`                                             | Once per celebration that plays, including when reduced motion skips the confetti; never suppressed | `libs/common/celebration/src/lib/celebration.service.ts`                                                    |
+| Year recap     | `year_recap_opened`                   | `slide_count: number`                                                                                      | The recap's slides reach the screen, once per opening                                               | `libs/bite-tribe/year-recap/data-access/.../year-recap-data-access.service.ts`                              |
+| Year recap     | `year_recap_finished`                 | –                                                                                                          | The last slide reaches the screen, once per opening                                                 | `libs/bite-tribe/year-recap/data-access/.../year-recap-data-access.service.ts`                              |
 | Acquisition    | `store_link_clicked`                  | `store: 'app_store' \| 'google_play'`, `surface: 'start' \| 'public_menu' \| 'about'`                      | A store badge or QR link is followed on the web; `bt-store-links` renders nothing in a native build | `libs/bite-tribe/store-links/src/lib/store-links.component.ts`                                              |
 | Acquisition    | `instagram_link_clicked`              | `surface: 'start'`                                                                                         | The Instagram link in the web start page's brand row is followed; the native start page has no link | `libs/bite-tribe/start/src/lib/start.component.ts`                                                          |
 | Acquisition    | `city_page_arrived`                   | `city_page: string`, `destination: 'start' \| 'bite'`                                                      | Once at start-up, when the app opens from a city landing page link carrying `?city_page=<city>`     | `libs/bite-tribe/shell/src/lib/city-page-attribution.ts`                                                    |
@@ -114,6 +116,10 @@ fires once per step in order (`identity`, `visibility`, `currency`, `language`,
 once, after the `finish` step's completion write succeeds. `coach_mark_dismissed`
 carries the dismissed `CoachMarkSurface` id and fires only on the first dismissal
 per user, so re-entering a surface whose mark was already seen emits nothing.
+
+The year recap events belong to issue [#2538]. A recap of one slide, the
+tribe's year for a member without a Bite, logs both at once. `slide_count` is a
+number and has no custom dimension.
 
 The first-Bite prompt events belong to issue [#2496]. The finish step asks a
 member whose profile has no Bite (`biteCount` 0 or absent) for a first one;
@@ -1107,6 +1113,7 @@ BigQuery export (`npm run analytics:query`) keeps it all.
 [#2381]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2381
 [#2382]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2382
 [#2496]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2496
+[#2538]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2538
 [#1017]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1017
 [#1071]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1071
 [#1221]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1221

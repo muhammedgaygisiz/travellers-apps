@@ -15,6 +15,7 @@ import { NavController } from '@ionic/angular';
 import type { PageMenuTarget } from 'common/ui/page';
 import { PATH } from 'utils';
 import { TribeSlotService } from 'bite-tribe/store';
+import { YearRecapDataAccessService } from 'bite-tribe/year-recap-data-access';
 import {
   EmailVerificationService,
   type EmailVerificationSurface,
@@ -31,6 +32,7 @@ export class HomeService {
   private readonly emailVerification = inject(EmailVerificationService);
   private readonly followSuggestions = inject(FollowSuggestionsService);
   private readonly tribeSlotService = inject(TribeSlotService);
+  private readonly yearRecap = inject(YearRecapDataAccessService);
 
   sortedHomeBites = this.dataAccess.sortedHomeBites;
   sorting = this.dataAccess.sorting;
@@ -522,5 +524,16 @@ export class HomeService {
     }
 
     return this.dismissFollowSuggestions();
+  }
+
+  /** The card into the year-end recap, while one is open (issue #2538). */
+  readonly yearRecapCard = this.yearRecap.card;
+
+  refreshYearRecapCard(): void {
+    void this.yearRecap.refreshCard();
+  }
+
+  openYearRecap(): void {
+    void this.navController.navigateForward([PATH.YEAR_RECAP]);
   }
 }

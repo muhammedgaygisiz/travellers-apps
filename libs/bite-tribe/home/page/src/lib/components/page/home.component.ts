@@ -34,9 +34,11 @@ import {
   type FollowSuggestion,
   type LikeClick,
   type TribeSlot,
+  type YearRecapCard,
 } from 'model';
 import { FollowSuggestionsComponent } from 'bite-tribe/follow-suggestions-ui';
 import { TribeSlotComponent } from 'bite-tribe/tribe-slot-ui';
+import { YearRecapCardComponent } from 'bite-tribe/year-recap-ui';
 import { filterBitesBySearchTerm } from 'utils';
 import { ConnectionStatus } from '@capacitor/network';
 import { HomeFeedControlsComponent } from './home-feed-controls/home-feed-controls.component';
@@ -76,6 +78,7 @@ const MIN_SKELETON_VISIBLE_MS = 2000;
     TranslocoPipe,
     FollowSuggestionsComponent,
     TribeSlotComponent,
+    YearRecapCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -141,6 +144,11 @@ export class BiteTribeHomeComponent {
    * every other page, the suggestions card shows as before.
    */
   tribeSlot = input<TribeSlot | undefined>();
+  /**
+   * The way into the year-end recap (issue #2538). Only the main feed passes
+   * one, and only while a recap is open.
+   */
+  yearRecapCard = input<YearRecapCard | undefined>();
   emailVerificationResendRunning = input(false, {
     transform: booleanAttribute,
   });
@@ -189,6 +197,7 @@ export class BiteTribeHomeComponent {
   readonly tribeSeeAll = output<void>();
   readonly tribeFindPeople = output<void>();
   readonly searchPeople = output<void>();
+  readonly openYearRecap = output<void>();
 
   ionContent = viewChild(IonContent);
 

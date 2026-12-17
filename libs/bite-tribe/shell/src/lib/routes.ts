@@ -89,6 +89,13 @@ const APP_ROUTES: Routes = [
     title: 'Weekly Bites',
   },
   {
+    path: PATH.YEAR_RECAP,
+    loadComponent: () =>
+      import('bite-tribe/year-recap').then((m) => m.YearRecapContainer),
+    canActivate: [authGuard],
+    title: 'Your year in Bites',
+  },
+  {
     path: PATH.NEW_BITE,
     loadComponent: () =>
       import('bite-tribe/bite').then((m) => m.CreateBiteContainer),

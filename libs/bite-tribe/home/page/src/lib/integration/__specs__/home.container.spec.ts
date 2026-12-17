@@ -58,6 +58,9 @@ const MockHomeService = {
   openTribeSuggestions: vi.fn(),
   refreshHome: vi.fn(),
   openSuggestedProfile: vi.fn(),
+  yearRecapCard: signal(undefined),
+  refreshYearRecapCard: vi.fn(),
+  openYearRecap: vi.fn(),
   logout: vi.fn(),
   likeButtonClicked: vi.fn(),
   biteClicked: vi.fn(),
@@ -148,5 +151,25 @@ describe(HomeContainer.name, () => {
 
     expect(MockHomeService.trackTribeSlotShown).toHaveBeenCalledWith('empty');
     MockHomeService.tribeSlot.set(undefined);
+  });
+
+  it('asks for the year recap card on every visit', () => {
+    MockHomeService.refreshYearRecapCard.mockClear();
+
+    fixture.componentInstance.ionViewDidEnter();
+
+    expect(MockHomeService.refreshYearRecapCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the year recap card only once the account is known', () => {
+    MockHomeService.refreshYearRecapCard.mockClear();
+
+    MockHomeService.userId.set('');
+    fixture.detectChanges();
+    expect(MockHomeService.refreshYearRecapCard).not.toHaveBeenCalled();
+
+    MockHomeService.userId.set('user-1');
+    fixture.detectChanges();
+    expect(MockHomeService.refreshYearRecapCard).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,219 @@
+@let current = slide();
+
+<!-- "3 countries · 7 cities", without a part that is not known. -->
+<ng-template #places let-countries="countries" let-cities="cities">
+  @if (countries) {
+    <span>{{
+      countKey('year-recap-countries', countries)
+        | transloco: { count: format(countries) }
+    }}</span>
+  }
+  @if (countries && cities) {
+    <span aria-hidden="true"> · </span>
+  }
+  @if (cities) {
+    <span>{{
+      countKey('year-recap-cities', cities)
+        | transloco: { count: format(cities) }
+    }}</span>
+  }
+</ng-template>
+
+@switch (current.kind) {
+  @case ('year') {
+    @let photos = gridPhotos(current.photoBites);
+    @if (photos.length) {
+      <div
+        class="grid"
+        [class.grid--one]="photos.length === 1"
+        [class.grid--two]="photos.length === 2 || photos.length === 4"
+      >
+        @for (bite of photos; track bite.id) {
+          <bt-year-recap-photo [bite]="bite" />
+        }
+      </div>
+    }
+    <h2 class="kicker">
+      {{ 'year-recap-title' | transloco: { year: totals().year } }}
+    </h2>
+    <p class="number" data-testid="year-recap-bites">
+      {{ format(current.biteCount) }}
+      <span>{{
+        countKey('year-recap-bites', current.biteCount) | transloco
+      }}</span>
+    </p>
+    @if (current.biteCount === 1) {
+      <p class="text clamp-3">
+        {{ current.newestBite.name }}
+        @if (current.newestBite.city) {
+          · {{ current.newestBite.city }}
+        }
+      </p>
+    } @else if (current.countryCount || current.cityCount) {
+      <p class="text">
+        <ng-container
+          [ngTemplateOutlet]="places"
+          [ngTemplateOutletContext]="{
+            countries: current.countryCount,
+            cities: current.cityCount,
+          }"
+        />
+      </p>
+    }
+  }
+
+  @case ('bestDish') {
+    @if (hasPhoto(current.bite)) {
+      <bt-year-recap-photo class="hero" [bite]="current.bite" />
+    }
+    <p class="kicker">{{ 'year-recap-best-dish' | transloco }}</p>
+    <h2 class="title clamp-3">{{ current.bite.name }}</h2>
+    <p class="text clamp-2">{{ place(current.bite) }}</p>
+    <p
+      class="stars"
+      role="img"
+      [attr.aria-label]="
+        'year-recap-stars' | transloco: { count: format(current.bite.rating!) }
+      "
+    >
+      @for (star of stars; track star) {
+        <ion-icon
+          [name]="star <= current.bite.rating! ? 'star' : 'star-outline'"
+        />
+      }
+    </p>
+  }
+
+  @case ('taste') {
+    @if (current.tags.length) {
+      <h2 class="kicker">{{ 'year-recap-taste' | transloco }}</h2>
+      <ul class="tags">
+        @for (tag of current.tags; track tag.tag) {
+          <li>
+            <b class="ellipsis">#{{ tag.tag }}</b>
+            <span>{{
+              countKey('year-recap-count-bites', tag.biteCount)
+                | transloco: { count: format(tag.biteCount) }
+            }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (current.place; as favourite) {
+      <h2 class="kicker">{{ 'year-recap-place' | transloco }}</h2>
+      <div class="spot">
+        @if (favourite.photoBite; as bite) {
+          <bt-year-recap-photo [bite]="bite" />
+        }
+        <div class="spot__text">
+          <b class="clamp-3">{{ favourite.name }}</b>
+          <span class="clamp-2">
+            @if (favourite.city) {
+              {{ favourite.city }} ·
+            }
+            {{
+              countKey('year-recap-count-bites', favourite.biteCount)
+                | transloco: { count: format(favourite.biteCount) }
+            }}
+          </span>
+        </div>
+      </div>
+    }
+  }
+
+  @case ('foodieType') {
+    <div class="badge">
+      <img src="assets/icons/logo.svg" alt="" draggable="false" />
+    </div>
+    <p class="kicker center">{{ 'year-recap-foodie-type' | transloco }}</p>
+    <h2 class="title center" data-testid="year-recap-foodie-type">
+      {{ 'year-recap-type-' + current.foodieType | transloco }}
+    </h2>
+    <p class="text center">
+      {{
+        'year-recap-type-' + current.foodieType + '-text'
+          | transloco: { count: format(current.countryCount) }
+      }}
+    </p>
+  }
+
+  @case ('crowdFavourite') {
+    @if (hasPhoto(current.bite)) {
+      <div class="print">
+        <bt-year-recap-photo [bite]="current.bite" />
+      </div>
+    }
+    <p class="kicker">{{ 'year-recap-crowd-favourite' | transloco }}</p>
+    <h2 class="title clamp-3">{{ current.bite.name }}</h2>
+    <p class="text clamp-2">{{ place(current.bite) }}</p>
+    <p class="reactions">
+      @for (reaction of reactions(current.bite); track reaction.emoji) {
+        <span>{{ reaction.emoji }} {{ format(reaction.count) }}</span>
+      }
+    </p>
+  }
+
+  @case ('table') {
+    <p class="kicker">{{ 'year-recap-table-kicker' | transloco }}</p>
+    <h2 class="title">{{ 'year-recap-table' | transloco }}</h2>
+    <ul class="people">
+      @for (person of tablePeople(current.people); track person.userId) {
+        <li data-testid="year-recap-person">
+          <span class="avatar" aria-hidden="true">
+            {{ initial(person.name) }}
+            @if (person.photoUrl) {
+              <img
+                #avatar
+                [src]="person.photoUrl"
+                alt=""
+                draggable="false"
+                (error)="avatar.hidden = true"
+              />
+            }
+          </span>
+          <span class="people__text">
+            <b class="clamp-2">{{ person.name }}</b>
+            <span>{{
+              countKey('year-recap-together', person.biteCount)
+                | transloco: { count: format(person.biteCount) }
+            }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+
+  @case ('tribe') {
+    <div class="crew" aria-hidden="true">
+      @for (member of crew; track member.id) {
+        <span>
+          <img
+            [class]="'crew__' + member.id"
+            [src]="member.src"
+            alt=""
+            draggable="false"
+          />
+        </span>
+      }
+    </div>
+    <h2 class="kicker">
+      {{ 'year-recap-tribe' | transloco: { year: totals().year } }}
+    </h2>
+    <p class="number number--small">
+      {{ format(totals().biteCount) }}
+      <span>{{
+        countKey('year-recap-bites', totals().biteCount) | transloco
+      }}</span>
+    </p>
+    <p class="text">
+      <ng-container
+        [ngTemplateOutlet]="places"
+        [ngTemplateOutletContext]="{
+          countries: totals().countryCount,
+          cities: totals().cityCount,
+        }"
+      />
+    </p>
+    <p class="text">{{ 'year-recap-thanks' | transloco }}</p>
+  }
+}

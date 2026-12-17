@@ -5,8 +5,8 @@ import { dismissCoachMarks } from '../support/coach-marks';
 import {
   deleteFirestoreDocument,
   expectFirestoreDocument,
-  FIRESTORE_EMULATOR_URL,
   getFirestoreDocument,
+  patchFirestoreFields,
 } from '../support/firestore';
 import { completeOnboardingIfNeeded } from '../support/onboarding';
 import { TEST_USERS } from '../support/test-users';
@@ -14,29 +14,6 @@ import { TEST_USERS } from '../support/test-users';
 const VIEWER = TEST_USERS.fresh;
 /** Super Mario: public, with Bites in the seed, and present in the Auth export. */
 const CREATOR = TEST_USERS.default;
-
-/**
- * Writes only the named fields. `seedFirestoreDocument` replaces the whole
- * document, which would strip the shared default profile every other journey
- * reads; an update mask leaves the rest alone, and a masked field missing from
- * `fields` is deleted.
- */
-const patchFields = async (
-  page: Page,
-  documentPath: string,
-  fields: Record<string, unknown>,
-  mask: string[] = Object.keys(fields),
-): Promise<void> => {
-  const query = mask
-    .map((field) => `updateMask.fieldPaths=${encodeURIComponent(field)}`)
-    .join('&');
-  const response = await page.request.patch(
-    `${FIRESTORE_EMULATOR_URL}/${documentPath}?${query}`,
-    { headers: { Authorization: 'Bearer owner' }, data: { fields } },
-  );
-
-  expect(response.ok(), await response.text()).toBeTruthy();
-};
 
 /**
  * Drops the follow both ways and waits for the trigger-maintained
@@ -68,11 +45,11 @@ test.describe('Follow suggestions', () => {
     // Seen today and with Bites, so the creator is eligible however long ago
     // the emulator export was taken; and a viewer who follows nobody and has
     // not closed the home card.
-    await patchFields(page, `users/${CREATOR.uid}`, {
+    await patchFirestoreFields(page, `users/${CREATOR.uid}`, {
       lastSeenTimestamp: { integerValue: String(Date.now()) },
       biteCount: { integerValue: '2' },
     });
-    await patchFields(page, `settings/${VIEWER.uid}`, {}, [
+    await patchFirestoreFields(page, `settings/${VIEWER.uid}`, {}, [
       'followSuggestionsDismissedAt',
     ]);
     await removeFollow(page);

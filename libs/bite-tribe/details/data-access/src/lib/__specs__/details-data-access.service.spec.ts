@@ -3,7 +3,6 @@ import {
   DetailsDataAccessService,
   menuItemLinkOf,
   sameMenuItemLink,
-  visibleTaggedUsers,
 } from '../details-data-access.service';
 import { BiteNotFoundError } from '../bite-not-found-error';
 import { TestBed } from '@angular/core/testing';
@@ -40,6 +39,7 @@ vi.mock('bite-tribe/api', () => ({
   BiteTribeApiService: class {},
   toBase64: vi.fn().mockResolvedValue('BASE64'),
   loadVisibleProfile: vi.fn(),
+  visibleTaggedUsers: vi.fn((users: unknown[]) => users),
 }));
 vi.mock('@capacitor/geolocation', () => ({
   Geolocation: {
@@ -767,20 +767,6 @@ describe(DetailsDataAccessService.name, () => {
       );
 
       expect(result.map((user) => user.userId)).toEqual(['anna', 'ben']);
-    });
-
-    it('shows public profiles only, and nobody the viewer blocked', () => {
-      expect(
-        visibleTaggedUsers(
-          [
-            profile('anna', true),
-            profile('private-1', false),
-            profile('blocked-1', true),
-            profile('ben', true),
-          ],
-          ['blocked-1'],
-        ).map((user) => user.userId),
-      ).toEqual(['anna', 'ben']);
     });
   });
 

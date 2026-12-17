@@ -3,6 +3,7 @@ import {
   bitesOfYear,
   foodieTypeOf,
   isYearRecapOpen,
+  yearRecapCard,
   yearRecapPeople,
   yearRecapSlides,
   type YearRecapSlide,
@@ -275,5 +276,30 @@ describe('isYearRecapOpen', () => {
     expect(
       [99, 100, 199, 200].map((now) => isYearRecapOpen(dates, now)),
     ).toEqual([false, true, true, false]);
+  });
+});
+
+describe('yearRecapCard', () => {
+  it('holds the three newest photos that may be shown', () => {
+    const photographed = Array.from({ length: 4 }, () =>
+      bite({ imageStatus: 'uploaded' }),
+    );
+    const refused = bite({ imageStatus: 'refused' });
+
+    expect(yearRecapCard([...photographed, refused], YEAR)).toEqual({
+      year: YEAR,
+      hasBites: true,
+      photoBites: photographed.slice(1).reverse(),
+    });
+  });
+
+  it('says when the year holds no Bite', () => {
+    const before = bite({ createdAtTimestamp: Date.UTC(2025, 5, 1) });
+
+    expect(yearRecapCard([before], YEAR)).toEqual({
+      year: YEAR,
+      hasBites: false,
+      photoBites: [],
+    });
   });
 });

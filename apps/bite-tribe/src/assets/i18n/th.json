@@ -1255,5 +1255,13 @@
   "year-recap-previous": "หน้าก่อนหน้า",
   "year-recap-next": "หน้าถัดไป",
   "year-recap-close": "ปิด",
-  "year-recap-failed": "โหลดปีของคุณไม่สำเร็จ"
+  "year-recap-failed": "โหลดปีของคุณไม่สำเร็จ",
+  "year-recap-image-title": "ปี {{year}} ของฉันใน Bites",
+  "year-recap-image-taste": "กินเท่าไรก็ไม่พอ",
+  "year-recap-image-place": "กลับไปเสมอที่",
+  "year-recap-image-foodie-type": "สายกินของฉัน",
+  "year-recap-image-type-globetrotter": "ฉันได้ลิ้มรสอาหารจาก {{count}} ประเทศ",
+  "year-recap-image-type-loyalRegular": "ฉันรู้ว่าชอบอะไร และกลับไปกินอีก",
+  "year-recap-reactions": "{{count}} รีแอ็กชัน",
+  "year-recap-reactions-one": "{{count}} รีแอ็กชัน"
 }

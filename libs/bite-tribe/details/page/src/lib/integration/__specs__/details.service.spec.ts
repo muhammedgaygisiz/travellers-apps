@@ -3,10 +3,13 @@ import { DetailsService } from '../details.service';
 import {
   BiteExplanationDataAccessService,
   DetailsDataAccessService,
+} from 'bite-tribe/details-data-access';
+import {
   SaveImageDeniedError,
+  ShareImageDataAccessService,
   ShareImageUnavailableError,
   ShareTargetUnavailableError,
-} from 'bite-tribe/details-data-access';
+} from 'bite-tribe/share-image-data-access';
 import { BiteDataAccessService } from 'bite-tribe/bite-data-access';
 import { LocalImagePickerService } from 'bite-tribe-common/bite';
 import { signal } from '@angular/core';
@@ -77,10 +80,6 @@ const createMockDataAccess = (
     logout: vi.fn(),
     cacheBite: vi.fn(),
     shareBite: vi.fn(),
-    canShareImageFiles: vi.fn().mockReturnValue(true),
-    canShareImageTo: vi.fn().mockResolvedValue(true),
-    shareBiteImageTo: vi.fn().mockResolvedValue(undefined),
-    saveBiteImage: vi.fn().mockResolvedValue(undefined),
     reloadBite: vi.fn(),
     reportBite: vi.fn().mockResolvedValue({ reported: true }),
     reportReview: vi.fn().mockResolvedValue({ reported: true }),
@@ -144,6 +143,13 @@ const mockAnalytics = {
   logEvent: vi.fn(),
 };
 
+/** Reset before every test, so that each may replace what it needs. */
+const mockShareImage: Record<
+  'canShareFiles' | 'canShareTo' | 'shareTo' | 'share' | 'save',
+  Mock
+> = {} as never;
+const FILE = 'bitetribe-bite123.jpg';
+
 const mockDietaryDispute = {
   run: vi.fn(
     async (
@@ -154,6 +160,7 @@ const mockDietaryDispute = {
 };
 
 const shareProviders = [
+  { provide: ShareImageDataAccessService, useValue: mockShareImage },
   { provide: DietaryDisputeService, useValue: mockDietaryDispute },
   { provide: AnalyticsService, useValue: mockAnalytics },
   { provide: ActionSheetController, useValue: mockActionSheetController },
@@ -173,6 +180,13 @@ describe('DetailsService', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     mockDataAccessService = createMockDataAccess();
+    Object.assign(mockShareImage, {
+      canShareFiles: vi.fn().mockReturnValue(true),
+      canShareTo: vi.fn().mockResolvedValue(true),
+      shareTo: vi.fn().mockResolvedValue(undefined),
+      share: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    });
     mockNavController = createNavControllerMock();
 
     TestBed.configureTestingModule({
@@ -728,23 +742,18 @@ describe('DetailsService', () => {
       };
 
       it('hands the image to the data access', async () => {
-        mockDataAccessService.shareBiteImage = vi
-          .fn()
-          .mockResolvedValue(undefined);
+        mockShareImage.share = vi.fn().mockResolvedValue(undefined);
 
         await (
           await openComposer()
         )(image);
 
-        expect(mockDataAccessService.shareBiteImage).toHaveBeenCalledWith(
-          ownBite,
-          image,
-        );
+        expect(mockShareImage.share).toHaveBeenCalledWith(image, FILE);
         expect(mockToast.present).not.toHaveBeenCalled();
       });
 
       it('says nothing when the user closes the share sheet', async () => {
-        mockDataAccessService.shareBiteImage = vi
+        mockShareImage.share = vi
           .fn()
           .mockRejectedValue(new Error('Share canceled'));
 
@@ -756,7 +765,7 @@ describe('DetailsService', () => {
       });
 
       it('says when this browser cannot share an image', async () => {
-        mockDataAccessService.shareBiteImage = vi
+        mockShareImage.share = vi
           .fn()
           .mockRejectedValue(new ShareImageUnavailableError());
 
@@ -772,7 +781,7 @@ describe('DetailsService', () => {
 
       it('reports any other failure', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.shareBiteImage = vi
+        mockShareImage.share = vi
           .fn()
           .mockRejectedValue(new Error('disk full'));
 
@@ -861,7 +870,7 @@ describe('DetailsService', () => {
     ])(
       'leaves out the entries of an app that is not installed when %s',
       async (_, installed: Record<string, boolean>, expected) => {
-        mockDataAccessService.canShareImageTo = vi.fn(
+        mockShareImage.canShareTo = vi.fn(
           async (target: string) => installed[target],
         );
         mockActionSheetController.create.mockResolvedValue(createShareMenu());
@@ -893,12 +902,8 @@ describe('DetailsService', () => {
       };
 
       beforeEach(() => {
-        mockDataAccessService.shareBiteImageTo = vi
-          .fn()
-          .mockResolvedValue(undefined);
-        mockDataAccessService.shareBiteImage = vi
-          .fn()
-          .mockResolvedValue(undefined);
+        mockShareImage.shareTo = vi.fn().mockResolvedValue(undefined);
+        mockShareImage.share = vi.fn().mockResolvedValue(undefined);
       });
 
       it.each(['instagram-story', 'instagram-post', 'facebook-story'])(
@@ -908,12 +913,12 @@ describe('DetailsService', () => {
             await openComposer(choice)
           )(image);
 
-          expect(mockDataAccessService.shareBiteImageTo).toHaveBeenCalledWith(
+          expect(mockShareImage.shareTo).toHaveBeenCalledWith(
             choice,
-            ownBite,
             image,
+            FILE,
           );
-          expect(mockDataAccessService.shareBiteImage).not.toHaveBeenCalled();
+          expect(mockShareImage.share).not.toHaveBeenCalled();
           expect(mockToast.present).not.toHaveBeenCalled();
         },
       );
@@ -926,18 +931,13 @@ describe('DetailsService', () => {
         'falls back to the share sheet with the same image when %s',
         async (_, error) => {
           vi.spyOn(console, 'error').mockImplementation(() => undefined);
-          mockDataAccessService.shareBiteImageTo = vi
-            .fn()
-            .mockRejectedValue(error);
+          mockShareImage.shareTo = vi.fn().mockRejectedValue(error);
 
           await (
             await openComposer('instagram-post')
           )(image);
 
-          expect(mockDataAccessService.shareBiteImage).toHaveBeenCalledWith(
-            ownBite,
-            image,
-          );
+          expect(mockShareImage.share).toHaveBeenCalledWith(image, FILE);
           expect(mockToast.present).not.toHaveBeenCalled();
         },
       );
@@ -968,9 +968,7 @@ describe('DetailsService', () => {
       });
 
       it('leaves out Share image… where the browser cannot share files', async () => {
-        mockDataAccessService.canShareImageFiles = vi
-          .fn()
-          .mockReturnValue(false);
+        mockShareImage.canShareFiles = vi.fn().mockReturnValue(false);
 
         expect(await menuChoices()).toEqual(['save-image', 'more', undefined]);
       });
@@ -991,9 +989,7 @@ describe('DetailsService', () => {
       );
 
       it('gives the composer no Share action where the browser cannot share files', async () => {
-        mockDataAccessService.canShareImageFiles = vi
-          .fn()
-          .mockReturnValue(false);
+        mockShareImage.canShareFiles = vi.fn().mockReturnValue(false);
         mockActionSheetController.create.mockResolvedValue(
           createShareMenu('save-image'),
         );
@@ -1039,10 +1035,7 @@ describe('DetailsService', () => {
       it('saves the image and says it is in Photos', async () => {
         await save();
 
-        expect(mockDataAccessService.saveBiteImage).toHaveBeenCalledWith(
-          ownBite,
-          image,
-        );
+        expect(mockShareImage.save).toHaveBeenCalledWith(image, FILE);
         expect(mockToast.present).toHaveBeenCalledWith({
           messageKey: 'share-image-saved',
           outcome: 'success',
@@ -1050,7 +1043,7 @@ describe('DetailsService', () => {
       });
 
       it('points to Settings when adding photos was refused', async () => {
-        mockDataAccessService.saveBiteImage = vi
+        mockShareImage.save = vi
           .fn()
           .mockRejectedValue(new SaveImageDeniedError());
 
@@ -1064,9 +1057,7 @@ describe('DetailsService', () => {
 
       it('reports any other failure', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.saveBiteImage = vi
-          .fn()
-          .mockRejectedValue(new Error('disk full'));
+        mockShareImage.save = vi.fn().mockRejectedValue(new Error('disk full'));
 
         await save();
 
@@ -1303,12 +1294,8 @@ describe('DetailsService', () => {
         'counts a direct hand-off that failed as %s, then the share sheet it fell back to',
         async (reason, error) => {
           vi.spyOn(console, 'error').mockImplementation(() => undefined);
-          mockDataAccessService.shareBiteImageTo = vi
-            .fn()
-            .mockRejectedValue(error);
-          mockDataAccessService.shareBiteImage = vi
-            .fn()
-            .mockResolvedValue(undefined);
+          mockShareImage.shareTo = vi.fn().mockRejectedValue(error);
+          mockShareImage.share = vi.fn().mockResolvedValue(undefined);
           await openComposer();
 
           await (
@@ -1335,7 +1322,7 @@ describe('DetailsService', () => {
       ])('counts a share that did not leave as %s', async (reason, error) => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         isNative.mockReturnValue(false);
-        mockDataAccessService.shareBiteImage = vi.fn().mockRejectedValue(error);
+        mockShareImage.share = vi.fn().mockRejectedValue(error);
         await openComposer('share-image');
 
         await (
@@ -1354,7 +1341,7 @@ describe('DetailsService', () => {
         ['failed', new Error('disk full')],
       ])('counts a save that did not happen as %s', async (reason, error) => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockDataAccessService.saveBiteImage = vi.fn().mockRejectedValue(error);
+        mockShareImage.save = vi.fn().mockRejectedValue(error);
         await openComposer();
 
         await (

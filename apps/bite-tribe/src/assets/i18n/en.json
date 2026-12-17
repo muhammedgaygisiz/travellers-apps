@@ -1255,5 +1255,13 @@
   "year-recap-previous": "Previous slide",
   "year-recap-next": "Next slide",
   "year-recap-close": "Close",
-  "year-recap-failed": "Your year could not be loaded."
+  "year-recap-failed": "Your year could not be loaded.",
+  "year-recap-image-title": "My {{year}} in Bites",
+  "year-recap-image-taste": "Couldn't get enough of",
+  "year-recap-image-place": "Always back at",
+  "year-recap-image-foodie-type": "Foodie type",
+  "year-recap-image-type-globetrotter": "I ate my way through {{count}} countries.",
+  "year-recap-image-type-loyalRegular": "I know what I love, and I go back for it.",
+  "year-recap-reactions": "{{count}} reactions",
+  "year-recap-reactions-one": "{{count}} reaction"
 }

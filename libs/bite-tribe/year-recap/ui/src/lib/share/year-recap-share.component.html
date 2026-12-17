@@ -1,0 +1,42 @@
+<div class="preview">
+  @if (assets(); as loaded) {
+    <bt-year-recap-image
+      [content]="content()"
+      [assets]="loaded"
+      [format]="format()"
+      [label]="'share-image-preview-label' | transloco"
+    />
+  } @else {
+    <ion-spinner color="light" [attr.aria-label]="'loading' | transloco" />
+  }
+</div>
+
+<button
+  type="button"
+  class="close"
+  data-testid="year-recap-share-close"
+  [attr.aria-label]="'year-recap-close' | transloco"
+  (click)="closed.emit()"
+>
+  <ion-icon name="close-outline" />
+</button>
+
+<ul class="choices">
+  @for (row of rows(); track row.choice) {
+    <li>
+      <button
+        type="button"
+        [attr.data-testid]="'year-recap-share-' + row.choice"
+        [disabled]="!assets() || !!busy()"
+        (click)="pick(row.choice)"
+      >
+        @if (busy() === row.choice) {
+          <ion-spinner name="crescent" />
+        } @else {
+          <ion-icon [name]="row.icon" aria-hidden="true" />
+        }
+        {{ row.labelKey | transloco }}
+      </button>
+    </li>
+  }
+</ul>

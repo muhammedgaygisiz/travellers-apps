@@ -3,3 +3,8 @@ export * from './lib/share-image-style';
 export * from './lib/draw-share-image';
 export * from './lib/share-image-preview/share-image-preview.component';
 export * from './lib/share-image-composer/share-image-composer.component';
+export * from './lib/share-image-assets';
+export type { CanvasImage, DrawableImage } from './lib/canvas-shapes';
+export * from './lib/year-recap-image/year-recap-image-content';
+export * from './lib/year-recap-image/draw-year-recap-image';
+export * from './lib/year-recap-image/year-recap-image.component';

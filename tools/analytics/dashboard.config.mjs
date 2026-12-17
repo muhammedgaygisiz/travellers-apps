@@ -16,7 +16,8 @@
  * Tile `type`:
  * - `eventCount`      GA4 Data API runReport, metric `eventCount`, filtered to
  *                     `events` via the `eventName` dimension.
- * - `activeUsers`     GA4 Data API runReport, metric `activeUsers`.
+ * - `activeUsers`     GA4 Data API runReport, metric `activeUsers`. With
+ *                     `events`, only the people who sent one of them.
  * - `crashFreeUsers`  Two `activeUsers` calls - all users, and users who
  *                     triggered `events` - expressed as a percentage. This is
  *                     the GA4-derived stand-in for the Crashlytics tile; see
@@ -41,7 +42,8 @@
  * @property {'Activation'|'Creation'|'Discovery'|'Retention'|'Launch monitoring'} category
  * @property {TileType} type
  * @property {string[]} [events]  event names to count (for `eventCount`,
- *                                `crashFreeUsers` and `breakdown`)
+ *                                `crashFreeUsers` and `breakdown`), or to
+ *                                count the people of (for `activeUsers`)
  * @property {string} [metric]    GA4 metric (for `activeUsers`)
  * @property {string} [dimension] GA4 dimension to group by (for `breakdown`)
  * @property {number} [limit]     rows to keep (for `breakdown`, default 5)
@@ -146,6 +148,23 @@ export const DASHBOARD_TILES = [
     events: ['celebration_shown'],
     eventParams: { moment: 'posting-streak' },
     window: 'yesterday',
+  },
+  // The year-end recap of epic #2536 (issue #2539): how many members opened it,
+  // and how many of them shared a slide. Zero for most of the year, so neither
+  // has a threshold. No surface: only the consumer app sends these events.
+  {
+    id: 'year-recap-opened',
+    title: 'Members who opened the year recap',
+    category: 'Retention',
+    type: 'activeUsers',
+    events: ['year_recap_opened'],
+  },
+  {
+    id: 'year-recap-shared',
+    title: 'Members who shared a recap slide',
+    category: 'Retention',
+    type: 'activeUsers',
+    events: ['year_recap_shared'],
   },
   // D1/D7 retention was a `console` tile here until issue #987. It is now
   // computed from the BigQuery export by `queries/retention-cohorts.sql` and

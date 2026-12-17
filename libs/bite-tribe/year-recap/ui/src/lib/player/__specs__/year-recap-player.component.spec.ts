@@ -97,6 +97,23 @@ describe(YearRecapPlayerComponent.name, () => {
     expect(finished).toHaveBeenCalledTimes(1);
   });
 
+  it('offers to share the slide on screen, but never the table', () => {
+    const shared = vi.fn();
+    create([YEAR, { kind: 'table', people: [] }, { kind: 'tribe' }]);
+    fixture.componentInstance.shared.subscribe(shared);
+
+    query('year-recap-share').click();
+    expect(shared).toHaveBeenCalledWith(YEAR);
+
+    timeUp();
+    expect(shown()).toBe('table');
+    expect(query('year-recap-share')).toBeNull();
+
+    timeUp();
+    query('year-recap-share').click();
+    expect(shared).toHaveBeenLastCalledWith({ kind: 'tribe' });
+  });
+
   it('shows one bar per slide, full for those seen', () => {
     create([YEAR, { kind: 'tribe' }]);
     const bars = (): NodeListOf<HTMLElement> =>

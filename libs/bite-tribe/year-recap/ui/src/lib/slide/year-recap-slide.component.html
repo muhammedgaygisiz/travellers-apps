@@ -188,7 +188,9 @@
       @for (member of crew; track member.id) {
         <span>
           <img
-            [class]="'crew__' + member.id"
+            [style.--width]="member.width"
+            [style.--left]="member.left"
+            [style.--drop]="member.drop"
             [src]="member.src"
             alt=""
             draggable="false"

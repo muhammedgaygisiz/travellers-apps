@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), and the home page card and the slides ([#2538]) are built. Sharing ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), and sharing a slide as an image ([#2539]) are built. The push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
 
 ## Goal
 
@@ -77,6 +77,17 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 | **R-15** | A tap on the last two thirds of the slide in reading direction moves on, and on the first third moves back. Both are buttons a keyboard and a screen reader reach, and Arabic mirrors them with the slide.                                                  |
 | **R-16** | Every slide ends with the BiteTribe logo, the name and `bitetribe.app`, so a plain screenshot says where it is from. Your table also says that only the member sees it.                                                                                     |
 
+### Sharing A Slide
+
+| #        | Rule                                                                                                                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-17** | Every slide but your table has a Share button. The slides wait while its share screen is open.                                                                                                                                                                            |
+| **R-18** | The share screen shows the finished image above the places it can go to, which are those of `R-12` in [UC - Share A Bite To Social Media](uc-share-a-bite-to-social-media.md) without **More…**, because a recap has no link. The image handed over is the one on screen. |
+| **R-19** | The place decides the shape: 4:5 for an Instagram post, 9:16 for everything else.                                                                                                                                                                                         |
+| **R-20** | The image says what the slide says, as the member who posts it: "My 2026 in Bites". It ends with the logo, the name and `bitetribe.app`, and has no QR code, because a viewer holds the phone that would have to scan it.                                                 |
+| **R-21** | No other person, address, map, price or coordinates are on the image, and no photo but the member's own that passed the image check. The crowd favourite gives its reactions as one number.                                                                               |
+| **R-22** | A photo that does not load leaves a panel with the logo. Photos and texts get smaller before anything runs into the last line.                                                                                                                                            |
+
 ## Authorization
 
 **Enforced.** `firestore.rules` lets every member read `/meta/yearRecap` and no client write it. The member's Bites are read as everywhere else in the app.
@@ -93,9 +104,12 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 
 - `libs/bite-tribe-common/model`, `year-recap.ts` - `yearRecapSlides`, `foodieTypeOf`, `yearRecapPeople` and `isYearRecapOpen`, with the thresholds.
 - `apps/bite-tribe-firebase/functions/src/functions/recap/update-year-recap.ts` - the scheduled function, with its rules in `shared/utils/year-recap.ts`.
-- `libs/bite-tribe/year-recap` - the recap: `YearRecapDataAccessService` reads the document, the member's Bites and the tagged people; `bt-year-recap-card` and `bt-year-recap-player` draw the card and the slides; `YearRecapContainer` is the page at `/year-recap`.
+- `libs/bite-tribe/year-recap` - the recap: `YearRecapDataAccessService` reads the document, the member's Bites and the tagged people; `bt-year-recap-card` and `bt-year-recap-player` draw the card and the slides; `bt-year-recap-share` is the share screen, and `yearRecapImageContent` the whole list of what an image may say; `YearRecapContainer` is the page at `/year-recap`.
+- `drawYearRecapImage` and `bt-year-recap-image` in `libs/bite-tribe/share-image/ui` - the image, drawn with the canvas alone. Storybook `Pages/Year Recap/Share` shows every slide in both shapes, with long names, without photos and mirrored.
+- `ShareImageHandOffService` in `libs/bite-tribe/share-image/data-access` - the installed apps, the share sheet and saving, shared with the Bite's image.
+- `year_recap_shared` in [Implementation - Analytics Events](../implementation/analytics-events.md) - which slide went where. The daily digest counts the members who opened and who shared.
 - `visibleTaggedUsers` in `bite-tribe/api` - the rule of `R-7`, shared with the Bite details page. A block needs no check of its own in the other direction, because `blockUser` takes the tags between the two accounts off their Bites.
-- `apps/bite-tribe-e2e/src/tests/year-recap.spec.ts` - the journey from the card to the last slide and back.
+- `apps/bite-tribe-e2e/src/tests/year-recap.spec.ts` - the journey from the card to the last slide and back, with an image saved on the way.
 - `year-recap-parity.spec.ts` - keeps the city rule of `R-3` the same on the device and in the backend.
 
 ## Related GitHub Scope

@@ -285,8 +285,7 @@ ul {
   }
 }
 
-// The cookie is drawn at another size and place in every file, and the logo's
-// fills its canvas. The widths and offsets below make the cookies equal.
+// Where each drawing sits comes from `YEAR_RECAP_CREW`, as in the image.
 .crew {
   display: grid;
   flex: none;
@@ -304,57 +303,9 @@ ul {
 
   img {
     position: absolute;
-    bottom: 0;
-    left: 50%;
+    bottom: calc(-1 * var(--drop) * var(--u));
+    left: calc(50% - var(--left) * var(--u));
+    width: calc(var(--width) * var(--u));
     max-width: none;
   }
-}
-
-.crew__logo {
-  width: calc(46 * var(--u));
-  height: calc(60 * var(--u));
-  margin-left: calc(-23 * var(--u));
-  object-fit: contain;
-}
-
-.crew__viking {
-  width: calc(64.5 * var(--u));
-  margin-inline: calc(-34.2 * var(--u)) 0;
-  margin-bottom: calc(-6 * var(--u));
-}
-
-.crew__arab {
-  width: calc(66.2 * var(--u));
-  margin-inline: calc(-34.9 * var(--u)) 0;
-  margin-bottom: calc(-6.6 * var(--u));
-}
-
-.crew__ethiopian {
-  width: calc(65.5 * var(--u));
-  margin-inline: calc(-35.8 * var(--u)) 0;
-  margin-bottom: calc(-7.9 * var(--u));
-}
-
-.crew__turk {
-  width: calc(72.5 * var(--u));
-  margin-inline: calc(-36.2 * var(--u)) 0;
-  margin-bottom: calc(-8.7 * var(--u));
-}
-
-.crew__chinese {
-  width: calc(68.3 * var(--u));
-  margin-inline: calc(-35.5 * var(--u)) 0;
-  margin-bottom: calc(-8.2 * var(--u));
-}
-
-.crew__japanese {
-  width: calc(66.9 * var(--u));
-  margin-inline: calc(-35.7 * var(--u)) 0;
-  margin-bottom: calc(-8.5 * var(--u));
-}
-
-.crew__swiss {
-  width: calc(67.6 * var(--u));
-  margin-inline: calc(-36.1 * var(--u)) 0;
-  margin-bottom: calc(-8.1 * var(--u));
 }

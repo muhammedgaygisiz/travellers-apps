@@ -27,7 +27,11 @@ import {
   type YearRecapSlide,
   type YearRecapTotals,
 } from 'model';
-import { AnalyticsEvent, AnalyticsService } from 'ta-firestore';
+import {
+  AnalyticsEvent,
+  AnalyticsService,
+  type YearRecapSharedParams,
+} from 'ta-firestore';
 
 export const YEAR_RECAP_TOTALS = 'meta/yearRecap';
 
@@ -189,6 +193,14 @@ export class YearRecapDataAccessService {
 
   trackFinished(): void {
     this.analytics.logEvent(AnalyticsEvent.YearRecapFinished);
+  }
+
+  /** An image of a slide left the app; not that it was posted anywhere. */
+  trackShared(
+    slide: YearRecapSharedParams['slide'],
+    target: YearRecapSharedParams['target'],
+  ): void {
+    this.analytics.logEvent(AnalyticsEvent.YearRecapShared, { slide, target });
   }
 
   private async readTotals(): Promise<YearRecapTotals | undefined> {

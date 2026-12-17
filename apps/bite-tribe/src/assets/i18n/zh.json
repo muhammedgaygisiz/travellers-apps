@@ -1255,5 +1255,13 @@
   "year-recap-previous": "上一页",
   "year-recap-next": "下一页",
   "year-recap-close": "关闭",
-  "year-recap-failed": "无法加载你的这一年。"
+  "year-recap-failed": "无法加载你的这一年。",
+  "year-recap-image-title": "我的{{year}}年Bites",
+  "year-recap-image-taste": "怎么吃都不够",
+  "year-recap-image-place": "总会回到",
+  "year-recap-image-foodie-type": "美食类型",
+  "year-recap-image-type-globetrotter": "我尝遍了{{count}}个国家的味道。",
+  "year-recap-image-type-loyalRegular": "我知道自己爱什么，也总会回去再吃。",
+  "year-recap-reactions": "{{count}}次互动",
+  "year-recap-reactions-one": "{{count}}次互动"
 }

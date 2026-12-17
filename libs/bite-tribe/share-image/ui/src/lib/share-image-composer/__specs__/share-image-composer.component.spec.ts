@@ -4,10 +4,10 @@ import { IonContent } from '@ionic/angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { loadBiteImageForCanvas } from 'bite-tribe-common/bite';
 import type { Bite } from 'model';
+import { rasterise } from '../../share-image-assets';
 import type { ShareImageCelebration } from '../../share-image-content';
 import {
   hasMoreBelow,
-  rasterise,
   ShareImageComposerComponent,
 } from '../share-image-composer.component';
 import type { Mock, MockedFunction } from 'vitest';

@@ -20,6 +20,7 @@ export {
   type ShareImageAction,
   type ShareImageCelebrationParam,
   type ShareImageParams,
+  type YearRecapSharedParams,
   type ShareTarget,
   type StoreLinkSurface,
   type StoreListing,

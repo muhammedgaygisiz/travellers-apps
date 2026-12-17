@@ -43,7 +43,9 @@ Examples:
 A screen that another feature opens, rather than a route of its own, is a `ui` library: the share
 image composer, `libs/bite-tribe/share-image/ui`, is presented as a modal by the Bite details
 page, and a feature library may not import another feature library (see
-[Implementation - Libraries](libraries.md)).
+[Implementation - Libraries](libraries.md)). It also draws the images of the year-end recap.
+Handing a finished image to an app, the share sheet or the photos is
+`libs/bite-tribe/share-image/data-access`, for both.
 
 ## Business Feature Libraries
 

@@ -105,9 +105,9 @@ Trigger it manually any time from the Actions tab ("Run workflow").
 
 Event-count and active-user tiles are queried live, and so is the stability set:
 
-- **Active users** and **Crash-free users** are the only two tiles that count
-  _people_ rather than events, and therefore the only two that have to say
-  whose. All three apps report to one property through one measurement id, and
+- **Active users** and **Crash-free users** count _people_ over events of every
+  app, and are therefore the only two tiles that have to say whose. The two
+  year recap tiles count people too, by events only the consumer app sends. All three apps report to one property through one measurement id, and
   the business app started reporting at all with the table operations of issue
   #1098 — so both are scoped to the consumer surface through the user-scoped
   `app_surface` dimension both apps set. Every other tile filters by event name,

@@ -18,12 +18,14 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { PublicUser, YearRecapSlide, YearRecapTotals } from 'model';
 import { YearRecapSlideComponent } from '../slide/year-recap-slide.component';
 import { yearRecapSlideColours } from '../slide/year-recap-slide-style';
+import { isRtl } from '../slide/year-recap-text';
+import {
+  isShareableSlide,
+  type ShareableYearRecapSlide,
+} from '../share/year-recap-image';
 
 /** A press longer than this held the slide; it was no tap. */
 export const YEAR_RECAP_TAP_MS = 350;
-
-/** The app's languages that read from right to left. */
-const RTL_LANGUAGES = ['ar'];
 
 interface Bar {
   key: string;
@@ -59,6 +61,8 @@ export class YearRecapPlayerComponent {
   readonly closed = output<void>();
   /** The last slide came on screen; once. */
   readonly finished = output<void>();
+  /** The member wants an image of this slide. */
+  readonly shared = output<ShareableYearRecapSlide>();
 
   private readonly transloco = inject(TranslocoService);
 
@@ -68,7 +72,7 @@ export class YearRecapPlayerComponent {
 
   /** Set here, because the app itself sets no direction for any language. */
   protected readonly direction = computed(() =>
-    RTL_LANGUAGES.includes(this.lang()) ? 'rtl' : 'ltr',
+    isRtl(this.lang()) ? 'rtl' : 'ltr',
   );
 
   protected readonly index = linkedSignal(() => this.startAt());
@@ -82,6 +86,13 @@ export class YearRecapPlayerComponent {
   private pressedAt: number | undefined;
 
   protected readonly current = computed(() => this.slides()[this.index()]);
+
+  /** The slide on screen, unless it may not leave the app. */
+  protected readonly shareable = computed(() => {
+    const slide = this.current();
+
+    return isShareableSlide(slide) ? slide : undefined;
+  });
 
   protected readonly isLast = computed(
     () => this.index() >= this.slides().length - 1,

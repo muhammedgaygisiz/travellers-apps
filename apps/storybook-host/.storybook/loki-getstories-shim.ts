@@ -115,11 +115,33 @@ const SETTLE_TIMEOUT_MS = 10000;
 // while a skeleton is on screen, but only up to this cap, so a story whose
 // subject genuinely *is* a skeleton still settles instead of stalling.
 // Must exceed the largest `@placeholder (minimum ...)` in the codebase.
+//
+// The cap runs from the last DOM mutation, not from the start of the story:
+// the placeholder's own timer starts when the placeholder is inserted, and on
+// a busy CI runner that came late enough for a cap counted from the start to
+// run out first, so the skeleton was captured (GitHub issue #2547).
 const SKELETON_GRACE_MS = 1500;
 
-const skeletonsSettled = (elapsedMs: number): boolean =>
-  elapsedMs >= SKELETON_GRACE_MS ||
+const skeletonsSettled = (quietMs: number): boolean =>
+  quietMs >= SKELETON_GRACE_MS ||
   document.querySelector('ion-skeleton-text') === null;
+
+// An image can be `complete` and still not be painted: with
+// `decoding="async"` Chrome paints the page first and adds the photo once it
+// is decoded, so a capture taken in between shows an empty box (GitHub issue
+// #2547). Synchronous decoding makes the frame that is captured wait for it.
+const decodeImages = async (): Promise<void> => {
+  // `decode()` on a lazy image that was never loaded would wait for ever.
+  const loaded = collectImages().filter((image) => image.complete);
+
+  await Promise.all(
+    loaded.map((image) => {
+      image.decoding = 'sync';
+      // Rejects for a broken image, which a story may render on purpose.
+      return image.decode().catch(() => undefined);
+    }),
+  );
+};
 
 // Resolves once the story has stopped changing and its images have finished.
 //
@@ -196,8 +218,12 @@ const awaitStorySettled = async (
 
   try {
     while (Date.now() - start < SETTLE_TIMEOUT_MS) {
-      const quiet = Date.now() - lastMutation >= QUIET_PERIOD_MS;
-      if (quiet && skeletonsSettled(Date.now() - start) && imagesSettled()) {
+      const quietMs = Date.now() - lastMutation;
+      if (
+        quietMs >= QUIET_PERIOD_MS &&
+        skeletonsSettled(quietMs) &&
+        imagesSettled()
+      ) {
         break;
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -205,6 +231,8 @@ const awaitStorySettled = async (
   } finally {
     observer.disconnect();
   }
+
+  await decodeImages();
 
   if (options.resetScroll) {
     resetScrollPositions();

@@ -24,6 +24,14 @@ module.exports = {
   // one-pixel shift, a one-pixel line or a slight colour change still fail.
   'looks-same': { antialiasingTolerance: 4 },
   chromeRetries: 5,
+  // Loki's defaults plus `--disable-partial-raster`. When only part of a page
+  // is repainted, Chrome redraws just that area over the old pixels, and a curve
+  // that crosses its edge is anti-aliased differently than in a full paint. On a
+  // busy runner an image landing after the first paint caused exactly that, and
+  // `Components/Dish Card/Open` failed on its dashed border (issue #2547).
+  // With the flag every repaint draws the whole tile, as a first paint does.
+  chromeFlags:
+    '--headless --disable-gpu --hide-scrollbars --disable-partial-raster',
   // Loki fails a story if any request fails to load. Visual references must not
   // depend on live third-party services (OpenStreetMap tiles, web fonts, Google
   // avatars, Firebase Storage photos, ...), which can be blocked or flaky inside

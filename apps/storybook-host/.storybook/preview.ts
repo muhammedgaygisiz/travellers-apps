@@ -31,6 +31,26 @@ type LokiWindow = Window & { loki?: { isRunning?: boolean } };
 const isRunningUnderLoki = (): boolean =>
   Boolean((window as LokiWindow).loki?.isRunning);
 
+const MAP_CREDIT_STYLE_ID = 'loki-hide-map-credit';
+
+/**
+ * Hides Leaflet's credit in Loki captures. Chrome anti-aliases its letters one
+ * of two ways from run to run, which failed `Pages/Search/Country Map View` on
+ * a pull request that never touched it (issue #2534). `visibility` keeps its
+ * box, so nothing else in the capture moves. Manual Storybook shows it.
+ */
+const hideMapCreditUnderLoki = (): void => {
+  if (!isRunningUnderLoki() || document.getElementById(MAP_CREDIT_STYLE_ID)) {
+    return;
+  }
+
+  const style = document.createElement('style');
+  style.id = MAP_CREDIT_STYLE_ID;
+  style.textContent =
+    '.leaflet-control-attribution { visibility: hidden !important; }';
+  document.head.append(style);
+};
+
 /**
  * The three viewports the app is reviewed at.
  *
@@ -130,6 +150,7 @@ const parameters = {
 // `@defer` with a `@placeholder (minimum ...)`) and images before capturing.
 const withLokiSettle: Decorator = (storyFn, context): ReturnType<StoryFn> => {
   registerLokiSettle(context.parameters['lokiSettle'] as LokiSettleOptions);
+  hideMapCreditUnderLoki();
   return storyFn(context);
 };
 

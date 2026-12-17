@@ -70,12 +70,12 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 ### The Card And The Player
 
-| #        | Rule                                                                                                                                                                                                                                                        |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **R-13** | The card is on the main feed alone, and only while the recap is open. It names the member's year with up to three of their photos, or the tribe's year with the logo when they have no Bite in it.                                                          |
-| **R-14** | A slide stays for six seconds and its bar fills meanwhile. The last one stays. The time stops while the member holds the slide, presses pause, or has another page or app in front, and goes on from there. With reduced motion nothing moves on by itself. |
-| **R-15** | A tap on the last two thirds of the slide in reading direction moves on, and on the first third moves back. Both are buttons a keyboard and a screen reader reach, and Arabic mirrors them with the slide.                                                  |
-| **R-16** | Every slide ends with the BiteTribe logo, the name and `bitetribe.app`, so a plain screenshot says where it is from. Your table also says that only the member sees it.                                                                                     |
+| #        | Rule                                                                                                                                                                                                                                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-13** | The card is on the main feed alone, and only while the recap is open. It names the member's year with up to three of their photos, or the tribe's year with the logo when they have no Bite in it. It is the first thing below the chips, above the tribe slot, and arrives together with the feed ([UC - Discover Bites](uc-discover-bites.md)). |
+| **R-14** | A slide stays for six seconds and its bar fills meanwhile. The last one stays. The time stops while the member holds the slide, presses pause, or has another page or app in front, and goes on from there. With reduced motion nothing moves on by itself.                                                                                       |
+| **R-15** | A tap on the last two thirds of the slide in reading direction moves on, and on the first third moves back. Both are buttons a keyboard and a screen reader reach, and Arabic mirrors them with the slide.                                                                                                                                        |
+| **R-16** | Every slide ends with the BiteTribe logo, the name and `bitetribe.app`, so a plain screenshot says where it is from. Your table also says that only the member sees it.                                                                                                                                                                           |
 
 ### Sharing A Slide
 
@@ -117,6 +117,7 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 - Epic [#2536] - look back on your year in Bites and share it.
 - [#2537] - the figures, the foodie type, the totals and the dates.
 - [#2538], [#2539], [#2540], [#2541] - the slides, sharing, the push and the characters.
+- [#2545] - the card, the tribe slot and the dietary chip together on the home page.
 
 ## Related Domains
 
@@ -135,3 +136,4 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 [#2539]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2539
 [#2540]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2540
 [#2541]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2541
+[#2545]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2545

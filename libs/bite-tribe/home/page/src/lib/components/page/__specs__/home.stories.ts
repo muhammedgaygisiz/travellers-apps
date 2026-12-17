@@ -2,7 +2,7 @@ import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { BiteTribeHomeComponent } from '../home.component';
 import { provideIonicAngular } from '@ionic/angular';
 import { addNecessaryIcons, APP_TITLE, getIonicConfig } from 'utils';
-import type { Bite } from 'model';
+import type { Bite, TribeSlotBite } from 'model';
 
 addNecessaryIcons();
 
@@ -136,5 +136,63 @@ export const WithDietaryFilter: Story = {
       count: 3,
       authors: [{ userId: 'ana' }, { userId: 'ben' }],
     },
+  },
+};
+
+const HOUR_MS = 60 * 60 * 1000;
+
+const railBite = (
+  id: string,
+  name: string,
+  author: string,
+  hours: number,
+  city: string,
+): TribeSlotBite => ({
+  bite: {
+    id,
+    name,
+    image: '',
+    imagePath: 'assets/demo/bite-demo.png',
+    city,
+  } as Bite,
+  author: { userId: author.toLowerCase(), displayName: author },
+  ageMs: hours * HOUR_MS,
+  isNew: hours < 2,
+  timeLeft: 1 - hours / 24,
+});
+
+const recapPhoto = (id: string): Bite =>
+  ({ id, image: '', imagePath: 'assets/demo/bite-demo.png' }) as Bite;
+
+/**
+ * While the year-end recap is open, its card is the first thing below the
+ * pinned header, above the tribe's news (issue #2545). Here with the rail and
+ * the dietary chip's second header row.
+ */
+export const WithRecapCardAndTribeRail: Story = {
+  args: {
+    ...WithDietaryFilter.args,
+    yearRecapCard: {
+      year: 2026,
+      hasBites: true,
+      photoBites: [recapPhoto('a'), recapPhoto('b'), recapPhoto('c')],
+    },
+    tribeSlot: {
+      state: 'rail',
+      newCount: 3,
+      bites: [
+        railBite('nata', 'Pastel de nata', 'Ana', 0.5, 'Lisbon'),
+        railBite('pho', 'Pho Bo', 'Ben', 5, 'Hanoi'),
+        railBite('burger', 'Smash Burger', 'Chloé', 14, 'Berlin'),
+      ],
+    },
+  },
+};
+
+/** The recap card above the tribe's one line, with the dietary chip. */
+export const WithRecapCardAndTribeLine: Story = {
+  args: {
+    ...WithDietaryFilter.args,
+    yearRecapCard: WithRecapCardAndTribeRail.args?.yearRecapCard,
   },
 };

@@ -31,6 +31,8 @@ const MockHomeService = {
   maxPriceHome: signal(0),
   dietaryLabels: signal([]),
   dietarySettings: signal({ enabled: true, source: 'reported' }),
+  feedHeld: signal(false),
+  admitLateArrivals: vi.fn(),
   isReloading: signal(false),
   hasErrorLoadingGpsPosition: signal(false),
   hasErrorLoadingBites: signal(false),
@@ -151,6 +153,14 @@ describe(HomeContainer.name, () => {
 
     expect(MockHomeService.trackTribeSlotShown).toHaveBeenCalledWith('empty');
     MockHomeService.tribeSlot.set(undefined);
+  });
+
+  it('lets late arrivals in before the page shows again', () => {
+    MockHomeService.admitLateArrivals.mockClear();
+
+    fixture.componentInstance.ionViewWillEnter();
+
+    expect(MockHomeService.admitLateArrivals).toHaveBeenCalledTimes(1);
   });
 
   it('asks for the year recap card on every visit', () => {

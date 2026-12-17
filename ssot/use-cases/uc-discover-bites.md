@@ -40,6 +40,7 @@ them, and the `Your tribe` page and the tribe slot above the feed of
 - Every step of a feed load is bounded in time, and the loading state always resolves into either bites or a named failure. The position read gives up after fifteen seconds and the `loadBitesByLocation` call after twenty, because both sit in front of the Home skeleton: iOS hands the position request to CoreLocation without a timeout of its own, so a device that produced no fix — the state a phone can sit in right after regaining connectivity — kept the feed hidden until the app was force-quit, the case in GitHub issue [#1230].
 - A position read that lands under the movement threshold ends the initial load itself, because it deliberately skips the refetch and no later event would clear the loading state.
 - The skeleton stands in only for a feed that is not there yet. Once bites are on screen, a resynchronization reports itself through the header progress bar and leaves them readable and navigable.
+- On the first home load of an account, the Bites arrive together with the year-end recap card and the tribe slot above them, so nothing moves under the member's finger ([#2545]). The skeleton stays until the card and the slot have their answer, at most two seconds after the feed is ready. What is not there by then stays away until the next visit to home or a pull to refresh (`HomeArrivalService`).
 - A feed synchronization that fails or runs out of time raises its own error, separate from the location error, and offers a retry. The two are kept apart so a stalled feed is never reported as a location problem, and a location error never outlives the read that produced it.
 - The Bites of the people a member follows reach them without changing the home feed ([epic-2384][#2384]). The home title, its Search, Bitemap and sort chips, and its feed of everyone stay as they are.
   - **Who counts.** Every account the member follows, and a private one only where its owner accepted the follow, minus every pair blocked in either direction: the rule the new-Bite push already applies, per [UC - Manage Profile And Social Graph](uc-manage-profile-and-social-graph.md). Only new, listable Bites count; likes, saves and ratings do not.
@@ -129,3 +130,4 @@ reads and ask for no permission of their own.
 [#2387]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2387
 [#2388]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2388
 [#2470]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2470
+[#2545]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2545

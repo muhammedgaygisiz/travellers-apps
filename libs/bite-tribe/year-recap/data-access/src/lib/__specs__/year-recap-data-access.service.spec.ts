@@ -189,6 +189,33 @@ describe(YearRecapDataAccessService.name, () => {
       expect(service.card()).toBeUndefined();
     });
 
+    it('has its answer once the card is decided (issue #2545)', async () => {
+      expect(service.cardSettled()).toBe(false);
+
+      await service.refreshCard();
+      expect(service.cardSettled()).toBe(false);
+
+      await settle();
+      expect(service.cardSettled()).toBe(true);
+      expect(service.card()).toBeDefined();
+    });
+
+    it('has its answer when no recap is open', async () => {
+      storeTotals(undefined);
+      await service.refreshCard();
+
+      expect(service.cardSettled()).toBe(true);
+    });
+
+    it('has its answer when a read fails', async () => {
+      bitesByUser.mockRejectedValue(new Error('offline'));
+      await service.refreshCard();
+      await settle();
+
+      expect(service.cardSettled()).toBe(true);
+      expect(service.card()).toBeUndefined();
+    });
+
     it('asks for the Bites again after they could not be read', async () => {
       bitesByUser.mockRejectedValueOnce(new Error('offline'));
       await service.refreshCard();

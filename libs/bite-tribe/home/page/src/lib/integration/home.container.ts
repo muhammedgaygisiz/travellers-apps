@@ -30,6 +30,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
       [dietarySettings]="service.dietarySettings()"
       (dietaryEnabledChange)="service.setDietaryFilterEnabled($event)"
       (dietarySourceChange)="service.setDietaryFilterSource($event)"
+      [feedHeld]="service.feedHeld()"
       [isReloading]="service.isReloading()"
       [hasErrorLoadingGpsPosition]="service.hasErrorLoadingGpsPosition()"
       [hasErrorLoadingBites]="service.hasErrorLoadingBites()"
@@ -162,6 +163,10 @@ export class HomeContainer {
       this.trackPromptShownOnce();
     }
   });
+
+  ionViewWillEnter(): void {
+    this.service.admitLateArrivals();
+  }
 
   ionViewDidEnter(): void {
     this.service.refreshYearRecapCard();

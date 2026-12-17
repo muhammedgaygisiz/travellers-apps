@@ -71,6 +71,10 @@ export type NotificationMessageKey =
   | 'weeklyBites.title'
   | 'weeklyBites.bodyOne'
   | 'weeklyBites.bodyMany'
+  // The year-end recap is open (GitHub issue #2540). It is about the member's
+  // own year and promotes nothing, which App Store guideline 4.5.4 requires.
+  | 'yearRecap.title'
+  | 'yearRecap.body'
   | 'leaderboard.title'
   | 'leaderboard.enteredTop'
   | 'leaderboard.droppedOut'

@@ -60,6 +60,8 @@ export const ja: NotificationMessages = {
   'weeklyBites.bodyOne': '先週、BiteTribeで1件の新しいBiteがシェアされました',
   'weeklyBites.bodyMany':
     '先週、BiteTribeで{{count}}件の新しいBiteがシェアされました',
+  'yearRecap.title': 'Bitesで振り返る{{year}}年ができました',
+  'yearRecap.body': '食べたものと場所を見てみましょう',
   'leaderboard.title': 'ランキングのお知らせ',
   'leaderboard.enteredTop':
     'ランキングのトップ{{limit}}に{{rank}}位で入りました！🎉',

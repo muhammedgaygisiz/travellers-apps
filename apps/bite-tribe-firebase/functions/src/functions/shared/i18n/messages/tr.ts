@@ -58,6 +58,8 @@ export const tr: NotificationMessages = {
   'weeklyBites.title': "🍽️ Haftanın Bite'ları burada 🤩",
   'weeklyBites.bodyOne': 'BiteTribe geçen hafta 1 yeni Bite paylaştı',
   'weeklyBites.bodyMany': 'BiteTribe geçen hafta {{count}} yeni Bite paylaştı',
+  'yearRecap.title': 'Bites ile {{year}} yılın hazır',
+  'yearRecap.body': 'Ne yediğini ve nerede yediğini gör',
   'leaderboard.title': 'Lider tablosu güncellendi',
   'leaderboard.enteredTop':
     'Lider tablosunda {{rank}}. sıradan ilk {{limit}} arasına girdin! 🎉',

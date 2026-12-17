@@ -42,6 +42,7 @@ settings
 restaurantCandidates
 displayNames
 meta
+yearRecapPushes
 accountDeletions
 pushTokens
 config
@@ -428,6 +429,7 @@ notifyBiteCreatorOnReview
 notifyUserOnNewFollower
 sendWeeklyBiteNotification
 updateYearRecap
+sendYearRecapNotification
 handleSharedLinkToBite
 handleDownloadLink
 createUserOnAuthCreate

@@ -112,6 +112,13 @@ describe('buildCollapseKey', () => {
     );
   });
 
+  it('should keep the year in the key of the recap push, on one surface', () => {
+    const key = buildCollapseKey({ type: 'YEAR_RECAP_READY', year: '2026' });
+
+    expect(key).toBe('YEAR_RECAP_READY:YEAR_RECAP_READY:2026');
+    expect(toSurfaceKey(key ?? '')).toBe('YEAR_RECAP_READY');
+  });
+
   it('should not collapse a payload missing the id its key needs', () => {
     // Collapsing on the type alone would merge likes on unrelated Bites into
     // one notification, which loses the other Bites entirely.

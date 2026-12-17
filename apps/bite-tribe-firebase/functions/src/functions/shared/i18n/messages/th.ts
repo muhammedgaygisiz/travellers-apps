@@ -9,12 +9,10 @@ export const th: NotificationMessages = {
   'emailVerification.linkLabel': 'ยืนยันที่อยู่อีเมล',
   'visitSummary.subject': 'การมาเยือน {{restaurant}} ของคุณ',
   'visitSummary.heading': 'สิ่งที่คุณสั่ง',
-  'visitSummary.intro':
-    'นี่คือสรุปการมาเยือน {{restaurant}} ของคุณเมื่อ {{date}}',
+  'visitSummary.intro': 'นี่คือสรุปการมาเยือน {{restaurant}} ของคุณเมื่อ {{date}}',
   'visitSummary.total': 'ยอดรวม',
   'visitSummary.settled': 'ร้านอาหารทำเครื่องหมายว่าชำระแล้ว',
-  'visitSummary.unsettled':
-    'ร้านอาหารไม่ได้บันทึกการชำระเงินสำหรับการมาเยือนครั้งนี้',
+  'visitSummary.unsettled': 'ร้านอาหารไม่ได้บันทึกการชำระเงินสำหรับการมาเยือนครั้งนี้',
   'visitSummary.footnote':
     'นี่เป็นสรุปรายการที่สั่ง ไม่ใช่ใบเสร็จ ใบเสร็จของคุณออกโดยร้านอาหาร',
   'visitReminder.title': 'อร่อยไหม',
@@ -31,8 +29,7 @@ export const th: NotificationMessages = {
   'restaurantFollower.title': 'ผู้ติดตามใหม่',
   'restaurantFollower.body': '{{restaurant}} มีผู้ติดตามใหม่',
   'dietaryLabelDisputed.title': 'ลูกค้าโต้แย้งป้ายอาหาร',
-  'dietaryLabelDisputed.body':
-    'ลูกค้าโต้แย้งป้ายอาหารของ {{dish}} ที่ {{restaurant}}',
+  'dietaryLabelDisputed.body': 'ลูกค้าโต้แย้งป้ายอาหารของ {{dish}} ที่ {{restaurant}}',
   'dietaryLabelRemoved.title': 'ลบป้ายอาหารแล้ว',
   'dietaryLabelRemoved.body':
     'ป้ายอาหารของ {{dish}} ที่ {{restaurant}} ถูกลบหลังจากลูกค้ารายงาน',
@@ -54,8 +51,9 @@ export const th: NotificationMessages = {
     'Bite ใหม่ของคุณขัดต่อแนวทางชุมชนของเราและถูกนำออกแล้ว คุณโพสต์ใหม่ด้วยข้อความอื่นได้',
   'weeklyBites.title': '🍽️ Bites ประจำสัปดาห์มาแล้ว 🤩',
   'weeklyBites.bodyOne': 'BiteTribe แชร์ Bite ใหม่ 1 รายการเมื่อสัปดาห์ที่แล้ว',
-  'weeklyBites.bodyMany':
-    'BiteTribe แชร์ Bite ใหม่ {{count}} รายการเมื่อสัปดาห์ที่แล้ว',
+  'weeklyBites.bodyMany': 'BiteTribe แชร์ Bite ใหม่ {{count}} รายการเมื่อสัปดาห์ที่แล้ว',
+  'yearRecap.title': 'ปี {{year}} ของคุณใน Bites พร้อมแล้ว',
+  'yearRecap.body': 'ดูว่าคุณกินอะไร และที่ไหน',
   'leaderboard.title': 'อัปเดตกระดานผู้นำ',
   'leaderboard.enteredTop':
     'คุณเข้าสู่ท็อป {{limit}} ที่อันดับ {{rank}} บนกระดานผู้นำแล้ว! 🎉',
@@ -71,8 +69,7 @@ export const th: NotificationMessages = {
   'leaderboard.mostLikedDropped':
     'Bite {{dish}} ของคุณตกไปอยู่อันดับ {{rank}} ในรายการที่ถูกใจมากที่สุด',
   'weeklyAward.title': '🏆 ผลประจำสัปดาห์',
-  'weeklyAward.bodyMostBites':
-    'ยินดีด้วย คุณจบสัปดาห์นี้ที่อันดับ {{place}} ในกระดานอันดับ!',
+  'weeklyAward.bodyMostBites': 'ยินดีด้วย คุณจบสัปดาห์นี้ที่อันดับ {{place}} ในกระดานอันดับ!',
   'weeklyAward.bodyMostLiked':
     'ยินดีด้วย Bite ของคุณจบสัปดาห์นี้ที่อันดับ {{place}} ในรายการที่ถูกใจมากที่สุด!',
   'countryBadge.title': '🎉 เหรียญตราประเทศใหม่!',
@@ -94,8 +91,7 @@ export const th: NotificationMessages = {
   'newUserFollowUp.peopleHeading': 'นักชิมที่น่าติดตาม',
   'newUserFollowUp.openBite': 'เปิด Bite',
   'newUserFollowUp.openProfile': 'ดูโปรไฟล์',
-  'newUserFollowUp.footer':
-    'คุณได้รับอีเมลนี้เพียงครั้งเดียว เพราะคุณเพิ่งเข้าร่วม BiteTribe',
+  'newUserFollowUp.footer': 'คุณได้รับอีเมลนี้เพียงครั้งเดียว เพราะคุณเพิ่งเข้าร่วม BiteTribe',
   'newUserFollowUp.unsubscribeLabel': 'ยกเลิกการรับอีเมลจาก BiteTribe',
   'newUserWeekFollowUp.emailSubject': 'มีอะไรใหม่บน BiteTribe สัปดาห์นี้',
   'newUserWeekFollowUp.emailIntro':
@@ -115,7 +111,6 @@ export const th: NotificationMessages = {
   'emailUnsubscribe.confirm':
     'BiteTribe จะหยุดส่งอีเมลแบบนี้ให้คุณ อีเมลเกี่ยวกับบัญชี เช่น อีเมลยืนยัน จะยังคงส่งถึงคุณ',
   'emailUnsubscribe.button': 'ยกเลิกการรับ',
-  'emailUnsubscribe.done':
-    'คุณยกเลิกการรับแล้ว BiteTribe จะไม่ส่งอีเมลแบบนี้ให้คุณอีก',
+  'emailUnsubscribe.done': 'คุณยกเลิกการรับแล้ว BiteTribe จะไม่ส่งอีเมลแบบนี้ให้คุณอีก',
   'emailUnsubscribe.invalid': 'ลิงก์ยกเลิกการรับนี้ใช้ไม่ได้แล้ว',
 };

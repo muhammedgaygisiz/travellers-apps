@@ -4,9 +4,10 @@
 
 **Level:** L1
 Supported today. Every notification named in `Supported Evidence` ships, together with the
-eight contracts below: how a tap resolves to a surface, how notifications collapse and clear,
+contracts below: how a tap resolves to a surface, how notifications collapse and clear,
 the language they arrive in, how a release is announced, the country badge, the review-thread
-fan-out, the follow request pushes, and per-installation delivery. The release announcement is the only one a person
+fan-out, the tagged user, the follow request pushes, the restaurant follower, the dietary label
+disputes, the year recap, and per-installation delivery. The release announcement is the only one a person
 fires; everything else runs from a backend trigger or a schedule.
 
 ## Goal
@@ -29,7 +30,7 @@ clear, and which installations they are delivered to.
 - Backend functions react to new Bites, likes, reviews, followers, and weekly activity.
 - Backend functions can notify users about meaningful leaderboard ranking changes.
 - Notifications or shared-link behavior keep users connected to activity.
-- Tapping a notification opens the surface it talks about: the Bite, the follower profile, the follow-requests page, the profile of an owner who accepted a request, the leaderboard (on the **Most liked** tab when the notification is about a Bite's move there, [#2028]; on **Last week** of the list a weekly top-3 award was won on, [#2031]), or the weekly bites page.
+- Tapping a notification opens the surface it talks about: the Bite, the follower profile, the follow-requests page, the profile of an owner who accepted a request, the leaderboard (on the **Most liked** tab when the notification is about a Bite's move there, [#2028]; on **Last week** of the list a weekly top-3 award was won on, [#2031]), the weekly bites page, or the year recap.
 - Notifications about the same thing replace one another instead of stacking, and
   the ones about a surface are cleared once the user opens it.
 - The weekly summary counts one calendar week (Monday to Sunday, Europe/Zurich) and carries those bounds, so its landing page lists the Bites of exactly that week even when the user opens it days later.
@@ -39,6 +40,7 @@ clear, and which installations they are delivered to.
 - A user the creator tags in a Bite is told so with `BITE_TAGGED`, and tapping it opens the Bite. See the Tagged User Contract below.
 - A private profile's owner is told of a new follow request, and its requester is told when the owner accepts it. See the Follow Request Contract below.
 - A new Bite by a private author reaches the followers its owner accepted, and nobody else. See the Follow Request Contract below.
+- Once a year, a member with a Bite in the year is told that their year in Bites is ready. See the Year Recap Contract below.
 
 ## Notification Navigation Contract
 
@@ -312,6 +314,29 @@ Issue [#2198] tells a restaurant's owners when diners dispute one of its dietary
   diner (`RD-DC-9`). The copy is `biteDietaryLabelDisputed` and follows the Localization
   Contract. It opens the Bite, and its key is the type, the Bite and the label.
 
+## Year Recap Contract
+
+Issue [#2540], part of epic [#2536], tells members once that their recap is open. The recap
+itself is owned by [UC - Look Back On A Year In Bites](uc-look-back-on-a-year-in-bites.md).
+
+- **When.** `sendYearRecapNotification` runs on 29 December at 18:00 `Europe/Zurich`, the day
+  after the recap opens. When the 29th is a Monday it sends on the 30th instead, because the
+  weekly summary goes out then. It asks `/meta/yearRecap` as the app does, and sends nothing
+  while no recap is open.
+- **Who.** Every member with a Bite in the year whose `appBuildNumber` is 106 or higher, the
+  first build that can open the recap. The number is the one the account last used on any
+  device, the web included, so a member whose phone is older than their last web visit can get
+  a push that their phone does not route.
+- **Once.** The year is claimed in a transaction on `/yearRecapPushes/{year}`, which the rules
+  refuse to every client, before anything is sent. A second run sends nothing. A send that
+  fails halfway is not repeated either: the rest still have the card on the home page.
+- **What.** `YEAR_RECAP_READY`, carrying `year`. The copy is `yearRecap` and follows the
+  Localization Contract. It is about the member's own year and promotes nothing.
+- **Where it lands.** It opens the recap at `/year-recap`, which is also its surface: the key is
+  `YEAR_RECAP_READY:YEAR_RECAP_READY:<year>`, so opening the recap clears it.
+- **Limit.** It counts as that week's re-engagement message, of which epic [#2000] allows one a
+  week. A nudge built there must leave out the recipients of this push for that week.
+
 ## Installation Contract
 
 Issue [#1184]
@@ -345,8 +370,8 @@ a tap has to open the surface it names rather than landing on Home.
 
 **[Secondary]** - which notifications exist: followers on a new Bite, likes, reviews and
 replies, the weekly summary, the daily leaderboard, the country badge, the follow request
-pushes, and the release announcement. Each drives engagement and none is required for the app to work. The Collapse,
-Localization, Release Announcement, Country Badge, Review Thread and Follow Request contracts are secondary
+pushes, the year recap, and the release announcement. Each drives engagement and none is required for the app to work. The Collapse,
+Localization, Release Announcement, Country Badge, Review Thread, Follow Request and Year Recap contracts are secondary
 with the notifications they shape.
 
 Not on this page: the settings surface that lists installations and switches them. That is
@@ -356,6 +381,8 @@ Not on this page: the settings surface that lists installations and switches the
 
 Relevant.
 
+- Guideline 4.5.4 forbids marketing pushes without opt-in. The year recap push ([#2540]) is about
+  the member's own year and carries no promotion or offer.
 - The notification permission is a user-facing OS prompt on both platforms. iOS asks through
   `UNUserNotificationCenter`; Android 13 and later require `POST_NOTIFICATIONS`, which reaches
   the app by manifest merge from `@capacitor-firebase/messaging` rather than being declared in
@@ -376,6 +403,7 @@ Relevant.
   `acceptFollowRequest`
 - `sendWeeklyBiteNotification`
 - `sendDailyLeaderboardNotification`
+- `sendYearRecapNotification`, with its day in `isYearRecapPushDay` of `shared/utils/year-recap.ts`
 - `sendNewVersionNotification`, guarded by `requireAdmin` and triggered from its own
   surface in the admin app
 - `notifyOnNewCountryBadge`, awarded from `enrichBiteAddressOnWrite`
@@ -404,6 +432,7 @@ Relevant.
 - Issue [#2167] sends a private author's new-Bite push to their accepted followers, in the Follow Request Contract above, part of epic [#2144].
 - Issue [#2168] marks a profile's followers accepted when it turns private and accepts its requests without a push when it turns public, part of epic [#2144].
 - Issue [#2198] is the Dietary Label Dispute Contract above - a restaurant's owners are told about a label's first dispute and its removal, part of epic-2193.
+- Issue [#2540] is the Year Recap Contract above - one push a year that the recap is ready, part of epic [#2536].
 - Issue [#1184] is the Installation Contract above - notification delivery becomes per-installation rather than per-account. Closed. Shared with [UC - Configure Personal Settings](uc-configure-personal-settings.md), which owns the settings surface this delivery state feeds.
 
 ## Related Domains
@@ -419,6 +448,7 @@ Relevant.
   switches delivery, and where `Settings.pushNotifications` was retired
 - [UC - Inspect Bite Details](uc-inspect-bite-details.md) - the surface a tapped Bite or review-reply notification opens
 - [UC - Run Operational Migrations](uc-run-operational-migrations.md) - where the release announcement is fired
+- [UC - Look Back On A Year In Bites](uc-look-back-on-a-year-in-bites.md) - the recap the yearly push opens
 - [UC - Use Gamification Signals](uc-use-gamification-signals.md) - the leaderboard the daily notification reports on
 - [Implementation - Store Declarations](../implementation/store-declarations.md)
 
@@ -444,3 +474,6 @@ Relevant.
 [#2198]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2198
 [#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
 [#2320]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2320
+[#2000]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2000
+[#2536]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2536
+[#2540]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2540

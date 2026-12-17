@@ -57,6 +57,8 @@ export const id: NotificationMessages = {
   'weeklyBites.bodyOne': 'BiteTribe membagikan 1 Bite baru minggu lalu',
   'weeklyBites.bodyMany':
     'BiteTribe membagikan {{count}} Bite baru minggu lalu',
+  'yearRecap.title': '{{year}}-mu dalam Bites sudah siap',
+  'yearRecap.body': 'Lihat apa yang kamu makan, dan di mana',
   'leaderboard.title': 'Papan peringkat diperbarui',
   'leaderboard.enteredTop':
     'Kamu masuk {{limit}} besar di peringkat {{rank}} papan peringkat! 🎉',

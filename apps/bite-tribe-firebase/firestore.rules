@@ -352,6 +352,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    /**
+     * The years whose recap push went out (GitHub issue #2540). Written by
+     * `sendYearRecapNotification` alone and read by nobody else.
+     */
+    match /yearRecapPushes/{year} {
+      allow read, write: if false;
+    }
+
     // ------------------------------------------------------------------ menus
 
     /**

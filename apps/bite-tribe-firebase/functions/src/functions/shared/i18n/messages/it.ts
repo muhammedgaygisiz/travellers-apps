@@ -62,6 +62,8 @@ export const it: NotificationMessages = {
     'La BiteTribe ha condiviso 1 nuovo Bite la scorsa settimana',
   'weeklyBites.bodyMany':
     'La BiteTribe ha condiviso {{count}} nuovi Bites la scorsa settimana',
+  'yearRecap.title': 'Il tuo {{year}} in Bites è pronto',
+  'yearRecap.body': 'Guarda cosa hai mangiato e dove',
   'leaderboard.title': 'Classifica aggiornata',
   'leaderboard.enteredTop':
     'Hai raggiunto la top {{limit}}, in posizione {{rank}} della classifica! 🎉',

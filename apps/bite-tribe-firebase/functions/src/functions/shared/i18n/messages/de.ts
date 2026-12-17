@@ -60,6 +60,8 @@ export const de: NotificationMessages = {
   'weeklyBites.bodyOne': 'In BiteTribe wurde letzte Woche 1 neuer Bite geteilt',
   'weeklyBites.bodyMany':
     'In BiteTribe wurden letzte Woche {{count}} neue Bites geteilt',
+  'yearRecap.title': 'Dein {{year}} in Bites ist da',
+  'yearRecap.body': 'Sieh, was du gegessen hast, und wo',
   'leaderboard.title': 'Bestenliste aktualisiert',
   'leaderboard.enteredTop':
     'Du bist auf Platz {{rank}} in die Top {{limit}} der Bestenliste eingestiegen! 🎉',

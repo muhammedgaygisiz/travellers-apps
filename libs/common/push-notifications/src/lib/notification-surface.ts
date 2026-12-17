@@ -27,6 +27,7 @@ const SEPARATOR = ':';
 const LEADERBOARD_SURFACE = 'LEADERBOARD_RANK_CHANGE';
 const WEEKLY_BITES_SURFACE = 'WEEKLY_BITE_SUMMARY';
 const FOLLOW_REQUESTS_SURFACE = 'FOLLOW_REQUEST';
+const YEAR_RECAP_SURFACE = 'YEAR_RECAP_READY';
 
 /**
  * Reads the surface out of a delivered notification's collapse key.
@@ -95,6 +96,9 @@ export const toNotificationSurface = (
 
     case PATH.FOLLOW_REQUESTS:
       return FOLLOW_REQUESTS_SURFACE;
+
+    case PATH.YEAR_RECAP:
+      return YEAR_RECAP_SURFACE;
 
     default:
       return undefined;

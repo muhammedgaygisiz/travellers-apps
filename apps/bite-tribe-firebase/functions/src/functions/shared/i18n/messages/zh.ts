@@ -52,6 +52,8 @@ export const zh: NotificationMessages = {
   'weeklyBites.title': '🍽️ 本周的Bite来啦 🤩',
   'weeklyBites.bodyOne': '上周BiteTribe上分享了1个新Bite',
   'weeklyBites.bodyMany': '上周BiteTribe上分享了{{count}}个新Bite',
+  'yearRecap.title': '你的{{year}}年Bites已准备好',
+  'yearRecap.body': '看看你吃了什么，在哪里吃的',
   'leaderboard.title': '排行榜动态',
   'leaderboard.enteredTop': '你以第{{rank}}名进入了排行榜前{{limit}}名！🎉',
   'leaderboard.droppedOut': '你跌出了排行榜前{{limit}}名。',

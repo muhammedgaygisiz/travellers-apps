@@ -12,6 +12,7 @@ vi.mock('utils', () => ({
     LEADERBOARD: 'leaderboard',
     WEEKLY_BITES: 'weekly-bites',
     FOLLOW_REQUESTS: 'follow-requests',
+    YEAR_RECAP: 'year-recap',
   },
 }));
 
@@ -100,6 +101,18 @@ describe('toNotificationSurface', () => {
     expect(toNotificationSurface('/follow-requests', 'me')).toBe(
       'FOLLOW_REQUEST',
     );
+  });
+
+  it('clears the push that the recap is ready once the recap is open', () => {
+    const surface = toNotificationSurface('/year-recap', 'me');
+
+    expect(surface).toBe('YEAR_RECAP_READY');
+    expect(
+      isNotificationForSurface(
+        'YEAR_RECAP_READY:YEAR_RECAP_READY:2026',
+        surface ?? '',
+      ),
+    ).toBe(true);
   });
 
   it('matches every follow request on the follow-requests page', () => {

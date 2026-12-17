@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), and sharing a slide as an image ([#2539]) are built. The push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), sharing a slide as an image ([#2539]), and the push ([#2540]) are built. The foodie type characters ([#2541]) follow, and what this page says about them is intended.
 
 ## Goal
 
@@ -31,6 +31,7 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 ## Flow
 
 - The recap is open from 28 December 00:00 until 31 January 24:00, `Europe/Zurich`. While it is, a card on the home page opens it.
+- On 29 December, or the 30th when the 29th is a Monday, one push tells the members with a Bite in the year. Its rules are the Year Recap Contract of [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
 - The app reads the member's own Bites and works the slides out on the device, each time the recap opens.
 - The slides play by themselves, in the order of `R-4`. The member can also move by hand, stop the time and close the recap (`R-13` to `R-15`).
 

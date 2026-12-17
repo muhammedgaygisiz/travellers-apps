@@ -55,6 +55,8 @@ export const ko: NotificationMessages = {
   'weeklyBites.bodyOne': '지난주 BiteTribe에 새 Bite 1개가 공유됐어요.',
   'weeklyBites.bodyMany':
     '지난주 BiteTribe에 새 Bite {{count}}개가 공유됐어요.',
+  'yearRecap.title': 'Bites로 보는 나의 {{year}}년이 준비됐어요',
+  'yearRecap.body': '무엇을 어디서 먹었는지 확인해 보세요',
   'leaderboard.title': '순위표 소식',
   'leaderboard.enteredTop':
     '순위표 상위 {{limit}}위 안에 들었어요! 현재 {{rank}}위예요 🎉',

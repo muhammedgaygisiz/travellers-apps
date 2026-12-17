@@ -9,6 +9,7 @@ vi.mock('utils', () => ({
     LEADERBOARD: 'leaderboard',
     WEEKLY_BITES: 'weekly-bites',
     FOLLOW_REQUESTS: 'follow-requests',
+    YEAR_RECAP: 'year-recap',
   },
 }));
 
@@ -215,6 +216,15 @@ describe(toNotificationTarget.name, () => {
         },
       },
     });
+  });
+
+  it('opens the recap once it is ready', () => {
+    expect(
+      toNotificationTarget(
+        { type: 'YEAR_RECAP_READY', year: '2026' },
+        RECIPIENT,
+      ),
+    ).toEqual({ commands: ['year-recap'] });
   });
 
   it('targets the weekly bites page without a range when the payload has none', () => {

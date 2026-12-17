@@ -3273,6 +3273,18 @@ describe('restaurant follower pushes', () => {
   });
 });
 
+/** GitHub issue #2540: the backend's record of the year recap's push. */
+describe('year recap pushes', () => {
+  it('refuses every client, reading or writing', async () => {
+    for (const db of [asConsumer(), asOwner(), asOperator()]) {
+      const ref = doc(db, 'yearRecapPushes', '2026');
+
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref, { year: 2026 }));
+    }
+  });
+});
+
 describe('scan rate limits', () => {
   const counter = (db: Firestore): DocumentReference =>
     doc(db, 'scanRateLimits', 'token_ABCDEFGH_1789030860000');

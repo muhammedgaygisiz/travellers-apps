@@ -27,7 +27,10 @@ export interface YearRecapImageAssets {
   /** The photos by the id of their Bite; one that did not load is missing. */
   photos: ReadonlyMap<string, CanvasImage>;
   logo?: CanvasImage;
-  /** The brand characters by id, for the tribe's image alone. */
+  /**
+   * The characters by id: the tribe's for its image, and the foodie type's for
+   * the image of the type. One that did not load is missing.
+   */
   crew?: ReadonlyMap<string, CanvasImage>;
 }
 
@@ -286,7 +289,8 @@ const printPart = (stage: Stage, photoId: string): Part => {
   };
 };
 
-const badgePart = ({ ctx, assets, sizes }: Stage): Part => ({
+/** The character fills the circle; without it the logo stands inside. */
+const badgePart = ({ ctx, assets, sizes }: Stage, character: string): Part => ({
   before: 0,
   height: sizes.badge + sizes.photoGap,
   min: 70 + sizes.photoGap,
@@ -298,7 +302,11 @@ const badgePart = ({ ctx, assets, sizes }: Stage): Part => ({
     ctx.fillStyle = BADGE_GROUND;
     ctx.fill();
 
-    if (assets.logo) {
+    const image = assets.crew?.get(character);
+
+    if (image) {
+      drawContained(ctx, image, WIDTH / 2 - size / 2, top, size, size);
+    } else if (assets.logo) {
       drawContained(
         ctx,
         assets.logo,
@@ -606,7 +614,7 @@ const toPart = (stage: Stage, block: YearRecapImageBlock): Part => {
     case 'print':
       return printPart(stage, block.photoId);
     case 'badge':
-      return badgePart(stage);
+      return badgePart(stage, block.character);
     case 'crew':
       return crewPart(stage);
     case 'kicker':

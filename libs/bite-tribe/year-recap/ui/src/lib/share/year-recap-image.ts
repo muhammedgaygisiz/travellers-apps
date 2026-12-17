@@ -161,7 +161,7 @@ export const yearRecapImageContent = (
 
       case 'foodieType':
         return [
-          { kind: 'badge' },
+          { kind: 'badge', character: slide.foodieType },
           { kind: 'kicker', text: translate('year-recap-image-foodie-type') },
           {
             kind: 'title',

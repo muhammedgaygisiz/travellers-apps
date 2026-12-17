@@ -169,6 +169,27 @@ describe(YearRecapSlideComponent.name, () => {
     expect(text()).toContain('Food Lover');
   });
 
+  it.each([
+    ['globetrotter', 'foodie-globetrotter'],
+    ['loyalRegular', 'foodie-loyal-regular'],
+    ['explorer', 'foodie-explorer'],
+    ['foodLover', 'foodie-food-lover'],
+  ] as const)(
+    'shows the character of a %s, and the logo when it does not load',
+    (foodieType, file) => {
+      show({ kind: 'foodieType', foodieType, countryCount: 1, cityCount: 1 });
+      const sources = (): (string | null)[] =>
+        all('.badge img').map((img) => img.getAttribute('src'));
+
+      expect(sources()).toEqual([`assets/characters/${file}.svg`]);
+
+      all('.badge img')[0].dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+
+      expect(sources()).toEqual(['assets/icons/logo.svg']);
+    },
+  );
+
   it('names only the people it was given a profile for', () => {
     show(
       {

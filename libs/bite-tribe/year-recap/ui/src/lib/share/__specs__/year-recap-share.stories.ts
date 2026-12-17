@@ -13,6 +13,7 @@ import { provideIonicAngular } from '@ionic/angular';
 import { TranslocoService } from '@jsverse/transloco';
 import { loadBiteImageForCanvas } from 'bite-tribe-common/bite';
 import {
+  FOODIE_TYPE_CHARACTERS,
   loadFonts,
   loadImage,
   SHARE_IMAGE_LOGO_SRC,
@@ -22,7 +23,7 @@ import {
   type ShareImageFormat,
   type YearRecapImageAssets,
 } from 'bite-tribe/share-image-ui';
-import type { YearRecapSlide } from 'model';
+import { FOODIE_TYPES, type YearRecapSlide } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import {
   bite,
@@ -63,6 +64,9 @@ const load = (
       loadFonts(),
       ...YEAR_RECAP_CREW.map(async ({ id, src }) =>
         crew.set(id, await loadImage(src)),
+      ),
+      ...FOODIE_TYPES.map(async (type) =>
+        crew.set(type, await loadImage(FOODIE_TYPE_CHARACTERS[type])),
       ),
       ...(withPhotos
         ? shown
@@ -213,6 +217,19 @@ export const FewPhotos: Story = {
 };
 export const FewPhotosPost: Story = {
   args: { ...FewPhotos.args, format: 'post' },
+};
+
+const FOODIE_TYPE_SLIDES: YearRecapSlide[] = FOODIE_TYPES.map((type) => ({
+  kind: 'foodieType',
+  foodieType: type,
+  countryCount: 3,
+  cityCount: 7,
+}));
+
+/** Each foodie type with its own character. */
+export const FoodieTypes: Story = { args: { slides: FOODIE_TYPE_SLIDES } };
+export const FoodieTypesPost: Story = {
+  args: { slides: FOODIE_TYPE_SLIDES, format: 'post' },
 };
 
 const screen = (choices: YearRecapShareChoice[]): Story => ({

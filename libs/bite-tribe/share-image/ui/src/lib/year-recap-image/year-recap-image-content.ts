@@ -1,3 +1,4 @@
+import type { FoodieType } from 'model';
 import type {
   ShareImageBackgroundId,
   ShareImageTextColourId,
@@ -15,8 +16,8 @@ export type YearRecapImageBlock =
   | { kind: 'grid'; photoIds: string[] }
   /** One photo: framed, or as a print with a white edge and a slight tilt. */
   | { kind: 'photo' | 'print'; photoId: string }
-  /** The foodie type's round picture. */
-  | { kind: 'badge' }
+  /** The foodie type's character on a light circle. */
+  | { kind: 'badge'; character: FoodieType }
   /** The seven brand characters and the logo. */
   | { kind: 'crew' }
   | { kind: 'kicker' | 'title' | 'text' | 'strong'; text: string }
@@ -44,6 +45,18 @@ export const photoGrid = (
   const count = [9, 6, 4].find((size) => photos >= size) ?? photos;
 
   return { count, columns: count === 4 ? 2 : Math.min(count, 3) };
+};
+
+/**
+ * The character of each foodie type, for the slide and the image (GitHub issue
+ * #2541). The artwork fits the circle its canvas encloses, and the cookie is
+ * the same in all four, so the file is drawn as large as the light circle.
+ */
+export const FOODIE_TYPE_CHARACTERS: Record<FoodieType, string> = {
+  globetrotter: 'assets/characters/foodie-globetrotter.svg',
+  loyalRegular: 'assets/characters/foodie-loyal-regular.svg',
+  explorer: 'assets/characters/foodie-explorer.svg',
+  foodLover: 'assets/characters/foodie-food-lover.svg',
 };
 
 /**

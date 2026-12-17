@@ -1,6 +1,6 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
-import type { PublicUser } from 'model';
+import type { FoodieType as FoodieTypeId, PublicUser } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
 import {
   bite,
@@ -61,6 +61,15 @@ export default meta;
 
 type Story = StoryObj<YearRecapPlayerComponent>;
 
+const foodieType = (type: FoodieTypeId): Story => ({
+  args: {
+    slides: [
+      { kind: 'foodieType', foodieType: type, countryCount: 2, cityCount: 4 },
+      { kind: 'tribe' },
+    ],
+  },
+});
+
 /** The slides moving on by themselves: to look at, not to compare. */
 export const Playing: Story = {
   args: { active: true },
@@ -70,7 +79,11 @@ export const Playing: Story = {
 export const YourYear: Story = {};
 export const BestDish: Story = { args: { startAt: 1 } };
 export const YourTaste: Story = { args: { startAt: 2 } };
+/** A Globetrotter. Each type has its own character (GitHub issue #2541). */
 export const FoodieType: Story = { args: { startAt: 3 } };
+export const LoyalRegular: Story = foodieType('loyalRegular');
+export const Explorer: Story = foodieType('explorer');
+export const FoodLover: Story = foodieType('foodLover');
 export const CrowdFavourite: Story = { args: { startAt: 4 } };
 /** Never shared, and says so. */
 export const YourTable: Story = { args: { startAt: 5 } };

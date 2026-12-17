@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), sharing a slide as an image ([#2539]), and the push ([#2540]) are built. The foodie type characters ([#2541]) follow, and what this page says about them is intended.
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), sharing a slide as an image ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) are built.
 
 ## Goal
 
@@ -56,10 +56,11 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 ### The Foodie Type
 
-| #       | Rule                                                                                                                                                                                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **R-8** | The first rule that fits decides: **Globetrotter** for 3 countries or more, **Loyal Regular** for 3 Bites or more at the same place, **Explorer** when every Bite is at a different place, and **Food Lover** for everybody else with 3 Bites or more. |
-| **R-9** | The type is worked out from countries and places only. Tags never decide it, because they are free text in any language.                                                                                                                               |
+| #        | Rule                                                                                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R-8**  | The first rule that fits decides: **Globetrotter** for 3 countries or more, **Loyal Regular** for 3 Bites or more at the same place, **Explorer** when every Bite is at a different place, and **Food Lover** for everybody else with 3 Bites or more. |
+| **R-9**  | The type is worked out from countries and places only. Tags never decide it, because they are free text in any language.                                                                                                                               |
+| **R-23** | Each type has its own character, on the slide and on the image shared from it ([Brand Characters](../marketing/brand-characters.md#the-foodie-types)). One that does not load leaves the BiteTribe logo in its place.                                  |
 
 ### The Tribe's Year
 
@@ -107,6 +108,7 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 - `apps/bite-tribe-firebase/functions/src/functions/recap/update-year-recap.ts` - the scheduled function, with its rules in `shared/utils/year-recap.ts`.
 - `libs/bite-tribe/year-recap` - the recap: `YearRecapDataAccessService` reads the document, the member's Bites and the tagged people; `bt-year-recap-card` and `bt-year-recap-player` draw the card and the slides; `bt-year-recap-share` is the share screen, and `yearRecapImageContent` the whole list of what an image may say; `YearRecapContainer` is the page at `/year-recap`.
 - `drawYearRecapImage` and `bt-year-recap-image` in `libs/bite-tribe/share-image/ui` - the image, drawn with the canvas alone. Storybook `Pages/Year Recap/Share` shows every slide in both shapes, with long names, without photos and mirrored.
+- `FOODIE_TYPE_CHARACTERS` in `libs/bite-tribe/share-image/ui` - the character of each type, for the slide and the image.
 - `ShareImageHandOffService` in `libs/bite-tribe/share-image/data-access` - the installed apps, the share sheet and saving, shared with the Bite's image.
 - `year_recap_shared` in [Implementation - Analytics Events](../implementation/analytics-events.md) - which slide went where. The daily digest counts the members who opened and who shared.
 - `visibleTaggedUsers` in `bite-tribe/api` - the rule of `R-7`, shared with the Bite details page. A block needs no check of its own in the other direction, because `blockUser` takes the tags between the two accounts off their Bites.

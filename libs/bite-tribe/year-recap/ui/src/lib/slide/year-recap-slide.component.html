@@ -123,7 +123,21 @@
 
   @case ('foodieType') {
     <div class="badge">
-      <img src="assets/icons/logo.svg" alt="" draggable="false" />
+      @if (characterFailed()) {
+        <img
+          class="badge__logo"
+          src="assets/icons/logo.svg"
+          alt=""
+          draggable="false"
+        />
+      } @else {
+        <img
+          [src]="characters[current.foodieType]"
+          alt=""
+          draggable="false"
+          (error)="characterFailed.set(true)"
+        />
+      }
     </div>
     <p class="kicker center">{{ 'year-recap-foodie-type' | transloco }}</p>
     <h2 class="title center" data-testid="year-recap-foodie-type">

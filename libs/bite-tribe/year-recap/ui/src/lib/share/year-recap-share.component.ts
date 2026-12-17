@@ -16,6 +16,7 @@ import { IonIcon, IonSpinner } from '@ionic/angular';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { loadBiteImageForCanvas } from 'bite-tribe-common/bite';
 import {
+  FOODIE_TYPE_CHARACTERS,
   loadFonts,
   loadImage,
   rasterise,
@@ -51,6 +52,25 @@ const formatFor = (choice: YearRecapShareChoice): ShareImageFormat =>
   choice === 'share-image' || choice === 'save-image'
     ? 'story'
     : SHARE_IMAGE_APP_FORMAT[choice];
+
+const LOGO = { id: 'logo', src: SHARE_IMAGE_LOGO_SRC };
+
+/** The drawings a slide's image shows; the logo is on every one. */
+const drawingsFor = (
+  slide: ShareableYearRecapSlide,
+): readonly { id: string; src: string }[] => {
+  switch (slide.kind) {
+    case 'tribe':
+      return YEAR_RECAP_CREW;
+    case 'foodieType':
+      return [
+        LOGO,
+        { id: slide.foodieType, src: FOODIE_TYPE_CHARACTERS[slide.foodieType] },
+      ];
+    default:
+      return [LOGO];
+  }
+};
 
 /** Everything that loaded, by id; a file that did not is left out. */
 const loadAll = async <T>(
@@ -138,10 +158,6 @@ export class YearRecapShareComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const slide = this.slide();
-    const drawings: readonly { id: string; src: string }[] =
-      slide.kind === 'tribe'
-        ? YEAR_RECAP_CREW
-        : [{ id: 'logo', src: SHARE_IMAGE_LOGO_SRC }];
     const [photos, crew] = await Promise.all([
       loadAll(
         yearRecapImageBites(slide),
@@ -149,7 +165,7 @@ export class YearRecapShareComponent implements OnInit {
         (bite) => loadBiteImageForCanvas(bite),
       ),
       loadAll(
-        drawings,
+        drawingsFor(slide),
         ({ id }) => id,
         async ({ src }) => rasterise(await loadImage(src)),
       ),

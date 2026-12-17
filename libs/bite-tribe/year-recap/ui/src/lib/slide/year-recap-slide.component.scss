@@ -92,6 +92,9 @@ ul {
   }
 }
 
+// The photos' height is in `--u`, not taken from their width: where the screen
+// is wide for its height they get lower, instead of pushing the text out. At
+// the design's shape they are square, in a content 252 wide.
 .grid {
   display: grid;
   flex: none;
@@ -100,20 +103,24 @@ ul {
   margin-bottom: calc(22 * var(--u));
 
   bt-year-recap-photo {
-    aspect-ratio: 1;
+    height: calc(80 * var(--u));
     border-radius: calc(10 * var(--u));
   }
 }
 
 .grid--two {
   grid-template-columns: repeat(2, 1fr);
+
+  bt-year-recap-photo {
+    height: calc(123 * var(--u));
+  }
 }
 
 .grid--one {
   grid-template-columns: 1fr;
 
   bt-year-recap-photo {
-    aspect-ratio: 6 / 5;
+    height: calc(210 * var(--u));
     border-radius: calc(20 * var(--u));
   }
 }

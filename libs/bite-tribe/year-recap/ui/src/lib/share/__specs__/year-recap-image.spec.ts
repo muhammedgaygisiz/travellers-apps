@@ -147,9 +147,10 @@ describe('the image of a recap slide', () => {
       'foodLover',
       'loyalRegular',
     ] as const) {
-      expect(
-        JSON.stringify(content({ ...of('foodieType'), foodieType })),
-      ).toContain(`-type-${foodieType}`);
+      const { blocks } = content({ ...of('foodieType'), foodieType });
+
+      expect(JSON.stringify(blocks)).toContain(`-type-${foodieType}`);
+      expect(blocks[0]).toEqual({ kind: 'badge', character: foodieType });
     }
   });
 

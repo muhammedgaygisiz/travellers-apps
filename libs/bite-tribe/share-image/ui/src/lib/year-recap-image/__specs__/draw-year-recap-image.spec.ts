@@ -174,7 +174,7 @@ describe('drawYearRecapImage', () => {
   it('is complete without a single picture', () => {
     const { texts, images } = draw([
       { kind: 'print', photoId: 'a' },
-      { kind: 'badge' },
+      { kind: 'badge', character: 'explorer' },
       { kind: 'crew' },
       { kind: 'strong', text: '18 reactions' },
     ]);
@@ -195,7 +195,7 @@ describe('drawYearRecapImage', () => {
     ).toEqual(ids.slice(0, count).map((id) => photos[id]));
   });
 
-  it('draws the whole tribe, and the print and badge with their picture', () => {
+  it('draws the whole tribe, and the print with its picture', () => {
     const crew = new Map(
       YEAR_RECAP_CREW.map(({ id }) => [id, image(id)] as const),
     );
@@ -205,12 +205,25 @@ describe('drawYearRecapImage', () => {
       ...crew.values(),
     ]);
     expect(
-      draw([{ kind: 'print', photoId: 'a' }, { kind: 'badge' }], {
-        photos: { a },
-        logo,
-      }).images,
-    ).toEqual([logo, a, logo]);
+      draw([{ kind: 'print', photoId: 'a' }], { photos: { a }, logo }).images,
+    ).toEqual([logo, a]);
   });
+
+  it.each(FORMATS)(
+    "draws the foodie type's character, or the logo without it (%s)",
+    (format) => {
+      const [logo, explorer] = [image('logo'), image('explorer')];
+      const badge: YearRecapImageBlock[] = [
+        { kind: 'badge', character: 'explorer' },
+      ];
+      const images = (crew: [string, CanvasImage][]): unknown[] =>
+        draw(badge, { format, logo, crew: new Map(crew) }).images;
+
+      // The footer's logo comes first.
+      expect(images([['explorer', explorer]])).toEqual([logo, explorer]);
+      expect(images([])).toEqual([logo, logo]);
+    },
+  );
 
   it('puts the unit beside the number, or under one that fills the line', () => {
     const y = (value: string): number[] =>

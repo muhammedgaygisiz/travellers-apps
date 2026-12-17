@@ -52,6 +52,32 @@ is re-cut to match or the set is pulled back toward the logo is a brand decision
 that has not been taken, and it is the reason the logo is rendered beside them
 rather than trusted as the reference.
 
+## The Foodie Types
+
+Four more cookies stand for the foodie types of the year-end recap, filed as
+[issue #2541][#2541]. Unlike the set, they wear what a person does rather than
+where a person is from, and their names are the ones members read.
+
+| Foodie type   | File in `apps/bite-tribe/src/assets/characters/` | Wears                                |
+| ------------- | ------------------------------------------------ | ------------------------------------ |
+| Globetrotter  | `foodie-globetrotter.svg`                        | leather flying cap with goggles      |
+| Loyal Regular | `foodie-loyal-regular.svg`                       | checked napkin around the neck, fork |
+| Explorer      | `foodie-explorer.svg`                            | green hat, magnifying glass          |
+| Food Lover    | `foodie-food-lover.svg`                          | chef's hat                           |
+
+They are for the foodie type slide and the image shared from it, and for nothing
+else yet. [UC - Look Back On A Year In Bites](../use-cases/uc-look-back-on-a-year-in-bites.md)
+owns which member gets which type.
+
+They are **drawn as vectors, not traced**, in the palette of the seven:
+
+- All four contain the same cookie paths on the same canvas, so no type looks
+  bigger than another. A spec compares the files.
+- The artwork stays inside the circle its canvas encloses, because the slide and
+  the image draw the file as large as the light circle behind it.
+- They use plain paths only. Android's WebView leaves out the masked parts of a
+  scaled SVG (issue [#1805]).
+
 ## Leela
 
 **Leela is the main character BiteTribe is building toward.** She is not one of
@@ -183,23 +209,23 @@ artwork, for the reason [Reference Artwork](#reference-artwork) gives.
 
 ## Where The Artwork Lives
 
-The characters are versioned under `ssot/marketing/assets/characters/`, beside the
-store-listing and social assets, **not** in an app's asset folder.
+| Artwork                     | `ssot/marketing/assets/characters/` | `apps/bite-tribe/src/assets/characters/`     |
+| --------------------------- | ----------------------------------- | -------------------------------------------- |
+| The seven                   | yes, read by the marketing scripts  | yes, shipped                                 |
+| The foodie types            | no                                  | yes, shipped                                 |
+| Leela's and Chiyoko's crops | yes                                 | `leela.jpg` and `leela-comic.jpg` for `/eat` |
 
-This is deliberate and depends on a fact that is true today: nothing in the
-product references a character. Angular's asset glob copies a whole assets
-folder into every build, so placing them next to `logo.svg` would ship roughly
-320 KB into all three apps to serve nothing.
+The product shows the seven on the city pages at `/eat` and, with the logo, on
+the tribe's slide of the year-end recap, so they ship with the app. Angular's
+asset glob copies the whole folder into every build, so a file nothing shows does
+not belong there.
 
-**When a surface actually uses a character, the file moves to
-`apps/bite-tribe/src/assets/` and this page is updated.** Do not copy it - two
-copies of brand artwork drift.
-
-The logo is the exception already: it ships, because the apps render it.
+**The seven exist twice, so a change to one goes into both folders.** New artwork
+that ships lives in the app's folder alone, like the foodie types and the logo.
 
 ## How A Character SVG Was Produced
 
-The committed SVGs are **traced from the approved renders, not re-drawn**. The
+The seven SVGs are **traced from the approved renders, not re-drawn**. The
 design pass produced 1254x1254 raster images; those pixels are the approved
 artwork, so a hand-rebuilt vector would have been a new design wearing the same
 description.
@@ -252,7 +278,8 @@ or rewritten from them.
 
 ## What The Files Contain
 
-Real vector paths, one group per flat colour, on a transparent 1254x1254 canvas.
+Real vector paths on a transparent 1254x1254 canvas. The seven have one group per
+flat colour; the foodie types keep their outlines as strokes.
 
 An earlier export wrapped the raster in an `<image>` element inside an `<svg>`
 wrapper. Those files are 1.5 MB each, do not scale, and are **not** what is
@@ -266,15 +293,16 @@ set on one page, as `Brand/Characters`.
 
 Storybook reaches the artwork through a third `staticDirs` entry in
 `apps/storybook-host/.storybook/main.ts`, mapping `ssot/marketing/assets/characters/` to
-`/assets/characters/`. The logo comes from the app assets entry that already
-exists.
+`/assets/characters/`. The logo and the foodie types come from the app assets
+entry that already exists.
 
-This is the only consumer of the SSOT folder, and it is a documentation surface
-rather than a shipped one, which is what makes serving SSOT material from it
-acceptable.
+Storybook is a documentation surface rather than a shipped one, which is what
+makes serving SSOT material from it acceptable.
 
 Loki captures the page like any other story, so a character that fails to load
 fails the visual job rather than rendering as a silent gap - `fetchFailIgnore` in
 `loki.config.js` ignores third-party hosts only. See [Implementation - Storybook](../implementation/storybook.md).
 
 [#1482]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1482
+[#2541]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2541
+[#1805]: https://github.com/muhammedgaygisiz/travellers-apps/issues/1805

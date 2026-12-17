@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { loadBiteImageForCanvas } from 'bite-tribe-common/bite';
-import { YearRecapImageComponent } from 'bite-tribe/share-image-ui';
+import { loadImage, YearRecapImageComponent } from 'bite-tribe/share-image-ui';
 import { By } from '@angular/platform-browser';
 import { slides, totals } from '../../__specs__/year-recap.fixtures';
 import { isShareableSlide } from '../year-recap-image';
@@ -147,6 +147,28 @@ describe(YearRecapShareComponent.name, () => {
 
     expect(image().assets().crew?.size).toBe(8);
     expect(loadBiteImageForCanvas).not.toHaveBeenCalled();
+  });
+
+  it("loads the foodie type's character, and goes on without it", async () => {
+    await create('foodieType');
+
+    expect([...(image().assets().crew?.keys() ?? [])].sort()).toEqual([
+      'globetrotter',
+      'logo',
+    ]);
+
+    vi.mocked(loadImage).mockImplementation(async (src) => {
+      if (src.includes('foodie-')) {
+        throw new Error('offline');
+      }
+
+      return { src, width: 10, height: 10 } as HTMLImageElement;
+    });
+    await create('foodieType');
+
+    expect([...(image().assets().crew?.keys() ?? [])]).toEqual(['logo']);
+    expect(image().assets().logo).toBeDefined();
+    expect(button('save-image').disabled).toBe(false);
   });
 
   it('closes', async () => {

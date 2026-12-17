@@ -36,10 +36,9 @@ const config: StorybookConfig = {
       from: '../../../apps/bite-tribe-creator/src/assets/i18n/',
       to: '/assets/i18n-creator/',
     },
-    // The brand characters are versioned as SSOT material rather than app
-    // assets, because nothing in the product references them yet and Angular's
-    // asset glob would copy the whole folder into every build regardless. See
-    // Marketing - Brand Characters.
+    // The originals of the brand characters and Leela's reference crops, kept as
+    // SSOT material. The files the product shows, the foodie types among them,
+    // come from the app assets above. See Marketing - Brand Characters.
     {
       from: '../../../ssot/marketing/assets/characters/',
       to: '/assets/characters/',

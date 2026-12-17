@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -17,7 +18,11 @@ import {
   type YearRecapSlide,
   type YearRecapTotals,
 } from 'model';
-import { photoGrid, YEAR_RECAP_CREW } from 'bite-tribe/share-image-ui';
+import {
+  FOODIE_TYPE_CHARACTERS,
+  photoGrid,
+  YEAR_RECAP_CREW,
+} from 'bite-tribe/share-image-ui';
 import { YearRecapPhotoComponent } from '../photo/year-recap-photo.component';
 import { countKey, placeLine } from './year-recap-text';
 
@@ -64,6 +69,9 @@ export class YearRecapSlideComponent {
   );
 
   protected readonly crew = YEAR_RECAP_CREW;
+  protected readonly characters = FOODIE_TYPE_CHARACTERS;
+  /** The foodie type's character did not load, so the logo takes its place. */
+  protected readonly characterFailed = signal(false);
   protected readonly countKey = countKey;
   protected readonly place = placeLine;
   protected readonly stars = [1, 2, 3, 4, 5];

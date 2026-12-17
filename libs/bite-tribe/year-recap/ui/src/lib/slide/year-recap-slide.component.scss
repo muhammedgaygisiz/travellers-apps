@@ -197,7 +197,13 @@ ul {
   border-radius: 50%;
   background: #fff1d6;
 
+  // The artwork is drawn to fit the circle.
   img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .badge__logo {
     width: calc(118 * var(--u));
     height: calc(150 * var(--u));
     object-fit: contain;

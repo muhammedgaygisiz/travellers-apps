@@ -13,9 +13,12 @@ import { DEFAULT_VIEWPORT } from 'storybook/viewport';
  * the logo carries the earlier `#55422A` outline over a `#F0B967` cookie, the
  * seven new characters a darker `#402810` over a more saturated `#F8B850`.
  *
- * The SVGs are served from `ssot/marketing/assets/characters` through a `staticDirs`
- * entry in `.storybook/main.ts`, and the logo from the app assets it already
- * ships in. See [[Marketing - Brand Characters]] for where the set lives
+ * The last four are the foodie types of the year-end recap. They share one
+ * cookie and wear an occupation rather than a headwear of a culture.
+ *
+ * The seven are served from `ssot/marketing/assets/characters` through a
+ * `staticDirs` entry in `.storybook/main.ts`, and the logo and the foodie types
+ * from the app assets they ship in. See [[Marketing - Brand Characters]] for where the set lives
  * and how it was produced.
  */
 interface Character {
@@ -43,6 +46,26 @@ const CHARACTERS: readonly Character[] = [
   { name: 'Chinese', note: '05', file: 'assets/characters/05-chinese.svg' },
   { name: 'Japanese', note: '06', file: 'assets/characters/06-japanese.svg' },
   { name: 'Swiss', note: '07', file: 'assets/characters/07-swiss.svg' },
+  {
+    name: 'Globetrotter',
+    note: 'foodie type',
+    file: 'assets/characters/foodie-globetrotter.svg',
+  },
+  {
+    name: 'Loyal Regular',
+    note: 'foodie type',
+    file: 'assets/characters/foodie-loyal-regular.svg',
+  },
+  {
+    name: 'Explorer',
+    note: 'foodie type',
+    file: 'assets/characters/foodie-explorer.svg',
+  },
+  {
+    name: 'Food Lover',
+    note: 'foodie type',
+    file: 'assets/characters/foodie-food-lover.svg',
+  },
 ];
 
 /**

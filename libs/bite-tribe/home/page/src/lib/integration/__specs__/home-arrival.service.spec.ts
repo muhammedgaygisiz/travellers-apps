@@ -81,6 +81,7 @@ describe(HomeArrivalService.name, () => {
 
     expect(service.waiting()).toBe(true);
     expect(service.tribeSlot()).toBeUndefined();
+    expect(service.yearRecapCard()).toBeUndefined();
 
     card.set(CARD);
     cardSettled.set(true);

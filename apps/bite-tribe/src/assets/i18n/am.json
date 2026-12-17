@@ -1255,5 +1255,13 @@
   "year-recap-previous": "ቀዳሚ ገጽ",
   "year-recap-next": "ቀጣይ ገጽ",
   "year-recap-close": "ዝጋ",
-  "year-recap-failed": "ዓመትዎን መጫን አልተቻለም።"
+  "year-recap-failed": "ዓመትዎን መጫን አልተቻለም።",
+  "year-recap-image-title": "የእኔ {{year}} በBites",
+  "year-recap-image-taste": "ያልጠገብኳቸው",
+  "year-recap-image-place": "ሁልጊዜ የምመለስበት",
+  "year-recap-image-foodie-type": "የምግብ ወዳጅ ዓይነት",
+  "year-recap-image-type-globetrotter": "የ{{count}} አገሮችን ጣዕም ቀምሻለሁ።",
+  "year-recap-image-type-loyalRegular": "የምወደውን አውቃለሁ፣ ለእሱም እመለሳለሁ።",
+  "year-recap-reactions": "{{count}} ግብረመልሶች",
+  "year-recap-reactions-one": "{{count}} ግብረመልስ"
 }

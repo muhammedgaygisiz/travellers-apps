@@ -1255,5 +1255,13 @@
   "year-recap-previous": "前のページ",
   "year-recap-next": "次のページ",
   "year-recap-close": "閉じる",
-  "year-recap-failed": "あなたの1年を読み込めませんでした。"
+  "year-recap-failed": "あなたの1年を読み込めませんでした。",
+  "year-recap-image-title": "Bitesで振り返る私の{{year}}年",
+  "year-recap-image-taste": "やみつきになったもの",
+  "year-recap-image-place": "いつも戻ってくる場所",
+  "year-recap-image-foodie-type": "フーディータイプ",
+  "year-recap-image-type-globetrotter": "{{count}}か国の味を楽しみました。",
+  "year-recap-image-type-loyalRegular": "好きなものを知っていて、また食べに行く。",
+  "year-recap-reactions": "リアクション{{count}}件",
+  "year-recap-reactions-one": "リアクション{{count}}件"
 }

@@ -1,4 +1,5 @@
 import type { Bite } from 'model';
+import type { SocialShareTarget } from 'social-share';
 import { sharedBiteUrl } from 'utils';
 
 /**
@@ -14,6 +15,16 @@ export const SHARE_IMAGE_SIZE: Record<
 > = {
   story: { width: 1080, height: 1920 },
   post: { width: 1080, height: 1350 },
+};
+
+/** The app an image is for decides its format (`UC-SBS` `R-5`). */
+export const SHARE_IMAGE_APP_FORMAT: Record<
+  SocialShareTarget,
+  ShareImageFormat
+> = {
+  'instagram-story': 'story',
+  'instagram-post': 'post',
+  'facebook-story': 'story',
 };
 
 /**

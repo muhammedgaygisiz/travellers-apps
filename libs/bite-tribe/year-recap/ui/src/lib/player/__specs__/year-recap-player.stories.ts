@@ -1,23 +1,17 @@
 import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { provideIonicAngular } from '@ionic/angular';
-import type { Bite, PublicUser, YearRecapSlide, YearRecapTotals } from 'model';
+import type { PublicUser } from 'model';
 import { addNecessaryIcons, getIonicConfig } from 'utils';
+import {
+  bite,
+  LONG_NAME,
+  LONG_WORD,
+  slides,
+  totals,
+} from '../../__specs__/year-recap.fixtures';
 import { YearRecapPlayerComponent } from '../year-recap-player.component';
 
 addNecessaryIcons();
-
-/** Photos come from the local demo asset, so no reference needs the network. */
-const bite = (id: string, fields: Partial<Bite> = {}): Bite =>
-  ({
-    id,
-    name: 'Künefe',
-    place: 'Tatlıcı Selim',
-    city: 'Istanbul',
-    image: '',
-    imagePath: 'assets/demo/bite-demo.png',
-    imageStatus: 'uploaded',
-    ...fields,
-  }) as Bite;
 
 const person = (userId: string, displayName: string): PublicUser => ({
   userId,
@@ -25,71 +19,6 @@ const person = (userId: string, displayName: string): PublicUser => ({
   email: '',
   photoUrl: '',
 });
-
-const LONG_WORD = 'Rindfleischetikettierungsüberwachungsaufgabenübertragung';
-const LONG_NAME = `${LONG_WORD} with caramelised onions, pickled red cabbage and a very long story behind it`;
-
-const totals: YearRecapTotals = {
-  year: 2026,
-  opensAtTimestamp: 0,
-  closesAtTimestamp: 1,
-  biteCount: 1940,
-  countryCount: 41,
-  cityCount: 212,
-  updatedAtTimestamp: 0,
-};
-
-const slides: YearRecapSlide[] = [
-  {
-    kind: 'year',
-    biteCount: 24,
-    countryCount: 3,
-    cityCount: 7,
-    newestBite: bite('0'),
-    photoBites: Array.from({ length: 9 }, (_, index) => bite(`${index}`)),
-  },
-  { kind: 'bestDish', bite: bite('best', { rating: 5 }) },
-  {
-    kind: 'taste',
-    tags: [
-      { tag: 'streetfood', biteCount: 9 },
-      { tag: 'cheese', biteCount: 6 },
-      { tag: 'dessert', biteCount: 4 },
-    ],
-    place: {
-      name: 'Zum Löffel',
-      city: 'Cologne',
-      biteCount: 5,
-      photoBite: bite('spot'),
-    },
-  },
-  {
-    kind: 'foodieType',
-    foodieType: 'globetrotter',
-    countryCount: 3,
-    cityCount: 7,
-  },
-  {
-    kind: 'crowdFavourite',
-    bite: bite('crowd', {
-      name: 'Lahmacun',
-      place: 'Usta Cem',
-      thumbup: 9,
-      drooling: 7,
-      mindblown: 2,
-    }),
-    reactionCount: 18,
-  },
-  {
-    kind: 'table',
-    people: [
-      { userId: 'ana', biteCount: 6 },
-      { userId: 'ben', biteCount: 4 },
-      { userId: 'chloe', biteCount: 1 },
-    ],
-  },
-  { kind: 'tribe' },
-];
 
 /**
  * The year-end recap, one story per slide. All but `Playing` are stopped, so

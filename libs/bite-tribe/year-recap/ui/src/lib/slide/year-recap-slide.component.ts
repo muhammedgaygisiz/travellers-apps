@@ -17,7 +17,9 @@ import {
   type YearRecapSlide,
   type YearRecapTotals,
 } from 'model';
+import { photoGrid, YEAR_RECAP_CREW } from 'bite-tribe/share-image-ui';
 import { YearRecapPhotoComponent } from '../photo/year-recap-photo.component';
+import { countKey, placeLine } from './year-recap-text';
 
 /** The reactions in the order the Bite itself shows them. */
 const REACTIONS = [
@@ -25,29 +27,6 @@ const REACTIONS = [
   { field: 'drooling', emoji: '🤤' },
   { field: 'mindblown', emoji: '🤯' },
 ] as const;
-
-/**
- * The tribe on its slide: the seven brand characters and the logo. Each has a
- * class, because the cookie sits elsewhere and is drawn at another size in
- * every file; the stylesheet makes the cookies equal.
- */
-const CREW = [
-  { id: 'viking', src: 'assets/characters/01-viking.svg' },
-  { id: 'arab', src: 'assets/characters/02-arab.svg' },
-  { id: 'ethiopian', src: 'assets/characters/03-ethiopian.svg' },
-  { id: 'logo', src: 'assets/icons/logo.svg' },
-  { id: 'chinese', src: 'assets/characters/05-chinese.svg' },
-  { id: 'japanese', src: 'assets/characters/06-japanese.svg' },
-  { id: 'swiss', src: 'assets/characters/07-swiss.svg' },
-  { id: 'turk', src: 'assets/characters/04-turk.svg' },
-];
-
-/**
- * How many photos fill the year slide's grid without a hole, for the number
- * there are: nine, six, four or fewer.
- */
-const gridSize = (photos: number): number =>
-  [9, 6, 4].find((size) => photos >= size) ?? photos;
 
 interface TablePerson {
   userId: string;
@@ -84,20 +63,17 @@ export class YearRecapSlideComponent {
     () => new Intl.NumberFormat(this.lang()),
   );
 
-  protected readonly crew = CREW;
+  protected readonly crew = YEAR_RECAP_CREW;
+  protected readonly countKey = countKey;
+  protected readonly place = placeLine;
   protected readonly stars = [1, 2, 3, 4, 5];
-
-  /** The `-one` key for exactly one, as the tribe slot does. */
-  protected countKey(key: string, count: number): string {
-    return count === 1 ? `${key}-one` : key;
-  }
 
   protected format(count: number): string {
     return this.numberFormat().format(count);
   }
 
   protected gridPhotos(photos: Bite[]): Bite[] {
-    return photos.slice(0, gridSize(photos.length));
+    return photos.slice(0, photoGrid(photos.length).count);
   }
 
   /** Who sits at the table: the people whose profile the recap has. */
@@ -116,10 +92,6 @@ export class YearRecapSlideComponent {
 
   protected hasPhoto(bite: Bite): boolean {
     return isListableBite(bite);
-  }
-
-  protected place(bite: Bite): string {
-    return [bite.place, bite.city].filter((part) => !!part).join(' · ');
   }
 
   protected reactions(bite: Bite): { emoji: string; count: number }[] {

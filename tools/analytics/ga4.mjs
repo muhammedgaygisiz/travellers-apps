@@ -242,8 +242,14 @@ export function buildRequest(tile, propertyId, dateRange) {
   if (tile.type === 'activeUsers') {
     request.metrics = [{ name: tile.metric ?? 'activeUsers' }];
 
-    if (surface) {
-      request.dimensionFilter = surface;
+    // With `events`, the people who sent one of them rather than everyone.
+    const filter = allOf([
+      tile.events ? eventNameFilter(tile.events) : undefined,
+      surface,
+    ]);
+
+    if (filter) {
+      request.dimensionFilter = filter;
     }
 
     return request;

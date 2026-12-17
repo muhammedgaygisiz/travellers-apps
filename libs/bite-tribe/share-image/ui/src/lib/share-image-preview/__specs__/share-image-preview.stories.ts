@@ -23,7 +23,7 @@ import {
   type ShareImageBackgroundId,
   type ShareImageStyle,
 } from '../../share-image-style';
-import { SHARE_IMAGE_LOGO_SRC } from '../../share-image-composer/share-image-composer.component';
+import { SHARE_IMAGE_LOGO_SRC } from '../../share-image-assets';
 import { ShareImagePreviewComponent } from '../share-image-preview.component';
 
 // Local, bundled demo image served from the Storybook static build's /assets

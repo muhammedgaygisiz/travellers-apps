@@ -31,6 +31,7 @@ $slide-duration: 6s;
 .bars,
 .controls,
 .content,
+.share,
 .brand {
   --u: min(100cqw / 300, 100cqh / 620);
 }
@@ -113,13 +114,39 @@ $slide-duration: 6s;
 
 .content {
   position: absolute;
-  inset: calc(66 * var(--u)) calc(24 * var(--u)) calc(66 * var(--u));
+  // Below it come the Share button and the brand.
+  inset: calc(66 * var(--u)) calc(24 * var(--u))
+    calc(68 * var(--u) + max(44px, 40 * var(--u)));
   display: flex;
   flex-direction: column;
 }
 
 bt-year-recap-slide {
   flex: 1;
+}
+
+.share {
+  position: absolute;
+  inset: auto calc(24 * var(--u)) calc(60 * var(--u));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  height: max(44px, 40 * var(--u));
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: calc(16 * var(--u));
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: calc(18 * var(--u));
+  }
 }
 
 .brand {
@@ -184,6 +211,7 @@ bt-year-recap-slide {
 }
 
 .controls button:focus-visible,
+.share:focus-visible,
 .areas button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;

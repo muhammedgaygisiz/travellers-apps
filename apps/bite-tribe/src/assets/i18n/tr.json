@@ -1255,5 +1255,13 @@
   "year-recap-previous": "Önceki sayfa",
   "year-recap-next": "Sonraki sayfa",
   "year-recap-close": "Kapat",
-  "year-recap-failed": "Yılın yüklenemedi."
+  "year-recap-failed": "Yılın yüklenemedi.",
+  "year-recap-image-title": "Bites ile {{year}} yılım",
+  "year-recap-image-taste": "Bir türlü doyamadıklarım",
+  "year-recap-image-place": "Hep döndüğüm yer",
+  "year-recap-image-foodie-type": "Lezzet tipim",
+  "year-recap-image-type-globetrotter": "{{count}} ülkenin lezzetlerini tattım.",
+  "year-recap-image-type-loyalRegular": "Neyi sevdiğimi biliyor, onun için geri dönüyorum.",
+  "year-recap-reactions": "{{count}} tepki",
+  "year-recap-reactions-one": "{{count}} tepki"
 }

@@ -65,6 +65,7 @@ export const AnalyticsEvent = {
   // The year-end recap (issue #2538)
   YearRecapOpened: 'year_recap_opened',
   YearRecapFinished: 'year_recap_finished',
+  YearRecapShared: 'year_recap_shared',
   // Table operations, business app (epic #1071, issue #1098)
   TableSeated: 'table_seated',
   TableFreed: 'table_freed',
@@ -319,6 +320,12 @@ export interface AnalyticsEventParamMap {
   [AnalyticsEvent.YearRecapOpened]: { slide_count: number };
   /** The recap's last slide came on screen, once per opening. */
   [AnalyticsEvent.YearRecapFinished]: never;
+  /**
+   * An image of a slide left the app (GitHub issue #2539): an app opened with
+   * it, the share sheet took it, or it was saved. Not that it was posted,
+   * which no app reports.
+   */
+  [AnalyticsEvent.YearRecapShared]: YearRecapSharedParams;
   [AnalyticsEvent.TableSeated]: TableOperationParams & {
     from_status: TableOperationStatus;
     /**
@@ -604,6 +611,21 @@ export interface ShareImageParams {
   celebration?: ShareImageCelebrationParam;
 }
 
+/**
+ * Which slide of the year-end recap was shared, and where it went (GitHub
+ * issue #2539). The table slide has no value, because it cannot be shared.
+ */
+export interface YearRecapSharedParams {
+  slide:
+    | 'year'
+    | 'best_dish'
+    | 'taste'
+    | 'foodie_type'
+    | 'crowd_favourite'
+    | 'tribe';
+  target: Exclude<ShareTarget, 'more'>;
+}
+
 /** The celebrated firsts a share image can name (issue #1837). */
 export type ShareImageCelebrationParam = 'first_bite' | 'first_country';
 
@@ -749,6 +771,7 @@ export const ANALYTICS_EVENT_SURFACE: Record<
   [AnalyticsEvent.TribeSlotSeeAll]: 'consumer',
   [AnalyticsEvent.YearRecapOpened]: 'consumer',
   [AnalyticsEvent.YearRecapFinished]: 'consumer',
+  [AnalyticsEvent.YearRecapShared]: 'consumer',
   [AnalyticsEvent.TableSeated]: 'business',
   [AnalyticsEvent.TableFreed]: 'business',
   [AnalyticsEvent.TableReserved]: 'business',

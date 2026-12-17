@@ -60,6 +60,18 @@
       }
     </div>
 
+    @if (shareable(); as slide) {
+      <button
+        type="button"
+        class="share"
+        data-testid="year-recap-share"
+        (click)="shared.emit(slide)"
+      >
+        <ion-icon name="share-social-outline" aria-hidden="true" />
+        {{ 'share-image-share' | transloco }}
+      </button>
+    }
+
     <!-- The same on every slide, so a plain screenshot says where it is from. -->
     <div class="brand" data-testid="year-recap-brand">
       <img src="assets/icons/logo.svg" alt="" draggable="false" />

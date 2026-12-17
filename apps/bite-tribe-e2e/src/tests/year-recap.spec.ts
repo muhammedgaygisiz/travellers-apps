@@ -18,7 +18,7 @@ const runId = Date.now();
 const biteId = `year-recap-${runId}`;
 const biteName = `Recap Ramen ${runId}`;
 
-/** Epic #2536, issue #2538: the card on the home page and the slides. */
+/** Epic #2536, issues #2538 and #2539: the card, the slides and an image. */
 test.describe('Year recap', () => {
   test.afterEach(async ({ page }) => {
     await deleteFirestoreDocument(page, TOTALS);
@@ -70,6 +70,17 @@ test.describe('Year recap', () => {
     await expect(recap).toContainText(biteName);
 
     await page.getByTestId('year-recap-pause').click();
+
+    // The image of the slide can be saved, in a browser as on a phone.
+    await page.getByTestId('year-recap-share').click();
+    const download = page.waitForEvent('download');
+    await page.getByTestId('year-recap-share-save-image').click();
+    expect((await download).suggestedFilename()).toBe(
+      `bitetribe-${YEAR}-best-dish.jpg`,
+    );
+    await page.getByTestId('year-recap-share-close').click();
+    await expect(page.getByTestId('year-recap-share-close')).toBeHidden();
+
     await page.getByTestId('year-recap-next').click();
     await expect(recap).toHaveAttribute('data-slide', 'tribe');
     await expect(recap).toContainText('1,940');

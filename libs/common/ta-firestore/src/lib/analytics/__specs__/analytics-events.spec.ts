@@ -564,6 +564,26 @@ describe('analytics taxonomy', () => {
     });
   });
 
+  /** The year-end recap's shares (issue #2539), read in the daily digest. */
+  describe('the year recap shares', () => {
+    it('registers both parameters as dimensions', () => {
+      expect(customDimensions()).toEqual(
+        expect.arrayContaining(['slide', 'target']),
+      );
+    });
+
+    it('has the digest count people, not taps', () => {
+      const source = readFileSync(DASHBOARD_CONFIG, 'utf8');
+
+      for (const event of ['year_recap_opened', 'year_recap_shared']) {
+        expect(names).toContain(event);
+        expect(source).toMatch(
+          new RegExp(`type: 'activeUsers',\\n\\s+events: \\['${event}'\\]`),
+        );
+      }
+    });
+  });
+
   describe('the activation funnel', () => {
     it('names only events the taxonomy has, or GA4 automatic events', () => {
       for (const step of activationSteps()) {

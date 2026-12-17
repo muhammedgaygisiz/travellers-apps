@@ -8,14 +8,15 @@ import {
   BiteExplanationDataAccessService,
   type BiteExplanationResult,
   DetailsDataAccessService,
-  isShareCancelled,
-  SaveImageDeniedError,
-  ShareImageUnavailableError,
-  ShareTargetUnavailableError,
 } from 'bite-tribe/details-data-access';
+import {
+  ShareImageHandOffService,
+  type ShareImageReport,
+} from 'bite-tribe/share-image-data-access';
 import {
   celebrationOf,
   DEFAULT_SHARE_IMAGE_STYLE,
+  SHARE_IMAGE_APP_FORMAT,
   ShareImageComposerComponent,
   type ShareImageCelebration,
   type ShareImageFormat,
@@ -49,10 +50,8 @@ import {
 } from '../components/bite-explanation/bite-explanation.component';
 import {
   AnalyticsEvent,
-  type AnalyticsEventParamMap,
   type BiteExplanationRequestResult,
   AnalyticsService,
-  type ShareImageAction,
   type ShareImageCelebrationParam,
   type ShareImageParams,
   type ShareTarget,
@@ -63,13 +62,6 @@ import {
  * and on a device the composer hands the image to that app (issue #1730).
  */
 type ShareMenuTarget = SocialShareTarget;
-
-/** The menu entry decides the format (`UC-SBS` `R-5`). */
-const FORMAT_FOR_TARGET: Record<ShareMenuTarget, ShareImageFormat> = {
-  'instagram-story': 'story',
-  'instagram-post': 'post',
-  'facebook-story': 'story',
-};
 
 /**
  * The browser's entries. A browser can open no app directly, so it offers the
@@ -135,12 +127,7 @@ const toExplanationResultParam = (
   }
 };
 
-/** The app entries a device offers, each only while its app is installed. */
-const NATIVE_APP_ENTRIES: { choice: ShareMenuTarget; labelKey: string }[] = [
-  { choice: 'instagram-story', labelKey: 'share-menu-instagram-story' },
-  { choice: 'instagram-post', labelKey: 'share-menu-instagram-post' },
-  { choice: 'facebook-story', labelKey: 'share-menu-facebook-story' },
-];
+const shareImageFileName = (bite: Bite): string => `bitetribe-${bite.id}.jpg`;
 
 const MORE_ENTRY: ShareMenuEntry = {
   choice: 'more',
@@ -150,6 +137,7 @@ const MORE_ENTRY: ShareMenuEntry = {
 @Injectable({ providedIn: 'root' })
 export class DetailsService {
   dataAccess = inject(DetailsDataAccessService);
+  private readonly shareImage = inject(ShareImageHandOffService);
   private readonly biteDataAccess = inject(BiteDataAccessService);
   private readonly localImagePicker = inject(LocalImagePickerService);
   private readonly navController = inject(NavController);
@@ -595,7 +583,7 @@ export class DetailsService {
     } else {
       await this.openShareImageComposer(
         bite,
-        FORMAT_FOR_TARGET[choice],
+        SHARE_IMAGE_APP_FORMAT[choice],
         target,
         choice,
       );
@@ -609,21 +597,20 @@ export class DetailsService {
    */
   private async shareMenuEntries(): Promise<ShareMenuEntry[]> {
     if (Capacitor.isNativePlatform()) {
-      const installed = await Promise.all(
-        NATIVE_APP_ENTRIES.map(({ choice }) =>
-          this.dataAccess.canShareImageTo(choice),
-        ),
-      );
+      const installed = await this.shareImage.installedApps();
 
       return [
-        ...NATIVE_APP_ENTRIES.filter((_, index) => installed[index]),
+        ...installed.map((choice) => ({
+          choice,
+          labelKey: `share-menu-${choice}`,
+        })),
         MORE_ENTRY,
       ];
     }
 
     return [
       { choice: 'save-image', labelKey: 'share-menu-save-image' },
-      ...(this.dataAccess.canShareImageFiles()
+      ...(this.shareImage.canShareFiles()
         ? [
             {
               choice: 'share-image' as const,
@@ -680,6 +667,8 @@ export class DetailsService {
       format,
       template: DEFAULT_SHARE_IMAGE_STYLE.layout,
     };
+    const report: ShareImageReport = (outcome) =>
+      this.logHandOff(funnel, outcome);
     const closed = new EventEmitter<void>();
     const layoutChosen = new EventEmitter<ShareImageLayoutId>();
     const celebrationSwitched = new EventEmitter<boolean>();
@@ -698,10 +687,10 @@ export class DetailsService {
         creatorName: signal(this.sharerDisplayName()),
         celebration,
         saveImage: signal((image: Blob) =>
-          this.saveBiteImage(bite, image, funnel),
+          this.shareImage.save(image, shareImageFileName(bite), report),
         ),
         // Absent where the platform cannot share a file, which hides the action.
-        shareImage: signal(this.shareAction(bite, funnel, app)),
+        shareImage: signal(this.shareAction(bite, report, app)),
         closed,
         layoutChosen,
         celebrationSwitched,
@@ -779,140 +768,37 @@ export class DetailsService {
    */
   private shareAction(
     bite: Bite,
-    funnel: ShareImageParams,
+    report: ShareImageReport,
     app: ShareMenuTarget | undefined,
   ): ((image: Blob) => Promise<void>) | undefined {
+    const fileName = shareImageFileName(bite);
+
     if (app && Capacitor.isNativePlatform()) {
-      return (image) => this.handOffToApp(app, bite, image, funnel);
+      return (image) => this.shareImage.openApp(app, image, fileName, report);
     }
 
-    return this.dataAccess.canShareImageFiles()
-      ? (image): Promise<void> => this.shareBiteImage(bite, image, funnel)
+    return this.shareImage.canShareFiles()
+      ? (image): Promise<void> => this.shareImage.share(image, fileName, report)
       : undefined;
   }
 
-  /**
-   * Opens the target app with the composed image (issue #1730). A hand-off that
-   * fails falls back to the share sheet with the same image, so the user still
-   * has somewhere to send it; the failure is recorded first, and the share
-   * sheet then records its own outcome.
-   */
-  private async handOffToApp(
-    app: ShareMenuTarget,
-    bite: Bite,
-    image: Blob,
+  /** Every hand-off is the funnel's last step, whether the image left or not. */
+  private logHandOff(
     funnel: ShareImageParams,
-  ): Promise<void> {
-    try {
-      await this.dataAccess.shareBiteImageTo(app, bite, image);
-      this.analytics.logEvent(AnalyticsEvent.ShareHandoffSucceeded, {
-        ...funnel,
-        action: 'open_app',
-      });
-
-      return;
-    } catch (error) {
-      if (error instanceof SaveImageDeniedError) {
-        this.logHandoffFailed(funnel, 'open_app', 'permission_denied');
-      } else if (error instanceof ShareTargetUnavailableError) {
-        this.logHandoffFailed(funnel, 'open_app', 'unavailable');
-      } else {
-        console.error(`Failed to hand the Bite image to ${app}:`, error);
-        this.logHandoffFailed(funnel, 'open_app', 'failed');
-      }
-    }
-
-    await this.shareBiteImage(bite, image, funnel);
-  }
-
-  /** Saves the composed image and says how that went. */
-  private async saveBiteImage(
-    bite: Bite,
-    image: Blob,
-    funnel: ShareImageParams,
-  ): Promise<void> {
-    try {
-      await this.dataAccess.saveBiteImage(bite, image);
-      this.analytics.logEvent(AnalyticsEvent.ShareHandoffSucceeded, {
-        ...funnel,
-        action: 'save',
-      });
-      await this.toast.present({
-        messageKey: Capacitor.isNativePlatform()
-          ? 'share-image-saved'
-          : 'share-image-downloaded',
-        outcome: 'success',
-      });
-    } catch (error) {
-      if (error instanceof SaveImageDeniedError) {
-        this.logHandoffFailed(funnel, 'save', 'permission_denied');
-        await this.toast.present({
-          messageKey: 'share-image-save-denied',
-          outcome: 'failure',
-        });
-        return;
-      }
-
-      console.error('Failed to save the Bite image:', error);
-      this.logHandoffFailed(funnel, 'save', 'failed');
-
-      await this.toast.present({
-        messageKey: 'share-image-save-failed',
-        outcome: 'failure',
-      });
-    }
-  }
-
-  /**
-   * Shares the composed image and reports a failure. The composer stays open
-   * either way, so a cancelled or failed share can simply be tried again.
-   */
-  private async shareBiteImage(
-    bite: Bite,
-    image: Blob,
-    funnel: ShareImageParams,
-  ): Promise<void> {
-    try {
-      await this.dataAccess.shareBiteImage(bite, image);
-      this.analytics.logEvent(AnalyticsEvent.ShareHandoffSucceeded, {
-        ...funnel,
-        action: 'share',
-      });
-    } catch (error) {
-      if (isShareCancelled(error)) {
-        this.logHandoffFailed(funnel, 'share', 'cancelled');
-        return;
-      }
-
-      if (error instanceof ShareImageUnavailableError) {
-        this.logHandoffFailed(funnel, 'share', 'unavailable');
-        await this.toast.present({
-          messageKey: 'share-image-unavailable',
-          outcome: 'failure',
-        });
-        return;
-      }
-
-      console.error('Failed to share the Bite image:', error);
-      this.logHandoffFailed(funnel, 'share', 'failed');
-
-      await this.toast.present({
-        messageKey: 'share-image-failed',
-        outcome: 'failure',
-      });
-    }
-  }
-
-  private logHandoffFailed(
-    funnel: ShareImageParams,
-    action: ShareImageAction,
-    reason: AnalyticsEventParamMap[typeof AnalyticsEvent.ShareHandoffFailed]['reason'],
+    { action, failure }: Parameters<ShareImageReport>[0],
   ): void {
-    this.analytics.logEvent(AnalyticsEvent.ShareHandoffFailed, {
-      ...funnel,
-      action,
-      reason,
-    });
+    if (failure) {
+      this.analytics.logEvent(AnalyticsEvent.ShareHandoffFailed, {
+        ...funnel,
+        action,
+        reason: failure,
+      });
+    } else {
+      this.analytics.logEvent(AnalyticsEvent.ShareHandoffSucceeded, {
+        ...funnel,
+        action,
+      });
+    }
   }
 
   /**

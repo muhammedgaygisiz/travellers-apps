@@ -96,6 +96,9 @@ const CUSTOM_DIMENSIONS = [
   { parameterName: 'template', displayName: 'Share image template' },
   { parameterName: 'action', displayName: 'Share image action' },
   { parameterName: 'reason', displayName: 'Failure reason' },
+  // Which slide of the year-end recap was shared (issue #2539), one of six.
+  // Where it went rides on the shared `target` registered above.
+  { parameterName: 'slide', displayName: 'Year recap slide' },
   // The visited-countries globe (issue #1787). `country_code` is an ISO
   // alpha-2 code, so at most ~250 values - low enough to register.
   { parameterName: 'own_profile', displayName: 'Own profile' },

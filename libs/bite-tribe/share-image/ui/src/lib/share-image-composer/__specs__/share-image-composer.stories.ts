@@ -18,10 +18,8 @@ import type {
   ShareImageCelebration,
   ShareImageFormat,
 } from '../../share-image-content';
-import {
-  SHARE_IMAGE_LOGO_SRC,
-  ShareImageComposerComponent,
-} from '../share-image-composer.component';
+import { SHARE_IMAGE_LOGO_SRC } from '../../share-image-assets';
+import { ShareImageComposerComponent } from '../share-image-composer.component';
 
 // The app registers its icon set at bootstrap; Storybook has to do it itself or
 // the "More options" chevron renders as an empty box.

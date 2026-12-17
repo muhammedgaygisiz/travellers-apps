@@ -16,6 +16,7 @@ vi.mock('ta-firestore', () => ({
   AnalyticsEvent: {
     YearRecapOpened: 'year_recap_opened',
     YearRecapFinished: 'year_recap_finished',
+    YearRecapShared: 'year_recap_shared',
   },
 }));
 vi.mock('bite-tribe/api', () => ({
@@ -328,13 +329,15 @@ describe(YearRecapDataAccessService.name, () => {
     });
   });
 
-  it('counts an opening with its slides, and a finish', () => {
+  it('counts an opening with its slides, a finish and a share', () => {
     service.trackOpened(7);
     service.trackFinished();
+    service.trackShared('best_dish', 'instagram_story');
 
     expect(logEvent.mock.calls).toEqual([
       ['year_recap_opened', { slide_count: 7 }],
       ['year_recap_finished'],
+      ['year_recap_shared', { slide: 'best_dish', target: 'instagram_story' }],
     ]);
   });
 });

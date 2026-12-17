@@ -1255,5 +1255,13 @@
   "year-recap-previous": "Página anterior",
   "year-recap-next": "Próxima página",
   "year-recap-close": "Fechar",
-  "year-recap-failed": "Não foi possível carregar seu ano."
+  "year-recap-failed": "Não foi possível carregar seu ano.",
+  "year-recap-image-title": "Meu {{year}} em Bites",
+  "year-recap-image-taste": "Nunca era demais",
+  "year-recap-image-place": "Sempre de volta a",
+  "year-recap-image-foodie-type": "Tipo de foodie",
+  "year-recap-image-type-globetrotter": "Provei a comida de {{count}} países.",
+  "year-recap-image-type-loyalRegular": "Sei o que amo, e sempre volto.",
+  "year-recap-reactions": "{{count}} reações",
+  "year-recap-reactions-one": "{{count}} reação"
 }

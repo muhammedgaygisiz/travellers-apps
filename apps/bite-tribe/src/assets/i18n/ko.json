@@ -1255,5 +1255,13 @@
   "year-recap-previous": "이전 페이지",
   "year-recap-next": "다음 페이지",
   "year-recap-close": "닫기",
-  "year-recap-failed": "나의 한 해를 불러오지 못했어요."
+  "year-recap-failed": "나의 한 해를 불러오지 못했어요.",
+  "year-recap-image-title": "Bites로 보는 나의 {{year}}년",
+  "year-recap-image-taste": "아무리 먹어도 좋았던 것",
+  "year-recap-image-place": "언제나 다시 찾은 곳",
+  "year-recap-image-foodie-type": "푸디 유형",
+  "year-recap-image-type-globetrotter": "{{count}}개국의 맛을 즐겼어요.",
+  "year-recap-image-type-loyalRegular": "좋아하는 것을 알고, 다시 찾아가요.",
+  "year-recap-reactions": "반응 {{count}}개",
+  "year-recap-reactions-one": "반응 {{count}}개"
 }

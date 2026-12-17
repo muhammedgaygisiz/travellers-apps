@@ -1255,5 +1255,13 @@
   "year-recap-previous": "الصفحة السابقة",
   "year-recap-next": "الصفحة التالية",
   "year-recap-close": "إغلاق",
-  "year-recap-failed": "تعذّر تحميل عامك."
+  "year-recap-failed": "تعذّر تحميل عامك.",
+  "year-recap-image-title": "عامي {{year}} في Bites",
+  "year-recap-image-taste": "أطباق لا يُكتفى منها",
+  "year-recap-image-place": "العودة دائمًا إلى",
+  "year-recap-image-foodie-type": "نوع الذوّاق",
+  "year-recap-image-type-globetrotter": "عدد الدول التي تذوقت أطباقها: {{count}}.",
+  "year-recap-image-type-loyalRegular": "أعرف ما أحب، وأعود إليه.",
+  "year-recap-reactions": "عدد التفاعلات: {{count}}",
+  "year-recap-reactions-one": "عدد التفاعلات: {{count}}"
 }

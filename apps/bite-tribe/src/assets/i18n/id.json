@@ -1255,5 +1255,13 @@
   "year-recap-previous": "Halaman sebelumnya",
   "year-recap-next": "Halaman berikutnya",
   "year-recap-close": "Tutup",
-  "year-recap-failed": "Tahunmu tidak dapat dimuat."
+  "year-recap-failed": "Tahunmu tidak dapat dimuat.",
+  "year-recap-image-title": "{{year}}-ku dalam Bites",
+  "year-recap-image-taste": "Tak pernah cukup",
+  "year-recap-image-place": "Selalu kembali ke",
+  "year-recap-image-foodie-type": "Tipe foodie",
+  "year-recap-image-type-globetrotter": "Aku mencicipi makanan dari {{count}} negara.",
+  "year-recap-image-type-loyalRegular": "Aku tahu apa yang kusuka, dan kembali untuk itu.",
+  "year-recap-reactions": "{{count}} reaksi",
+  "year-recap-reactions-one": "{{count}} reaksi"
 }

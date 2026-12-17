@@ -160,4 +160,16 @@ describe(HomeContainer.name, () => {
 
     expect(MockHomeService.refreshYearRecapCard).toHaveBeenCalledTimes(1);
   });
+
+  it('asks for the year recap card only once the account is known', () => {
+    MockHomeService.refreshYearRecapCard.mockClear();
+
+    MockHomeService.userId.set('');
+    fixture.detectChanges();
+    expect(MockHomeService.refreshYearRecapCard).not.toHaveBeenCalled();
+
+    MockHomeService.userId.set('user-1');
+    fixture.detectChanges();
+    expect(MockHomeService.refreshYearRecapCard).toHaveBeenCalledTimes(1);
+  });
 });

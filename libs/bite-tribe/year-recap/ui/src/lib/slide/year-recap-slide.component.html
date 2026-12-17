@@ -157,7 +157,7 @@
     <p class="kicker">{{ 'year-recap-table-kicker' | transloco }}</p>
     <h2 class="title">{{ 'year-recap-table' | transloco }}</h2>
     <ul class="people">
-      @for (person of tablePeople(); track person.userId) {
+      @for (person of tablePeople(current.people); track person.userId) {
         <li data-testid="year-recap-person">
           <span class="avatar" aria-hidden="true">
             {{ initial(person.name) }}

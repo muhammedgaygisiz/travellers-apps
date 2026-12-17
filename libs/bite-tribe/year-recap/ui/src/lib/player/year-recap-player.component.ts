@@ -60,11 +60,15 @@ export class YearRecapPlayerComponent {
   /** The last slide came on screen; once. */
   readonly finished = output<void>();
 
-  private readonly lang = toSignal(inject(TranslocoService).langChanges$);
+  private readonly transloco = inject(TranslocoService);
+
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
 
   /** Set here, because the app itself sets no direction for any language. */
   protected readonly direction = computed(() =>
-    RTL_LANGUAGES.includes(this.lang() ?? '') ? 'rtl' : 'ltr',
+    RTL_LANGUAGES.includes(this.lang()) ? 'rtl' : 'ltr',
   );
 
   protected readonly index = linkedSignal(() => this.startAt());

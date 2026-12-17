@@ -20,6 +20,29 @@ export const seedFirestoreDocument = async (
 };
 
 /**
+ * Writes only the named fields. `seedFirestoreDocument` replaces the whole
+ * document, which would strip the shared default profile every other journey
+ * reads; an update mask leaves the rest alone, and a masked field missing from
+ * `fields` is deleted.
+ */
+export const patchFirestoreFields = async (
+  page: Page,
+  documentPath: string,
+  fields: Record<string, unknown>,
+  mask: string[] = Object.keys(fields),
+): Promise<void> => {
+  const query = mask
+    .map((field) => `updateMask.fieldPaths=${encodeURIComponent(field)}`)
+    .join('&');
+  const response = await page.request.patch(
+    `${FIRESTORE_EMULATOR_URL}/${documentPath}?${query}`,
+    { headers: { Authorization: 'Bearer owner' }, data: { fields } },
+  );
+
+  expect(response.ok(), await response.text()).toBeTruthy();
+};
+
+/**
  * Removes a seeded document again. The emulator keeps every write for the whole
  * run, so a spec whose fixtures would otherwise stay visible to later specs
  * (a Bite in the shared nearby feed, say) can hand them back here.

@@ -3,7 +3,10 @@ import { geohashForLocation } from 'geofire-common';
 import { BiteDetailsPage } from '../pages/bite-details.page';
 import { LoginPage } from '../pages/login.page';
 import { dismissCoachMarks } from '../support/coach-marks';
-import { seedFirestoreDocument } from '../support/firestore';
+import {
+  patchFirestoreFields,
+  seedFirestoreDocument,
+} from '../support/firestore';
 import { TEST_USERS } from '../support/test-users';
 
 const POSITION = { latitude: 48.147154, longitude: 11.576124 };
@@ -51,7 +54,7 @@ const seedSharedBite = async (
 const completeOnboarding = async (page: Page): Promise<void> => {
   const completedAt = new Date();
 
-  await seedFirestoreDocument(page, `users/${TEST_USERS.default.uid}`, {
+  await patchFirestoreFields(page, `users/${TEST_USERS.default.uid}`, {
     onboardingVersion: { integerValue: '1' },
     onboardingCompletedAt: { stringValue: completedAt.toISOString() },
     onboardingCompletedAtTimestamp: {

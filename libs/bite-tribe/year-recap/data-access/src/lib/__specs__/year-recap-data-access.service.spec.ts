@@ -166,6 +166,8 @@ describe(YearRecapDataAccessService.name, () => {
     it('reads the Bites again only when their number changed', async () => {
       await service.refreshCard();
       await settle();
+      // As Firestore does it: another object with the same content.
+      storeTotals({ ...TOTALS });
       await service.refreshCard();
       await settle();
       expect(bitesByUser).toHaveBeenCalledTimes(1);
@@ -208,6 +210,58 @@ describe(YearRecapDataAccessService.name, () => {
       await service.refreshCard();
 
       expect(service.card()).toBeDefined();
+    });
+
+    it('asks again when the app comes back, not when it goes away', async () => {
+      await service.refreshCard();
+      const visibility = vi.spyOn(document, 'visibilityState', 'get');
+      vi.mocked(FirebaseFirestore.getDocument).mockClear();
+
+      visibility.mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(FirebaseFirestore.getDocument).not.toHaveBeenCalled();
+
+      visibility.mockReturnValue('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(FirebaseFirestore.getDocument).toHaveBeenCalledTimes(1);
+      visibility.mockRestore();
+    });
+
+    it('waits for the profile, which may not have a Bite count', async () => {
+      publicUser.set(undefined);
+      await service.refreshCard();
+      await settle();
+      expect(bitesByUser).not.toHaveBeenCalled();
+
+      publicUser.set({});
+      await settle();
+      expect(service.card()).toBeDefined();
+    });
+
+    it('drops Bites that arrive after the account has changed', async () => {
+      let arrive: (bites: Bite[]) => void = () => undefined;
+      bitesByUser.mockReturnValueOnce(
+        new Promise((resolve) => (arrive = resolve)),
+      );
+      bitesByUser.mockResolvedValueOnce([]);
+      await service.refreshCard();
+      await settle();
+
+      userId.set('somebody-else');
+      await settle();
+      arrive([bite('kunefe')]);
+      await settle();
+
+      expect(service.card()).toMatchObject({ hasBites: false });
+    });
+
+    it('shows nothing while the document does not exist', async () => {
+      vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({} as never);
+
+      await service.refreshCard();
+      await settle();
+
+      expect(service.card()).toBeUndefined();
     });
 
     it('reads nothing for nobody', async () => {

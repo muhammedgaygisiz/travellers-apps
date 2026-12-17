@@ -13,6 +13,7 @@ import {
   isListableBite,
   type Bite,
   type PublicUser,
+  type YearRecapPerson,
   type YearRecapSlide,
   type YearRecapTotals,
 } from 'model';
@@ -86,29 +87,6 @@ export class YearRecapSlideComponent {
   protected readonly crew = CREW;
   protected readonly stars = [1, 2, 3, 4, 5];
 
-  protected readonly tablePeople = computed((): TablePerson[] => {
-    const slide = this.slide();
-
-    if (slide.kind !== 'table') {
-      return [];
-    }
-
-    return slide.people.flatMap(({ userId, biteCount }) => {
-      const user = this.people().find((person) => person.userId === userId);
-
-      return user
-        ? [
-            {
-              userId,
-              name: user.displayName,
-              photoUrl: user.photoUrl || undefined,
-              biteCount,
-            },
-          ]
-        : [];
-    });
-  });
-
   /** The `-one` key for exactly one, as the tribe slot does. */
   protected countKey(key: string, count: number): string {
     return count === 1 ? `${key}-one` : key;
@@ -120,6 +98,20 @@ export class YearRecapSlideComponent {
 
   protected gridPhotos(photos: Bite[]): Bite[] {
     return photos.slice(0, gridSize(photos.length));
+  }
+
+  /** Who sits at the table: the people whose profile the recap has. */
+  protected tablePeople(people: YearRecapPerson[]): TablePerson[] {
+    return people.flatMap(({ userId, biteCount }) =>
+      this.people()
+        .filter((user) => user.userId === userId)
+        .map(({ displayName, photoUrl }) => ({
+          userId,
+          name: displayName,
+          photoUrl,
+          biteCount,
+        })),
+    );
   }
 
   protected hasPhoto(bite: Bite): boolean {
@@ -138,6 +130,9 @@ export class YearRecapSlideComponent {
   }
 
   protected initial(name: string): string {
-    return (Array.from(name.trim())[0] ?? '').toLocaleUpperCase(this.lang());
+    return Array.from(name.trim())
+      .slice(0, 1)
+      .join('')
+      .toLocaleUpperCase(this.lang());
   }
 }

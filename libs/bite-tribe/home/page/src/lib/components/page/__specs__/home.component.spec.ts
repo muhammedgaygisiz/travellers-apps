@@ -266,6 +266,24 @@ describe('BiteTribeHomeComponent', () => {
     });
   });
 
+  describe('room for the pinned header', () => {
+    const content = (): HTMLElement =>
+      fixture.nativeElement.querySelector('.home-scrolling-content-container');
+
+    it('should reserve one chip row without dietary choices', () => {
+      fixture.detectChanges();
+
+      expect(content().classList).not.toContain('below-dietary-row');
+    });
+
+    it('should reserve a second row for the dietary chip', () => {
+      componentRef.setInput('dietaryLabels', ['vegan']);
+      fixture.detectChanges();
+
+      expect(content().classList).toContain('below-dietary-row');
+    });
+  });
+
   describe('tribe slot (issue #2388)', () => {
     const query = (selector: string): HTMLElement | null =>
       fixture.nativeElement.querySelector(selector);

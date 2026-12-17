@@ -59,20 +59,20 @@ $desktop-content-max-width: 1440px;
     margin-inline: auto;
 
     /* Stays under the pinned title and chip row while the filtered Bites
-     * scroll beneath it, as on somebody else's profile (issue #2424). 80px is
-     * the scrolling content's offset below that header.
+     * scroll beneath it, as on somebody else's profile (issue #2424), at the
+     * scrolling content's offset below that header.
      *
-     * The background is painted past the bar: 28px up, to where the header's
-     * own 68px background ends (80px offset + 16px padding - 68px), and
-     * sideways across the column, which is wider than the bar on desktop.
-     * Otherwise the Bites show through both. */
+     * The background is painted past the bar: up to where the header's own
+     * 68px background ends (offset + 16px padding - 68px), and sideways across
+     * the column, which is wider than the bar on desktop. Otherwise the
+     * Bites show through both. */
     --sticky-backdrop: var(--ion-background-color, #fff);
     position: sticky;
-    top: 80px;
+    top: var(--home-header-offset);
     z-index: 1;
     background: var(--sticky-backdrop);
     box-shadow: 0 0 0 100vmax var(--sticky-backdrop);
-    clip-path: inset(-28px -100vmax 0);
+    clip-path: inset(calc(52px - var(--home-header-offset)) -100vmax 0);
   }
 
   .home-header-container {
@@ -106,8 +106,18 @@ $desktop-content-max-width: 1440px;
     line-height: 1;
   }
 
+  /* The header is pinned over the content, so the content has to leave room
+   * for it: the title and one row of chips. */
   .home-scrolling-content-container {
-    padding-top: 80px;
+    --home-header-offset: 80px;
+
+    padding-top: var(--home-header-offset);
+
+    /* The dietary chip sits on a second row: a 40px chip with the row's -8px
+     * and 16px margins, from home-feed-controls.component.scss. */
+    &.below-dietary-row {
+      --home-header-offset: 128px;
+    }
   }
 
   /* The container already sits on the feed's gutter, so the suggestions take

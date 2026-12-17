@@ -119,3 +119,22 @@ export const WithFollowSuggestions: Story = {
     ],
   },
 };
+
+/**
+ * A member with dietary choices: their chip takes a second row of the pinned
+ * header, and the tribe slot starts below it instead of under it.
+ */
+export const WithDietaryFilter: Story = {
+  args: {
+    ...WithBites.args,
+    showFilters: false,
+    showSearchChip: true,
+    sorting: 'createdAt',
+    dietaryLabels: ['vegan'],
+    tribeSlot: {
+      state: 'nearby',
+      count: 3,
+      authors: [{ userId: 'ana' }, { userId: 'ben' }],
+    },
+  },
+};

@@ -96,7 +96,10 @@
       />
     </div>
 
-    <div class="home-scrolling-content-container">
+    <div
+      class="home-scrolling-content-container"
+      [class.below-dietary-row]="dietaryLabels().length > 0"
+    >
       <ng-content select="[home-tabs]" />
 
       @if (hasErrorLoadingGpsPosition()) {

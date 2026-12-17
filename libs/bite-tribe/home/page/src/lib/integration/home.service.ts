@@ -14,6 +14,7 @@ import { FollowSuggestionsService } from 'bite-tribe/follow-suggestions-data-acc
 import { NavController } from '@ionic/angular';
 import type { PageMenuTarget } from 'common/ui/page';
 import { PATH } from 'utils';
+import { HomeArrivalService } from './home-arrival.service';
 import { TribeSlotService } from 'bite-tribe/store';
 import { YearRecapDataAccessService } from 'bite-tribe/year-recap-data-access';
 import {
@@ -33,6 +34,7 @@ export class HomeService {
   private readonly followSuggestions = inject(FollowSuggestionsService);
   private readonly tribeSlotService = inject(TribeSlotService);
   private readonly yearRecap = inject(YearRecapDataAccessService);
+  private readonly arrival = inject(HomeArrivalService);
 
   sortedHomeBites = this.dataAccess.sortedHomeBites;
   sorting = this.dataAccess.sorting;
@@ -402,9 +404,15 @@ export class HomeService {
 
   /**
    * The tribe slot in the follow suggestions' place on the main feed
-   * (issue #2388), undefined until it is decided.
+   * (issue #2388), undefined until it is decided and may show.
    */
-  readonly tribeSlot = this.tribeSlotService.slot;
+  readonly tribeSlot = this.arrival.tribeSlot;
+
+  /**
+   * Whether the feed is held back so that it arrives together with the recap
+   * card and the tribe slot above it (issue #2545).
+   */
+  readonly feedHeld = this.arrival.waiting;
 
   /** Whether the rail's closing card has opened the suggestions. */
   private readonly tribeSuggestionsOpen = signal(false);
@@ -415,6 +423,10 @@ export class HomeService {
    * only once the member asked for them from the rail.
    */
   readonly homeSuggestions = computed<FollowSuggestion[]>(() => {
+    if (this.feedHeld()) {
+      return [];
+    }
+
     const slot = this.tribeSlot();
 
     if (!slot) {
@@ -425,6 +437,10 @@ export class HomeService {
   });
 
   readonly homeSuggestionsLoading = computed(() => {
+    if (this.feedHeld()) {
+      return false;
+    }
+
     const slot = this.tribeSlot();
 
     if (!slot) {
@@ -468,7 +484,13 @@ export class HomeService {
 
   /** Starts the slot's first read; the main feed alone asks. */
   requestTribeSlot(): void {
+    this.arrival.start();
     this.tribeSlotService.request();
+  }
+
+  /** A visit to home shows what came too late for the one before. */
+  admitLateArrivals(): void {
+    this.arrival.admitLate();
   }
 
   /**
@@ -488,6 +510,7 @@ export class HomeService {
   /** A pull to refresh on the main feed is a new home load for the slot too. */
   refreshHome(): void {
     this.refresh();
+    this.arrival.admitLate();
     this.tribeSlotService.reload();
   }
 
@@ -527,7 +550,7 @@ export class HomeService {
   }
 
   /** The card into the year-end recap, while one is open (issue #2538). */
-  readonly yearRecapCard = this.yearRecap.card;
+  readonly yearRecapCard = this.arrival.yearRecapCard;
 
   refreshYearRecapCard(): void {
     void this.yearRecap.refreshCard();

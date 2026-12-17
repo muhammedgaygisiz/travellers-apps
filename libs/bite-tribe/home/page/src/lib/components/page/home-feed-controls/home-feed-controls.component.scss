@@ -51,6 +51,19 @@
     }
   }
 
+  /* On a 320px phone the three chips ran past both edges in the languages with
+   * longer words (issue #2545). */
+  @media (width < 360px) {
+    .chip-sort-filter-container ion-chip {
+      margin-inline: 2px;
+      padding-inline: 8px;
+
+      ion-icon {
+        margin-right: 0.25rem;
+      }
+    }
+  }
+
   .dietary-filter-row {
     margin: -0.5rem 0 1rem;
   }

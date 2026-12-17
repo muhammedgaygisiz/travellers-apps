@@ -115,6 +115,11 @@ export class BiteTribeHomeComponent {
   dietarySettings = input<DietaryFilterSettings>(
     DEFAULT_DIETARY_FILTER_SETTINGS,
   );
+  /**
+   * Keeps the skeleton in the feed's place until what stands above it has
+   * arrived (issue #2545). Only the main feed passes it.
+   */
+  feedHeld = input(false, { transform: booleanAttribute });
   isReloading = input(false, { transform: booleanAttribute });
   hasErrorLoadingGpsPosition = input(false);
   hasErrorLoadingBites = input(false, { transform: booleanAttribute });
@@ -256,7 +261,9 @@ export class BiteTribeHomeComponent {
    * for as long as the load took (issue #1230).
    */
   showBiteListSkeleton = computed(
-    () => this.showBiteSkeleton() && (this.bites()?.length ?? 0) === 0,
+    () =>
+      this.feedHeld() ||
+      (this.showBiteSkeleton() && (this.bites()?.length ?? 0) === 0),
   );
 
   moreThen5Bites = computed(() => {

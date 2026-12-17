@@ -94,6 +94,8 @@ export class YearRecapDataAccessService {
   private readonly now = signal(Date.now());
   private readonly totals = signal<YearRecapTotals | undefined>(undefined);
   private readonly ownBites = signal<OwnBites | undefined>(undefined);
+  private readonly totalsAnswered = signal(false);
+  private readonly ownBitesFailed = signal(false);
 
   /** The Bites last asked for, by account and Bite count. */
   private ownBitesKey = '';
@@ -117,6 +119,18 @@ export class YearRecapDataAccessService {
       ? yearRecapCard(own.bites, totals.year)
       : undefined;
   });
+
+  /**
+   * Whether {@link card} has its answer, a card or none, so home can wait for
+   * it (issue #2545). A failed read is an answer too.
+   */
+  readonly cardSettled = computed(
+    () =>
+      this.totalsAnswered() &&
+      (!this.isOpen() ||
+        this.ownBitesFailed() ||
+        this.ownBites()?.userId === this.userId()),
+  );
 
   private readonly readOwnBitesForCard = effect(() => {
     const userId = this.userId();
@@ -149,6 +163,8 @@ export class YearRecapDataAccessService {
       this.totals.set(await this.readTotals());
     } catch (error) {
       console.warn('Could not read whether the year recap is open:', error);
+    } finally {
+      this.totalsAnswered.set(true);
     }
   }
 
@@ -212,6 +228,8 @@ export class YearRecapDataAccessService {
   }
 
   private async readOwnBites(userId: string): Promise<void> {
+    this.ownBitesFailed.set(false);
+
     try {
       const bites = await this.api.bitesByUser(userId);
 
@@ -222,6 +240,7 @@ export class YearRecapDataAccessService {
     } catch (error) {
       // Asked for again on the next visit to the home page.
       this.ownBitesKey = '';
+      this.ownBitesFailed.set(true);
       console.warn('Could not read the Bites for the year recap card:', error);
     }
   }

@@ -330,6 +330,17 @@ describe('BiteTribeHomeComponent', () => {
     });
   });
 
+  it('keeps the skeleton over Bites that are held back (issue #2545)', () => {
+    componentRef.setInput('bites', [{ id: 'a', name: 'A' }]);
+    componentRef.setInput('feedHeld', true);
+    fixture.detectChanges();
+    expect(component.showBiteListSkeleton()).toBe(true);
+
+    componentRef.setInput('feedHeld', false);
+    fixture.detectChanges();
+    expect(component.showBiteListSkeleton()).toBe(false);
+  });
+
   it('shows the way into the year recap only while one is open', () => {
     const card = (): HTMLElement | null =>
       fixture.nativeElement.querySelector('[data-testid="year-recap-card"]');

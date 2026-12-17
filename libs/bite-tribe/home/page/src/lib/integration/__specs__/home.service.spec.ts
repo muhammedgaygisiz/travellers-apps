@@ -14,6 +14,7 @@ import type { FollowSuggestion, TribeSlot, YearRecapCard } from 'model';
 import { TribeSlotService } from 'bite-tribe/store';
 import { YearRecapDataAccessService } from 'bite-tribe/year-recap-data-access';
 import type { MockInstance } from 'vitest';
+import { HomeArrivalService } from '../home-arrival.service';
 
 const yearRecapMock = {
   card: signal<YearRecapCard | undefined>(undefined),
@@ -55,6 +56,14 @@ const emailVerificationMock = {
   resendRunning: vi.fn(() => false),
   trackPromptShown: vi.fn(),
   resend: vi.fn().mockResolvedValue(undefined),
+};
+
+const arrivalMock = {
+  waiting: signal(false),
+  tribeSlot: tribeSlotMock.slot,
+  yearRecapCard: yearRecapMock.card,
+  start: vi.fn(),
+  admitLate: vi.fn(),
 };
 
 class Mock {
@@ -114,6 +123,7 @@ describe('HomeService', () => {
         { provide: FollowSuggestionsService, useValue: followSuggestionsMock },
         { provide: TribeSlotService, useValue: tribeSlotMock },
         { provide: YearRecapDataAccessService, useValue: yearRecapMock },
+        { provide: HomeArrivalService, useValue: arrivalMock },
       ],
     }).compileComponents();
     homeDataAccessService = TestBed.inject(HomeDataAccessService);
@@ -1122,5 +1132,40 @@ describe('HomeService', () => {
 
     expect(yearRecapMock.refreshCard).toHaveBeenCalled();
     expect(navigateForward).toHaveBeenCalledWith([PATH.YEAR_RECAP]);
+  });
+
+  describe('what arrives above the feed (issue #2545)', () => {
+    it('offers nobody to follow while the feed is held back', () => {
+      const service = TestBed.inject(HomeService);
+      followSuggestionsMock.homeCardVisible.set(true);
+      followSuggestionsMock.homeCardWanted.set(true);
+      followSuggestionsMock.isLoading.set(true);
+      followSuggestionsMock.suggestions.set([
+        { userId: 'ana', displayName: 'Ana', biteCount: 1, reason: 'nearby' },
+      ]);
+      tribeSlotMock.slot.set(undefined);
+      arrivalMock.waiting.set(true);
+
+      expect(service.feedHeld()).toBe(true);
+      expect(service.homeSuggestions()).toEqual([]);
+      expect(service.homeSuggestionsLoading()).toBe(false);
+
+      arrivalMock.waiting.set(false);
+      expect(service.homeSuggestions()).toHaveLength(1);
+      expect(service.homeSuggestionsLoading()).toBe(true);
+    });
+
+    it('starts with the slot and lets late arrivals in on a visit and a refresh', () => {
+      const service = TestBed.inject(HomeService);
+      arrivalMock.admitLate.mockClear();
+      vi.spyOn(service, 'refresh').mockImplementation(() => undefined);
+
+      service.requestTribeSlot();
+      expect(arrivalMock.start).toHaveBeenCalled();
+
+      service.admitLateArrivals();
+      service.refreshHome();
+      expect(arrivalMock.admitLate).toHaveBeenCalledTimes(2);
+    });
   });
 });

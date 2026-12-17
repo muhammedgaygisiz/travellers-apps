@@ -164,6 +164,13 @@ describe(ShareImageDataAccessService.name, () => {
       await expect(service.save(image, FILE)).rejects.toThrow('disk full');
     });
 
+    it('passes on a rejection that carries nothing', async () => {
+      vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+      mockSaveImage.saveToPhotos.mockRejectedValue(undefined);
+
+      await expect(service.save(image, FILE)).rejects.toBeUndefined();
+    });
+
     it('downloads the image in a browser', async () => {
       vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(false);
       const createObjectURL = vi.fn().mockReturnValue('blob:share-image');

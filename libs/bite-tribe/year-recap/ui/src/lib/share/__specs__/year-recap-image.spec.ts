@@ -114,6 +114,33 @@ describe('the image of a recap slide', () => {
     expect(yearRecapImageBites({ ...taste, place: undefined })).toEqual([]);
   });
 
+  it('shows the photo of the place, if it has one', () => {
+    const taste = of('taste');
+    const place = taste.place as NonNullable<typeof taste.place>;
+    const photo = bite('spot');
+    const withPhoto = { ...taste, place: { ...place, photoBite: photo } };
+    const without = { ...taste, place: { ...place, photoBite: undefined } };
+
+    expect(yearRecapImageBites(withPhoto)).toEqual([photo]);
+    expect(content(withPhoto).blocks.at(-1)).toMatchObject({
+      photoId: 'spot',
+    });
+    expect(yearRecapImageBites(without)).toEqual([]);
+    expect(content(without).blocks.at(-1)).toMatchObject({
+      photoId: undefined,
+    });
+  });
+
+  it('leaves out countries and cities it does not know', () => {
+    const { blocks } = content({
+      ...of('year'),
+      countryCount: 0,
+      cityCount: 0,
+    });
+
+    expect(blocks.at(-1)?.kind).toBe('number');
+  });
+
   it('says of the two other types what the slide says', () => {
     for (const foodieType of [
       'explorer',

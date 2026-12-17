@@ -240,11 +240,37 @@ describe('drawYearRecapImage', () => {
     expect(beside).toBeCloseTo(postName);
   });
 
+  it('draws one photo alone, and the number of a small block smaller', () => {
+    const a = image('a');
+    const unitStart = (small: boolean): number => {
+      const { texts, images } = draw(
+        [
+          { kind: 'grid', photoIds: ['a'] },
+          { kind: 'number', value: '19', unit: 'Bites', small },
+        ],
+        { photos: { a } },
+      );
+
+      expect(images).toEqual([a]);
+      return texts[3].x;
+    };
+
+    // The unit starts further left, because the number takes less room.
+    expect(unitStart(true)).toBeLessThan(unitStart(false));
+  });
+
+  it('starts the name of a place without a photo at the margin', () => {
+    const x = (photoId?: string): number =>
+      draw([{ kind: 'place', name: 'Usta', text: 'Bern', photoId }]).texts[2].x;
+
+    expect(x()).toBeLessThan(x('a'));
+  });
+
   it('mirrors the image for a language read from right to left', () => {
     const blocks: YearRecapImageBlock[] = [
       { kind: 'title', text: 'كنافة' },
       { kind: 'stars', rating: 5 },
-      { kind: 'place', name: 'Usta', text: 'Bern' },
+      { kind: 'place', name: 'Usta', text: 'Bern', photoId: 'a' },
     ];
     const rtl = draw(blocks, { rtl: true });
     const ltr = draw(blocks);

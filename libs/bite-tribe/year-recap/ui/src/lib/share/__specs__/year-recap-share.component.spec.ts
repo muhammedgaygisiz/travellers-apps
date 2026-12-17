@@ -118,7 +118,10 @@ describe(YearRecapShareComponent.name, () => {
     );
 
     button('save-image').click();
+    // Tapped before the first tap has disabled it.
+    button('share-image').click();
     await fixture.whenStable();
+    expect(handOver).toHaveBeenCalledTimes(1);
     expect(button('share-image').disabled).toBe(true);
     expect(button('save-image').querySelector('ion-spinner')).not.toBeNull();
 

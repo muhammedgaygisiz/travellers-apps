@@ -1,0 +1,111 @@
+# UC - Look Back On A Year In Bites
+
+## Status
+
+**Level:** L1
+
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates are built ([#2537]), and no screen shows them yet. The home page card and the slides ([#2538]), sharing ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) follow, and what this page says about them is intended.
+
+## Goal
+
+At the end of the year, a member looks back at what they ate and where, and at what the whole tribe did, in slides that only say what their Bites support.
+
+This page owns the recap: which Bites it counts, which slides it has, the foodie types, the tribe's totals and when it is open. Sharing a slide as an image builds on [UC - Share A Bite To Social Media](uc-share-a-bite-to-social-media.md), and the push follows [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
+
+## Actors
+
+- **Bite Creator** - acts: opens the recap of their own year, and may share a slide.
+- **Registered user** without a Bite in the year - acts: opens the tribe's year.
+- **Tagged user** - does not act. Their name can appear to the member who tagged them, and to nobody else.
+
+## Guarantees
+
+| #   | Guarantee                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------ |
+| G1  | Every figure is the member's own year as it stands at that moment, or a total of the whole tribe |
+| G2  | No slide is empty, shows a zero in place of a missing figure, or says what the member did not do |
+| G3  | No member is compared with another: there is no rank, no percentile and no average               |
+| G4  | Nothing reveals a religion or a health condition: dietary labels and choices are not read at all |
+| G5  | A member's figures are stored nowhere, and the tribe's totals name no person and no Bite         |
+
+## Flow
+
+- The recap is open from 28 December 00:00 until 31 January 24:00, `Europe/Zurich`. While it is, a card on the home page opens it.
+- The app reads the member's own Bites and works the slides out on the device, each time the recap opens.
+- The slides play by themselves, in the order of `R-4`.
+
+## Rules And Invariants
+
+### Which Bites Count
+
+| #       | Rule                                                                                                                                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-1** | The year runs from 1 January 00:00 to 31 December 24:00 in `Europe/Zurich`, by the Bite's creation time, as the posting streak's weeks do. The day of the meal or of the photo does not matter.         |
+| **R-2** | The member's figures count every Bite of theirs that exists, whatever the state of its photo. Only a photo that passed the image check is shown.                                                        |
+| **R-3** | A country is counted by its code, and a city within its country, so Bern in Switzerland and Bern in the United States are two. A Bite whose address is still pending counts as a Bite and adds neither. |
+
+### The Slides
+
+| #       | Rule                                                                                                                                                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-4** | The slides are, in this order and each only where its need is met: your year (1 Bite), best dish (1 rated Bite), your taste (`R-6`), your foodie type (3 Bites), crowd favourite (1 reaction), your table (`R-7`), the tribe's year (always).                 |
+| **R-5** | The best dish is the highest rating, and the crowd favourite the most reactions of all three kinds together. On a tie the newest Bite is taken.                                                                                                               |
+| **R-6** | Your taste names up to three tags and one place, each from its second Bite on. Tags are compared without case and a leading `#`, and shown as the member last typed them. A place is the linked restaurant, or else its name and city, compared without case. |
+| **R-7** | Your table names up to three people the member tagged most often, and only those the Bite details page would show them: nobody with a private profile, a deleted account or a block in either direction.                                                      |
+
+### The Foodie Type
+
+| #       | Rule                                                                                                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R-8** | The first rule that fits decides: **Globetrotter** for 3 countries or more, **Loyal Regular** for 3 Bites or more at the same place, **Explorer** when every Bite is at a different place, and **Food Lover** for everybody else with 3 Bites or more. |
+| **R-9** | The type is worked out from countries and places only. Tags never decide it, because they are free text in any language.                                                                                                                               |
+
+### The Tribe's Year
+
+| #        | Rule                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R-10** | `/meta/yearRecap` holds the year, the two dates, and the number of Bites, countries and cities of the whole tribe. It counts only Bites everybody may see ([Bite](../domain/bite.md)).     |
+| **R-11** | `updateYearRecap` replaces the document every morning from 27 December to 1 January. The last run counts New Year's Eve. The dates follow from the year, so a new edition needs no change. |
+| **R-12** | The app decides by the document alone whether the recap is open and which year it is about. Without the document there is no recap.                                                        |
+
+## Authorization
+
+**Enforced.** `firestore.rules` lets every member read `/meta/yearRecap` and no client write it. The member's Bites are read as everywhere else in the app.
+
+## MVP Classification
+
+**[Secondary]** - a seasonal feature after launch.
+
+## App Store Review Area
+
+Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes without opt-in, so the message is about the member's own recap. Nothing else is relevant, because the recap shows data the app already stores and needs no permission.
+
+## Supported Evidence
+
+- `libs/bite-tribe-common/model`, `year-recap.ts` - `yearRecapSlides`, `foodieTypeOf`, `yearRecapPeople` and `isYearRecapOpen`, with the thresholds.
+- `apps/bite-tribe-firebase/functions/src/functions/recap/update-year-recap.ts` - the scheduled function, with its rules in `shared/utils/year-recap.ts`.
+- `year-recap-parity.spec.ts` - keeps the city rule of `R-3` the same on the device and in the backend.
+
+## Related GitHub Scope
+
+- Epic [#2536] - look back on your year in Bites and share it.
+- [#2537] - the figures, the foodie type, the totals and the dates.
+- [#2538], [#2539], [#2540], [#2541] - the slides, sharing, the push and the characters.
+
+## Related Domains
+
+- [Bite](../domain/bite.md)
+- [User](../domain/user.md)
+
+## Related Pages
+
+- [UC - Use Gamification Signals](uc-use-gamification-signals.md)
+- [UC - Share A Bite To Social Media](uc-share-a-bite-to-social-media.md)
+- [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md)
+
+[#2536]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2536
+[#2537]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2537
+[#2538]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2538
+[#2539]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2539
+[#2540]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2540
+[#2541]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2541

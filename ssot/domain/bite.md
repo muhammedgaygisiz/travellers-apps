@@ -390,6 +390,7 @@ decrementBiteCountOnBiteDelete
 deleteBiteAsOperator
 handleSharedLinkToBite
 sendWeeklyBiteNotification
+updateYearRecap
 ```
 
 Storage:

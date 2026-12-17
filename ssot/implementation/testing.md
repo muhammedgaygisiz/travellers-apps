@@ -318,6 +318,16 @@ would otherwise capture the placeholder for some viewports and the resolved
 content for others. Before treating a skeleton diff as a bug, check whether the
 committed reference already shows a skeleton.
 
+The gate makes two promises that a busy CI runner used to break (issue [#2547]).
+It waits `SKELETON_GRACE_MS` from the last DOM mutation, not from the start of the
+story, because a placeholder's timer starts when the placeholder is inserted. And
+it decodes every loaded image synchronously, because an `<img decoding="async">`
+can be `complete` while Chrome still paints an empty box in its place. A story
+that fits the viewport shows such a race first: for a taller one Loki resizes the
+window and waits another 500 ms before the capture. To reproduce one, limit the
+CPUs of the Chrome container during the run (`docker update --cpus=1 <id>`); on a
+fast machine these stories pass every time.
+
 **A page taller than the viewport can be captured short, with its bottom strip
 cut off.** Loki sizes a capture from the union of the story's element boxes at
 the configured viewport height, and only then grows the window to fit. A scroll
@@ -329,6 +339,14 @@ sets `parameters: { lokiSettle: { resetScroll: true } }`, and the settle gate
 scrolls every container back to the top before the capture. It is opt-in
 because some stories scroll on purpose. When only the height of a capture
 differs, compare the PNG sizes before calling it a regression.
+
+**Chrome runs with `--disable-partial-raster`; keep it in `chromeFlags`.** When
+only part of a page is repainted, Chrome otherwise redraws just that area over the
+old pixels, and a curve crossing its edge is anti-aliased differently than in a
+full paint. On a busy runner, an image landing after the first paint was enough to
+fail `Components/Dish Card/Open` on its dashed border: 4 of 200 captures at one
+CPU without the flag, none of 200 with it, all byte-identical (issue [#2547]).
+Setting `chromeFlags` replaces Loki's defaults, so the line repeats them.
 
 **A curved edge can be anti-aliased one of two ways from run to run.** Since
 Ionic 9, Chrome in CI draws the edge pixels of some curves differently between
@@ -370,3 +388,4 @@ at the page origin, so the capture still starts at (0,0).
 [#2507]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2507
 [#2525]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2525
 [#2534]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2534
+[#2547]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2547

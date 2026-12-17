@@ -196,6 +196,7 @@ export { explainBite } from './functions/bites/explain-bite';
 export { sendDailyLeaderboardNotification } from './functions/leaderboard/send-daily-leaderboard-notification';
 export { resetWeeklyLeaderboard } from './functions/leaderboard/reset-weekly-leaderboard';
 export { resyncBiteCounts } from './functions/leaderboard/resync-bite-counts';
+export { updateYearRecap } from './functions/recap/update-year-recap';
 export {
   decrementBiteCountOnBiteDelete,
   incrementBiteCountOnBiteCreate,

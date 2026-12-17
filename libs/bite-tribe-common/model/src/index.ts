@@ -152,6 +152,8 @@ export * from './lib/review-report';
 export * from './lib/follow-request';
 export * from './lib/timeline';
 export * from './lib/tribe-slot';
+/** A value export: the recap's figures and dates are rules, not shapes (issue #2537). */
+export * from './lib/year-recap';
 /**
  * A value export: the length limit and the trim rule are applied by the edit
  * form and by the profile write alike (issue #1826).

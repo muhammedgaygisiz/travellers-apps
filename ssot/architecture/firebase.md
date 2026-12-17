@@ -427,6 +427,7 @@ notifyBiteCreatorOnLike
 notifyBiteCreatorOnReview
 notifyUserOnNewFollower
 sendWeeklyBiteNotification
+updateYearRecap
 handleSharedLinkToBite
 handleDownloadLink
 createUserOnAuthCreate

@@ -133,7 +133,8 @@ Once the behaviour has succeeded:
   map, the Bite results of search and the menu filtered by them, with a chip that names the
   choices and opens a sheet to switch the filter off and on, and to limit it to what
   restaurants declare or let it include `what creators say`, which is the default ([#2414]
-  renamed it from `Including diner reports`). The choice is
+  renamed it from `Including diner reports`). Switched off, the chip shows only its leaf,
+  struck through, on the same white chip, and says it is off to screen readers. The choice is
   kept on the device. A dish fits from the restaurant when its labels, its variant's or the
   restaurant's statements declare every chosen label; including what creators say adds the
   creators' labels on Bites of the dish, except a label diners' disputes marked. The menu shows the dishes that fit as served in

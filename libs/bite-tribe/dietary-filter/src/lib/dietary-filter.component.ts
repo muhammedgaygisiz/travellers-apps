@@ -32,8 +32,9 @@ import {
  * The dietary filter's chip (GitHub issue #2200), on the feed, search, the
  * restaurant page and the menu.
  *
- * It names the member's choices while the filter is on and says it is off
- * otherwise, so a shorter list never reads as all there is. Tapping it opens
+ * It names the member's choices while the filter is on. Off, it shows only
+ * the leaf struck through, and says it is off to screen readers, so a
+ * shorter list never reads as all there is. Tapping it opens
  * a sheet to switch the filter off and on, and to limit it to what
  * restaurants declare or let it reach what diners report. A member without a
  * label among their choices has no filter, and the chip renders nothing.
@@ -62,20 +63,23 @@ import {
     @if (labels().length) {
       <ion-chip
         data-testid="dietary-filter-chip"
-        [outline]="!settings().enabled"
+        [class.off]="!settings().enabled"
         [attr.aria-pressed]="settings().enabled"
+        [attr.aria-label]="
+          settings().enabled ? null : ('dietary-filter-off' | transloco)
+        "
         (click)="open.set(true)"
       >
-        <ion-icon name="leaf-outline" aria-hidden="true" />
-        <ion-text color="secondary" data-testid="dietary-filter-chip-text">
-          @if (settings().enabled) {
+        <span class="icon" aria-hidden="true">
+          <ion-icon name="leaf-outline" />
+        </span>
+        @if (settings().enabled) {
+          <ion-text color="secondary" data-testid="dietary-filter-chip-text">
             @for (label of labels(); track label; let last = $last) {
               {{ 'dietary-label-' + label | transloco }}{{ last ? '' : ' · ' }}
             }
-          } @else {
-            {{ 'dietary-filter-off' | transloco }}
-          }
-        </ion-text>
+          </ion-text>
+        }
       </ion-chip>
 
       <ion-modal
@@ -148,10 +152,41 @@ import {
       max-width: 100%;
     }
 
-    ion-chip ion-icon {
-      margin-inline-start: 0;
+    ion-chip .icon {
+      position: relative;
+      display: inline-flex;
       margin-inline-end: 0.5rem;
+    }
+
+    /* Ionic sizes only an icon slotted straight into the chip; this one sits
+     * in a wrapper that carries the off state's strike. */
+    /* Off, the struck leaf is all the chip shows. */
+    ion-chip.off .icon {
+      margin-inline-end: 0;
+    }
+
+    ion-chip ion-icon {
+      margin: 0;
+      font-size: 1.4285714286em;
       color: var(--ion-color-secondary);
+    }
+
+    /*
+     * Off, the chip keeps its white background and strikes the leaf through
+     * instead: an outlined, see-through chip looked broken once the feed
+     * scrolled behind it.
+     */
+    ion-chip.off .icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -2px;
+      right: -2px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--ion-color-secondary);
+      box-shadow: 0 0 0 1.5px var(--background-color);
+      transform: translateY(-50%) rotate(-45deg);
     }
 
     .source-hint {

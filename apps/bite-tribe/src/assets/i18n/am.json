@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: ከተመጋቢዎች ሪፖርት በኋላ ተወግዷል",
   "bite-dietary-labels-label": "የአመጋገብ መለያዎች",
   "bite-dietary-labels-hint": "አማራጭ። ሌሎች ስለዚህ ምግብ እርስዎ እንደተናገሩት ያዩታል።",
+  "bite-dietary-labels-included-hint": "ቪጋን ቬጀቴሪያንን ያካትታል፣ ቬጀቴሪያን ደግሞ ፔስካቴሪያንን ያካትታል።",
+  "bite-dietary-label-included-in": "{{label}}፣ በ{{by}} ውስጥ ተካቷል",
   "dietary-claimed-by-creator": "አጋሪው እንደሚለው ይህ ነበር፦",
   "dietary-restaurant-says": "ምግብ ቤቱ እንደሚለው ይህ ነው፦",
   "dietary-confirm-with-restaurant": "በዚህ ከመተማመንዎ በፊት ከምግብ ቤቱ ያረጋግጡ።",

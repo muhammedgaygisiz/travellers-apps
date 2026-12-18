@@ -36,7 +36,10 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   DIETARY_LABELS,
   MAX_DIETARY_RESTORATION_EXPLANATION_LENGTH,
+  dietaryLabelContradicts,
+  dietaryLabelIncludedBy,
   menuItemDietaryOf,
+  strongestDietaryLabelsOf,
   type DietaryLabel,
   type DietaryRestorationDraft,
   type MenuItem,
@@ -64,7 +67,9 @@ type VariantForm = FormGroup<{
 /**
  * A dish's declared dietary labels and options, as they are saved (GitHub
  * issue #2194): an empty list leaves the field off, and an option the dish
- * already fits as served is dropped rather than stored twice.
+ * already fits as served is dropped rather than stored twice. Only the
+ * strongest label of a chain is stored, `vegan` without the `vegetarian` it
+ * includes (#2557).
  */
 const dietaryFields = (
   labels: DietaryLabel[],
@@ -75,9 +80,14 @@ const dietaryFields = (
     dietaryOptions: options,
   });
 
+  const stored = {
+    labels: strongestDietaryLabelsOf(dietary.labels),
+    options: strongestDietaryLabelsOf(dietary.options),
+  };
+
   return {
-    ...(dietary.labels.length ? { dietaryLabels: dietary.labels } : {}),
-    ...(dietary.options.length ? { dietaryOptions: dietary.options } : {}),
+    ...(stored.labels.length ? { dietaryLabels: stored.labels } : {}),
+    ...(stored.options.length ? { dietaryOptions: stored.options } : {}),
   };
 };
 
@@ -183,6 +193,29 @@ export class DishEditorComponent {
    */
   removedLabelsOf(id: string | undefined): DietaryLabel[] {
     return this.itemById(id)?.removedDietaryLabels ?? [];
+  }
+
+  /**
+   * Whether a picker does not offer a label: diners' disputes removed it, or
+   * one it includes (#2557) - a dish whose `vegetarian` was removed cannot
+   * be declared vegan either.
+   */
+  isLockedLabel(
+    label: DietaryLabel,
+    removed: readonly DietaryLabel[] | undefined,
+  ): boolean {
+    return dietaryLabelContradicts(label, removed ?? []);
+  }
+
+  /**
+   * The picked label that includes this one (#2557): the picker shows it as
+   * included in that label and does not offer it on its own.
+   */
+  includedIn(
+    label: DietaryLabel,
+    picked: readonly DietaryLabel[] | null | undefined,
+  ): DietaryLabel | undefined {
+    return dietaryLabelIncludedBy(label, picked ?? []);
   }
 
   /** The removed labels by name, for the note under the pickers. */
@@ -420,7 +453,11 @@ export class DishEditorComponent {
   } {
     const dietary = menuItemDietaryOf(item);
 
-    return { dietaryLabels: dietary.labels, dietaryOptions: dietary.options };
+    // `vegan` alone, not `vegan` and the `vegetarian` it includes (#2557).
+    return {
+      dietaryLabels: strongestDietaryLabelsOf(dietary.labels),
+      dietaryOptions: strongestDietaryLabelsOf(dietary.options),
+    };
   }
 
   private variantForm(variant?: MenuItem): VariantForm {

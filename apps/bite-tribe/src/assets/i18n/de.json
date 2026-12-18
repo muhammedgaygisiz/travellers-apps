@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: nach Meldungen von Gästen entfernt",
   "bite-dietary-labels-label": "Ernährungslabels",
   "bite-dietary-labels-hint": "Optional. Andere sehen sie als deine Angabe zu diesem Gericht.",
+  "bite-dietary-labels-included-hint": "Vegan schließt vegetarisch ein, vegetarisch schließt pescetarisch ein.",
+  "bite-dietary-label-included-in": "{{label}}, in {{by}} enthalten",
   "dietary-claimed-by-creator": "Laut Ersteller war das:",
   "dietary-restaurant-says": "Laut Restaurant ist das:",
   "dietary-confirm-with-restaurant": "Frag im Restaurant nach, bevor du dich darauf verlässt.",

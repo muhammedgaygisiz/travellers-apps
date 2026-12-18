@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: dihapus setelah laporan pengunjung",
   "bite-dietary-labels-label": "Label makanan",
   "bite-dietary-labels-hint": "Opsional. Orang lain melihatnya sebagai pernyataanmu tentang hidangan ini.",
+  "bite-dietary-labels-included-hint": "Vegan sudah termasuk vegetarian, dan vegetarian sudah termasuk pescatarian.",
+  "bite-dietary-label-included-in": "{{label}}, termasuk dalam {{by}}",
   "dietary-claimed-by-creator": "Menurut pembuatnya, ini:",
   "dietary-restaurant-says": "Menurut restoran, ini:",
   "dietary-confirm-with-restaurant": "Pastikan dengan restoran sebelum mengandalkannya.",

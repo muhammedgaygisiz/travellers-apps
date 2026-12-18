@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: ถูกลบหลังลูกค้ารายงาน",
   "bite-dietary-labels-label": "ป้ายอาหาร",
   "bite-dietary-labels-hint": "ไม่บังคับ ผู้อื่นจะเห็นเป็นสิ่งที่คุณบอกเกี่ยวกับเมนูนี้",
+  "bite-dietary-labels-included-hint": "วีแกนรวมมังสวิรัติ และมังสวิรัติรวมเพสคาทาเรียน",
+  "bite-dietary-label-included-in": "{{label}} รวมอยู่ใน{{by}}",
   "dietary-claimed-by-creator": "ผู้โพสต์บอกว่าเมนูนี้เป็น:",
   "dietary-restaurant-says": "ร้านอาหารบอกว่าเมนูนี้เป็น:",
   "dietary-confirm-with-restaurant": "โปรดสอบถามร้านอาหารก่อนเชื่อถือข้อมูลนี้",

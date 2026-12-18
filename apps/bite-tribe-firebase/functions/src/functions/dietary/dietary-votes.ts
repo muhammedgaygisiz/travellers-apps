@@ -39,6 +39,45 @@ export const DIETARY_LABELS = [
 
 export type DietaryLabel = (typeof DIETARY_LABELS)[number];
 
+/**
+ * What a lifestyle label already says about the others (GitHub issue #2557):
+ * a vegan dish is vegetarian, a vegetarian one pescatarian. A copy of the
+ * model's `DIETARY_LABEL_INCLUDES`, which `dietary-labels-parity.spec.ts`
+ * keeps equal to it.
+ */
+export const DIETARY_LABEL_INCLUDES: Readonly<
+  Partial<Record<DietaryLabel, readonly DietaryLabel[]>>
+> = {
+  vegan: ['vegetarian'],
+  vegetarian: ['pescatarian'],
+};
+
+/**
+ * Whether a label says something a blocked label denies: it is blocked, or
+ * it includes one that is, through the chain. A dish whose `vegetarian`
+ * diners took away cannot be declared vegan either (#2557).
+ */
+export const dietaryLabelContradicts = (
+  label: DietaryLabel,
+  blocked: readonly DietaryLabel[],
+): boolean => {
+  const seen = new Set<DietaryLabel>();
+  const visit = (current: DietaryLabel): boolean => {
+    if (seen.has(current)) {
+      return false;
+    }
+
+    seen.add(current);
+
+    return (
+      blocked.includes(current) ||
+      (DIETARY_LABEL_INCLUDES[current] ?? []).some(visit)
+    );
+  };
+
+  return visit(label);
+};
+
 export const DIETARY_VOTES = ['dispute'] as const;
 
 export type DietaryVote = (typeof DIETARY_VOTES)[number];

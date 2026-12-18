@@ -379,6 +379,8 @@
   "dietary-removed-after-reports": "{{label}}: 손님 신고로 삭제됨",
   "bite-dietary-labels-label": "식단 라벨",
   "bite-dietary-labels-hint": "선택 사항. 다른 사람에게는 이 요리에 대한 내 설명으로 표시됩니다.",
+  "bite-dietary-labels-included-hint": "비건은 채식을 포함하고, 채식은 페스코를 포함합니다.",
+  "bite-dietary-label-included-in": "{{label}}, {{by}}에 포함됨",
   "dietary-claimed-by-creator": "작성자에 따르면 이 요리는:",
   "dietary-restaurant-says": "레스토랑에 따르면 이 요리는:",
   "dietary-confirm-with-restaurant": "믿기 전에 식당에 확인하세요.",

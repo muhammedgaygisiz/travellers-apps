@@ -379,6 +379,8 @@
   "dietary-removed-after-reports": "{{label}}：お客様の報告により削除",
   "bite-dietary-labels-label": "食事ラベル",
   "bite-dietary-labels-hint": "任意。この料理についてのあなたの申告として表示されます。",
+  "bite-dietary-labels-included-hint": "ヴィーガンはベジタリアンを含み、ベジタリアンはペスカタリアンを含みます。",
+  "bite-dietary-label-included-in": "{{label}}（{{by}}に含まれます）",
   "dietary-claimed-by-creator": "投稿者によると、この料理は：",
   "dietary-restaurant-says": "レストランによると、この料理は：",
   "dietary-confirm-with-restaurant": "頼りにする前にお店に確認してください。",

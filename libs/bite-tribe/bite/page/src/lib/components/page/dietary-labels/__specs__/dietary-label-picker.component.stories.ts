@@ -25,6 +25,14 @@ export const Empty: Story = {
   args: { selected: [] },
 };
 
+/**
+ * Vegan is picked, so vegetarian and pescatarian show ticked but muted, as
+ * included in it, with the hint that says so (GitHub issue #2557).
+ */
+export const IncludedInVegan: Story = {
+  args: { selected: ['vegan'] },
+};
+
 /** Lifestyle labels only, so no notice. */
 export const Lifestyle: Story = {
   args: { selected: ['vegan', 'alcohol-free'] },

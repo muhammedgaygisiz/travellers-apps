@@ -578,6 +578,82 @@ describe(DishEditorComponent.name, () => {
       );
     });
 
+    /** What a label includes (issue #2557). */
+    describe('what a label includes', () => {
+      const disabledOf = (testId: string): string[] =>
+        Array.from(
+          (
+            fixture.nativeElement as HTMLElement
+          ).querySelectorAll<HTMLIonSelectOptionElement>(
+            `[data-testid="${testId}"] ion-select-option`,
+          ),
+        )
+          .filter((option) => option.disabled)
+          .map((option) => option.value as string);
+
+      it('loads and saves vegan alone, on the dish, its variants and its options', () => {
+        open({
+          ...PAD_THAI,
+          dietaryLabels: ['vegan', 'vegetarian'],
+          dietaryOptions: ['vegan', 'pescatarian'],
+          variants: [
+            {
+              ...PAD_THAI.variants![0],
+              dietaryLabels: ['vegetarian', 'pescatarian'],
+            },
+            PAD_THAI.variants![1],
+          ],
+        });
+
+        expect(component.form.value.dietaryLabels).toEqual(['vegan']);
+        expect(component.variants.at(0).value.dietaryLabels).toEqual([
+          'vegetarian',
+        ]);
+
+        component.form.patchValue({
+          dietaryLabels: ['vegetarian'],
+          dietaryOptions: ['vegan', 'pescatarian'],
+        });
+        component.form.markAsDirty();
+        component.saveDish();
+
+        const dish = saved.mock.calls[0][0];
+        expect(dish.dietaryLabels).toEqual(['vegetarian']);
+        expect(dish.dietaryOptions).toEqual(['vegan']);
+        expect(dish.variants[0].dietaryLabels).toEqual(['vegetarian']);
+      });
+
+      it('shows what a picked label includes as included, and not on its own', () => {
+        open({ ...PAD_THAI, dietaryLabels: ['vegan'] });
+        fixture.detectChanges();
+
+        expect(disabledOf('dish-dietary-labels')).toEqual([
+          'vegetarian',
+          'pescatarian',
+        ]);
+        expect(component.includedIn('vegetarian', ['vegan'])).toBe('vegan');
+        expect(component.includedIn('halal', ['vegan'])).toBeUndefined();
+        // A form control that has no value yet, and a row with no removals.
+        expect(component.includedIn('vegetarian', null)).toBeUndefined();
+        expect(component.includedIn('vegetarian', undefined)).toBeUndefined();
+        expect(component.isLockedLabel('vegan', undefined)).toBe(false);
+      });
+
+      it('does not offer vegan once diners removed vegetarian', () => {
+        open({ ...PAD_THAI, removedDietaryLabels: ['vegetarian'] });
+        fixture.detectChanges();
+
+        expect(disabledOf('dish-dietary-labels')).toEqual([
+          'vegan',
+          'vegetarian',
+        ]);
+        expect(component.isLockedLabel('vegan', ['vegetarian'])).toBe(true);
+        expect(component.isLockedLabel('pescatarian', ['vegetarian'])).toBe(
+          false,
+        );
+      });
+    });
+
     it('removes labels the owner took off, on the dish and its variants', () => {
       open({
         ...PAD_THAI,

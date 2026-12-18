@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: misafir bildirimleri sonrası kaldırıldı",
   "bite-dietary-labels-label": "Beslenme etiketleri",
   "bite-dietary-labels-hint": "İsteğe bağlı. Başkaları bunu bu yemek hakkındaki senin beyanın olarak görür.",
+  "bite-dietary-labels-included-hint": "Vegan, vejetaryeni kapsar; vejetaryen de pesketaryeni kapsar.",
+  "bite-dietary-label-included-in": "{{label}}, {{by}} kapsamında",
   "dietary-claimed-by-creator": "Paylaşana göre bu yemek:",
   "dietary-restaurant-says": "Restorana göre bu yemek:",
   "dietary-confirm-with-restaurant": "Buna güvenmeden önce restorana sor.",

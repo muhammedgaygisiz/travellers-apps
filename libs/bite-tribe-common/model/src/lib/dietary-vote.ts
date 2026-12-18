@@ -1,4 +1,5 @@
 import {
+  dietaryLabelContradicts,
   dietaryLabelsOf,
   isDietaryLabel,
   type DietaryLabel,
@@ -241,12 +242,16 @@ export const creatorDietaryLabelsOf = (
   };
 };
 
-/** The creator's labels a dietary filter may match: those not disputed. */
+/**
+ * The creator's labels a dietary filter may match: those not disputed, and
+ * none that includes a disputed one - a Bite whose `vegetarian` diners
+ * disputed is not vegan through its creator's `vegan` either (#2557).
+ */
 export const undisputedCreatorDietaryLabelsOf = (
   bite:
     { dietaryLabels?: unknown; disputedDietaryLabels?: unknown } | undefined,
 ): DietaryLabel[] => {
   const { labels, disputed } = creatorDietaryLabelsOf(bite);
 
-  return labels.filter((label) => !disputed.includes(label));
+  return labels.filter((label) => !dietaryLabelContradicts(label, disputed));
 };

@@ -71,11 +71,11 @@ describe(BiteDietaryComponent.name, () => {
   });
 
   it("shows the creator's labels as the creator's claim, dropping unknown values", () => {
-    const element = render({ creatorLabels: ['vegetarian', 'keto', 'vegan'] });
+    const element = render({ creatorLabels: ['halal', 'keto', 'vegan'] });
 
     expect(testIds(element, 'bite-dietary-creator-label-')).toEqual([
       'bite-dietary-creator-label-vegan',
-      'bite-dietary-creator-label-vegetarian',
+      'bite-dietary-creator-label-halal',
     ]);
     expect(
       element.querySelector('[data-testid="bite-dietary-creator-source"]')
@@ -84,6 +84,34 @@ describe(BiteDietaryComponent.name, () => {
     expect(
       element.querySelector('[data-testid="bite-dietary-restaurant"]'),
     ).toBeNull();
+  });
+
+  it('shows vegan without the vegetarian it includes, from either source (#2557)', () => {
+    const element = render({
+      creatorLabels: ['vegan', 'vegetarian'],
+      restaurantLabels: ['vegan', 'vegetarian', 'pescatarian'],
+      restaurantOptions: ['vegetarian'],
+    });
+
+    expect(testIds(element, 'bite-dietary-creator-label-')).toEqual([
+      'bite-dietary-creator-label-vegan',
+    ]);
+    expect(testIds(element, 'bite-dietary-restaurant-label-')).toEqual([
+      'bite-dietary-restaurant-label-vegan',
+    ]);
+    expect(testIds(element, 'bite-dietary-restaurant-option-')).toEqual([]);
+  });
+
+  it('keeps showing an included label diners disputed (#2557)', () => {
+    const element = render({
+      creatorLabels: ['vegan', 'vegetarian'],
+      disputedLabels: ['vegetarian'],
+    });
+
+    expect(testIds(element, 'bite-dietary-creator-label-')).toEqual([
+      'bite-dietary-creator-label-vegan',
+      'bite-dietary-creator-label-vegetarian',
+    ]);
   });
 
   it('shows both sources side by side, and neither replaces the other', () => {

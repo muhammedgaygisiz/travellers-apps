@@ -615,6 +615,45 @@ describe('BitePage', () => {
         );
       });
 
+      it('loads vegan without the vegetarian it includes, unless diners disputed it (#2557)', () => {
+        const edit = (bite: Record<string, unknown>): void => {
+          componentRef.setInput('bite', {
+            id: 'bite-1',
+            name: 'Falafel wrap',
+            place: 'Test Place',
+            image: 'data:image/jpeg;base64,test',
+            price: 9.99,
+            currency: 'EUR',
+            position: { latitude: 0, longitude: 0 },
+            ...bite,
+          });
+          componentRef.changeDetectorRef.detectChanges();
+        };
+
+        edit({ dietaryLabels: ['vegan', 'vegetarian'] });
+
+        expect(component.biteFormGroup.controls['dietaryLabels'].value).toEqual(
+          ['vegan'],
+        );
+
+        const emitSpy = vi.spyOn(component.submitBite, 'emit');
+        component.saveBite();
+
+        expect(emitSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ dietaryLabels: ['vegan'] }),
+        );
+
+        edit({
+          id: 'bite-2',
+          dietaryLabels: ['vegan', 'vegetarian'],
+          disputedDietaryLabels: ['vegetarian'],
+        });
+
+        expect(component.biteFormGroup.controls['dietaryLabels'].value).toEqual(
+          ['vegan', 'vegetarian'],
+        );
+      });
+
       it('never keeps a Bite from being posted', () => {
         fillValidBite();
         component.setDietaryLabels(['nut-free']);

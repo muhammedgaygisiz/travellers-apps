@@ -12,6 +12,14 @@
     cursor: pointer;
   }
 
+  // Ticked because a stronger picked label says it (#2557): muted, and not
+  // a button until that label is unpicked.
+  bt-chip.included {
+    cursor: default;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
   .hint {
     display: block;
     font-size: 0.875rem;

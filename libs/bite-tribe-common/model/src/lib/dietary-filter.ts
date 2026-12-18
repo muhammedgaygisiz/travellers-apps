@@ -1,6 +1,7 @@
 import {
   DIETARY_LABELS,
   dietaryLabelsOf,
+  impliedDietaryLabelsOf,
   menuItemDietaryOf,
   restaurantDietaryStatementsOf,
   type DietaryLabel,
@@ -32,6 +33,11 @@ import { undisputedCreatorDietaryLabelsOf } from './dietary-vote';
  *
  * A label removed after diner reports (#2198) matches neither, whoever else
  * claims it for the dish (`R-12`).
+ *
+ * A label also matches what it includes (#2557): a dish labelled `vegan` fits
+ * a vegetarian and a pescatarian filter, from the same source. A removed label
+ * takes every label that includes it down with it, so a dish whose
+ * `vegetarian` was removed fits no vegan filter through its `vegan` label.
  */
 
 export const DIETARY_FILTER_SOURCES = ['declared', 'reported'] as const;
@@ -102,7 +108,8 @@ export const activeDietaryFilterOf = (
 /**
  * What a restaurant's statements about its whole kitchen declare about every
  * dish. Only what a statement says outright: a plant-based kitchen serves
- * vegan and vegetarian dishes, and nothing is read into it beyond that.
+ * vegan and vegetarian dishes. What a label includes (#2557) is read in when
+ * matching, so a vegetarian kitchen fits a pescatarian filter too.
  */
 export const DIETARY_STATEMENT_LABELS: Readonly<
   Record<RestaurantDietaryStatement, readonly DietaryLabel[]>
@@ -151,15 +158,17 @@ export const dietaryFitOf = (
     return undefined;
   }
 
-  if (filter.labels.every((label) => evidence.declared.includes(label))) {
+  const declared = impliedDietaryLabelsOf(evidence.declared, evidence.removed);
+  const reported = impliedDietaryLabelsOf(evidence.reported, evidence.removed);
+
+  if (filter.labels.every((label) => declared.includes(label))) {
     return 'declared';
   }
 
   if (
     filter.source === 'reported' &&
     filter.labels.every(
-      (label) =>
-        evidence.declared.includes(label) || evidence.reported.includes(label),
+      (label) => declared.includes(label) || reported.includes(label),
     )
   ) {
     return 'reported';

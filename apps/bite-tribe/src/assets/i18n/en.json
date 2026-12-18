@@ -379,6 +379,8 @@
   "dietary-removed-after-reports": "{{label}}: removed after diner reports",
   "bite-dietary-labels-label": "Dietary labels",
   "bite-dietary-labels-hint": "Optional. Shown to others as what you say about this dish.",
+  "bite-dietary-labels-included-hint": "Vegan includes vegetarian, and vegetarian includes pescatarian.",
+  "bite-dietary-label-included-in": "{{label}}, included in {{by}}",
   "dietary-claimed-by-creator": "The creator says this was:",
   "dietary-restaurant-says": "The restaurant says this is:",
   "dietary-confirm-with-restaurant": "Confirm with the restaurant before you rely on this.",

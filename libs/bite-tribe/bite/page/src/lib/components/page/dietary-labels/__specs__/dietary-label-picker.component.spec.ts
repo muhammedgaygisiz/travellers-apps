@@ -96,4 +96,71 @@ describe(DietaryLabelPickerComponent.name, () => {
     select(['vegan', 'gluten-free']);
     expect(notice()?.textContent).toContain('dietary-confirm-with-restaurant');
   });
+
+  describe('what a label includes (#2557)', () => {
+    const chip = (label: DietaryLabel): HTMLElement =>
+      element().querySelector(
+        `[data-testid="bite-dietary-label-${label}"]`,
+      ) as HTMLElement;
+
+    it('shows vegetarian and pescatarian ticked, muted and announced as included under vegan', () => {
+      select(['vegan']);
+
+      ['vegetarian', 'pescatarian'].forEach((label) => {
+        const included = chip(label as DietaryLabel);
+
+        expect(included.classList).toContain('included');
+        expect(included.getAttribute('aria-disabled')).toBe('true');
+        expect(included.getAttribute('aria-pressed')).toBeNull();
+        expect(included.getAttribute('aria-label')).toBe(
+          'bite-dietary-label-included-in',
+        );
+        expect(component.isSelected(label as DietaryLabel)).toBe(true);
+      });
+      expect(
+        element().querySelector(
+          '[data-testid="bite-dietary-labels-included-hint"]',
+        ),
+      ).not.toBeNull();
+    });
+
+    it('stores vegan alone, and ignores a tap on what it includes', () => {
+      select(['vegetarian']);
+
+      component.toggle('vegan');
+      select(['vegan']);
+      component.toggle('vegetarian');
+
+      expect(emitted).toEqual([['vegan']]);
+    });
+
+    it('releases what vegan included once vegan is unpicked', () => {
+      select(['vegan']);
+
+      component.toggle('vegan');
+      select([]);
+
+      expect(emitted).toEqual([[]]);
+      expect(chip('vegetarian').classList).not.toContain('included');
+      expect(component.isSelected('vegetarian')).toBe(false);
+    });
+
+    it('drops a stored vegetarian along with vegan', () => {
+      select(['vegan', 'vegetarian', 'halal']);
+
+      component.toggle('vegan');
+
+      expect(emitted).toEqual([['halal']]);
+    });
+
+    it('shows no included hint when nothing is included', () => {
+      select(['pescatarian', 'halal']);
+
+      expect(
+        element().querySelector(
+          '[data-testid="bite-dietary-labels-included-hint"]',
+        ),
+      ).toBeNull();
+    });
+  });
 });

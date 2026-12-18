@@ -9,16 +9,41 @@
   data-testid="bite-dietary-labels"
 >
   @for (label of labels; track label) {
-    <bt-chip
-      [label]="'dietary-label-' + label | transloco"
-      [selected]="isSelected(label)"
-      [icon]="isSelected(label) ? 'checkmark-outline' : undefined"
-      [attr.aria-pressed]="isSelected(label)"
-      [attr.data-testid]="'bite-dietary-label-' + label"
-      (chipClick)="toggle(label)"
-    />
+    @if (includedBy(label); as by) {
+      <bt-chip
+        class="included"
+        [label]="'dietary-label-' + label | transloco"
+        [selected]="true"
+        icon="checkmark-outline"
+        aria-disabled="true"
+        [attr.aria-label]="
+          'bite-dietary-label-included-in'
+            | transloco
+              : {
+                  label: 'dietary-label-' + label | transloco,
+                  by: 'dietary-label-' + by | transloco,
+                }
+        "
+        [attr.data-testid]="'bite-dietary-label-' + label"
+      />
+    } @else {
+      <bt-chip
+        [label]="'dietary-label-' + label | transloco"
+        [selected]="isSelected(label)"
+        [icon]="isSelected(label) ? 'checkmark-outline' : undefined"
+        [attr.aria-pressed]="isSelected(label)"
+        [attr.data-testid]="'bite-dietary-label-' + label"
+        (chipClick)="toggle(label)"
+      />
+    }
   }
 </div>
+
+@if (showsIncludedHint()) {
+  <ion-note class="hint" data-testid="bite-dietary-labels-included-hint">
+    {{ 'bite-dietary-labels-included-hint' | transloco }}
+  </ion-note>
+}
 
 <ion-note class="hint" data-testid="bite-dietary-labels-hint">
   {{ 'bite-dietary-labels-hint' | transloco }}

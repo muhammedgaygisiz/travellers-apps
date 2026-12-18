@@ -53,7 +53,7 @@ import {
   requestMediaLocationPermission,
   type MediaLocationPermissionState,
 } from 'media-location';
-import { dietaryLabelsOf } from 'model';
+import { creatorDietaryLabelsOf, strongestDietaryLabelsOf } from 'model';
 import type {
   Bite,
   DietaryLabel,
@@ -315,8 +315,10 @@ export class BitePage {
       tags: bite.tags || [],
       taggedUserIds: bite.taggedUserIds || [],
       // Known values only, so a label a later version dropped is not written
-      // back on the next save (`R-1`).
-      dietaryLabels: dietaryLabelsOf(bite.dietaryLabels),
+      // back on the next save (`R-1`). A label a stronger one includes is
+      // dropped too, `vegetarian` beside `vegan` (#2557), unless diners
+      // disputed it: dropping it would take their mark with it.
+      dietaryLabels: this.storedDietaryLabelsOf(bite),
       position: bite.position,
       positionSource: bite.positionSource ?? null,
       restaurantId: bite.restaurantId || '',
@@ -1125,6 +1127,12 @@ export class BitePage {
 
   setTaggedUserIds(taggedUserIds: string[]): void {
     this.biteFormGroup.controls['taggedUserIds'].setValue(taggedUserIds);
+  }
+
+  private storedDietaryLabelsOf(bite: Bite): DietaryLabel[] {
+    const { labels, disputed } = creatorDietaryLabelsOf(bite);
+
+    return strongestDietaryLabelsOf(labels, disputed);
   }
 
   setDietaryLabels(dietaryLabels: DietaryLabel[]): void {

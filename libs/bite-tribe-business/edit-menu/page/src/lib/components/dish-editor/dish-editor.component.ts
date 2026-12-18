@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -10,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormArray,
@@ -39,6 +40,7 @@ import {
   dietaryLabelContradicts,
   dietaryLabelIncludedBy,
   menuItemDietaryOf,
+  impliedDietaryLabelsOf,
   strongestDietaryLabelsOf,
   type DietaryLabel,
   type DietaryRestorationDraft,
@@ -166,6 +168,7 @@ export class DishEditorComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly alertController = inject(AlertController);
   private readonly transloco = inject(TranslocoService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** The dish to edit; absent for a new one. */
   readonly dish = input<MenuItem>();
@@ -208,14 +211,23 @@ export class DishEditorComponent {
   }
 
   /**
-   * The picked label that includes this one (#2557): the picker shows it as
-   * included in that label and does not offer it on its own.
+   * The picked label that includes this one (#2557): the picker shows it
+   * ticked, and does not offer it on its own.
    */
   includedIn(
     label: DietaryLabel,
     picked: readonly DietaryLabel[] | null | undefined,
   ): DietaryLabel | undefined {
     return dietaryLabelIncludedBy(label, picked ?? []);
+  }
+
+  /** Whether a picked label includes another, which the hint explains. */
+  showsIncludedHint(
+    ...pickers: (readonly DietaryLabel[] | null | undefined)[]
+  ): boolean {
+    return pickers.some((picked) =>
+      (picked ?? []).some((label) => !!this.includedIn(label, picked)),
+    );
   }
 
   /** The removed labels by name, for the note under the pickers. */
@@ -315,6 +327,29 @@ export class DishEditorComponent {
     variants: this.formBuilder.array<VariantForm>([]),
     optionGroups: this.formBuilder.array<OptionGroupForm>([]),
   });
+
+  /**
+   * A dietary picker always holds what its picked labels include (#2557):
+   * ticking `vegan` ticks `vegetarian` and `pescatarian`, which the picker
+   * shows as included and does not offer on their own. Unticking `vegan`
+   * leaves them ticked and free again. The save keeps the strongest only.
+   */
+  private tickIncludedLabels(control: FormControl<DietaryLabel[]>): void {
+    control.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        const shown = impliedDietaryLabelsOf(value);
+
+        if (shown.join() !== value.join()) {
+          control.setValue(shown, { emitEvent: false });
+        }
+      });
+  }
+
+  constructor() {
+    this.tickIncludedLabels(this.form.controls.dietaryLabels);
+    this.tickIncludedLabels(this.form.controls.dietaryOptions);
+  }
 
   get variants(): FormArray<VariantForm> {
     return this.form.controls.variants;
@@ -452,18 +487,19 @@ export class DishEditorComponent {
     dietaryOptions: DietaryLabel[];
   } {
     const dietary = menuItemDietaryOf(item);
+    const removed = item?.removedDietaryLabels ?? [];
 
-    // `vegan` alone, not `vegan` and the `vegetarian` it includes (#2557).
+    // With what each label includes ticked too (#2557), leaving out a label
+    // that includes a removed one, which the backend would refuse.
     return {
-      dietaryLabels: strongestDietaryLabelsOf(dietary.labels),
-      dietaryOptions: strongestDietaryLabelsOf(dietary.options),
+      dietaryLabels: impliedDietaryLabelsOf(dietary.labels, removed),
+      dietaryOptions: impliedDietaryLabelsOf(dietary.options, removed),
     };
   }
 
   private variantForm(variant?: MenuItem): VariantForm {
     const dietary = this.dietaryValue(variant);
-
-    return this.formBuilder.group({
+    const form: VariantForm = this.formBuilder.group({
       id: this.formBuilder.nonNullable.control(variant?.id ?? createEntityId()),
       name: this.formBuilder.nonNullable.control(variant?.name ?? '', [
         Validators.required,
@@ -479,6 +515,11 @@ export class DishEditorComponent {
         dietary.dietaryOptions,
       ),
     });
+
+    this.tickIncludedLabels(form.controls.dietaryLabels);
+    this.tickIncludedLabels(form.controls.dietaryOptions);
+
+    return form;
   }
 
   private optionGroupForm(group?: MenuOptionGroup): OptionGroupForm {

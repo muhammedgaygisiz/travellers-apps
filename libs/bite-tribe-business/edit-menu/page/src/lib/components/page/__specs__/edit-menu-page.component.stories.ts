@@ -163,11 +163,11 @@ export const DishWithRemovedLabel: Story = {
 };
 
 /**
- * A dish declared vegan (GitHub issue #2557): it shows `Vegan` alone. Its
- * labels picker lists vegetarian and pescatarian as included in vegan and does
- * not offer them on their own; the popover is not opened here, because it
- * does not hold still for a screenshot, so `dish-editor.component.spec.ts`
- * covers it.
+ * A dish declared vegan (GitHub issue #2557): its labels picker has
+ * vegetarian and pescatarian ticked with it, and the hint under the pickers
+ * says what each label includes. That they are not offered on their own is
+ * in `dish-editor.component.spec.ts`: the popover does not hold still for a
+ * screenshot.
  */
 export const DishWithIncludedLabels: Story = {
   args: {

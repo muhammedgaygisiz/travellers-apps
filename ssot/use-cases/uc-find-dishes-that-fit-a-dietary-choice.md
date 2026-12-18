@@ -122,9 +122,9 @@ Once the behaviour has succeeded:
   anyway is told it stayed removed. Once a Restaurant has 3 strikes within 12 months, a label
   a dish does not publish yet waits for an Operator, and the save says so. The Operator
   approves or refuses each waiting label in the admin app's `Dietary label approvals`, and an
-  approved one is published on the dish. In the dish editor a label a picked one includes is
-  shown as included in it and not offered on its own, and a label that includes a removed one
-  is not offered either ([#2557]).
+  approved one is published on the dish. In the dish editor a label a picked one includes is ticked with it and not offered on its
+  own, and a hint says what each label includes; unpicking the stronger label leaves it ticked.
+  A label that includes a removed one is not offered either ([#2557]).
 - Built: under a removed label in the dish editor, the Restaurant Owner asks BiteTribe to
   restore it, with an explanation and an optional photo of the ingredients, recipe or supplier
   change; the photo reaches the Operator only once the image check passed it. The editor then
@@ -381,8 +381,9 @@ Built by [#2557]:
   an edited Bite's labels as stored
 - `libs/bite-tribe/details/page` (`bite-dietary`) and `libs/bite-tribe/menu/page`
   (`menu-item`) - show the strongest label of a chain
-- `libs/bite-tribe-business/edit-menu/page` (`dish-editor`) - the included and locked
-  options, with the story `Business/Edit Menu` `Dish With Included Labels`
+- `libs/bite-tribe-business/edit-menu/page` (`dish-editor`) - the included labels ticked,
+  the locked options and the hint, with the story `Business/Edit Menu`
+  `Dish With Included Labels`
 - `apps/bite-tribe-firebase/functions/src/functions/dietary/save-menu-dietary-labels.ts` -
   refuses a label that includes a removed one, through the copy of `DIETARY_LABEL_INCLUDES`
   in `dietary-votes.ts`, which `dietary-labels-parity.spec.ts` keeps equal to the model

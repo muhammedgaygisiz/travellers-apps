@@ -633,6 +633,10 @@ describe(DishEditorComponent.name, () => {
         ]);
         expect(component.includedIn('vegetarian', ['vegan'])).toBe('vegan');
         expect(component.includedIn('halal', ['vegan'])).toBeUndefined();
+        // A form control that has no value yet, and a row with no removals.
+        expect(component.includedIn('vegetarian', null)).toBeUndefined();
+        expect(component.includedIn('vegetarian', undefined)).toBeUndefined();
+        expect(component.isLockedLabel('vegan', undefined)).toBe(false);
       });
 
       it('does not offer vegan once diners removed vegetarian', () => {

@@ -74,12 +74,12 @@ export const includedDietaryLabelsOf = (
   label: DietaryLabel,
 ): DietaryLabel[] => {
   const included = new Set<DietaryLabel>();
+  // A chain, never a cycle, so each label is visited once; the set only
+  // keeps the result free of repeats.
   const visit = (current: DietaryLabel): void =>
     (DIETARY_LABEL_INCLUDES[current] ?? []).forEach((next) => {
-      if (!included.has(next)) {
-        included.add(next);
-        visit(next);
-      }
+      included.add(next);
+      visit(next);
     });
 
   visit(label);

@@ -70,15 +70,17 @@ import {
         "
         (click)="open.set(true)"
       >
-        <span class="icon" aria-hidden="true">
-          <ion-icon name="leaf-outline" />
-        </span>
         @if (settings().enabled) {
+          <ion-icon name="leaf-outline" aria-hidden="true" />
           <ion-text color="secondary" data-testid="dietary-filter-chip-text">
             @for (label of labels(); track label; let last = $last) {
               {{ 'dietary-label-' + label | transloco }}{{ last ? '' : ' · ' }}
             }
           </ion-text>
+        } @else {
+          <span class="struck-icon" aria-hidden="true">
+            <ion-icon name="leaf-outline" />
+          </span>
         }
       </ion-chip>
 
@@ -152,31 +154,29 @@ import {
       max-width: 100%;
     }
 
-    ion-chip .icon {
-      position: relative;
-      display: inline-flex;
-      margin-inline-end: 0.5rem;
-    }
-
-    /* Ionic sizes only an icon slotted straight into the chip; this one sits
-     * in a wrapper that carries the off state's strike. */
-    /* Off, the struck leaf is all the chip shows. */
-    ion-chip.off .icon {
-      margin-inline-end: 0;
-    }
-
     ion-chip ion-icon {
-      margin: 0;
-      font-size: 1.4285714286em;
+      margin-inline-start: 0;
+      margin-inline-end: 0.5rem;
       color: var(--ion-color-secondary);
     }
 
     /*
-     * Off, the chip keeps its white background and strikes the leaf through
-     * instead: an outlined, see-through chip looked broken once the feed
-     * scrolled behind it.
+     * Off, the chip keeps its white background and shows only the leaf,
+     * struck through: an outlined, see-through chip looked broken once the
+     * feed scrolled behind it. The leaf sits in a wrapper that draws the
+     * strike, and Ionic sizes only an icon slotted straight into the chip.
      */
-    ion-chip.off .icon::after {
+    .struck-icon {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .struck-icon ion-icon {
+      margin: 0;
+      font-size: 1.4285714286em;
+    }
+
+    .struck-icon::after {
       content: '';
       position: absolute;
       top: 50%;

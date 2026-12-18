@@ -426,9 +426,15 @@ describe(DishEditorComponent.name, () => {
       });
 
       expect(component.form.value.dietaryLabels).toEqual(['halal']);
-      expect(component.form.value.dietaryOptions).toEqual(['vegan']);
+      // With what each label includes ticked too (#2557).
+      expect(component.form.value.dietaryOptions).toEqual([
+        'vegan',
+        'vegetarian',
+        'pescatarian',
+      ]);
       expect(component.variants.at(0).value.dietaryLabels).toEqual([
         'vegetarian',
+        'pescatarian',
       ]);
       expect(component.variants.at(1).value.dietaryLabels).toEqual([]);
     });
@@ -591,7 +597,7 @@ describe(DishEditorComponent.name, () => {
           .filter((option) => option.disabled)
           .map((option) => option.value as string);
 
-      it('loads and saves vegan alone, on the dish, its variants and its options', () => {
+      it('ticks what a label includes, and saves the strongest alone', () => {
         open({
           ...PAD_THAI,
           dietaryLabels: ['vegan', 'vegetarian'],
@@ -605,9 +611,14 @@ describe(DishEditorComponent.name, () => {
           ],
         });
 
-        expect(component.form.value.dietaryLabels).toEqual(['vegan']);
+        expect(component.form.value.dietaryLabels).toEqual([
+          'vegan',
+          'vegetarian',
+          'pescatarian',
+        ]);
         expect(component.variants.at(0).value.dietaryLabels).toEqual([
           'vegetarian',
+          'pescatarian',
         ]);
 
         component.form.patchValue({
@@ -623,9 +634,37 @@ describe(DishEditorComponent.name, () => {
         expect(dish.variants[0].dietaryLabels).toEqual(['vegetarian']);
       });
 
-      it('shows what a picked label includes as included, and not on its own', () => {
+      it('ticks what a newly picked label includes, and leaves it ticked once that label is unpicked', () => {
+        open(PAD_THAI);
+        const labels = component.form.controls.dietaryLabels;
+        const variantLabels = component.variants.at(0).controls.dietaryLabels;
+
+        labels.setValue(['vegan', 'halal']);
+        variantLabels.setValue(['vegetarian']);
+
+        expect(labels.value).toEqual([
+          'vegan',
+          'vegetarian',
+          'pescatarian',
+          'halal',
+        ]);
+        expect(variantLabels.value).toEqual(['vegetarian', 'pescatarian']);
+
+        labels.setValue(['vegetarian', 'pescatarian', 'halal']);
+
+        expect(labels.value).toEqual(['vegetarian', 'pescatarian', 'halal']);
+      });
+
+      it('shows what a picked label includes ticked, not on its own, with the hint', () => {
         open({ ...PAD_THAI, dietaryLabels: ['vegan'] });
         fixture.detectChanges();
+
+        expect(
+          (fixture.nativeElement as HTMLElement).querySelector(
+            '[data-testid="dish-dietary-included-hint"]',
+          ),
+        ).not.toBeNull();
+        expect(component.showsIncludedHint(['halal'], undefined)).toBe(false);
 
         expect(disabledOf('dish-dietary-labels')).toEqual([
           'vegetarian',
@@ -639,9 +678,15 @@ describe(DishEditorComponent.name, () => {
         expect(component.isLockedLabel('vegan', undefined)).toBe(false);
       });
 
-      it('does not offer vegan once diners removed vegetarian', () => {
-        open({ ...PAD_THAI, removedDietaryLabels: ['vegetarian'] });
+      it('does not offer vegan once diners removed vegetarian, nor load it', () => {
+        open({
+          ...PAD_THAI,
+          dietaryLabels: ['vegan', 'halal'],
+          removedDietaryLabels: ['vegetarian'],
+        });
         fixture.detectChanges();
+
+        expect(component.form.value.dietaryLabels).toEqual(['halal']);
 
         expect(disabledOf('dish-dietary-labels')).toEqual([
           'vegan',

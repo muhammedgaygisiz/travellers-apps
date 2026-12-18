@@ -429,8 +429,8 @@
   The group passed in carries a dietaryLabels and a dietaryOptions control.
   `removed` are the labels diners' disputes removed (issue #2198): locked, so
   neither picker offers them, nor a label that includes one, and the note says
-  why. A label a picked one includes is shown as included in it and not
-  offered on its own (issue #2557).
+  why. A label a picked one includes is ticked with it and not offered on its
+  own, and a hint says what each label includes (issue #2557).
 -->
 <ng-template
   #dietarySelects
@@ -459,19 +459,7 @@
             !!includedIn(label, group.controls.dietaryLabels.value)
           "
         >
-          {{
-            includedIn(label, group.controls.dietaryLabels.value)
-              ? ('menu-dish-dietary-included-in'
-                | transloco
-                  : {
-                      label: 'dietary-label-' + label | transloco,
-                      by:
-                        'dietary-label-' +
-                          includedIn(label, group.controls.dietaryLabels.value)
-                        | transloco,
-                    })
-              : ('dietary-label-' + label | transloco)
-          }}</ion-select-option
+          {{ 'dietary-label-' + label | transloco }}</ion-select-option
         >
       }
     </ion-select>
@@ -494,22 +482,20 @@
             !!includedIn(label, group.controls.dietaryOptions.value)
           "
         >
-          {{
-            includedIn(label, group.controls.dietaryOptions.value)
-              ? ('menu-dish-dietary-included-in'
-                | transloco
-                  : {
-                      label: 'dietary-label-' + label | transloco,
-                      by:
-                        'dietary-label-' +
-                          includedIn(label, group.controls.dietaryOptions.value)
-                        | transloco,
-                    })
-              : ('dietary-label-' + label | transloco)
-          }}</ion-select-option
+          {{ 'dietary-label-' + label | transloco }}</ion-select-option
         >
       }
     </ion-select>
+    @if (
+      showsIncludedHint(
+        group.controls.dietaryLabels.value,
+        group.controls.dietaryOptions.value
+      )
+    ) {
+      <p class="hint" [attr.data-testid]="testId + '-dietary-included-hint'">
+        {{ 'menu-dish-dietary-included-hint' | transloco }}
+      </p>
+    }
     @if (removed?.length) {
       <p
         class="dietary-removed"

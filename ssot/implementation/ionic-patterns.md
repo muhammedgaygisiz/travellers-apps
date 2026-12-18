@@ -10,6 +10,8 @@ Theme tokens live in `apps/bite-tribe/src/theme/variables.scss`. The dark values
 
 The apps bring their own typeface: `--ion-font-family` names Outfit, which each app's `variables.scss` declares through [`_fonts.scss`](../../libs/bite-tribe-common/styles/_fonts.scss) from the files every build copies to `/assets/fonts/`, and no app loads a font from a third-party host.
 
+On iOS, Ionic's `typography.css` sets `html` to `--ion-dynamic-font`, the system font. Ionic components set `--ion-font-family` themselves, so text inside `ion-content` is in Outfit, and text outside any of them is not. A page or overlay without `ion-content`, such as the year recap, sets `font-family: var(--ion-font-family)` on its host. Storybook and Loki run in Chrome, where this never shows, so check it in the iOS Simulator.
+
 Use these adaptive tokens:
 
 | Token                                             | Use for                  |

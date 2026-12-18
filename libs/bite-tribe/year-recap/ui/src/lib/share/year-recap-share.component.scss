@@ -4,6 +4,9 @@
   flex-direction: column;
   height: 100%;
   background: #0e0f13;
+
+  // On iOS, Ionic gives text outside its own components the system font.
+  font-family: var(--ion-font-family);
 }
 
 // Takes what the choices leave, so the whole image and every choice show

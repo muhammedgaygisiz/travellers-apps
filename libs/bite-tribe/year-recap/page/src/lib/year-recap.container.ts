@@ -99,6 +99,7 @@ const ANALYTICS_TARGET: Record<
       padding: 24px;
       background: #1a1c22;
       color: #fff;
+      font-family: var(--ion-font-family);
       text-align: center;
     }
   `,

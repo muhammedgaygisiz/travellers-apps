@@ -26,7 +26,7 @@ export const On: Story = {
   },
 };
 
-/** Switched off: the chip says so rather than naming the choices. */
+/** Switched off: only the leaf, struck through, rather than the choices. */
 export const Off: Story = {
   args: {
     ...On.args,

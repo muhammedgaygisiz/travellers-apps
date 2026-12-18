@@ -52,17 +52,32 @@ describe(DietaryFilterComponent.name, () => {
       'dietary-label-vegan · dietary-label-gluten-free',
     );
     expect(chip?.getAttribute('aria-pressed')).toBe('true');
+    expect(chip?.classList).not.toContain('off');
   });
 
-  it('says the filter is off once switched off', () => {
+  it('shows no text once switched off, and names the state for screen readers', () => {
     const fixture = render({
       labels: ['vegan'],
       settings: { enabled: false, source: 'reported' },
     });
     const chip = chipOf(fixture.nativeElement);
 
-    expect(chip?.textContent?.trim()).toBe('dietary-filter-off');
+    expect(chip?.textContent?.trim()).toBe('');
+    expect(chip?.getAttribute('aria-label')).toBe('dietary-filter-off');
     expect(chip?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  // Off, the chip stays solid and strikes its leaf through: an outlined,
+  // see-through chip looked broken with the feed scrolling behind it.
+  it('strikes the leaf through rather than outlining the chip when off', () => {
+    const fixture = render({
+      labels: ['vegan'],
+      settings: { enabled: false, source: 'reported' },
+    });
+    const chip = chipOf(fixture.nativeElement);
+
+    expect(chip?.classList).toContain('off');
+    expect(chip?.classList).not.toContain('chip-outline');
   });
 
   it('opens the sheet from the chip', () => {

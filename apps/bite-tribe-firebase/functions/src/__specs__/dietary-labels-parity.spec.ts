@@ -51,6 +51,35 @@ describe('dietary label parity', () => {
     );
   });
 
+  // What each label includes (#2557), in the model and in the functions'
+  // copy, which refuses a label that includes a removed one.
+  const includesOf = (text: string): string | undefined =>
+    text
+      .match(/DIETARY_LABEL_INCLUDES:[\s\S]*?= \{([\s\S]*?)\};/)?.[1]
+      ?.replace(/\s+/g, ' ')
+      .trim();
+
+  it("keeps the functions' copy of what a label includes equal to the model", () => {
+    const functions = readFileSync(
+      join(
+        ROOT,
+        'apps',
+        'bite-tribe-firebase',
+        'functions',
+        'src',
+        'functions',
+        'dietary',
+        'dietary-votes.ts',
+      ),
+      'utf8',
+    );
+
+    expect(includesOf(library)).toBe(
+      "vegan: ['vegetarian'], vegetarian: ['pescatarian'],",
+    );
+    expect(includesOf(functions)).toBe(includesOf(library));
+  });
+
   it('caps the list at the size of the vocabulary', () => {
     expect(ruleBlock).toContain(`dietaryLabels.size() <= ${vocabulary.length}`);
   });

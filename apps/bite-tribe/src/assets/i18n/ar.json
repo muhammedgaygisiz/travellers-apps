@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}}: أزيل بعد بلاغات الزبائن",
   "bite-dietary-labels-label": "التصنيفات الغذائية",
   "bite-dietary-labels-hint": "اختياري. يراها الآخرون على أنها ما تقوله أنت عن هذا الطبق.",
+  "bite-dietary-labels-included-hint": "النباتي الصرف يشمل النباتي، والنباتي يشمل النباتي الذي يأكل السمك.",
+  "bite-dietary-label-included-in": "{{label}}، مشمول في {{by}}",
   "dietary-claimed-by-creator": "يقول ناشر الطبق إنه كان:",
   "dietary-restaurant-says": "يقول المطعم إنه:",
   "dietary-confirm-with-restaurant": "تأكد من المطعم قبل الاعتماد على ذلك.",

@@ -1,13 +1,18 @@
 import {
   DIETARY_LABELS,
   dietaryLabelClass,
+  dietaryLabelContradicts,
+  dietaryLabelIncludedBy,
   dietaryLabelsOf,
+  impliedDietaryLabelsOf,
+  includedDietaryLabelsOf,
   isDietaryLabel,
   isRestaurantDietaryStatement,
   menuItemDietaryOf,
   needsConfirmWithRestaurantNotice,
   RESTAURANT_DIETARY_STATEMENTS,
   restaurantDietaryStatementsOf,
+  strongestDietaryLabelsOf,
 } from '../dietary-label';
 
 /** See GitHub issue #2194. */
@@ -100,5 +105,55 @@ describe('needsConfirmWithRestaurantNotice', () => {
       false,
     );
     expect(needsConfirmWithRestaurantNotice([])).toBe(false);
+  });
+});
+
+describe('what a label includes (#2557)', () => {
+  it('reads vegan as vegetarian and pescatarian, and vegetarian as pescatarian', () => {
+    expect(includedDietaryLabelsOf('vegan')).toEqual([
+      'vegetarian',
+      'pescatarian',
+    ]);
+    expect(includedDietaryLabelsOf('vegetarian')).toEqual(['pescatarian']);
+    expect(includedDietaryLabelsOf('lactose-free')).toEqual([]);
+    expect(includedDietaryLabelsOf('halal')).toEqual([]);
+  });
+
+  it('implies the chain, but nothing a blocked label denies', () => {
+    expect(impliedDietaryLabelsOf(['vegan', 'gluten-free'])).toEqual([
+      'vegan',
+      'vegetarian',
+      'pescatarian',
+      'gluten-free',
+    ]);
+    expect(impliedDietaryLabelsOf(['vegan'], ['vegetarian'])).toEqual([]);
+    expect(
+      impliedDietaryLabelsOf(['vegan', 'pescatarian'], ['vegetarian']),
+    ).toEqual(['pescatarian']);
+  });
+
+  it('keeps only the strongest of a chain, unless asked to keep one', () => {
+    expect(
+      strongestDietaryLabelsOf(['vegan', 'vegetarian', 'pescatarian', 'halal']),
+    ).toEqual(['vegan', 'halal']);
+    expect(
+      strongestDietaryLabelsOf(['vegan', 'vegetarian'], ['vegetarian']),
+    ).toEqual(['vegan', 'vegetarian']);
+  });
+
+  it('names the picked label that includes another', () => {
+    expect(dietaryLabelIncludedBy('pescatarian', ['vegan'])).toBe('vegan');
+    expect(dietaryLabelIncludedBy('vegan', ['vegan'])).toBeUndefined();
+    expect(dietaryLabelContradicts('vegan', ['pescatarian'])).toBe(true);
+    expect(dietaryLabelContradicts('vegetarian', ['vegan'])).toBe(false);
+  });
+
+  it('offers no option a stronger label already fits', () => {
+    expect(
+      menuItemDietaryOf({
+        dietaryLabels: ['vegan'],
+        dietaryOptions: ['vegetarian', 'gluten-free'],
+      }).options,
+    ).toEqual(['gluten-free']);
   });
 });

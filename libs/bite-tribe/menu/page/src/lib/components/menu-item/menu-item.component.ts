@@ -22,6 +22,7 @@ import {
   menuItemAverageRating,
   dietaryLabelsOf,
   menuItemDietaryOf,
+  strongestDietaryLabelsOf,
   missingRequiredOptions,
 } from 'model';
 import type {
@@ -154,11 +155,22 @@ export class MenuItemComponent {
    * its labels and the labels it can be made to fit. A value the vocabulary
    * does not know is not shown, and every label names its source (`RD-DC-1`).
    */
-  protected readonly dietary = computed(() => ({
-    ...menuItemDietaryOf(this.item()),
-    // Removed after diner reports (issue #2198); never among the labels.
-    removed: dietaryLabelsOf(this.item()?.removedDietaryLabels),
-  }));
+  protected readonly dietary = computed(() => {
+    const { labels, options } = menuItemDietaryOf(this.item());
+    const tallies = this.dietaryTallies();
+
+    return {
+      // `vegan` without the `vegetarian` it includes (#2557), unless diners
+      // disputed that one, which the reader should still see.
+      labels: strongestDietaryLabelsOf(
+        labels,
+        labels.filter((label) => (tallies[label]?.dispute ?? 0) > 0),
+      ),
+      options: strongestDietaryLabelsOf(options),
+      // Removed after diner reports (issue #2198); never among the labels.
+      removed: dietaryLabelsOf(this.item()?.removedDietaryLabels),
+    };
+  });
 
   protected readonly hasDietary = computed(() => {
     const { labels, options, removed } = this.dietary();

@@ -10,8 +10,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ChipComponent } from 'common/ui/chip';
 import {
   DIETARY_LABELS,
+  dietaryLabelIncludedBy,
   dietaryLabelsOf,
+  includedDietaryLabelsOf,
   needsConfirmWithRestaurantNotice,
+  strongestDietaryLabelsOf,
   type DietaryLabel,
 } from 'model';
 
@@ -24,6 +27,11 @@ import {
  * nothing, so it never stands between the creator and Post, offline
  * included (`RD-QG-1`). What the creator picks is shown as their claim, which
  * the hint says before they pick.
+ *
+ * A label a picked one includes (GitHub issue #2557) - `vegetarian` and
+ * `pescatarian` under `vegan` - shows ticked but muted, and is no button:
+ * the stronger label already says it, so only that one is stored, and the
+ * filters read the rest in.
  */
 @Component({
   selector: 'bt-dietary-label-picker',
@@ -46,19 +54,38 @@ export class DietaryLabelPickerComponent {
     needsConfirmWithRestaurantNotice(this.known()),
   );
 
+  /** Whether any picked label includes another, which the hint explains. */
+  readonly showsIncludedHint = computed(() =>
+    this.labels.some((label) => !!this.includedBy(label)),
+  );
+
+  /** The picked label that includes this one, which makes it no button. */
+  includedBy(label: DietaryLabel): DietaryLabel | undefined {
+    return dietaryLabelIncludedBy(label, this.known());
+  }
+
   isSelected(label: DietaryLabel): boolean {
-    return this.known().includes(label);
+    return this.known().includes(label) || !!this.includedBy(label);
   }
 
   toggle(label: DietaryLabel): void {
-    const current = this.known();
+    if (this.includedBy(label)) {
+      return;
+    }
 
-    // Through `dietaryLabelsOf` so the stored list keeps vocabulary order.
+    const current = this.known();
+    // Unpicking a label releases what it included, a stored one too.
+    const released = [label, ...includedDietaryLabelsOf(label)];
+
+    // Through `dietaryLabelsOf` so the stored list keeps vocabulary order,
+    // and only the strongest of a chain is stored (#2557).
     this.selectedChange.emit(
-      dietaryLabelsOf(
-        current.includes(label)
-          ? current.filter((picked) => picked !== label)
-          : [...current, label],
+      strongestDietaryLabelsOf(
+        dietaryLabelsOf(
+          current.includes(label)
+            ? current.filter((picked) => !released.includes(picked))
+            : [...current, label],
+        ),
       ),
     );
   }

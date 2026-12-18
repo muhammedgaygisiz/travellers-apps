@@ -56,6 +56,96 @@ export const dietaryLabelsOf = (values: unknown): DietaryLabel[] => {
 };
 
 /**
+ * What a lifestyle label already says about the others (GitHub issue #2557):
+ * a vegan dish is vegetarian, and a vegetarian dish is something a
+ * pescatarian eats. Only these two steps. No label implies a high-risk one -
+ * a vegan dish is no promise about lactose traces (`RD-DC-5`) - and no
+ * high-risk label implies anything.
+ */
+export const DIETARY_LABEL_INCLUDES: Readonly<
+  Partial<Record<DietaryLabel, readonly DietaryLabel[]>>
+> = {
+  vegan: ['vegetarian'],
+  vegetarian: ['pescatarian'],
+};
+
+/** Every label one label includes, through the chain, in vocabulary order. */
+export const includedDietaryLabelsOf = (
+  label: DietaryLabel,
+): DietaryLabel[] => {
+  const included = new Set<DietaryLabel>();
+  const visit = (current: DietaryLabel): void =>
+    (DIETARY_LABEL_INCLUDES[current] ?? []).forEach((next) => {
+      if (!included.has(next)) {
+        included.add(next);
+        visit(next);
+      }
+    });
+
+  visit(label);
+
+  return DIETARY_LABELS.filter((candidate) => included.has(candidate));
+};
+
+/**
+ * Whether a label says something a blocked label denies: it is blocked, or it
+ * includes one that is. A dish whose `vegetarian` diners took away is not
+ * vegan either, whatever its `vegan` label says (#2557).
+ */
+export const dietaryLabelContradicts = (
+  label: DietaryLabel,
+  blocked: readonly DietaryLabel[],
+): boolean =>
+  [label, ...includedDietaryLabelsOf(label)].some((candidate) =>
+    blocked.includes(candidate),
+  );
+
+/**
+ * The labels a dish fits once what each label includes is read in, in
+ * vocabulary order, leaving out a label that contradicts a blocked one: what a
+ * dietary filter matches (#2557).
+ */
+export const impliedDietaryLabelsOf = (
+  labels: readonly DietaryLabel[],
+  blocked: readonly DietaryLabel[] = [],
+): DietaryLabel[] => {
+  const implied = labels
+    .filter((label) => !dietaryLabelContradicts(label, blocked))
+    .flatMap((label) => [label, ...includedDietaryLabelsOf(label)]);
+
+  return DIETARY_LABELS.filter((label) => implied.includes(label));
+};
+
+/**
+ * The stronger label of every pair one includes the other of, which is all a
+ * reader and a picker need to see: `vegan`, never `vegan` and `vegetarian`
+ * (#2557). A label in `keep` stays even when included, so a disputed or
+ * removed one is still shown as such.
+ */
+export const strongestDietaryLabelsOf = (
+  labels: readonly DietaryLabel[],
+  keep: readonly DietaryLabel[] = [],
+): DietaryLabel[] =>
+  labels.filter(
+    (label) =>
+      keep.includes(label) ||
+      !labels.some(
+        (other) =>
+          other !== label && includedDietaryLabelsOf(other).includes(label),
+      ),
+  );
+
+/** The first of the labels that includes the given one, if any. */
+export const dietaryLabelIncludedBy = (
+  label: DietaryLabel,
+  labels: readonly DietaryLabel[],
+): DietaryLabel | undefined =>
+  labels.find(
+    (other) =>
+      other !== label && includedDietaryLabelsOf(other).includes(label),
+  );
+
+/**
  * Whether labels whose only source is a diner or the Bite's creator need the
  * fixed notice to confirm with the restaurant (`R-4`, `RD-DC-5`): any one of
  * them is high-risk. The restaurant's own declaration never needs it.
@@ -114,8 +204,11 @@ export const menuItemDietaryOf = (
   item: { dietaryLabels?: unknown; dietaryOptions?: unknown } | undefined,
 ): { labels: DietaryLabel[]; options: DietaryLabel[] } => {
   const labels = dietaryLabelsOf(item?.dietaryLabels);
+  // Nor is a label it already fits through a stronger one: a vegan dish has
+  // no "vegetarian option" (#2557).
+  const fits = impliedDietaryLabelsOf(labels);
   const options = dietaryLabelsOf(item?.dietaryOptions).filter(
-    (label) => !labels.includes(label),
+    (label) => !fits.includes(label),
   );
 
   return { labels, options };

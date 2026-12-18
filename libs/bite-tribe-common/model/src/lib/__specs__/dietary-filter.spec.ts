@@ -323,3 +323,129 @@ describe('menu fits', () => {
     });
   });
 });
+
+describe('what a label includes (#2557)', () => {
+  const vegetarian: ActiveDietaryFilter = {
+    labels: ['vegetarian'],
+    source: 'reported',
+  };
+  const pescatarianDeclared: ActiveDietaryFilter = {
+    labels: ['pescatarian'],
+    source: 'declared',
+  };
+  const lactoseFree: ActiveDietaryFilter = {
+    labels: ['lactose-free'],
+    source: 'reported',
+  };
+
+  it('fits a vegetarian filter with a Bite its creator labelled vegan only', () => {
+    expect(
+      filterByDiet([{ dietaryLabels: ['vegan'] }], vegetarian, {}),
+    ).toHaveLength(1);
+  });
+
+  it('fits vegetarian and pescatarian filters, as declared, with a dish labelled vegan', () => {
+    const evidence = {
+      declared: ['vegan'],
+      reported: [],
+      removed: [],
+    } as const;
+
+    expect(
+      dietaryFitOf({ labels: ['vegetarian'], source: 'declared' }, evidence),
+    ).toBe('declared');
+    expect(dietaryFitOf(pescatarianDeclared, evidence)).toBe('declared');
+  });
+
+  it('fits a pescatarian filter but no vegan one with a dish labelled vegetarian', () => {
+    const evidence = {
+      declared: ['vegetarian'],
+      reported: [],
+      removed: [],
+    } as const;
+
+    expect(dietaryFitOf(pescatarianDeclared, evidence)).toBe('declared');
+    expect(dietaryFitOf(veganDeclared, evidence)).toBeUndefined();
+  });
+
+  it('fits a pescatarian filter in a vegetarian kitchen', () => {
+    expect(
+      dietaryFitOf(pescatarianDeclared, {
+        declared: statementDietaryLabelsOf(['fully-vegetarian']),
+        reported: [],
+        removed: [],
+      }),
+    ).toBe('declared');
+  });
+
+  it('never reads a high-risk label into vegan', () => {
+    expect(
+      dietaryFitOf(lactoseFree, {
+        declared: ['vegan'],
+        reported: ['vegan'],
+        removed: [],
+      }),
+    ).toBeUndefined();
+  });
+
+  it('does not fit a vegan filter once the dish lost its vegetarian label', () => {
+    expect(
+      dietaryFitOf(vegan, {
+        declared: ['vegan'],
+        reported: ['vegan'],
+        removed: ['vegetarian'],
+      }),
+    ).toBeUndefined();
+  });
+
+  it('still fits a vegetarian filter when only the vegan label was removed', () => {
+    expect(
+      dietaryFitOf(vegetarian, {
+        declared: ['vegetarian'],
+        reported: [],
+        removed: ['vegan'],
+      }),
+    ).toBe('declared');
+  });
+
+  it('does not match a creator’s vegan once diners disputed their vegetarian', () => {
+    expect(
+      filterByDiet(
+        [
+          {
+            dietaryLabels: ['vegan', 'vegetarian'],
+            disputedDietaryLabels: ['vegetarian'],
+          },
+        ],
+        vegan,
+        {},
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('shows a dish that can be made vegan apart for a vegetarian filter', () => {
+    const fit = menuItemDietaryFitOf(
+      vegetarian,
+      item({ dietaryOptions: ['vegan'] }),
+      [],
+      {},
+    );
+
+    expect(fit).toEqual({ served: false, source: 'declared' });
+  });
+
+  it('counts a dish labelled vegan as fitting a vegetarian filter on the restaurant page', () => {
+    const menu = {
+      categories: [
+        { name: 'Mains', items: [item({ dietaryLabels: ['vegan'] })] },
+      ],
+    } as unknown as Menu;
+
+    expect(menuDietarySummaryOf(menu, vegetarian, [], {})).toEqual({
+      fits: 1,
+      declared: 1,
+      reported: 0,
+      onRequest: 0,
+    });
+  });
+});

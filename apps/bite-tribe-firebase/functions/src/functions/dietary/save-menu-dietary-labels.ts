@@ -8,7 +8,11 @@ import {
   requireRestaurantAuthority,
   RESTAURANT_COLLECTION,
 } from '../restaurants/restaurant-authority';
-import { DietaryLabel, isDietaryLabel } from './dietary-votes';
+import {
+  DietaryLabel,
+  dietaryLabelContradicts,
+  isDietaryLabel,
+} from './dietary-votes';
 import {
   compactEntry,
   compactMap,
@@ -87,6 +91,8 @@ const parseItems = (value: unknown): RequestedItems => {
  *
  * - **locked** - removed after diner reports. The owner cannot set it again,
  *   as a label or as an option, and only an Operator restores it (`R-7`).
+ *   Nor a label that includes it (#2557): a dish whose `vegetarian` was
+ *   removed is not declared vegan.
  * - **pending** - a label the dish does not publish yet, from a restaurant at
  *   the strike limit (`R-8`). It waits in `dietaryLabelApprovals` for an
  *   operator and is shown nowhere. A label already published stays published.
@@ -155,6 +161,7 @@ export const saveMenuDietaryLabelsHandler = async (
       }
 
       const published = publishedLabelsOf(entry);
+      const removed = Object.keys(entry.removed ?? {}).filter(isDietaryLabel);
       const publishedOptions = entry.options ?? [];
       const labels: DietaryLabel[] = [];
       const options: DietaryLabel[] = [];
@@ -164,7 +171,7 @@ export const saveMenuDietaryLabelsHandler = async (
       };
 
       requested.labels.forEach((label) => {
-        if (entry.removed?.[label]) {
+        if (dietaryLabelContradicts(label, removed)) {
           locked.push({ menuItemId: row.id, label, kind: 'label' });
         } else if (gated && !published.includes(label)) {
           held.labels.push(label);
@@ -175,7 +182,7 @@ export const saveMenuDietaryLabelsHandler = async (
       });
 
       requested.options.forEach((label) => {
-        if (entry.removed?.[label]) {
+        if (dietaryLabelContradicts(label, removed)) {
           locked.push({ menuItemId: row.id, label, kind: 'option' });
         } else if (gated && !publishedOptions.includes(label)) {
           held.options.push(label);

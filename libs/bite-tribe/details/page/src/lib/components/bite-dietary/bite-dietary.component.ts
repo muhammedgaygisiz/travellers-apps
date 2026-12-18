@@ -15,7 +15,9 @@ import {
   creatorDietaryLabelsOf,
   dietaryLabelClass,
   dietaryLabelsOf,
+  impliedDietaryLabelsOf,
   needsConfirmWithRestaurantNotice,
+  strongestDietaryLabelsOf,
   type DietaryLabel,
   type DietaryLabelTallies,
 } from 'model';
@@ -74,8 +76,9 @@ export class BiteDietaryComponent {
    */
   readonly disputeClick = output<DietaryLabel | undefined>();
 
+  /** The restaurant's labels, `vegan` without the `vegetarian` it includes (#2557). */
   protected readonly restaurant = computed(() =>
-    dietaryLabelsOf(this.restaurantLabels()),
+    strongestDietaryLabelsOf(dietaryLabelsOf(this.restaurantLabels())),
   );
 
   private readonly creatorDietary = computed(() =>
@@ -85,14 +88,31 @@ export class BiteDietaryComponent {
     }),
   );
 
-  /** The creator's labels, marked ones included (`R-15`). */
-  protected readonly creator = computed(() => this.creatorDietary().labels);
+  /**
+   * The creator's labels, marked ones included (`R-15`), without one a
+   * stronger label includes (#2557) - unless diners disputed it, which the
+   * reader should still see.
+   */
+  protected readonly creator = computed(() => {
+    const { labels, disputed } = this.creatorDietary();
 
-  protected readonly options = computed(() =>
-    dietaryLabelsOf(this.restaurantOptions()).filter(
-      (option) => !this.restaurant().includes(option),
-    ),
-  );
+    return strongestDietaryLabelsOf(
+      labels,
+      labels.filter(
+        (label) => disputed.includes(label) || this.disputesOf(label) > 0,
+      ),
+    );
+  });
+
+  protected readonly options = computed(() => {
+    const fits = impliedDietaryLabelsOf(this.restaurant());
+
+    return strongestDietaryLabelsOf(
+      dietaryLabelsOf(this.restaurantOptions()).filter(
+        (option) => !fits.includes(option),
+      ),
+    );
+  });
 
   protected readonly hasRestaurant = computed(
     () => this.restaurant().length > 0 || this.options().length > 0,

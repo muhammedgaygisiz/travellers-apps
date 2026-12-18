@@ -379,6 +379,8 @@
   "dietary-removed-after-reports": "{{label}}：因食客反馈已移除",
   "bite-dietary-labels-label": "饮食标签",
   "bite-dietary-labels-hint": "可选。其他人会看到这是你对这道菜的说法。",
+  "bite-dietary-labels-included-hint": "纯素包含素食，素食包含鱼素。",
+  "bite-dietary-label-included-in": "{{label}}，已包含在{{by}}中",
   "dietary-claimed-by-creator": "发布者说这道菜是：",
   "dietary-restaurant-says": "餐厅说这道菜是：",
   "dietary-confirm-with-restaurant": "请先向餐厅确认，再依赖此信息。",

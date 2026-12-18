@@ -168,6 +168,36 @@ describe('saveMenuDietaryLabels', () => {
     });
   });
 
+  it('refuses vegan once diners removed vegetarian, and keeps pescatarian (#2557)', async () => {
+    db.seed('menus/menu-1', {
+      ...db.read('menus/menu-1'),
+      dietary: { m1: { removed: { vegetarian: REMOVAL } } },
+    });
+
+    await expect(
+      save({
+        restaurantId: 'r1',
+        items: {
+          m1: { labels: ['vegan', 'pescatarian'], options: [] },
+        },
+      }),
+    ).resolves.toMatchObject({
+      locked: [{ menuItemId: 'm1', label: 'vegan', kind: 'label' }],
+    });
+    expect(db.read('menus/menu-1')?.['dietary']).toEqual({
+      m1: { labels: ['pescatarian'], removed: { vegetarian: REMOVAL } },
+    });
+
+    await expect(
+      save({
+        restaurantId: 'r1',
+        items: { m1: { labels: [], options: ['vegan'] } },
+      }),
+    ).resolves.toMatchObject({
+      locked: [{ menuItemId: 'm1', label: 'vegan', kind: 'option' }],
+    });
+  });
+
   it('holds a new label for an operator at the strike limit, and keeps the published ones', async () => {
     db.seed('restaurants/r1', {
       ...db.read('restaurants/r1'),

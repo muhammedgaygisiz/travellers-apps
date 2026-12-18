@@ -163,6 +163,34 @@ export const DishWithRemovedLabel: Story = {
 };
 
 /**
+ * A dish declared vegan (GitHub issue #2557): it shows `Vegan` alone. Its
+ * labels picker lists vegetarian and pescatarian as included in vegan and does
+ * not offer them on their own; the popover is not opened here, because it
+ * does not hold still for a screenshot, so `dish-editor.component.spec.ts`
+ * covers it.
+ */
+export const DishWithIncludedLabels: Story = {
+  args: {
+    menu: {
+      ...menu,
+      categories: menu.categories.map((category) => ({
+        ...category,
+        items: category.items.map((item) =>
+          item.id === 'item-margherita'
+            ? { ...item, dietaryLabels: ['vegan' as const] }
+            : item,
+        ),
+      })),
+    },
+  },
+  play: async ({ canvasElement }) =>
+    tap(
+      canvasElement,
+      '[data-testid="menu-dish-item-margherita"] [data-testid="open-dish"]',
+    ),
+};
+
+/**
  * The owner has asked BiteTribe to restore the removed label (GitHub issue
  * #2199): the editor says it is waiting for review instead of offering the
  * request again.

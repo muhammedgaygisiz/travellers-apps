@@ -378,6 +378,8 @@
   "dietary-removed-after-reports": "{{label}} : retiré après des signalements de clients",
   "bite-dietary-labels-label": "Étiquettes alimentaires",
   "bite-dietary-labels-hint": "Facultatif. Les autres les voient comme ce que vous dites de ce plat.",
+  "bite-dietary-labels-included-hint": "Végan inclut végétarien, et végétarien inclut pescétarien.",
+  "bite-dietary-label-included-in": "{{label}}, inclus dans {{by}}",
   "dietary-claimed-by-creator": "Selon l'auteur, c'était :",
   "dietary-restaurant-says": "Selon le restaurant, c'est :",
   "dietary-confirm-with-restaurant": "Vérifiez auprès du restaurant avant de vous y fier.",

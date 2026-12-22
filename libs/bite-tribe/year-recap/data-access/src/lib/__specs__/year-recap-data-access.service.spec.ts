@@ -292,6 +292,18 @@ describe(YearRecapDataAccessService.name, () => {
       expect(service.card()).toBeUndefined();
     });
 
+    // `updateYearRecap` writes the totals without an opening until an operator
+    // opens the recap (issue #2551).
+    it('shows nothing while no operator has opened the recap', async () => {
+      const { opensAtTimestamp: _notYet, ...unopened } = TOTALS;
+
+      storeTotals(unopened);
+      await service.refreshCard();
+      await settle();
+
+      expect(service.card()).toBeUndefined();
+    });
+
     it('reads nothing for nobody', async () => {
       userId.set(undefined);
 

@@ -6,6 +6,10 @@ import {
   ReleasePlatform,
 } from '../model/new-version-notification';
 import {
+  toYearRecapOpeningState,
+  YearRecapOpeningState,
+} from '../model/year-recap-opening';
+import {
   CollectionMigrationName,
   CollectionMigrationResult,
   CollectionMigrationState,
@@ -33,6 +37,12 @@ export class MigrationsService {
     signal<NewVersionNotificationState | null>(null);
 
   newVersionNotification = this.newVersionNotificationState.asReadonly();
+
+  private readonly yearRecapOpeningState = signal<YearRecapOpeningState>({
+    status: 'unknown',
+  });
+
+  yearRecapOpening = this.yearRecapOpeningState.asReadonly();
 
   private readonly collectionMigrationStates =
     signal<CollectionMigrationStates>({});
@@ -152,6 +162,44 @@ export class MigrationsService {
       console.error('Failed to send the new version notification: ', error);
 
       this.newVersionNotificationState.set({ platform, status: 'failed' });
+    }
+  }
+
+  /** Reads whether the year-end recap is open, and since when. */
+  async loadYearRecapOpening(): Promise<void> {
+    try {
+      this.yearRecapOpeningState.set(
+        toYearRecapOpeningState(
+          await this.dataAccess.readYearRecapStatus(),
+          Date.now(),
+        ),
+      );
+    } catch (error) {
+      console.error('Failed to read the year-end recap: ', error);
+
+      this.yearRecapOpeningState.set({ status: 'unknown' });
+    }
+  }
+
+  /**
+   * Opens the year-end recap for every platform (issue #2551). Like the
+   * announcement, a failure is kept as state for the operator to see.
+   */
+  async openYearRecap(): Promise<void> {
+    this.yearRecapOpeningState.set({ status: 'opening' });
+
+    try {
+      const { year, opensAtTimestamp } = await this.dataAccess.openYearRecap();
+
+      this.yearRecapOpeningState.set({
+        status: 'open',
+        year,
+        opensAtTimestamp,
+      });
+    } catch (error) {
+      console.error('Failed to open the year-end recap: ', error);
+
+      this.yearRecapOpeningState.set({ status: 'failed' });
     }
   }
 

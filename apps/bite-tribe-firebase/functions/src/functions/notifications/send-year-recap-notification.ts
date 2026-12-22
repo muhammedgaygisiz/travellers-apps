@@ -5,9 +5,10 @@ import { buildChunks } from '../shared/utils/build-chunks';
 import { sendLocalizedNotification } from '../shared/utils/send-localized-notification';
 import { ZURICH_TZ } from '../shared/utils/week-bounds';
 import {
-  isYearRecapPushDay,
+  isYearRecapPushDue,
   YEAR_RECAP_DOC,
   yearBounds,
+  yearRecapOpenedAt,
 } from '../shared/utils/year-recap';
 
 const db = getFirestore();
@@ -26,14 +27,22 @@ export const FIRST_YEAR_RECAP_BUILD = 106;
 
 const USERS_PER_READ = 300;
 
-/** The year of the recap that is open now, by the document the app reads. */
-const readOpenYear = async (now: number): Promise<number | undefined> => {
+/**
+ * The recap that is open now, by the document the app reads: its year and when
+ * the operator opened it. A document without an opening is no recap.
+ */
+const readOpenRecap = async (
+  now: number,
+): Promise<{ year: number; opensAtTimestamp: number } | undefined> => {
   const recap = (await db.collection('meta').doc(YEAR_RECAP_DOC).get()).data();
+  const year = recap?.['year'];
+  const opensAtTimestamp =
+    typeof year === 'number' ? yearRecapOpenedAt(recap, year) : undefined;
 
-  return recap &&
-    now >= recap['opensAtTimestamp'] &&
-    now < recap['closesAtTimestamp']
-    ? recap['year']
+  return opensAtTimestamp !== undefined &&
+    now >= opensAtTimestamp &&
+    now < recap?.['closesAtTimestamp']
+    ? { year: year as number, opensAtTimestamp }
     : undefined;
 };
 
@@ -104,9 +113,14 @@ const claimYear = async (
 };
 
 /**
- * Tells members once that their year in Bites is ready (GitHub issue #2540,
- * epic #2536): on 29 December at 18:00, or on the 30th when the 29th is a
- * Monday, because `sendWeeklyBiteNotification` goes out then.
+ * Tells members once that their year in Bites is ready (GitHub issues #2540
+ * and #2551, epic #2536).
+ *
+ * It follows the opening rather than a fixed day: every day at 18:00 in
+ * December and January, it sends at the first run that is at least 24 hours
+ * after an operator opened the recap and not on a Monday, because
+ * `sendWeeklyBiteNotification` goes out then. While the recap is closed it
+ * sends nothing.
  *
  * The year is claimed before the send, so a second run never tells anybody
  * twice. A send that fails halfway therefore leaves the rest without a push;
@@ -114,21 +128,35 @@ const claimYear = async (
  */
 export const sendYearRecapNotification = onSchedule(
   {
-    schedule: '0 18 29,30 12 *',
+    schedule: '0 18 * 1,12 *',
     timeZone: ZURICH_TZ,
   },
   async (): Promise<void> => {
     const now = new Date();
+    const recap = await readOpenRecap(now.getTime());
 
-    if (!isYearRecapPushDay(now)) {
-      logger.info('sendYearRecapNotification: not the day of the push');
+    if (recap === undefined) {
+      logger.info('sendYearRecapNotification: no recap is open');
       return;
     }
 
-    const year = await readOpenYear(now.getTime());
+    const { year, opensAtTimestamp } = recap;
 
-    if (year === undefined) {
-      logger.error('sendYearRecapNotification: no recap is open, nothing sent');
+    if (!isYearRecapPushDue(now, opensAtTimestamp)) {
+      logger.info('sendYearRecapNotification: not yet', {
+        year,
+        opensAtTimestamp,
+      });
+      return;
+    }
+
+    // Asked before the Bites of a year are read, because every run after the
+    // push lands here until the recap closes.
+    if (
+      (await db.collection(YEAR_RECAP_PUSHES_COLLECTION).doc(`${year}`).get())
+        .exists
+    ) {
+      logger.info('sendYearRecapNotification: already sent', { year });
       return;
     }
 

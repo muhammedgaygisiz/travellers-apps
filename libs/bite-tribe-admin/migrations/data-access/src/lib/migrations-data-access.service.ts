@@ -77,6 +77,27 @@ export interface SendNewVersionNotificationResult {
 }
 
 /**
+ * The year-end recap as `/meta/yearRecap` stores it (issue #2551). The
+ * opening is absent until an operator opens the recap.
+ */
+export interface YearRecapStatus {
+  year: number;
+  opensAtTimestamp?: number;
+  closesAtTimestamp: number;
+}
+
+/** What `openYearRecap` reports back. */
+export interface OpenYearRecapResult {
+  year: number;
+  opensAtTimestamp: number;
+  closesAtTimestamp: number;
+  /** True when the recap was open already and nothing was written. */
+  alreadyOpen: boolean;
+}
+
+export const YEAR_RECAP_DOCUMENT = 'meta/yearRecap';
+
+/**
  * What a collection-wide backfill reports back.
  *
  * These mirror the result interfaces the callables return. The Functions app is
@@ -618,6 +639,42 @@ export class MigrationsDataAccessService {
     >({
       name: 'sendNewVersionNotification',
       data: { platform },
+    });
+
+    return result.data;
+  }
+
+  /** The stored recap, or undefined while there is no document. */
+  async readYearRecapStatus(): Promise<YearRecapStatus | undefined> {
+    const { snapshot } = await FirebaseFirestore.getDocument({
+      reference: YEAR_RECAP_DOCUMENT,
+    });
+    const data = snapshot?.data as Partial<YearRecapStatus> | null | undefined;
+
+    return data &&
+      Number.isFinite(data.year) &&
+      Number.isFinite(data.closesAtTimestamp)
+      ? {
+          year: data.year as number,
+          closesAtTimestamp: data.closesAtTimestamp as number,
+          ...(Number.isFinite(data.opensAtTimestamp)
+            ? { opensAtTimestamp: data.opensAtTimestamp }
+            : {}),
+        }
+      : undefined;
+  }
+
+  /**
+   * Opens the year-end recap for web, iOS and Android at once. A second call
+   * changes nothing and reports since when it is open.
+   */
+  async openYearRecap(): Promise<OpenYearRecapResult> {
+    const result = await FirebaseFunctions.callByName<
+      Record<string, never>,
+      OpenYearRecapResult
+    >({
+      name: 'openYearRecap',
+      data: {},
     });
 
     return result.data;

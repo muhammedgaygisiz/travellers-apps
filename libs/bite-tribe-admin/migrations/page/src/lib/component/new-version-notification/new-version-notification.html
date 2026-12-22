@@ -29,5 +29,20 @@
       {{ key | transloco: statusParams() }}
     </p>
     }
+
+    <h2>{{ 'year-recap-opening' | transloco }}</h2>
+    <p>{{ 'year-recap-opening-hint' | transloco }}</p>
+    <p class="new-version-status" data-testid="year-recap-status">
+      @let recap = yearRecap(); {{ yearRecapStatusKey() | transloco: { year:
+      recap.year, since: (recap.opensAtTimestamp | date: 'd MMM y, HH:mm') } }}
+    </p>
+    <ion-button
+      fill="outline"
+      data-testid="open-year-recap"
+      [disabled]="!canOpenYearRecap()"
+      (click)="confirmOpenYearRecap()"
+    >
+      {{ 'year-recap-opening-open' | transloco }}
+    </ion-button>
   </ion-content>
 </ta-page>

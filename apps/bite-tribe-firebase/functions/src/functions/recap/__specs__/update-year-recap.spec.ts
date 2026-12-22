@@ -1,79 +1,20 @@
-const ZURICH_NEW_YEAR_2026 = Date.parse('2026-01-01T00:00:00+01:00');
-const ZURICH_NEW_YEAR_2027 = Date.parse('2027-01-01T00:00:00+01:00');
+import type { FakeFirestore } from '../../users/__specs__/fake-firestore';
+import { createFakeFirestore } from '../../users/__specs__/fake-firestore';
+import {
+  CLOSES_2026,
+  seedBitesOf2026,
+  TOTALS_OF_2026,
+} from './year-recap-fixtures';
 
-const bites: Record<string, unknown>[] = [
-  {
-    createdAtTimestamp: ZURICH_NEW_YEAR_2026,
-    imageStatus: 'uploaded',
-    countryCode: 'CH',
-    city: 'Bern',
-    userId: 'ana',
-  },
-  {
-    createdAtTimestamp: ZURICH_NEW_YEAR_2027 - 1,
-    imageStatus: 'uploaded',
-    countryCode: 'ch',
-    city: 'bern ',
-  },
-  {
-    createdAtTimestamp: ZURICH_NEW_YEAR_2026 + 1,
-    imageStatus: 'uploaded',
-    countryCode: 'US',
-    city: 'Bern',
-  },
-  // No address yet: a Bite, but no country and no city.
-  { createdAtTimestamp: ZURICH_NEW_YEAR_2026 + 2, imageStatus: 'uploaded' },
-  // Nobody else may see it.
-  {
-    createdAtTimestamp: ZURICH_NEW_YEAR_2026 + 3,
-    imageStatus: 'refused',
-    countryCode: 'TR',
-    city: 'Istanbul',
-  },
-  // The years on both sides.
-  { createdAtTimestamp: ZURICH_NEW_YEAR_2026 - 1, imageStatus: 'uploaded' },
-  { createdAtTimestamp: ZURICH_NEW_YEAR_2027, imageStatus: 'uploaded' },
-];
+let db: FakeFirestore;
 
-const set = jest.fn(async (_path: string, _data: unknown) => undefined);
-
-type Query = {
-  where: (field: string, op: string, value: number) => Query;
-  select: (...fields: string[]) => Query;
-  get: () => Promise<{ docs: { data: () => Record<string, unknown> }[] }>;
-};
-
-const query = (rows: Record<string, unknown>[]): Query => ({
-  where: (field, op, value): Query =>
-    query(
-      rows.filter((row) => {
-        const held = row[field] as number;
-
-        return op === '>=' ? held >= value : held < value;
-      }),
-    ),
-  select: (...fields): Query =>
-    query(
-      rows.map((row) =>
-        Object.fromEntries(
-          fields.filter((field) => field in row).map((f) => [f, row[f]]),
-        ),
-      ),
-    ),
-  get: async () => ({ docs: rows.map((row) => ({ data: () => row })) }),
-});
-
+// The functions read `getFirestore()` once at import, so they are handed a
+// reference that reaches whichever fake the current test seeded.
 jest.mock('firebase-admin/firestore', () => ({
-  getFirestore: jest.fn(() => ({
-    collection: (name: string): unknown =>
-      name === 'bites'
-        ? query(bites)
-        : {
-            doc: (id: string) => ({
-              set: (data: unknown) => set(`${name}/${id}`, data),
-            }),
-          },
-  })),
+  getFirestore: (): unknown => ({
+    collection: (name: string) => db.collection(name),
+    runTransaction: (run: never) => db.runTransaction(run),
+  }),
 }));
 
 jest.mock('firebase-functions', () => ({ logger: { info: jest.fn() } }));
@@ -88,34 +29,71 @@ const run = updateYearRecap as unknown as () => Promise<void>;
 
 const runAt = async (iso: string): Promise<unknown> => {
   jest.setSystemTime(new Date(iso));
-  set.mockClear();
   await run();
 
-  return set.mock.calls[0]?.[1];
+  return db.read('meta/yearRecap');
 };
 
 describe('updateYearRecap', () => {
-  beforeEach(() => jest.useFakeTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+    db = createFakeFirestore();
+    seedBitesOf2026(db);
+  });
+
   afterEach(() => jest.useRealTimers());
 
   const expected = {
     year: 2026,
-    opensAtTimestamp: Date.parse('2026-12-28T00:00:00+01:00'),
-    closesAtTimestamp: Date.parse('2027-02-01T00:00:00+01:00'),
-    biteCount: 4,
-    countryCount: 2,
-    cityCount: 2,
+    closesAtTimestamp: CLOSES_2026,
+    ...TOTALS_OF_2026,
   };
 
-  it('writes the totals and dates of the year, and nothing else', async () => {
+  it('writes the totals of the year, and never opens the recap', async () => {
     const now = '2026-12-27T04:00:00+01:00';
 
     expect(await runAt(now)).toEqual({
       ...expected,
       updatedAtTimestamp: Date.parse(now),
     });
-    expect(set).toHaveBeenCalledTimes(1);
-    expect(set.mock.calls[0][0]).toBe('meta/yearRecap');
+    // Without an operator the recap stays closed, on the 28th and after.
+    expect(await runAt('2026-12-28T04:00:00+01:00')).not.toHaveProperty(
+      'opensAtTimestamp',
+    );
+    expect(await runAt('2027-01-01T04:00:00+01:00')).not.toHaveProperty(
+      'opensAtTimestamp',
+    );
+  });
+
+  it('keeps the opening of the year, and updates the totals', async () => {
+    const opensAtTimestamp = Date.parse('2026-12-29T09:00:00+01:00');
+
+    db.seed('meta/yearRecap', {
+      year: 2026,
+      opensAtTimestamp,
+      closesAtTimestamp: CLOSES_2026,
+      biteCount: 1,
+      countryCount: 1,
+      cityCount: 1,
+    });
+
+    expect(await runAt('2026-12-30T04:00:00+01:00')).toMatchObject({
+      ...expected,
+      opensAtTimestamp,
+    });
+  });
+
+  it('does not open the recap of a year with the opening of the year before', async () => {
+    db.seed('meta/yearRecap', {
+      year: 2026,
+      opensAtTimestamp: Date.parse('2026-12-29T09:00:00+01:00'),
+      closesAtTimestamp: CLOSES_2026,
+    });
+
+    expect(await runAt('2027-12-27T04:00:00+01:00')).toEqual(
+      expect.not.objectContaining({ opensAtTimestamp: expect.anything() }),
+    );
+    expect(db.read('meta/yearRecap')).toMatchObject({ year: 2027 });
   });
 
   it('writes the same totals again on a second run', async () => {

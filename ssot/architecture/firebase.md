@@ -429,6 +429,7 @@ notifyBiteCreatorOnReview
 notifyUserOnNewFollower
 sendWeeklyBiteNotification
 updateYearRecap
+openYearRecap
 sendYearRecapNotification
 handleSharedLinkToBite
 handleDownloadLink

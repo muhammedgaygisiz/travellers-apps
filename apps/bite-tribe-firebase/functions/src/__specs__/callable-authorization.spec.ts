@@ -132,6 +132,8 @@ const ACCESS_BY_ENDPOINT: Record<string, Access> = {
   listUsersWithRoles: 'operator',
   revokeRestaurantOwner: 'operator',
   sendNewVersionNotification: 'operator',
+  // Opens the year-end recap on every member's home page (issue #2551).
+  openYearRecap: 'operator',
   setUserBlocked: 'operator',
   setUserRoles: 'operator',
   setUserSubscriptionTier: 'operator',

@@ -4,7 +4,7 @@
 
 **Level:** L1
 
-In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), sharing a slide as an image ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) are built.
+In progress, epic [#2536]. The member's figures, the foodie type, the tribe's totals and the dates ([#2537]), the home page card and the slides ([#2538]), sharing a slide as an image ([#2539]), the push ([#2540]) and the foodie type characters ([#2541]) are built. Since [#2551] an operator opens the recap, and the push follows the opening.
 
 ## Goal
 
@@ -16,6 +16,7 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 - **Bite Creator** - acts: opens the recap of their own year, and may share a slide.
 - **Registered user** without a Bite in the year - acts: opens the tribe's year.
+- **BiteTribe Operator** - acts: opens the recap in the admin app once the build that shows it can be downloaded from both stores.
 - **Tagged user** - does not act. Their name can appear to the member who tagged them, and to nobody else.
 
 ## Guarantees
@@ -30,8 +31,8 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 ## Flow
 
-- The recap is open from 28 December 00:00 until 31 January 24:00, `Europe/Zurich`. While it is, a card on the home page opens it.
-- On 29 December, or the 30th when the 29th is a Monday, one push tells the members with a Bite in the year. Its rules are the Year Recap Contract of [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
+- Nothing opens the recap by itself. An operator opens it in the admin app, for web, iOS and Android at once, by the rules of `R-24` to `R-26`. From then until 31 January 24:00, `Europe/Zurich`, a card on the home page opens it.
+- At the first 18:00 at least 24 hours after the opening that is not a Monday, one push tells the members with a Bite in the year. Its rules are the Year Recap Contract of [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
 - The app reads the member's own Bites and works the slides out on the device, each time the recap opens.
 - The slides play by themselves, in the order of `R-4`. The member can also move by hand, stop the time and close the recap (`R-13` to `R-15`).
 
@@ -64,11 +65,19 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 ### The Tribe's Year
 
-| #        | Rule                                                                                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **R-10** | `/meta/yearRecap` holds the year, the two dates, and the number of Bites, countries and cities of the whole tribe. It counts only Bites everybody may see ([Bite](../domain/bite.md)).     |
-| **R-11** | `updateYearRecap` replaces the document every morning from 27 December to 1 January. The last run counts New Year's Eve. The dates follow from the year, so a new edition needs no change. |
-| **R-12** | The app decides by the document alone whether the recap is open and which year it is about. Without the document there is no recap.                                                        |
+| #        | Rule                                                                                                                                                                                                                                                                                                                    |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R-10** | `/meta/yearRecap` holds the year, the two dates, and the number of Bites, countries and cities of the whole tribe. It counts only Bites everybody may see ([Bite](../domain/bite.md)).                                                                                                                                  |
+| **R-11** | `updateYearRecap` replaces the totals every morning from 27 December to 1 January, and the last run counts New Year's Eve. It never opens the recap: it keeps the opening of the same year, and leaves `opensAtTimestamp` out while there is none. The closing follows from the year, so a new edition needs no change. |
+| **R-12** | The app decides by the document alone whether the recap is open and which year it is about. Without the document, or without its `opensAtTimestamp`, there is no recap.                                                                                                                                                 |
+
+### Opening The Recap
+
+| #        | Rule                                                                                                                                                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R-24** | Only a BiteTribe Operator opens the recap, with `openYearRecap` in the admin app, once the build that shows it can be downloaded from both stores. Nothing detects that by itself. One opening serves web, iOS and Android.                                                          |
+| **R-25** | In December it opens the running year, in January the year before, and in any other month it is refused and writes nothing. It writes the totals, `opensAtTimestamp` as the moment of the call, and `closesAtTimestamp` as the end of 31 January after the year, in `Europe/Zurich`. |
+| **R-26** | A second opening of the same year changes nothing and says since when the recap is open. The opening of one year never opens another: the date stored for 2026 does not open the recap of 2027. Nothing closes the recap early or moves the closing.                                 |
 
 ### The Card And The Player
 
@@ -92,7 +101,7 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 
 ## Authorization
 
-**Enforced.** `firestore.rules` lets every member read `/meta/yearRecap` and no client write it. The member's Bites are read as everywhere else in the app.
+**Enforced.** `firestore.rules` lets every member read `/meta/yearRecap` and no client write it. Only `openYearRecap`, guarded by `requireAdmin` and logged through `logOperatorAction`, and `updateYearRecap` write it. The member's Bites are read as everywhere else in the app.
 
 ## MVP Classification
 
@@ -105,7 +114,8 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 ## Supported Evidence
 
 - `libs/bite-tribe-common/model`, `year-recap.ts` - `yearRecapSlides`, `foodieTypeOf`, `yearRecapPeople` and `isYearRecapOpen`, with the thresholds.
-- `apps/bite-tribe-firebase/functions/src/functions/recap/update-year-recap.ts` - the scheduled function, with its rules in `shared/utils/year-recap.ts`.
+- `apps/bite-tribe-firebase/functions/src/functions/recap/` - `updateYearRecap`, the scheduled function, and `openYearRecap`, the operator's callable, both counting with `readYearRecapTotals`, with their rules in `shared/utils/year-recap.ts`.
+- `NewVersionNotification` in `libs/bite-tribe-admin/migrations/page` - the admin app's page at `/new-version-notification`, which shows whether the recap is open and since when, and opens it after a confirmation.
 - `libs/bite-tribe/year-recap` - the recap: `YearRecapDataAccessService` reads the document, the member's Bites and the tagged people; `bt-year-recap-card` and `bt-year-recap-player` draw the card and the slides; `bt-year-recap-share` is the share screen, and `yearRecapImageContent` the whole list of what an image may say; `YearRecapContainer` is the page at `/year-recap`.
 - `drawYearRecapImage` and `bt-year-recap-image` in `libs/bite-tribe/share-image/ui` - the image, drawn with the canvas alone. Storybook `Pages/Year Recap/Share` shows every slide in both shapes, with long names, without photos and mirrored.
 - `FOODIE_TYPE_CHARACTERS` in `libs/bite-tribe/share-image/ui` - the character of each type, for the slide and the image.
@@ -121,6 +131,7 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 - [#2537] - the figures, the foodie type, the totals and the dates.
 - [#2538], [#2539], [#2540], [#2541] - the slides, sharing, the push and the characters.
 - [#2545] - the card, the tribe slot and the dietary chip together on the home page.
+- [#2551] - an operator opens the recap once build 106 is in both stores, and the push follows the opening.
 
 ## Related Domains
 
@@ -140,3 +151,4 @@ Relevant for the push alone ([#2540]): guideline 4.5.4 forbids marketing pushes 
 [#2540]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2540
 [#2541]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2541
 [#2545]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2545
+[#2551]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2551

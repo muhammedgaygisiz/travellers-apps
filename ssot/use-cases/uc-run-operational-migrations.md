@@ -8,7 +8,7 @@ Supported today. Every migration runs from its own surface in the admin app behi
 migrations are registered - `review-timestamps`, `menu-item-ids`, `menu-item-stats`,
 `bite-image-status`, `bite-countries`, `restaurant-owner-ids`, `follower-acceptance`,
 `dietary-disputes-only`, `image-moderation-backfill` and `timeline-backfill`, the last two run
-in two passes - alongside the four per-Bite migrations and the new version announcement. The display-name claim backfill was
+in two passes - alongside the four per-Bite migrations, the new version announcement and, on the same surface, the opening of the year-end recap. The display-name claim backfill was
 removed rather than carried over, for the reasons below.
 
 ## Goal
@@ -34,6 +34,10 @@ means, and what an operator is shown when a run succeeds or fails.
   Android users once the matching store serves the new build, and reports how
   far the announcement reached. See the Release Announcement Contract in
   [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
+  The same surface shows whether the year-end recap is open and since when, and opens it
+  with `openYearRecap` after a confirmation, once the build that shows it is in both stores
+  ([#2551]). What opening means is owned by
+  [UC - Look Back On A Year In Bites](uc-look-back-on-a-year-in-bites.md).
 - **Review timestamps backfill** starts the collection-wide rewrite and reads
   back what it did.
 - **Menu item ids backfill** gives every stored category, menu item and variant
@@ -343,6 +347,7 @@ reaches a device is the new version announcement, whose store considerations bel
 - `libs/bite-tribe-admin/migrations/{page,data-access}`, routed in the admin
   shell behind `authGuard` and `roleGuard('admin')`.
 - `sendNewVersionNotification`.
+- `openYearRecap`, started from the same surface as the new version notification.
 - `backfillReviewTimestampsCallable`, started from the review-timestamps
   backfill surface.
 - `backfillMenuItemIdsCallable`, started from the menu item ids backfill
@@ -381,6 +386,8 @@ reaches a device is the new version announcement, whose store considerations bel
 - Issue [#1194] added the new version notification (`sendNewVersionNotification`). Closed; see
   the Release Announcement Contract in
   [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
+- Issue [#2551], part of epic [#2536], added the opening of the year-end recap
+  (`openYearRecap`) to the new version notification surface.
 - Issue [#1283] delivered `backfillReviewTimestampsCallable` alongside review threading, to be
   run once after deploying from the review-timestamps backfill surface. Closed - see
   [issue-1283](../history/records/issue-1283.md).
@@ -456,4 +463,6 @@ reaches a device is the new version announcement, whose store considerations bel
 [#2385]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2385
 [#2386]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2386
 [#2414]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2414
+[#2536]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2536
+[#2551]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2551
 [#2193]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2193

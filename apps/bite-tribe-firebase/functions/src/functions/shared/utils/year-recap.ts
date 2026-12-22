@@ -2,16 +2,15 @@ import { toMidnightZurich, ZURICH_TZ } from './week-bounds';
 import { isListableBite } from './bite-listability';
 
 /**
- * The rules of the year-end recap the backend needs (GitHub issue #2537).
- * `UC - Look Back On A Year In Bites` specifies them.
+ * The rules of the year-end recap the backend needs (GitHub issues #2537 and
+ * #2551). `UC - Look Back On A Year In Bites` specifies them.
  */
 
 /** The document the app reads the tribe's totals and the dates from. */
 export const YEAR_RECAP_DOC = 'yearRecap';
 
 const FIRST_RUN_DAY = 27;
-const OPENING_DAY = 28;
-const PUSH_DAY = 29;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The calendar date in `Europe/Zurich`: year, month from 1, and day. */
 const zurichDate = (now: Date): number[] =>
@@ -41,28 +40,66 @@ export const yearRecapDueOn = (now: Date): number | undefined => {
 };
 
 /**
- * Whether the push that the recap is ready goes out on a day: 29 December, or
- * the 30th when the 29th is a Monday, the day of the weekly summary push.
+ * The year an operator opens the recap of: in December the running year, in
+ * January the year before. In any other month none, because the recap of the
+ * year before has closed and the running year is not over.
  */
-export const isYearRecapPushDay = (now: Date): boolean => {
-  const [year, month, day] = zurichDate(now);
-  const isMonday = new Date(Date.UTC(year, 11, PUSH_DAY)).getUTCDay() === 1;
+export const yearRecapToOpen = (now: Date): number | undefined => {
+  const [year, month] = zurichDate(now);
 
-  return month === 12 && day === (isMonday ? PUSH_DAY + 1 : PUSH_DAY);
+  if (month === 12) {
+    return year;
+  }
+
+  return month === 1 ? year - 1 : undefined;
+};
+
+/**
+ * The end of 31 January after the year, in `Europe/Zurich`, as the first moment
+ * of February: the end is exclusive.
+ */
+export const yearRecapClosesAt = (year: number): number =>
+  toMidnightZurich(year + 1, 2, 1);
+
+/**
+ * Whether the push that the recap is ready may go out: at least 24 hours after
+ * the operator opened it, so that the stores have served the build for a day,
+ * and not on a Monday, the day of the weekly summary push.
+ */
+export const isYearRecapPushDue = (
+  now: Date,
+  opensAtTimestamp: number,
+): boolean => {
+  const weekday = new Intl.DateTimeFormat('en-US', {
+    timeZone: ZURICH_TZ,
+    weekday: 'short',
+  }).format(now);
+
+  return now.getTime() - opensAtTimestamp >= DAY_MS && weekday !== 'Mon';
+};
+
+/**
+ * When the operator opened the recap of the year, by the document as it is
+ * stored, or undefined while nobody has. An opening of another year never
+ * counts: the date stored for 2026 does not open the recap of 2027.
+ */
+export const yearRecapOpenedAt = (
+  stored: Record<string, unknown> | undefined,
+  year: number,
+): number | undefined => {
+  const opensAtTimestamp = stored?.['opensAtTimestamp'];
+
+  return stored?.['year'] === year &&
+    typeof opensAtTimestamp === 'number' &&
+    Number.isFinite(opensAtTimestamp)
+    ? opensAtTimestamp
+    : undefined;
 };
 
 /** The year's first moment and the next year's, in `Europe/Zurich`. */
 export const yearBounds = (year: number): { start: number; end: number } => ({
   start: toMidnightZurich(year, 1, 1),
   end: toMidnightZurich(year + 1, 1, 1),
-});
-
-/** Open from 28 December until the end of January. The end is exclusive. */
-export const yearRecapDates = (
-  year: number,
-): { opensAtTimestamp: number; closesAtTimestamp: number } => ({
-  opensAtTimestamp: toMidnightZurich(year, 12, OPENING_DAY),
-  closesAtTimestamp: toMidnightZurich(year + 1, 2, 1),
 });
 
 /**

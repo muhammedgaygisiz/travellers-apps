@@ -198,6 +198,7 @@ export { sendDailyLeaderboardNotification } from './functions/leaderboard/send-d
 export { resetWeeklyLeaderboard } from './functions/leaderboard/reset-weekly-leaderboard';
 export { resyncBiteCounts } from './functions/leaderboard/resync-bite-counts';
 export { updateYearRecap } from './functions/recap/update-year-recap';
+export { openYearRecap } from './functions/recap/open-year-recap';
 export {
   decrementBiteCountOnBiteDelete,
   incrementBiteCountOnBiteCreate,

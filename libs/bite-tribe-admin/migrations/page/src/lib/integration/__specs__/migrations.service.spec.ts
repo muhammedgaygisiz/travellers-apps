@@ -32,6 +32,108 @@ describe(MigrationsService.name, () => {
     TestBed.resetTestingModule();
   });
 
+  describe('the year-end recap (issue #2551)', () => {
+    const OPENS = Date.parse('2026-12-29T09:00:00+01:00');
+    const CLOSES = Date.parse('2027-02-01T00:00:00+01:00');
+
+    beforeEach(() =>
+      vi.spyOn(console, 'error').mockImplementation(() => undefined),
+    );
+    afterEach(() => vi.useRealTimers());
+
+    const loadAt = async (
+      now: string,
+      stored: unknown,
+    ): Promise<MigrationsService> => {
+      vi.useFakeTimers({ now: Date.parse(now) });
+      const service = configure(
+        aDataAccess({
+          readYearRecapStatus: vi.fn().mockResolvedValue(stored),
+        } as Partial<MigrationsDataAccessService>),
+      );
+
+      await service.loadYearRecapOpening();
+
+      return service;
+    };
+
+    it('shows since when an opened recap is open', async () => {
+      const service = await loadAt('2026-12-30T10:00:00+01:00', {
+        year: 2026,
+        opensAtTimestamp: OPENS,
+        closesAtTimestamp: CLOSES,
+      });
+
+      expect(service.yearRecapOpening()).toEqual({
+        status: 'open',
+        year: 2026,
+        opensAtTimestamp: OPENS,
+      });
+    });
+
+    it.each([
+      ['nobody opened it', { year: 2026, closesAtTimestamp: CLOSES }],
+      ['there is no document', undefined],
+    ])('shows it closed while %s', async (_label, stored) => {
+      const service = await loadAt('2026-12-30T10:00:00+01:00', stored);
+
+      expect(service.yearRecapOpening()).toEqual({ status: 'closed' });
+    });
+
+    it("shows last year's recap closed once January has ended", async () => {
+      const service = await loadAt('2027-02-01T00:00:00+01:00', {
+        year: 2026,
+        opensAtTimestamp: OPENS,
+        closesAtTimestamp: CLOSES,
+      });
+
+      expect(service.yearRecapOpening()).toEqual({ status: 'closed' });
+    });
+
+    it('opens the recap and shows since when', async () => {
+      let release: (() => void) | undefined;
+      const openYearRecap = vi.fn(
+        () =>
+          new Promise((resolve) => {
+            release = (): void =>
+              resolve({
+                year: 2026,
+                opensAtTimestamp: OPENS,
+                closesAtTimestamp: CLOSES,
+                alreadyOpen: false,
+              });
+          }),
+      );
+      const service = configure(
+        aDataAccess({ openYearRecap } as Partial<MigrationsDataAccessService>),
+      );
+
+      const pending = service.openYearRecap();
+
+      expect(service.yearRecapOpening()).toEqual({ status: 'opening' });
+      release?.();
+      await pending;
+
+      expect(service.yearRecapOpening()).toEqual({
+        status: 'open',
+        year: 2026,
+        opensAtTimestamp: OPENS,
+      });
+    });
+
+    it('reports a refused opening', async () => {
+      const service = configure(
+        aDataAccess({
+          openYearRecap: vi.fn().mockRejectedValue(new Error('refused')),
+        } as Partial<MigrationsDataAccessService>),
+      );
+
+      await service.openYearRecap();
+
+      expect(service.yearRecapOpening()).toEqual({ status: 'failed' });
+    });
+  });
+
   describe('sendNewVersionNotification', () => {
     it('should report nothing before an announcement was triggered', () => {
       const service = configure(aDataAccess());

@@ -319,10 +319,11 @@ Issue [#2198] tells a restaurant's owners when diners dispute one of its dietary
 Issue [#2540], part of epic [#2536], tells members once that their recap is open. The recap
 itself is owned by [UC - Look Back On A Year In Bites](uc-look-back-on-a-year-in-bites.md).
 
-- **When.** `sendYearRecapNotification` runs on 29 December at 18:00 `Europe/Zurich`, the day
-  after the recap opens. When the 29th is a Monday it sends on the 30th instead, because the
-  weekly summary goes out then. It asks `/meta/yearRecap` as the app does, and sends nothing
-  while no recap is open.
+- **When.** `sendYearRecapNotification` runs every day at 18:00 `Europe/Zurich` in December
+  and January, and follows the opening rather than a date: it sends at the first run that is
+  at least 24 hours after an operator opened the recap ([#2551]) and is not a Monday, because
+  the weekly summary goes out then. It asks `/meta/yearRecap` as the app does, and sends
+  nothing while no recap is open.
 - **Who.** Every member with a Bite in the year whose `appBuildNumber` is 106 or higher, the
   first build that can open the recap. The number is the one the account last used on any
   device, the web included, so a member whose phone is older than their last web visit can get
@@ -403,7 +404,7 @@ Relevant.
   `acceptFollowRequest`
 - `sendWeeklyBiteNotification`
 - `sendDailyLeaderboardNotification`
-- `sendYearRecapNotification`, with its day in `isYearRecapPushDay` of `shared/utils/year-recap.ts`
+- `sendYearRecapNotification`, with its day in `isYearRecapPushDue` of `shared/utils/year-recap.ts`
 - `sendNewVersionNotification`, guarded by `requireAdmin` and triggered from its own
   surface in the admin app
 - `notifyOnNewCountryBadge`, awarded from `enrichBiteAddressOnWrite`
@@ -433,6 +434,7 @@ Relevant.
 - Issue [#2168] marks a profile's followers accepted when it turns private and accepts its requests without a push when it turns public, part of epic [#2144].
 - Issue [#2198] is the Dietary Label Dispute Contract above - a restaurant's owners are told about a label's first dispute and its removal, part of epic-2193.
 - Issue [#2540] is the Year Recap Contract above - one push a year that the recap is ready, part of epic [#2536].
+- Issue [#2551] makes the push follow the operator's opening of the recap instead of a fixed day.
 - Issue [#1184] is the Installation Contract above - notification delivery becomes per-installation rather than per-account. Closed. Shared with [UC - Configure Personal Settings](uc-configure-personal-settings.md), which owns the settings surface this delivery state feeds.
 
 ## Related Domains
@@ -477,3 +479,4 @@ Relevant.
 [#2000]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2000
 [#2536]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2536
 [#2540]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2540
+[#2551]: https://github.com/muhammedgaygisiz/travellers-apps/issues/2551

@@ -66,6 +66,7 @@ export const OPERATOR_ACTIONS = [
   'linkBiteToRestaurant',
   'migrateDietaryVotesToDisputesOnly',
   'migrateRestaurantOwnerIds',
+  'openYearRecap',
   'rebuildBiteCountries',
   'recomputeMenuItemStats',
   'removeRestaurantStaff',
@@ -112,7 +113,9 @@ export type OperatorTargetType =
   | 'restaurantCandidate'
   | 'review'
   | 'table'
-  | 'user';
+  | 'user'
+  /** The year-end recap of one year, opened by an operator (issue #2551). */
+  | 'yearRecap';
 
 /**
  * `started` and `succeeded` bracket an action that does enough work to fail

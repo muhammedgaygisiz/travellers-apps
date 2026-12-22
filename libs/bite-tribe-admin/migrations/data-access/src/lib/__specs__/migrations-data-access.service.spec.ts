@@ -328,6 +328,69 @@ describe(MigrationsDataAccessService.name, () => {
     });
   });
 
+  describe('the year-end recap (issue #2551)', () => {
+    const stored = (data: unknown): void => {
+      vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({
+        snapshot: { id: 'yearRecap', path: 'meta/yearRecap', data },
+      } as never);
+    };
+
+    it('reads since when the stored recap is open', async () => {
+      stored({
+        year: 2026,
+        opensAtTimestamp: 10,
+        closesAtTimestamp: 20,
+        biteCount: 3,
+      });
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.readYearRecapStatus()).toEqual({
+        year: 2026,
+        opensAtTimestamp: 10,
+        closesAtTimestamp: 20,
+      });
+      expect(FirebaseFirestore.getDocument).toHaveBeenCalledWith({
+        reference: 'meta/yearRecap',
+      });
+    });
+
+    it('reads a recap nobody opened without an opening', async () => {
+      stored({ year: 2026, closesAtTimestamp: 20 });
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.readYearRecapStatus()).toEqual({
+        year: 2026,
+        closesAtTimestamp: 20,
+      });
+    });
+
+    it('reads nothing while there is no document', async () => {
+      stored(null);
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.readYearRecapStatus()).toBeUndefined();
+    });
+
+    it('opens the recap through its callable', async () => {
+      const opened = {
+        year: 2026,
+        opensAtTimestamp: 10,
+        closesAtTimestamp: 20,
+        alreadyOpen: false,
+      };
+      vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({
+        data: opened,
+      });
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.openYearRecap()).toEqual(opened);
+      expect(FirebaseFunctions.callByName).toHaveBeenCalledWith({
+        name: 'openYearRecap',
+        data: {},
+      });
+    });
+  });
+
   describe('backfillFollowerAcceptance', () => {
     it('calls the follower acceptance migration and returns its counts', async () => {
       vi.mocked(FirebaseFunctions.callByName).mockResolvedValue({

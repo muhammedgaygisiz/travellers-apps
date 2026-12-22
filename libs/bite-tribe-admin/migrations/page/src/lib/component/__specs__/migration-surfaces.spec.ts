@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, Pipe, PipeTransform, Type } from '@angular/core';
-import { provideIonicAngular } from '@ionic/angular';
+import { AlertController, provideIonicAngular } from '@ionic/angular';
+import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Bite } from 'model';
 import { NewVersionNotification } from '../new-version-notification/new-version-notification';
@@ -17,12 +18,22 @@ class MockTranslocoPipe implements PipeTransform {
   }
 }
 
+const alert = { present: vi.fn() };
+const alertController = { create: vi.fn(async () => alert) };
+
 const render = async <T>(
   component: Type<T>,
   inputs: Record<string, unknown> = {},
 ): Promise<{ fixture: ComponentFixture<T>; ref: ComponentRef<T> }> => {
   await TestBed.configureTestingModule({
-    providers: [provideIonicAngular()],
+    providers: [
+      provideIonicAngular(),
+      { provide: AlertController, useValue: alertController },
+      {
+        provide: TranslocoService,
+        useValue: { translate: (key: string): string => key },
+      },
+    ],
   })
     .overrideComponent(component, {
       remove: { imports: [TranslocoPipe] },
@@ -108,6 +119,51 @@ describe('migration surfaces', () => {
         .dispatchEvent(new Event('click'));
 
       expect(emitSpy).toHaveBeenCalledWith('ios');
+    });
+  });
+
+  describe(`${NewVersionNotification.name}: the year-end recap`, () => {
+    const button = (fixture: ComponentFixture<unknown>): HTMLElement =>
+      fixture.nativeElement.querySelector('[data-testid="open-year-recap"]');
+
+    it('says since when the recap is open, and cannot open it again', async () => {
+      const { fixture } = await render(NewVersionNotification, {
+        yearRecap: {
+          status: 'open',
+          year: 2026,
+          opensAtTimestamp: Date.parse('2026-12-29T09:00:00+01:00'),
+        },
+      });
+
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="year-recap-status"]')
+          .textContent,
+      ).toContain('year-recap-opening-is-open');
+      expect(fixture.componentInstance.canOpenYearRecap()).toBe(false);
+      expect((button(fixture) as HTMLIonButtonElement).disabled).toBe(true);
+    });
+
+    it('asks before it opens the recap', async () => {
+      const { fixture } = await render(NewVersionNotification, {
+        yearRecap: { status: 'closed' },
+      });
+      const emitSpy = vi.spyOn(fixture.componentInstance.openYearRecap, 'emit');
+
+      button(fixture).dispatchEvent(new Event('click'));
+      await fixture.whenStable();
+
+      expect(alertController.create).toHaveBeenCalledWith(
+        expect.objectContaining({ header: 'year-recap-opening-confirm-title' }),
+      );
+      expect(alert.present).toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalled();
+
+      const [{ buttons }] = alertController.create.mock.calls.at(
+        -1,
+      ) as unknown as [{ buttons: { role: string; handler?: () => void }[] }];
+      buttons.find((b) => b.role === 'confirm')?.handler?.();
+
+      expect(emitSpy).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -121,6 +121,18 @@ describe(MigrationsService.name, () => {
       });
     });
 
+    it('does not claim to know when the recap cannot be read', async () => {
+      const service = configure(
+        aDataAccess({
+          readYearRecapStatus: vi.fn().mockRejectedValue(new Error('offline')),
+        } as Partial<MigrationsDataAccessService>),
+      );
+
+      await service.loadYearRecapOpening();
+
+      expect(service.yearRecapOpening()).toEqual({ status: 'unknown' });
+    });
+
     it('reports a refused opening', async () => {
       const service = configure(
         aDataAccess({

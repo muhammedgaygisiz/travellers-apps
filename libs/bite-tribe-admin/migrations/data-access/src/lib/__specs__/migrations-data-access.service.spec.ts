@@ -371,6 +371,23 @@ describe(MigrationsDataAccessService.name, () => {
       expect(await service.readYearRecapStatus()).toBeUndefined();
     });
 
+    it.each([
+      ['without a year', { closesAtTimestamp: 20 }],
+      ['without a closing', { year: 2026, opensAtTimestamp: 10 }],
+    ])('reads nothing from a document %s', async (_label, data) => {
+      stored(data);
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.readYearRecapStatus()).toBeUndefined();
+    });
+
+    it('reads nothing while the snapshot is missing', async () => {
+      vi.mocked(FirebaseFirestore.getDocument).mockResolvedValue({} as never);
+      const service = TestBed.inject(MigrationsDataAccessService);
+
+      expect(await service.readYearRecapStatus()).toBeUndefined();
+    });
+
     it('opens the recap through its callable', async () => {
       const opened = {
         year: 2026,

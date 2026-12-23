@@ -1397,7 +1397,7 @@ lifesaver Leela, and was the first post whose city page went up with it.
 Zurich (13 November 2026) followed. Cusco (14 November 2026) was the first
 scheduled rather than shared at once: made earlier that evening and set for 22:00
 on Instagram and on the Facebook Page. Phuket (15 November 2026), Porto (16 November 2026), Amman (17 November 2026), Diyarbakır (18 November 2026), Bangkok (19 November 2026), Lucerne (20 November 2026), Sousse (21 November 2026), Hamburg (22 November 2026), Sydney (23 November 2026), Kastamonu (24 November 2026) and Málaga (25 November 2026) were scheduled the same way. Pai (26 November 2026) went up at once, because it was ready only after 22:00.
-Montevideo (27 November 2026), Erzincan (28 November 2026), Venlo (29 November 2026), Tunis (30 November 2026), Thun (1 December 2026), Arequipa (3 December 2026), Giresun (5 December 2026), Berlin (8 December 2026) and Ayutthaya (13 December 2026) were scheduled for 22:00 again.
+Montevideo (27 November 2026), Erzincan (28 November 2026), Venlo (29 November 2026), Tunis (30 November 2026), Thun (1 December 2026), Arequipa (3 December 2026), Giresun (5 December 2026), Berlin (8 December 2026), Ayutthaya (13 December 2026), Paris (14 December 2026), Sevilla (16 December 2026), Mecca (18 December 2026), Basel (19 December 2026) and Ankara (21 December 2026) were scheduled for 22:00 again.
 The
 [`instagram-city-top5`](../../skills/instagram-city-top5/SKILL.md) skill is how
 an agent makes one: it takes a city, asking for one if none is given, and
@@ -1416,7 +1416,10 @@ with its post. The page itself is owned by
 Page ([#2091]). All nineteen were filled in on 16 November 2026 through the
 admin editor. The Facebook link is `https://www.facebook.com/bitetribeapp/posts/<id>`,
 where the id is the `pcb.<id>` set of the post's photo links on the Page; the
-Page's feed shows no other permalink until a timestamp is hovered.
+Page's feed shows no other permalink until a timestamp is hovered. Clicking
+the timestamp opens the post, and the address bar then holds its
+`posts/pfbid…` permalink, which works as the Facebook link too. Read the
+caption in the opened post before copying it, so the link is for the right city.
 
 ### The Slides
 
@@ -1945,12 +1948,60 @@ night".
 Berlin and Ayutthaya were recorded on 14 December 2026. Both have a city page
 with both post links, and both posts' tags were read back after 22:00.
 
+**Paris** (14 December 2026) tags three of five dish slides:
+`@lebelemcreperie` (caramel crêpe and cider), `@le_malakoff_trocadero` (crème
+brûlée) and `@maisonladuree` (macarons). La Poste (seven-hour lamb shank) and
+Aux bons amis, chez Kiki (beef tartare) are named in the caption only. Leela
+wears a red beret; the cover photo is a street leading to the Eiffel Tower.
+Leela's cover line is "Paris isn't just croissants, wait till you taste the
+7-hour lamb".
+
+**Sevilla** (16 December 2026) tags four of five dish slides:
+`@tantomontarestaurante` (espinacas con garbanzos), `@espacioeslava` (razor
+clams), `@elcevichano.oficial.es` (ceviche mixto) and `@barcasalamoneda`
+(smoked sardine with tomato tartar). Take Away and Bar (anchovies in vinegar)
+is named in the caption only. Leela wears a red flower in her hair; the cover
+photo is the Giralda behind orange trees. Leela's cover line is "In Sevilla you
+eat standing up, one little tapa at a time". `/eat/seville` redirects to the
+city page `/eat/sevilla`.
+
+**Mecca** (18 December 2026) tags one of five dish slides, `@madoksa1` (mini
+sini platter; MADO Saudi Arabia). Food Stories Restaurant (mutton biryani), NUR
+Restaurant (pan-fried beef), Makarem Um Al Qura Hotel (lentil soup) and مطعم
+آليا (kebab mix meal) are named in the caption only. Leela wears a cream
+headscarf; the cover photo is the Kaaba seen through an arch. Leela's cover
+line is "Mecca's tables bring flavours from all over the world".
+`/eat/makkah` redirects to the city page `/eat/mecca`.
+
+**Basel** (19 December 2026) tags four of five dish slides: `@kaisin.food`
+(spicy chicken bowl), `@yoyapitabar` (falafel pita), `@afrolicious.basel`
+(beyaynetou) and `@mystifry.donuts` (gingerbread donut). Empanadas Argentinas
+(beef empanada) is named in the caption only. Leela wears a winter hat and
+holds a donut; the cover photo is the Basel Minster. Leela's cover line is
+"Basel's Christmas market is on, but wait till you see these donuts".
+`/eat/basle` redirects to the city page `/eat/basel`.
+
+**Ankara** (21 December 2026) tags four of five dish slides:
+`@1071manticukurambar` (sini mantı), `@kardesler.uygurmutfagi` (samsa),
+`@halimbeysaray` (Halimbey çorbası) and `@cheffbros` (Binnaz tatlısı). Meşhur
+Karataş Aspava (servis döner) is named in the caption only. Leela wears a scarf
+and holds a simit; the cover photo looks over the city from between old houses.
+Leela's cover line is "Ankara isn't just the capital, it's the home of the
+Aspava".
+
+These five were recorded on 23 December 2026 from the live posts; how each of
+their tags was confirmed was not kept here. All five have a city page with both
+post links. The links on the Sevilla, Mecca, Basel and Ankara pages were
+missing until that day.
+
 **Scheduling works from the web.** Instagram web's create dialog has a
 **Schedule content** switch, under the location, that takes a date and a time;
 with it on, **Share** becomes **Schedule** and the dialog ends on "Your post
 has been scheduled". Business Suite's composer does the same for the Page with
 its **Set date and time** switch, and its **Schedule** ends on "Your post is
-scheduled" with a boost offer, dismissed with **Maybe later**. The 16 October
+scheduled" with a boost offer, dismissed with **Maybe later**. Both pickers
+take the time in the computer's own time zone, so 22:00 in Switzerland is 05:00
+the next day on a Mac set to Lombok time (UTC+8). The 16 October
 comic was scheduled from the Android app because it had music, which the web
 cannot add.
 
@@ -1975,6 +2026,12 @@ personal profile automatically; that was left as it is.
 `(@handle)` after each restaurant is dropped, since Instagram handles mean
 nothing on Facebook, and "link in bio" becomes "get it at bitetribe.app".
 Restaurants are not tagged on Facebook.
+
+**Facebook limits the Page's links per month.** On 23 December 2026 the
+composer showed "2 links remaining", resetting on 1 January, for links in
+reels, posts and comments. The `bitetribe.app` in a city caption counts as one,
+and a scheduled post counts when it is scheduled. Check the badge under the
+composer's text before scheduling several posts at once.
 
 **The backfill** (14 November 2026) posted all seventeen city posts so far,
 oldest first, from Solothurn to Zurich. The slides were downloaded from the

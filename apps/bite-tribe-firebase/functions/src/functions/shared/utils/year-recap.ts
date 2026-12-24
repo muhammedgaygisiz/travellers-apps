@@ -10,7 +10,6 @@ import { isListableBite } from './bite-listability';
 export const YEAR_RECAP_DOC = 'yearRecap';
 
 const FIRST_RUN_DAY = 27;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The calendar date in `Europe/Zurich`: year, month from 1, and day. */
 const zurichDate = (now: Date): number[] =>
@@ -62,9 +61,9 @@ export const yearRecapClosesAt = (year: number): number =>
   toMidnightZurich(year + 1, 2, 1);
 
 /**
- * Whether the push that the recap is ready may go out: at least 24 hours after
- * the operator opened it, so that the stores have served the build for a day,
- * and not on a Monday, the day of the weekly summary push.
+ * Whether the push that the recap is ready may go out: once the operator has
+ * opened it, who opens it only when both stores serve the build, and not on a
+ * Monday, the day of the weekly summary push.
  */
 export const isYearRecapPushDue = (
   now: Date,
@@ -75,7 +74,7 @@ export const isYearRecapPushDue = (
     weekday: 'short',
   }).format(now);
 
-  return now.getTime() - opensAtTimestamp >= DAY_MS && weekday !== 'Mon';
+  return now.getTime() >= opensAtTimestamp && weekday !== 'Mon';
 };
 
 /**

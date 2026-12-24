@@ -32,7 +32,7 @@ This page owns the recap: which Bites it counts, which slides it has, the foodie
 ## Flow
 
 - Nothing opens the recap by itself. An operator opens it in the admin app, for web, iOS and Android at once, by the rules of `R-24` to `R-26`. From then until 31 January 24:00, `Europe/Zurich`, a card on the home page opens it.
-- At the first 18:00 at least 24 hours after the opening that is not a Monday, one push tells the members with a Bite in the year. Its rules are the Year Recap Contract of [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
+- At the first 11:00 after the opening that is not a Monday, one push tells the members with a Bite in the year. Its rules are the Year Recap Contract of [UC - Receive App Notifications And Engagement Updates](uc-receive-app-notifications-and-engagement-updates.md).
 - The app reads the member's own Bites and works the slides out on the device, each time the recap opens.
 - The slides play by themselves, in the order of `R-4`. The member can also move by hand, stop the time and close the recap (`R-13` to `R-15`).
 

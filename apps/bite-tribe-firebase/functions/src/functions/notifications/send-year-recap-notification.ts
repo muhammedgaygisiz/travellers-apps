@@ -116,11 +116,10 @@ const claimYear = async (
  * Tells members once that their year in Bites is ready (GitHub issues #2540
  * and #2551, epic #2536).
  *
- * It follows the opening rather than a fixed day: every day at 18:00 in
- * December and January, it sends at the first run that is at least 24 hours
- * after an operator opened the recap and not on a Monday, because
- * `sendWeeklyBiteNotification` goes out then. While the recap is closed it
- * sends nothing.
+ * It follows the opening rather than a fixed day: every day at 11:00 in
+ * December and January, it sends at the first run after an operator opened
+ * the recap that is not on a Monday, because `sendWeeklyBiteNotification` goes
+ * out then. While the recap is closed it sends nothing.
  *
  * The year is claimed before the send, so a second run never tells anybody
  * twice. A send that fails halfway therefore leaves the rest without a push;
@@ -128,7 +127,7 @@ const claimYear = async (
  */
 export const sendYearRecapNotification = onSchedule(
   {
-    schedule: '0 18 * 1,12 *',
+    schedule: '0 11 * 1,12 *',
     timeZone: ZURICH_TZ,
   },
   async (): Promise<void> => {

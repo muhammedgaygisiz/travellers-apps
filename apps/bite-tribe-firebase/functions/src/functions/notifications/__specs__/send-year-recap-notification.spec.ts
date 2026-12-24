@@ -37,10 +37,10 @@ import type { LocalizedNotificationRequest } from '../../shared/utils/send-local
 import { yearRecapClosesAt } from '../../shared/utils/year-recap';
 import { sendYearRecapNotification } from '../send-year-recap-notification';
 
-// Opened on Monday 28 December: the first run at least 24 hours later is on
-// Tuesday the 29th.
+// Opened on Monday 28 December: the first run after it that is not on a
+// Monday is on Tuesday the 29th.
 const OPENED_AT = '2026-12-28T10:00:00+01:00';
-const PUSH_TIME = '2026-12-29T18:00:00+01:00';
+const PUSH_TIME = '2026-12-29T11:00:00+01:00';
 
 const runAt = async (iso: string): Promise<void> => {
   jest.setSystemTime(new Date(iso));
@@ -164,37 +164,40 @@ describe('sendYearRecapNotification', () => {
     });
   });
 
-  it('waits until 24 hours after the opening', async () => {
-    seedRecap(2026, '2026-12-29T17:00:00+01:00');
+  // As in production: opened on Thursday 24 December 2026 at 07:43.
+  it('sends at the first run after the opening, the same day', async () => {
+    seedRecap(2026, '2026-12-24T07:43:00+01:00');
 
-    await runAt('2026-12-29T18:00:00+01:00');
-    expect(sendLocalizedNotification).not.toHaveBeenCalled();
+    await runAt('2026-12-24T11:00:00+01:00');
 
-    await runAt('2026-12-30T18:00:00+01:00');
     expect(sendLocalizedNotification).toHaveBeenCalledTimes(1);
   });
 
-  it('sends nothing on the day of the opening', async () => {
-    await runAt('2026-12-28T18:00:00+01:00');
+  it('waits for the run after an opening later in the day', async () => {
+    seedRecap(2026, '2026-12-29T12:00:00+01:00');
 
+    await runAt('2026-12-29T11:00:00+01:00');
     expect(sendLocalizedNotification).not.toHaveBeenCalled();
+
+    await runAt('2026-12-30T11:00:00+01:00');
+    expect(sendLocalizedNotification).toHaveBeenCalledTimes(1);
   });
 
   it('skips a Monday, the day of the weekly summary', async () => {
-    // Opened on Sunday 3 January: Monday's run is the first 24 hours later.
-    seedRecap(2026, '2027-01-03T10:00:00+01:00');
+    // Opened on Monday 4 January, before that day's run.
+    seedRecap(2026, '2027-01-04T08:00:00+01:00');
 
-    await runAt('2027-01-04T18:00:00+01:00');
+    await runAt('2027-01-04T11:00:00+01:00');
     expect(sendLocalizedNotification).not.toHaveBeenCalled();
 
-    await runAt('2027-01-05T18:00:00+01:00');
+    await runAt('2027-01-05T11:00:00+01:00');
     expect(request().data['year']).toBe('2026');
   });
 
   it('sends nothing on the runs after the push', async () => {
     await runAt(PUSH_TIME);
-    await runAt('2026-12-30T18:00:00+01:00');
-    await runAt('2027-01-12T18:00:00+01:00');
+    await runAt('2026-12-30T11:00:00+01:00');
+    await runAt('2027-01-12T11:00:00+01:00');
 
     expect(sendLocalizedNotification).toHaveBeenCalledTimes(1);
   });
@@ -204,14 +207,14 @@ describe('sendYearRecapNotification', () => {
     seedRecap(2026, null);
 
     await runAt(PUSH_TIME);
-    await runAt('2027-01-12T18:00:00+01:00');
+    await runAt('2027-01-12T11:00:00+01:00');
 
     expect(sendLocalizedNotification).not.toHaveBeenCalled();
     expect(db.exists('yearRecapPushes/2026')).toBe(false);
   });
 
   it('sends nothing once the recap has closed', async () => {
-    await runAt('2027-02-01T18:00:00+01:00');
+    await runAt('2027-02-01T11:00:00+01:00');
 
     expect(sendLocalizedNotification).not.toHaveBeenCalled();
   });

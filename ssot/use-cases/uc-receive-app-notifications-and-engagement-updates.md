@@ -319,11 +319,12 @@ Issue [#2198] tells a restaurant's owners when diners dispute one of its dietary
 Issue [#2540], part of epic [#2536], tells members once that their recap is open. The recap
 itself is owned by [UC - Look Back On A Year In Bites](uc-look-back-on-a-year-in-bites.md).
 
-- **When.** `sendYearRecapNotification` runs every day at 18:00 `Europe/Zurich` in December
-  and January, and follows the opening rather than a date: it sends at the first run that is
-  at least 24 hours after an operator opened the recap ([#2551]) and is not a Monday, because
-  the weekly summary goes out then. It asks `/meta/yearRecap` as the app does, and sends
-  nothing while no recap is open.
+- **When.** `sendYearRecapNotification` runs every day at 11:00 `Europe/Zurich` in December
+  and January, and follows the opening rather than a date: it sends at the first run after an
+  operator opened the recap ([#2551]) that is not a Monday, because the weekly summary goes out
+  then. The operator opens it only once both stores serve the build, so there is no wait after
+  the opening. It asks `/meta/yearRecap` as the app does, and sends nothing while no recap is
+  open.
 - **Who.** Every member with a Bite in the year whose `appBuildNumber` is 106 or higher, the
   first build that can open the recap. The number is the one the account last used on any
   device, the web included, so a member whose phone is older than their last web visit can get

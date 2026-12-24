@@ -94,7 +94,7 @@
   "new-version-notification-sent": "Announced on {{platform}}: sent to {{tokenCount}} installation(s) across {{userCount}} account(s).",
   "new-version-notification-failed": "The {{platform}} announcement could not be sent. Check the function logs and try again.",
   "year-recap-opening": "Year-end recap",
-  "year-recap-opening-hint": "Open the recap once the build that shows it can be downloaded from both the App Store and Google Play. It opens on web, iOS and Android at once, until the end of January, and members get a push at the first 18:00 at least a day later that is not a Monday.",
+  "year-recap-opening-hint": "Open the recap once the build that shows it can be downloaded from both the App Store and Google Play. It opens on web, iOS and Android at once, until the end of January, and members get a push at the next 11:00 that is not a Monday.",
   "year-recap-opening-is-open": "The recap of {{year}} is open since {{since}}.",
   "year-recap-opening-is-closed": "The recap is closed.",
   "year-recap-opening-unknown": "Reading whether the recap is open…",

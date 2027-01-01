@@ -867,7 +867,7 @@ jobs:
 
       - name: BiteTribe Publish to Firebase
         if: github.ref == 'refs/heads/develop'
-        uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BITE_TRIBE }}'
@@ -913,7 +913,7 @@ jobs:
           NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY: ${{ secrets.NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY }}
 
       - name: BiteTribe Business Publish to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BITE_TRIBE }}'
@@ -960,7 +960,7 @@ jobs:
           NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY: ${{ secrets.NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY }}
 
       - name: BiteTribe Admin Publish to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BITE_TRIBE }}'
@@ -1008,7 +1008,7 @@ jobs:
           NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY: ${{ secrets.NX_APP_BITE_TRIBE_APP_CHECK_SITE_KEY }}
 
       - name: BiteTribe Creator Publish to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BITE_TRIBE }}'
@@ -1532,7 +1532,7 @@ jobs:
           cp -R apps/storybook-host/src/assets/temp dist/storybook/storybook-host/assets/temp
 
       - name: BiteTribe Storybook Publish to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+        uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BITE_TRIBE }}'
